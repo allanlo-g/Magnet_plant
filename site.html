@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allan's磁鐵工廠-廠區配置</title>
+<meta name="description" content="馬來西亞磁鐵工廠 3D 廠區配置動畫：工廠區、辦公大樓（1F 大廳/會議室/食堂/廚房、2F 辦公室/幹部宿舍）、員工宿舍、噴水池休息區、草地廣場與升旗台。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/site.html">
+<meta property="og:title" content="Allan's磁鐵工廠-廠區配置">
+<meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，含一天作息動畫，可切換 1F／2F 室內檢視。">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Allan's磁鐵工廠-廠區配置 3D 畫面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AD%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:rgba(13,21,33,.82);--line:rgba(255,255,255,.12);--txt:#e8eef5;--sub:#9fb0c3;--acc:#4fb3ff;--ok:#3ddc84;--warn:#ffb020}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--txt)}
+#app{position:fixed;inset:0}
+.panel{position:fixed;background:var(--bg);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:5}
+#hdr{top:12px;left:12px;padding:10px 14px;width:300px}
+#hdr h1{margin:0;font-size:17px;letter-spacing:.5px}
+#hdr .sub{font-size:12px;color:var(--sub);margin-top:3px}
+#clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--acc);margin-top:6px}
+#evt{font-size:12px;color:#ffd58a;margin-top:2px;min-height:16px}
+.lnk{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
+.lnk:hover{background:rgba(255,176,32,.3)}
+.lnk .short{display:none}
+#areas{top:200px;left:12px;width:300px;max-height:calc(100% - 250px);overflow:auto;padding:6px}
+.ar{display:flex;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.ar:hover{background:rgba(255,255,255,.06)}
+.ar.sel{border-color:var(--acc);background:rgba(79,179,255,.12)}
+.ar .no{flex:0 0 26px;height:26px;border-radius:50%;background:#24364b;display:grid;place-items:center;font-weight:700;font-size:13px}
+.ar .nm{font-size:14px;font-weight:600}
+.ar .st{font-size:12px;color:var(--sub);margin-top:2px}
+#views{top:12px;right:12px;padding:10px 12px;width:250px}
+#views h3{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:600}
+#views .row button{flex:1}
+.row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#ctrl{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:6px;padding:6px;align-items:center}
+button{background:#1f3046;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+button:hover{background:#2a4262}
+button.act{background:var(--acc);color:#04182b;border-color:var(--acc);font-weight:700}
+button.sm{padding:4px 8px;font-size:12px}
+.sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+#credit{position:fixed;left:12px;bottom:12px;font-size:11px;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000;z-index:5}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;font-size:12px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px #000;z-index:4;pointer-events:none}
+#info{position:fixed;z-index:6;display:none;right:12px;top:150px;width:300px;padding:10px 12px}
+#info .tt{font-weight:700;font-size:15px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+#info .tt span{cursor:pointer;color:var(--sub)}
+#info .bd{font-size:12.5px;line-height:1.65;color:#d6e2ee}
+#info .live{margin-top:6px;font-size:12px;color:var(--acc)}
+#info .row button,#info .row a{font-size:12px;padding:5px 9px}
+.zl{background:rgba(12,22,36,.88);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:3px 10px 3px 4px;font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:"Microsoft JhengHei",sans-serif;cursor:pointer;pointer-events:auto}
+.zl b{background:var(--acc);color:#04182b;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+.zl.fac b{background:var(--warn)}
+.il{background:rgba(0,0,0,.66);color:#fff;border-radius:6px;padding:2px 7px;font-size:11.5px;white-space:nowrap;font-family:"Microsoft JhengHei",sans-serif}
+.il.rm{background:rgba(20,60,110,.85);font-size:12.5px;font-weight:600}
+.il.door{background:rgba(200,110,20,.92)}
+body.nolbl .zl,body.nolbl .il{display:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
+#mtabs{display:none}
+@media (max-width:760px){
+ #hdr{top:6px;left:6px;right:6px;width:auto;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+ #hdr h1{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #hdr .sub,#evt{display:none}#clock{margin:0;font-size:12px;white-space:nowrap}
+ .lnk{margin:0;padding:3px 8px;font-size:11px;white-space:nowrap}.lnk .full{display:none}.lnk .short{display:inline}
+ #views{top:44px;left:6px;right:6px;width:auto;padding:4px 6px;display:flex;align-items:center;gap:6px}
+ #views h3{display:none}#views .row{margin:0;flex:1}#views .row button{padding:5px 4px;font-size:12px}
+ #areas{display:none;left:6px;right:6px;top:auto;bottom:100px;width:auto;max-height:46vh}
+ #areas.mshow{display:block}
+ #mtabs{display:flex;position:fixed;left:6px;right:6px;bottom:54px;gap:4px;padding:4px;z-index:6}
+ #mtabs button{flex:1;padding:7px 4px}
+ #ctrl{left:6px;right:6px;transform:none;bottom:6px;justify-content:space-between;gap:3px;padding:4px}
+ #ctrl button{padding:7px 7px;font-size:12px}#ctrl .sep{display:none}
+ #hint{bottom:auto;top:92px;left:8px;right:8px;transform:none;text-align:center;font-size:11px}
+ #credit{left:auto;right:10px;bottom:104px;font-size:10px;z-index:4}
+ #info{left:6px;right:6px;top:auto;bottom:100px;width:auto;max-height:46vh;overflow:auto}
+ .zl{font-size:11px;padding:2px 7px 2px 3px}.zl b{width:16px;height:16px;font-size:10px}
+ .il{font-size:10px;padding:1px 5px}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loading">載入 3D 引擎中…（需連網載入 three.js）</div>
+<div id="app"></div>
+
+<div id="hdr" class="panel">
+  <h1>Allan's磁鐵工廠-廠區配置</h1>
+  <div class="sub">馬來西亞霹靂州廠區・建築與空間配置</div>
+  <div id="clock">第 1 天（週一）06:55</div>
+  <div id="evt"></div>
+  <a class="lnk" href="jobshop.html" title="進入工廠區：工段動線模擬"><span class="full">🏭 進入工廠區（工段動線）→</span><span class="short">工廠區 →</span></a>
+</div>
+<div id="areas" class="panel"></div>
+
+<div id="views" class="panel">
+  <h3>建築檢視</h3>
+  <div class="row">
+    <button class="vw act" data-v="ext">🏢 外觀</button>
+    <button class="vw" data-v="in2">⬆ 2F／屋內</button>
+    <button class="vw" data-v="in1">⬇ 1F</button>
+  </div>
+</div>
+
+<div id="mtabs" class="panel"><button data-p="areas">📋 區域</button><button id="mLbl">🏷 標籤</button></div>
+<div id="ctrl" class="panel">
+  <button id="bPause">⏸ 暫停</button>
+  <div class="sep"></div>
+  <button class="spd" data-s="1">1×</button>
+  <button class="spd act" data-s="2">2×</button>
+  <button class="spd" data-s="4">4×</button>
+  <button class="spd" data-s="8">8×</button>
+  <div class="sep"></div>
+  <button id="bTour">🎥 自動導覽</button>
+  <button id="bOverview">🗺 全廠總覽</button>
+</div>
+<div id="hint">滑鼠左鍵旋轉・右鍵平移・滾輪縮放・點建築物查看說明</div>
+<div id="info" class="panel"><div class="tt"><span id="infoT" style="color:var(--txt);cursor:default"></span><span id="infoX">✕</span></div><div class="bd" id="infoB"></div><div class="live" id="infoL"></div><div class="row" id="infoA"></div></div>
+<div id="credit">Design by Allan Lo, 2026年12月</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const V3 = THREE.Vector3;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+/* ================= 場景 ================= */
+const app = $('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+app.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer(); labelR.setSize(innerWidth, innerHeight);
+labelR.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+app.appendChild(labelR.domElement);
+const scene = new THREE.Scene();
+const SKY_DAY = new THREE.Color(0xa9cbe8), SKY_DUSK = new THREE.Color(0xe7a477), SKY_NIGHT = new THREE.Color(0x0c1626);
+scene.background = SKY_DAY.clone(); scene.fog = new THREE.Fog(0xa9cbe8, 380, 800);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 5; controls.maxDistance = 520;
+const hemi = new THREE.HemisphereLight(0xffffff, 0x6f7f6a, 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 110, bottom: -110, near: 10, far: 420 });
+sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0005; scene.add(sun); scene.add(sun.target);
+
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.08, ...o });
+const MAT = {
+  grass: M(0x7fa35a, { roughness: 1 }), lawn: M(0x6fae4a, { roughness: 1 }), asphalt: M(0x4a4d52, { roughness: 1 }), pave: M(0xc9c3b6, { roughness: .95 }),
+  paveR: M(0xb98f6a, { roughness: .95 }), line: M(0xf5f5f0), yline: M(0xf2c230),
+  wall: M(0xeef0f2, { roughness: .9 }), wallB: M(0xdfe5ea, { roughness: .9 }), wallW: M(0xf3ead9, { roughness: .9 }), wallD: M(0xe9e1cf, { roughness: .9 }), part: M(0xf7f7f5, { roughness: .9 }),
+  facW: M(0xd7dde3, { roughness: .8, metalness: .2 }), facBand: M(0x2f6fa8), roof: M(0x7f8f9f, { roughness: .7, metalness: .3 }), roofW: M(0xa0654a, { roughness: .8 }), roofM: M(0x4f8a6a, { roughness: .8 }),
+  roofB: M(0x8e979f, { roughness: .9 }), slab: M(0xd9d6cf, { roughness: .9 }), floor1: M(0xd8cfbf, { roughness: .8 }), floorF: M(0xaab3ba, { roughness: .9 }), floorWood: M(0xb88a5c, { roughness: .8 }),
+  steel: M(0x8a939c, { metalness: .6, roughness: .4 }), dark: M(0x3a4048, { metalness: .4, roughness: .6 }), white: M(0xf4f6f8), black: M(0x1b1e22),
+  red: M(0xc63a3a), orange: M(0xe8792b), yellow: M(0xf2c230), blue: M(0x2f6fa8), green: M(0x3b8f6a), purple: M(0x7a5aa8),
+  wood: M(0x9c7548, { roughness: .9 }), woodL: M(0xc9a777, { roughness: .9 }), sofa: M(0x395a7a), chair: M(0x2b2f36), bed: M(0xf1eee6), blanket: M(0x5b7fb0), blanket2: M(0xb0645b),
+  stone: M(0xb8b2a6, { roughness: .95 }), water: new THREE.MeshStandardMaterial({ color: 0x3f8fc9, roughness: .1, metalness: .2, emissive: 0x0a3050, emissiveIntensity: .4, transparent: true, opacity: .9 }),
+  win: new THREE.MeshStandardMaterial({ color: 0x9fc6e6, transparent: true, opacity: .38, roughness: .05, metalness: .2, emissive: 0xffcf7a, emissiveIntensity: 0, depthWrite: false }),
+  winF: new THREE.MeshStandardMaterial({ color: 0x8fb4d4, roughness: .15, metalness: .4, emissive: 0xffcf7a, emissiveIntensity: 0 }),
+  screen: M(0x0b2540, { emissive: 0x1b5fa8, emissiveIntensity: .6 }), bulb: M(0xfff1c0, { emissive: 0xffe9a8, emissiveIntensity: 0 }),
+  tree: M(0x4f7a3a, { roughness: 1 }), tree2: M(0x3f6c34, { roughness: 1 }), palm: M(0x4f8f3a, { roughness: 1, side: THREE.DoubleSide }), trunk: M(0x6b4a2b), trunkP: M(0x8a6b4a),
+  skin: M(0xd9a679), suit: M(0x2f5d8a), suitO: M(0xf4f6f8), suitK: M(0xffffff), suitG: M(0x1f2b3a), hat: M(0xf5c518), hatW: M(0xffffff),
+  car: [M(0xd23b3b, { metalness: .5, roughness: .35 }), M(0xf4f6f8, { metalness: .5, roughness: .35 }), M(0x2d6cdf, { metalness: .5, roughness: .35 }), M(0x3a4048, { metalness: .5, roughness: .35 }), M(0xc0c6cc, { metalness: .6, roughness: .3 })],
+  rubber: M(0x1d1f22, { roughness: .9 }), doorMark: M(0xe8792b, { emissive: 0x6a2a00, emissiveIntensity: .4 }),
+  furnace: M(0x6b7480, { metalness: .5, roughness: .5 }), hot: M(0x5a2a18, { emissive: 0xff5500, emissiveIntensity: .5 }),
+};
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m; }
+const box = (w, h, d, mat, x, y, z, p = scene, s = true) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p, s);
+const cyl = (r1, r2, h, mat, x, y, z, p = scene, seg = 20, s = true) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat, x, y, z, p, s);
+const LBL = { area: [], r1: [], r2: [], fac: [], other: [] };
+function label(html, cls, pos, parent = scene, kind = 'other') { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; const o = new CSS2DObject(d); o.position.copy(pos); parent.add(o); LBL[kind].push(o); return d; }
+const pickables = [];
+function pickable(obj, area) { obj.traverse(o => { if (o.isMesh) { o.userData.area = area; pickables.push(o); } }); }
+const G = () => { const g = new THREE.Group(); scene.add(g); return g; };
+
+/* 牆：沿 x 或 z 方向，挖門窗洞。holes: {a,b,lo,hi,glass} */
+function wall(axis, a1, a2, c, y0, h, t, mat, parent, holes = []) {
+  const seg = (s, e, yb, yt, m, th = t, sh = true) => {
+    if (e - s <= 0.01 || yt - yb <= 0.01) return;
+    const L = e - s, mid = (s + e) / 2, ym = y0 + (yb + yt) / 2, hh = yt - yb;
+    if (axis === 'x') box(L, hh, th, m, mid, ym, c, parent, sh); else box(th, hh, L, m, c, ym, mid, parent, sh);
+  };
+  let cur = a1;
+  for (const o of [...holes].sort((p, q) => p.a - q.a)) {
+    seg(cur, o.a, 0, h, mat); seg(o.a, o.b, 0, o.lo || 0, mat); seg(o.a, o.b, o.hi, h, mat);
+    if (o.glass) seg(o.a, o.b, o.lo || 0, o.hi, MAT.win, t * 0.3, false);
+    cur = o.b;
+  }
+  seg(cur, a2, 0, h, mat);
+}
+/* 規律開窗 */
+function wins(a1, a2, step, w, lo, hi, skip = []) {
+  const r = []; for (let c = a1 + step / 2; c < a2 - 0.5; c += step) { const a = c - w / 2, b = c + w / 2; if (skip.some(([s, e]) => b > s && a < e)) continue; r.push({ a, b, lo, hi, glass: true }); } return r;
+}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function sign(text, w, h, x, y, z, ry = 0, parent = scene, bg = '#16365a', fg = '#ffffff') {
+  const tex = canvasTex(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.font = `bold ${Math.round(H * .58)}px "Microsoft JhengHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 2); });
+  const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), x, y, z, parent, false); m.rotation.y = ry; return m;
+}
+
+const lamps = [];
+/* ================= 配置座標（公尺，北 = -z） ================= */
+const SITE = { x1: -120, x2: 120, z1: -88, z2: 72 };
+const FAC = { x1: -50, x2: 94, z1: -72, z2: -18, h: 9 };
+const BLD = { x1: -20, x2: 64, z1: 0, z2: 20, h1: 4.2, h2: 4.0 };
+const DORM = { x1: 98, x2: 108, z1: -6, z2: 34, fh: 3.3, n: 3 };
+const FOUNT = { x: -40, z: 12 };
+const PLAZA = { x1: -12, x2: 58, z1: 26, z2: 48 };
+const FLAG = { x: 22, z: 52 };
+const ROAD = { w: -61, e: 113, n: -79, s: 64, hw: 4 };
+
+/* ================= 地面、道路、圍牆 ================= */
+mesh(new THREE.PlaneGeometry(1400, 1000), MAT.grass, 0, -0.2, 0).rotation.x = -Math.PI / 2;
+box(SITE.x2 - SITE.x1, 0.1, SITE.z2 - SITE.z1, M(0x8fb06a, { roughness: 1 }), 0, -0.1, (SITE.z1 + SITE.z2) / 2, scene, false);
+const roadSeg = (x1, z1, x2, z2) => box(Math.abs(x2 - x1) || ROAD.hw * 2, 0.06, Math.abs(z2 - z1) || ROAD.hw * 2, MAT.asphalt, (x1 + x2) / 2, 0.0, (z1 + z2) / 2, scene, false);
+roadSeg(-150, ROAD.s, ROAD.e + ROAD.hw, ROAD.s);       // 南側主道路（接大門）
+roadSeg(ROAD.w, ROAD.n - ROAD.hw, ROAD.w, ROAD.s);       // 西側道路
+roadSeg(ROAD.e, ROAD.n - ROAD.hw, ROAD.e, ROAD.s + ROAD.hw);
+roadSeg(ROAD.w - ROAD.hw, ROAD.n, ROAD.e + ROAD.hw, ROAD.n);
+box(12, 0.05, 1000, MAT.asphalt, -138, -0.02, 0, scene, false);  // 廠外公路
+for (let z = -480; z < 480; z += 8) box(0.25, 0.06, 4, MAT.line, -138, 0.02, z, scene, false);
+// 道路中線
+const dash = (x1, z1, x2, z2) => { const L = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(L / 7); for (let i = 0; i < n; i++) { const k = (i + .5) / n, x = x1 + (x2 - x1) * k, z = z1 + (z2 - z1) * k; box(x1 === x2 ? 0.2 : 3, 0.07, x1 === x2 ? 3 : 0.2, MAT.line, x, 0.02, z, scene, false); } };
+dash(-120, ROAD.s, ROAD.e - 6, ROAD.s); dash(ROAD.w, ROAD.n + 6, ROAD.w, ROAD.s - 6); dash(ROAD.e, ROAD.n + 6, ROAD.e, ROAD.s - 6); dash(ROAD.w + 6, ROAD.n, ROAD.e - 6, ROAD.n);
+// 人行步道
+const walk = (x1, z1, x2, z2, w = 2.4) => box(x1 === x2 ? w : Math.abs(x2 - x1) + w, 0.05, z1 === z2 ? w : Math.abs(z2 - z1) + w, MAT.pave, (x1 + x2) / 2, 0.01, (z1 + z2) / 2, scene, false);
+walk(84, 14, 97, 14); walk(84, -10, 84, 28); walk(-24, -10, 84, -10); walk(-24, -10, -24, 28); walk(-24, 28, 84, 28); walk(40, -17, 40, -10);
+walk(37, -6, 37, 0); walk(-5, 20, -5, 28); walk(-24, 12, -30, 12); walk(37, 20, 37, 28);
+// 圍牆（留大門缺口）
+const FW = M(0xcfc8ba, { roughness: .95 }), FR = M(0x3a4048, { metalness: .5, roughness: .5 });
+function fence(axis, a1, a2, c) {
+  const L = a2 - a1, mid = (a1 + a2) / 2;
+  if (axis === 'x') { box(L, 0.9, 0.35, FW, mid, 0.45, c); box(L, 0.08, 0.08, FR, mid, 2.2, c); } else { box(0.35, 0.9, L, FW, c, 0.45, mid); box(0.08, 0.08, L, FR, c, 2.2, mid); }
+  for (let a = a1; a <= a2 + 0.01; a += 3) { if (axis === 'x') box(0.08, 1.4, 0.08, FR, a, 1.5, c, scene, false); else box(0.08, 1.4, 0.08, FR, c, 1.5, a, scene, false); }
+  for (let a = a1; a <= a2 + 0.01; a += 12) { if (axis === 'x') box(0.6, 2.4, 0.6, FW, a, 1.2, c); else box(0.6, 2.4, 0.6, FW, c, 1.2, a); }
+}
+fence('x', SITE.x1, SITE.x2, SITE.z1); fence('x', SITE.x1, SITE.x2, SITE.z2); fence('z', SITE.z1, SITE.z2, SITE.x2);
+fence('z', SITE.z1, ROAD.s - 6, SITE.x1); fence('z', ROAD.s + 6, SITE.z2, SITE.x1);
+
+/* ================= 大門 + 警衛室 ================= */
+const gate = new THREE.Group(); scene.add(gate);
+box(1.2, 4.2, 1.2, FW, SITE.x1, 2.1, ROAD.s - 6.6); box(1.2, 4.2, 1.2, FW, SITE.x1, 2.1, ROAD.s + 6.6);
+box(1.6, 0.9, 16, FW, SITE.x1, 4.6, ROAD.s); sign('大門  MAIN GATE', 10, 0.8, SITE.x1 - 0.82, 4.6, ROAD.s, -Math.PI / 2);
+{ // 電動推拉門（往北收）
+  const gm = M(0x2f3a46, { metalness: .6, roughness: .4 });
+  box(0.15, 0.12, 12, gm, 0, 0.3, 0, gate); box(0.15, 0.12, 12, gm, 0, 1.9, 0, gate);
+  for (let z = -5.8; z <= 5.8; z += 0.4) box(0.06, 1.7, 0.06, gm, 0, 1.1, z, gate, false);
+  gate.position.set(SITE.x1 + 0.6, 0, ROAD.s);
+}
+const GUARD = { x: -112.6, z: 52.2 }; // 緊貼大門北側門柱、圍牆內側，不佔道路
+const guardG = G();
+walk(GUARD.x - 3.6, GUARD.z + 4.2, GUARD.x - 3.6, ROAD.s - 4); // 警衛室門口
+box(10, 0.3, 7, MAT.slab, GUARD.x, 0.15, GUARD.z, guardG);
+wall('x', GUARD.x - 5, GUARD.x + 5, GUARD.z + 3.4, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.x - 5, GUARD.x + 5, 3.3, 2.4, 1, 2.6, [[GUARD.x - 4.5, GUARD.x - 2.5]]).concat([{ a: GUARD.x - 4.4, b: GUARD.x - 2.8, lo: 0, hi: 2.4 }]));
+wall('x', GUARD.x - 5, GUARD.x + 5, GUARD.z - 3.4, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.x - 5, GUARD.x + 5, 5, 3, 1, 2.6));
+wall('z', GUARD.z - 3.4, GUARD.z + 3.4, GUARD.x - 5, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.z - 3.4, GUARD.z + 3.4, 6.8, 4, 1, 2.6));
+wall('z', GUARD.z - 3.4, GUARD.z + 3.4, GUARD.x + 5, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.z - 3.4, GUARD.z + 3.4, 6.8, 4, 1, 2.6));
+const guardRoof = new THREE.Group(); scene.add(guardRoof);
+box(12, 0.4, 9, MAT.facBand, GUARD.x, 3.4, GUARD.z + 0.5, guardRoof);
+sign('警衛室', 4, 0.8, GUARD.x + 2, 2.95, GUARD.z + 3.6, 0, guardRoof);
+box(3, 0.9, 0.8, MAT.wood, GUARD.x + 1, 0.75, GUARD.z + 1.2, guardG); box(0.9, 0.5, 0.1, MAT.screen, GUARD.x + 1, 1.45, GUARD.z + 1.0, guardG);
+pickable(guardG, 'guard'); pickable(guardRoof, 'guard'); pickable(gate, 'gate');
+
+/* ================= 工廠區 ================= */
+const facWalls = G(), facRoof = G(), facIn = G();
+box(FAC.x2 - FAC.x1, 0.2, FAC.z2 - FAC.z1, MAT.floorF, (FAC.x1 + FAC.x2) / 2, 0.05, (FAC.z1 + FAC.z2) / 2, facIn);
+{
+  const H = FAC.h, T = 0.4;
+  const hi = (a, b, top) => ({ a, b, lo: 0, hi: top });
+  wall('x', FAC.x1, FAC.x2, FAC.z2, 0, H, T, MAT.facW, facWalls, [hi(38, 42, 3), hi(-8, -4, 3), ...wins(FAC.x1, FAC.x2, 9, 6, 5.2, 7.6, [[-10, -2], [36, 44]])]);
+  wall('x', FAC.x1, FAC.x2, FAC.z1, 0, H, T, MAT.facW, facWalls, wins(FAC.x1, FAC.x2, 9, 6, 5.2, 7.6));
+  wall('z', FAC.z1, FAC.z2, FAC.x1, 0, H, T, MAT.facW, facWalls, [hi(-48, -40, 6)]);
+  wall('z', FAC.z1, FAC.z2, FAC.x2, 0, H, T, MAT.facW, facWalls, [hi(-34, -26, 6)]);
+  box(FAC.x2 - FAC.x1 + 0.2, 1.2, 0.45, MAT.facBand, (FAC.x1 + FAC.x2) / 2, H - 0.6, FAC.z2, facWalls);
+  // 鐵捲門（框線）
+  const rd = M(0xb0b8c0, { metalness: .5, roughness: .5 });
+  box(0.2, 6, 8, MAT.yellow, FAC.x1 - 0.35, 3, -44, facWalls, false); box(0.2, 6, 8, MAT.yellow, FAC.x2 + 0.35, 3, -30, facWalls, false);
+  const rollW = box(0.15, 1.2, 7.6, rd, FAC.x1 - 0.5, 5.4, -44, facWalls); const rollE = box(0.15, 1.2, 7.6, rd, FAC.x2 + 0.5, 5.4, -30, facWalls);
+  box(4, 1.2, 14, MAT.slab, FAC.x1 - 2.2, 0.6, -44, facWalls); box(4, 1.2, 14, MAT.slab, FAC.x2 + 2.2, 0.6, -30, facWalls); // 卸貨月台
+  sign('原料進貨口', 6, 0.9, FAC.x1 - 0.5, 7, -44, -Math.PI / 2, facWalls); sign('成品出貨口', 6, 0.9, FAC.x2 + 0.5, 7, -30, Math.PI / 2, facWalls);
+  sign('人員出入口', 5, 0.8, 40, 3.7, FAC.z2 + 0.25, 0, facWalls);
+  box(6, 0.2, 2.5, MAT.facBand, 40, 3.2, FAC.z2 + 1.2, facWalls);
+  sign('磁鐵生產廠房  MAGNET PLANT', 30, 1.0, 22, H - 0.6, FAC.z2 + 0.25, 0, facWalls, '#2f6fa8');
+  // 屋頂：鋼構 + 採光帶 + 倉庫／模具室分色
+  box(FAC.x2 - FAC.x1 + 1, 0.35, FAC.z2 - FAC.z1 + 1, MAT.roof, (FAC.x1 + FAC.x2) / 2, H + 0.18, (FAC.z1 + FAC.z2) / 2, facRoof);
+  for (let x = FAC.x1 + 10; x < FAC.x2 - 6; x += 14) box(3, 0.6, FAC.z2 - FAC.z1 - 8, MAT.winF, x, H + 0.5, (FAC.z1 + FAC.z2) / 2, facRoof);
+  box(24, 0.5, 14, MAT.roofW, -38, H + 0.45, -25, facRoof); box(24, 0.5, 22, MAT.roofM, 82, H + 0.45, -61, facRoof);
+  for (const x of [-30, 0, 30, 60]) { cyl(0.7, 0.7, 1.4, MAT.steel, x, H + 1, -60, facRoof, 14); }
+}
+// 室內：倉庫、模具室、工段示意
+{
+  const T = 0.25;
+  wall('z', -32, FAC.z2, -26, 0, FAC.h, T, MAT.part, facIn, [{ a: -29, b: -24, lo: 0, hi: 4 }]);
+  wall('x', FAC.x1, -26, -32, 0, FAC.h, T, MAT.part, facIn, [{ a: -42, b: -36, lo: 0, hi: 4 }]);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+    const x = -46 + i * 7, z = -28.5 + j * 5;
+    for (const y of [0.1, 2.1, 4.1]) box(5.5, 0.15, 1.6, MAT.orange, x, y + 0.1, z, facIn, false);
+    for (const dx of [-2.7, 2.7]) box(0.15, 5.8, 1.6, MAT.blue, x + dx, 2.9, z, facIn, false);
+    for (const y of [0.3, 2.3]) for (const dx of [-1.6, 1.6]) box(1.4, 1.2, 1.2, y > 1 ? M(0xc49a6c) : M(0xf1eee6), x + dx, y + 0.6, z, facIn);
+  }
+  wall('z', FAC.z1, -50, 70, 0, FAC.h, T, MAT.part, facIn, [{ a: -55, b: -51, lo: 0, hi: 3.5 }]);
+  wall('x', 70, FAC.x2, -50, 0, FAC.h, T, MAT.part, facIn, [{ a: 76, b: 80, lo: 0, hi: 3.5 }]);
+  for (let i = 0; i < 3; i++) { box(14, 3, 1.2, MAT.steel, 82, 1.5, -69 + i * 5, facIn); for (let k = 0; k < 6; k++) box(1.4, 0.8, 0.9, MAT.dark, 76.5 + k * 2.2, 3.4, -69 + i * 5, facIn); }
+  box(6, 1, 2.5, MAT.wood, 80, 0.5, -55, facIn); box(0.4, 7, 0.4, MAT.yellow, 74, 3.5, -56, facIn); box(10, 0.4, 0.4, MAT.yellow, 79, 7, -56, facIn);
+  // 工段示意（與 jobshop.html 相同流程：西進東出）
+  const st = [
+    ['原料進貨', -40, -58, 8, 1.2, 8, M(0xf1eee6)], ['成型', -14, -60, 12, 2.6, 6, MAT.blue], ['燒結爐', 12, -60, 22, 4, 7, MAT.furnace],
+    ['研磨・清洗', 38, -60, 18, 2.2, 6, MAT.green], ['尺寸檢查', 0, -36, 8, 2, 5, MAT.white], ['充磁・檢查', 22, -36, 10, 2.4, 6, MAT.purple],
+    ['包裝', 46, -36, 12, 1.8, 6, MAT.orange], ['成品倉', 72, -30, 14, 4, 12, M(0xc49a6c)],
+  ];
+  st.forEach(([n, x, z, w, h, d, m], i) => { box(w, h, d, m, x, h / 2, z, facIn); label(`<b>${i + 1}</b>${n}`, 'zl fac', new V3(x, h + 2.4, z), scene, 'fac'); });
+  box(4, 0.3, 6.6, MAT.hot, 12, 4.1, -60, facIn, false);
+  box(FAC.x2 - FAC.x1 - 4, 0.06, 6, M(0xb4bac2, { roughness: .95 }), (FAC.x1 + FAC.x2) / 2, 0.16, -46, facIn, false);
+  box(FAC.x2 - FAC.x1 - 4, 0.07, 0.25, MAT.yline, (FAC.x1 + FAC.x2) / 2, 0.17, -49, facIn, false); box(FAC.x2 - FAC.x1 - 4, 0.07, 0.25, MAT.yline, (FAC.x1 + FAC.x2) / 2, 0.17, -43, facIn, false);
+}
+pickable(facWalls, 'factory'); pickable(facRoof, 'factory');
+
+/* ================= 辦公大樓（2F） ================= */
+const b1 = G(), b2 = G(), bRoof = G();
+const { x1: BX1, x2: BX2, z1: BZ1, z2: BZ2, h1: H1, h2: H2 } = BLD;
+const BXM = (BX1 + BX2) / 2, BZM = (BZ1 + BZ2) / 2;
+// 1F 房間界線：大廳 -20~10、會議室 10~24、食堂 24~50、廚房 50~64
+const R1 = [{ n: '1F 大廳', a: -20, b: 10 }, { n: '會議室', a: 10, b: 24 }, { n: '食堂', a: 24, b: 50 }, { n: '廚房', a: 50, b: 64 }];
+box(BX2 - BX1, 0.3, BZ2 - BZ1, MAT.floor1, BXM, 0.15, BZM, b1);
+{
+  const T = 0.3;
+  wall('x', BX1, BX2, BZ2, 0.3, H1 - 0.3, T, MAT.wall, b1, [{ a: -9, b: -1, lo: 0, hi: 3.2, glass: true }, { a: 36, b: 38.5, lo: 0, hi: 2.6 }, { a: 61, b: 62.8, lo: 0, hi: 2.4 }, ...wins(BX1, BX2, 4.2, 3, 0.9, 3.1, [[-10, 0], [35, 39.5], [60, 64]])]);
+  wall('x', BX1, BX2, BZ1, 0.3, H1 - 0.3, T, MAT.wall, b1, [{ a: 36, b: 38.5, lo: 0, hi: 2.6 }, ...wins(BX1, BX2, 4.2, 2.6, 1.1, 3.1, [[35, 39.5]])]);
+  wall('z', BZ1, BZ2, BX1, 0.3, H1 - 0.3, T, MAT.wall, b1, wins(BZ1, BZ2, 5, 2.6, 1.1, 3.1));
+  wall('z', BZ1, BZ2, BX2, 0.3, H1 - 0.3, T, MAT.wall, b1, wins(BZ1, BZ2, 5, 2.6, 1.1, 3.1));
+  // 內隔間
+  wall('z', BZ1, BZ2, 10, 0.3, H1 - 0.5, 0.2, MAT.part, b1, [{ a: 15.5, b: 17.3, lo: 0, hi: 2.4 }, { a: 4, b: 12, lo: 1, hi: 2.8, glass: true }]);
+  wall('z', BZ1, BZ2, 24, 0.3, H1 - 0.5, 0.2, MAT.part, b1, [{ a: 15.5, b: 17.3, lo: 0, hi: 2.4 }]);
+  wall('z', BZ1, BZ2, 50, 0.3, H1 - 0.5, 0.2, MAT.part, b1, [{ a: 15.5, b: 17.3, lo: 0, hi: 2.4 }, { a: 4, b: 12, lo: 1.1, hi: 2.4 }]);
+  // 大廳：櫃台、沙發、樓梯、形象牆
+  box(6, 1.1, 1.2, MAT.woodL, 0, 0.85, 6, b1); box(6.4, 0.08, 1.5, MAT.white, 0, 1.43, 6, b1, false);
+  box(10, 2.6, 0.2, MAT.facBand, 0, 2.2, 1.0, b1); sign("Allan's 磁鐵工廠", 8, 1.0, 0, 2.6, 1.12, 0, b1, '#2f6fa8');
+  for (const [x, z, r] of [[-12, 14, 0], [-12, 9, Math.PI]]) { const s = new THREE.Group(); s.position.set(x, 0.3, z); s.rotation.y = r; b1.add(s); box(5, 0.6, 1.6, MAT.sofa, 0, 0.3, 0, s); box(5, 0.8, 0.4, MAT.sofa, 0, 0.9, -0.6, s); }
+  box(2.4, 0.45, 1.4, MAT.woodL, -12, 0.55, 11.5, b1);
+  for (let i = 0; i < 16; i++) box(3.6, 0.27, 0.8, MAT.stone, -18, 0.3 + (i + 1) * 0.245, 17.6 - i * 0.8, b1);  // 樓梯往北上 2F
+  for (const [x, z] of [[-17.5, 1.2], [7.5, 18.5], [-6, 18.5]]) { cyl(0.45, 0.35, 0.8, MAT.dark, x, 0.7, z, b1, 10); mesh(new THREE.SphereGeometry(0.75, 10, 8), MAT.tree, x, 1.6, z, b1); }
+  // 會議室
+  box(9, 0.12, 3.2, MAT.woodL, 17, 1.05, 9, b1); box(0.6, 0.9, 2, MAT.dark, 17, 0.6, 9, b1);
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) box(0.7, 1, 0.7, MAT.chair, 13.4 + i * 1.8, 0.8, 9 + s * 2.2, b1);
+  box(0.12, 2, 3.6, MAT.screen, 10.3, 2.2, 9, b1, false);
+  // 食堂：4 排長桌
+  for (const tz of [5, 9, 13, 17]) { box(20, 0.1, 1.3, MAT.white, 37, 1.05, tz, b1); for (const dx of [-8, 0, 8]) box(0.3, 0.7, 0.3, MAT.steel, 37 + dx, 0.65, tz, b1, false); for (const s of [-1, 1]) box(20, 0.08, 0.5, MAT.orange, 37, 0.75, tz + s * 1.05, b1, false); }
+  box(0.3, 1.2, 8, MAT.steel, 49.6, 1.0, 8, b1);
+  // 廚房
+  box(1.4, 1, 14, MAT.steel, 62.6, 0.8, 9, b1); box(10, 1, 1.4, MAT.steel, 56, 0.8, 1.2, b1);
+  for (let i = 0; i < 3; i++) { box(1.2, 0.2, 1.2, MAT.dark, 62.6, 1.4, 4 + i * 2.5, b1); cyl(0.4, 0.4, 0.5, MAT.steel, 62.6, 1.75, 4 + i * 2.5, b1, 12); }
+  box(1.6, 2.4, 1.2, MAT.steel, 52, 1.5, 18.6, b1); box(1.6, 2.4, 1.2, MAT.steel, 54, 1.5, 18.6, b1); box(6, 1, 2, MAT.steel, 56, 0.8, 10, b1);
+  R1.forEach(r => label(r.n, 'il rm', new V3((r.a + r.b) / 2, 3.2, 10.5), scene, 'r1'));
+  // 雨遮與招牌
+  box(10, 0.3, 4, MAT.facBand, -5, H1 - 0.3, BZ2 + 2, b1); for (const x of [-9.5, -0.5]) cyl(0.15, 0.15, H1 - 0.4, MAT.steel, x, (H1 - 0.4) / 2, BZ2 + 3.8, b1, 8);
+}
+// 2F：辦公室 -20~34 ｜門｜ 幹部宿舍 34~64
+{
+  const T = 0.3, Y = H1;
+  box(BX2 - 16, 0.3, BZ2 - BZ1, MAT.slab, (16 + BX2) / 2 - 16 + -16 + 16, Y + 0.15, BZM, b2); // x -16~64
+  box(4, 0.3, 5, MAT.slab, -18, Y + 0.15, 2.5, b2); box(4, 0.3, 2, MAT.slab, -18, Y + 0.15, 19, b2);
+  box(BX2 - BX1, 0.2, BZ2 - BZ1, MAT.floorWood, BXM, Y + 0.05, BZM, scene, false).visible = false;
+  wall('x', BX1, BX2, BZ2, Y + 0.3, H2, T, MAT.wall, b2, wins(BX1, BX2, 4.2, 3, 0.9, 3.0));
+  wall('x', BX1, BX2, BZ1, Y + 0.3, H2, T, MAT.wall, b2, wins(BX1, BX2, 4.2, 2.6, 1.0, 3.0));
+  wall('z', BZ1, BZ2, BX1, Y + 0.3, H2, T, MAT.wall, b2, wins(BZ1, BZ2, 5, 2.6, 1.0, 3.0));
+  wall('z', BZ1, BZ2, BX2, Y + 0.3, H2, T, MAT.wall, b2, wins(BZ1, BZ2, 5, 2.6, 1.0, 3.0));
+  box(BX2 - BX1 + 0.4, 0.5, 0.4, MAT.facBand, BXM, Y + 0.05, BZ2 + 0.05, b2);
+  // 分隔牆＋門（橘色門框）
+  wall('z', BZ1, BZ2, 34, Y + 0.3, H2 - 0.2, 0.3, MAT.wallB, b2, [{ a: 15.6, b: 17.4, lo: 0, hi: 2.4 }]);
+  box(0.5, 0.15, 2.1, MAT.doorMark, 34, Y + 2.8, 16.5, b2, false); box(0.5, 2.5, 0.15, MAT.doorMark, 34, Y + 1.55, 15.5, b2, false); box(0.5, 2.5, 0.15, MAT.doorMark, 34, Y + 1.55, 17.5, b2, false);
+  { const dp = new THREE.Group(); dp.position.set(34, Y + 0.3, 15.6); b2.add(dp); box(0.08, 2.3, 1.75, MAT.wood, 0.3, 1.15, 0.88, dp); dp.rotation.y = -0.9; }
+  label('分隔門（辦公室｜幹部宿舍）', 'il door', new V3(34, Y + 3.6, 16.5), scene, 'r2');
+  // 辦公室：總經理室、開放式座位
+  const gw = Y + 0.3;
+  wall('x', 22, 34, 8, gw, 3.0, 0.12, MAT.win, b2); wall('z', BZ1, 8, 22, gw, 3.0, 0.12, MAT.win, b2, [{ a: 5.5, b: 7.2, lo: 0, hi: 2.4 }]);
+  box(3.6, 0.1, 1.6, MAT.wood, 28, gw + 0.85, 3.5, b2); box(0.9, 1.2, 0.9, MAT.chair, 28, gw + 0.6, 4.8, b2); box(4, 0.6, 1.2, MAT.sofa, 28, gw + 0.3, 7.0, b2); box(2, 2.2, 0.5, MAT.wood, 32.8, gw + 1.1, 1.2, b2);
+  label('總經理室', 'il', new V3(28, Y + 3.2, 4), scene, 'r2');
+  const desks = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    const x = -10 + c * 4.6, z = 4 + r * 4.4;
+    box(3.6, 0.08, 1.6, MAT.white, x, gw + 0.75, z, b2); box(0.1, 0.7, 1.4, MAT.steel, x - 1.7, gw + 0.38, z, b2, false); box(0.1, 0.7, 1.4, MAT.steel, x + 1.7, gw + 0.38, z, b2, false);
+    for (const s of [-1, 1]) { box(1.1, 0.6, 0.06, MAT.screen, x + s * 0.9, gw + 1.15, z, b2, false); desks.push(new V3(x + s * 0.9, gw, z + 1.1)); }
+    box(3.6, 0.5, 0.05, M(0x7f95a8), x, gw + 1.05, z, b2, false);
+  }
+  box(10, 2, 0.6, MAT.wood, 4, gw + 1, 1.0, b2); box(4, 1.6, 0.8, MAT.white, -14, gw + 0.8, 18.5, b2);
+  label('2F 辦公室', 'il rm', new V3(5, Y + 3.4, 10), scene, 'r2');
+  // 幹部宿舍：走廊 z14~20，4 間房
+  wall('x', 34, BX2, 14, gw, H2 - 0.2, 0.2, MAT.part, b2, [0, 1, 2, 3].map(i => ({ a: 36 + i * 7.5, b: 37.8 + i * 7.5, lo: 0, hi: 2.4 })));
+  for (const x of [41.5, 49, 56.5]) wall('z', BZ1, 14, x, gw, H2 - 0.2, 0.2, MAT.part, b2);
+  for (let i = 0; i < 4; i++) {
+    const x0 = 34 + i * 7.5;
+    box(2.2, 0.5, 4.2, MAT.bed, x0 + 1.5, gw + 0.35, 3, b2); box(2.2, 0.15, 2.6, i % 2 ? MAT.blanket2 : MAT.blanket, x0 + 1.5, gw + 0.66, 3.8, b2, false);
+    box(1.8, 2.2, 0.7, MAT.woodL, x0 + 5.6, gw + 1.1, 1.0, b2); box(1.6, 0.08, 0.8, MAT.wood, x0 + 5.6, gw + 0.75, 10, b2); box(0.6, 0.9, 0.6, MAT.chair, x0 + 5.6, gw + 0.45, 11, b2);
+    label(`幹部房 ${i + 1}`, 'il', new V3(x0 + 3.75, Y + 3, 7), scene, 'r2');
+  }
+  label('2F 幹部宿舍', 'il rm', new V3(49, Y + 3.8, 17), scene, 'r2');
+  // 屋頂
+  box(BX2 - BX1 + 0.6, 0.35, BZ2 - BZ1 + 0.6, MAT.roofB, BXM, H1 + H2 + 0.48, BZM, bRoof);
+  wall('x', BX1 - 0.3, BX2 + 0.3, BZ1 - 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof); wall('x', BX1 - 0.3, BX2 + 0.3, BZ2 + 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof);
+  wall('z', BZ1 - 0.3, BZ2 + 0.3, BX1 - 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof); wall('z', BZ1 - 0.3, BZ2 + 0.3, BX2 + 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof);
+  for (let i = 0; i < 6; i++) box(2, 1.2, 1.4, MAT.steel, -12 + i * 12, H1 + H2 + 1.2, 4, bRoof);
+  cyl(1.4, 1.4, 2.4, MAT.white, 58, H1 + H2 + 1.9, 14, bRoof, 16);
+  sign("Allan's 磁鐵工廠  辦公大樓", 22, 1.4, 22, H1 + H2 + 2.0, BZ2 + 0.45, 0, bRoof, '#16365a');
+  box(22.4, 1.8, 0.2, MAT.dark, 22, H1 + H2 + 2.0, BZ2 + 0.3, bRoof);
+  // 辦公室員工（上班時段可見）
+  var officeStaff = desks.filter((_, i) => i % 2 === 0 || i < 8).slice(0, 16);
+}
+pickable(b1, 'bldg'); pickable(b2, 'bldg'); pickable(bRoof, 'bldg');
+
+/* ================= 員工宿舍（3F） ================= */
+const dormF = [], dormRoof = G();
+{
+  const { x1, x2, z1, z2, fh, n } = DORM, xm = (x1 + x2) / 2, zm = (z1 + z2) / 2;
+  for (let f = 0; f < n; f++) {
+    const g = G(), y = f * fh; dormF.push(g);
+    box(x2 - x1 + (f ? 2 : 0), 0.3, z2 - z1, MAT.slab, xm - (f ? 1 : 0), y + 0.15, zm, g);
+    wall('z', z1, z2, x2, y + 0.3, fh - 0.3, 0.25, MAT.wallW, g, wins(z1, z2, 5, 2.2, 0.9, 2.4));
+    wall('x', x1, x2, z1, y + 0.3, fh - 0.3, 0.25, MAT.wallW, g, wins(x1, x2, 5, 2, 1, 2.4));
+    wall('x', x1, x2, z2, y + 0.3, fh - 0.3, 0.25, MAT.wallW, g, wins(x1, x2, 5, 2, 1, 2.4));
+    // 西側：走廊牆（每間一門一窗）
+    const holes = [];
+    for (let r = 0; r < 8; r++) { const c = z1 + 2.5 + r * 5; holes.push({ a: c - 1.9, b: c - 1, lo: 0, hi: 2.2 }, { a: c, b: c + 1.6, lo: 1, hi: 2.2, glass: true }); }
+    if (f === 0) holes.splice(10, 2, { a: 13.2, b: 15, lo: 0, hi: 2.4 });
+    wall('z', z1, z2, x1 + 2, y + 0.3, fh - 0.3, 0.2, MAT.wallW, g, holes);
+    if (f) { box(0.12, 1.1, z2 - z1, MAT.steel, x1 - 1.9, y + 0.85, zm, g, false); }
+    for (let r = 1; r < 8; r++) wall('x', x1 + 2, x2, z1 + r * 5, y + 0.3, fh - 0.4, 0.15, MAT.part, g);
+    for (let r = 0; r < 8; r++) {
+      const zc = z1 + 2.5 + r * 5;
+      if (f === 0 && r === 4) { box(1.2, 1.2, 3, MAT.white, 106, y + 0.9, zc, g); continue; }
+      for (const s of [-1, 1]) { box(2.2, 0.45, 1.1, MAT.bed, 104.5, y + 0.55, zc + s * 1.6, g); box(1.4, 0.12, 1.0, s > 0 ? MAT.blanket : MAT.blanket2, 105, y + 0.83, zc + s * 1.6, g, false); box(2.2, 0.08, 1.1, MAT.steel, 104.5, y + 2.0, zc + s * 1.6, g, false); }
+      box(0.7, 2, 1.4, MAT.woodL, x2 - 0.6, y + 1.3, zc, g);
+    }
+    label(`員工宿舍 ${f + 1}F`, 'il rm', new V3(xm + 1, y + 2.8, zm - 12), scene, f === 0 ? 'r1' : f === n - 1 ? 'r2' : 'other');
+  }
+  LBL.other.pop().visible = false; // 2F 標籤不顯示（中間層）
+  const top = n * fh;
+  box(x2 - x1 + 2.6, 0.4, z2 - z1 + 1, MAT.roofW, xm - 1, top + 0.2, zm, dormRoof);
+  box(x2 - x1 - 2, 1, z2 - z1 - 4, MAT.roofW, xm, top + 0.9, zm, dormRoof);
+  for (let i = 0; i < 4; i++) cyl(0.8, 0.8, 1.6, MAT.white, x1 + 4, top + 1.2, z1 + 6 + i * 9, dormRoof, 12);
+  sign('員工宿舍', 6, 1.1, x1 - 1.35, top - 0.8, 14, -Math.PI / 2, dormRoof);
+  // 外梯（北端）
+  for (let i = 0; i < 20; i++) box(1.8, 0.2, 0.6, MAT.steel, x1 - 1, i * 0.5 + 0.3, z1 - 1.2 - (i % 10) * 0.55 * (Math.floor(i / 10) % 2 ? -1 : 1) - (Math.floor(i / 10) % 2 ? 5.5 : 0), scene);
+}
+dormF.forEach(g => pickable(g, 'dorm')); pickable(dormRoof, 'dorm');
+
+/* ================= 噴水池＋員工休息區 ================= */
+const fountG = G();
+{
+  const { x, z } = FOUNT;
+  cyl(14, 14, 0.12, MAT.paveR, x, 0.03, z, fountG, 48, false);
+  cyl(6.6, 6.8, 0.7, MAT.stone, x, 0.35, z, fountG, 40);
+  cyl(6.1, 6.1, 0.1, MAT.water, x, 0.55, z, fountG, 40, false);
+  cyl(2.6, 3, 0.4, MAT.stone, x, 1.0, z, fountG, 24); cyl(0.5, 0.6, 1.8, MAT.stone, x, 1.6, z, fountG, 12);
+  cyl(1.6, 1.2, 0.3, MAT.stone, x, 2.55, z, fountG, 24); cyl(1.4, 1.4, 0.05, MAT.water, x, 2.68, z, fountG, 24, false);
+  cyl(0.25, 0.3, 1.2, MAT.stone, x, 3.2, z, fountG, 10);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2 + Math.PI / 8, bx = x + Math.cos(a) * 10.5, bz = z + Math.sin(a) * 10.5;
+    const b = new THREE.Group(); b.position.set(bx, 0, bz); b.rotation.y = -a + Math.PI / 2; fountG.add(b);
+    box(2.6, 0.12, 0.7, MAT.wood, 0, 0.5, 0, b); box(2.6, 0.6, 0.1, MAT.wood, 0, 0.85, 0.35, b); for (const s of [-1, 1]) box(0.1, 0.45, 0.6, MAT.dark, s * 1.1, 0.25, 0, b, false);
+  }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, tx = x + Math.cos(a) * 13.5, tz = z + Math.sin(a) * 13.5; if (Math.abs(a) < 0.5) continue; cyl(0.25, 0.35, 3, MAT.trunk, tx, 1.5, tz, fountG, 8); mesh(new THREE.SphereGeometry(2.2, 12, 10), MAT.tree2, tx, 4.2, tz, fountG); }
+  // 遮陽涼亭
+  const px = x - 6, pz = z - 20;
+  box(10, 0.15, 7, MAT.pave, px, 0.08, pz, fountG, false); for (const [dx, dz] of [[-4.5, -3], [4.5, -3], [-4.5, 3], [4.5, 3]]) cyl(0.15, 0.15, 3, MAT.white, px + dx, 1.5, pz + dz, fountG, 8);
+  box(10.6, 0.25, 7.6, MAT.roofW, px, 3.1, pz, fountG); box(3, 0.08, 1.4, MAT.woodL, px, 0.85, pz, fountG); box(3, 0.08, 1.4, MAT.woodL, px + 3, 0.85, pz + 0.5, fountG);
+  label('員工休息區', 'il', new V3(x, 1.5, z + 15), scene, 'other');
+}
+// 噴泉水花粒子
+const SPR = { n: 700, pos: null, vel: null, geo: null };
+{
+  SPR.geo = new THREE.BufferGeometry(); SPR.pos = new Float32Array(SPR.n * 3); SPR.vel = new Float32Array(SPR.n * 3);
+  for (let i = 0; i < SPR.n; i++) resetDrop(i, Math.random() * 1.6);
+  SPR.geo.setAttribute('position', new THREE.BufferAttribute(SPR.pos, 3));
+  const pts = new THREE.Points(SPR.geo, new THREE.PointsMaterial({ color: 0xdff2ff, size: 0.22, transparent: true, opacity: .85, depthWrite: false }));
+  pts.frustumCulled = false; scene.add(pts);
+}
+function resetDrop(i, pre = 0) {
+  const { x, z } = FOUNT, p = SPR.pos, v = SPR.vel, k = i * 3;
+  if (i % 3 === 0) { p[k] = x; p[k + 1] = 3.8; p[k + 2] = z; const a = Math.random() * 6.283, s = rnd(0.2, 0.9); v[k] = Math.cos(a) * s; v[k + 1] = rnd(5.5, 7); v[k + 2] = Math.sin(a) * s; }
+  else { const a = Math.floor(Math.random() * 8) / 8 * 6.283, r = 5.9; p[k] = x + Math.cos(a) * r; p[k + 1] = 0.7; p[k + 2] = z + Math.sin(a) * r; const s = rnd(1.6, 2.1); v[k] = -Math.cos(a) * s; v[k + 1] = rnd(3.4, 4); v[k + 2] = -Math.sin(a) * s; }
+  for (let t = 0; t < pre; t += 0.05) { p[k] += v[k] * .05; p[k + 1] += v[k + 1] * .05; p[k + 2] += v[k + 2] * .05; v[k + 1] -= 9.8 * .05; }
+}
+function updFountain(dt) {
+  const p = SPR.pos, v = SPR.vel;
+  for (let i = 0; i < SPR.n; i++) { const k = i * 3; v[k + 1] -= 9.8 * dt; p[k] += v[k] * dt; p[k + 1] += v[k + 1] * dt; p[k + 2] += v[k + 2] * dt; if (p[k + 1] < 0.6 && v[k + 1] < 0) resetDrop(i); }
+  SPR.geo.attributes.position.needsUpdate = true;
+}
+pickable(fountG, 'fountain');
+
+/* ================= 草地廣場＋升旗台 ================= */
+const plazaG = G();
+box(PLAZA.x2 - PLAZA.x1, 0.12, PLAZA.z2 - PLAZA.z1, MAT.lawn, (PLAZA.x1 + PLAZA.x2) / 2, 0.02, (PLAZA.z1 + PLAZA.z2) / 2, plazaG, false);
+for (let i = 0; i < 9; i++) box(0.12, 0.13, PLAZA.z2 - PLAZA.z1, M(0x79b552, { roughness: 1 }), PLAZA.x1 + 4 + i * 7.8, 0.03, (PLAZA.z1 + PLAZA.z2) / 2, plazaG, false);
+for (const x of [PLAZA.x1 + 3, PLAZA.x2 - 3]) for (const z of [PLAZA.z1 + 3, PLAZA.z2 - 3]) { cyl(0.6, 0.7, 0.5, MAT.stone, x, 0.25, z, plazaG, 12); mesh(new THREE.SphereGeometry(1.1, 10, 8), MAT.tree, x, 1.2, z, plazaG); }
+const flagG = G();
+const flags = [];
+{
+  const { x, z } = FLAG;
+  box(20, 1.1, 5, MAT.stone, x, 0.55, z, flagG); box(14, 0.5, 3.2, MAT.white, x, 1.35, z, flagG);
+  for (let i = 0; i < 4; i++) box(5, 0.25, 0.7, MAT.stone, x, 0.12 + i * 0.25, z - 2.85 - (3 - i) * 0.35 + 0.35, flagG);
+  sign('升旗台', 4, 0.6, x, 0.6, z - 2.52, Math.PI, flagG, '#7a2a2a', '#ffe9a8');
+  // 國旗居中最高；面對升旗台時，州旗在國旗右側（觀眾左手），廠旗在左側
+  const T_MY = canvasTex(512, 256, drawMalaysia), T_PERAK = canvasTex(512, 256, drawPerak), T_CO = canvasTex(512, 256, drawCompany);
+  [[x, 13, T_MY, '馬來西亞國旗'], [x + 4.5, 11, T_PERAK, '霹靂州州旗'], [x - 4.5, 11, T_CO, '廠旗']].forEach(([px, h, tex, nm]) => {
+    cyl(0.1, 0.13, h, MAT.steel, px, 1.6 + h / 2, z + 0.6, flagG, 10); mesh(new THREE.SphereGeometry(0.2, 10, 8), MAT.yellow, px, 1.6 + h + 0.15, z + 0.6, flagG);
+    const W = 3.6, Hh = 1.8, geo = new THREE.PlaneGeometry(W, Hh, 18, 8); geo.translate(W / 2, 0, 0);
+    const m = mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .8 }), px + 0.12, 0, z + 0.6, flagG, true);
+    m.rotation.y = Math.PI; // 旗面朝向廣場（北）
+    flags.push({ m, geo, base: Float32Array.from(geo.attributes.position.array), lo: 2.6, hi: 1.6 + h - Hh / 2 - 0.1, ph: Math.random() * 6 });
+    label(nm, 'il', new V3(px, 1.6 + h + 1.1, z + 0.6), scene, 'other');
+  });
+}
+function drawMalaysia(g, W, H) {
+  const sh = H / 14;
+  for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#cc0001'; g.fillRect(0, i * sh, W, sh + 1); }
+  const cw = W / 2, ch = sh * 8; g.fillStyle = '#010066'; g.fillRect(0, 0, cw, ch);
+  const cy = ch / 2, cx = cw * 0.33, r = ch * 0.38;
+  g.fillStyle = '#ffcc00'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#010066'; g.beginPath(); g.arc(cx + r * 0.25, cy, r * 0.86, 0, Math.PI * 2); g.fill();
+  const sx = cw * 0.69, R = ch * 0.3, r2 = R * 0.45; g.fillStyle = '#ffcc00'; g.beginPath();
+  for (let i = 0; i < 28; i++) { const a = -Math.PI / 2 + i * Math.PI / 14, rr = i % 2 ? r2 : R; g.lineTo(sx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  g.closePath(); g.fill();
+}
+function drawPerak(g, W, H) { [['#ffffff', 0], ['#ffcc00', 1], ['#000000', 2]].forEach(([c, i]) => { g.fillStyle = c; g.fillRect(0, i * H / 3, W, H / 3 + 1); }); }
+function drawCompany(g, W, H) {
+  g.fillStyle = '#16365a'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f6fa8'; g.fillRect(0, H * 0.78, W, H * 0.22);
+  g.lineWidth = 26; g.lineCap = 'butt';
+  g.strokeStyle = '#d23b3b'; g.beginPath(); g.arc(W * 0.24, H * 0.4, 54, Math.PI, Math.PI * 1.5); g.lineTo(W * 0.24, H * 0.4 - 54); g.stroke();
+  g.beginPath(); g.moveTo(W * 0.24 - 54, H * 0.4); g.lineTo(W * 0.24 - 54, H * 0.62); g.stroke();
+  g.strokeStyle = '#4fb3ff'; g.beginPath(); g.arc(W * 0.24, H * 0.4, 54, Math.PI * 1.5, Math.PI * 2); g.stroke();
+  g.beginPath(); g.moveTo(W * 0.24 + 54, H * 0.4); g.lineTo(W * 0.24 + 54, H * 0.62); g.stroke();
+  g.fillStyle = '#fff'; g.fillRect(W * 0.24 - 68, H * 0.6, 28, 18); g.fillRect(W * 0.24 + 40, H * 0.6, 28, 18);
+  g.font = 'bold 50px "Microsoft JhengHei",sans-serif'; g.textBaseline = 'middle'; g.fillText("ALLAN'S", W * 0.42, H * 0.3); g.fillText('磁鐵工廠', W * 0.42, H * 0.56);
+  g.font = '28px sans-serif'; g.fillStyle = '#dbe8f5'; g.fillText('MAGNET PLANT · PERAK', W * 0.12, H * 0.89);
+}
+let flagT = 0, flagLevel = 0, flagTarget = 0;
+function updFlags(dt) {
+  flagT += dt; flagLevel += clamp(flagTarget - flagLevel, -dt / 6, dt / 6);
+  flags.forEach(f => {
+    f.m.position.y = f.lo + (f.hi - f.lo) * flagLevel;
+    const p = f.geo.attributes.position.array, b = f.base, amp = 0.12 + 0.18 * flagLevel;
+    for (let i = 0; i < p.length; i += 3) { const u = b[i] / 3.6; p[i + 2] = Math.sin(b[i] * 1.6 - flagT * 5 + f.ph + b[i + 1] * 0.4) * amp * u; p[i + 1] = b[i + 1] - u * u * 0.25 * (1 - flagLevel); }
+    f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
+  });
+}
+pickable(plazaG, 'plaza'); pickable(flagG, 'flag');
+
+/* ================= 拿督公（依實景照片：紅色神龕、紅瓦屋頂） ================= */
+const DG = { x: 84, z: 46 };
+const shrineG = G();
+const smoke = { n: 90 };
+{
+  const g = new THREE.Group(); g.position.set(DG.x, 0, DG.z); g.rotation.y = 0; shrineG.add(g); // 正面朝南（朝道路）
+  const red = M(0xd8333a, { roughness: .85 }), redD = M(0xb52a30, { roughness: .9 }), tile = M(0xa03a34, { roughness: .9 }), tileD = M(0x6e2a28, { roughness: .9 }), floorT = M(0xd9a49a, { roughness: .8 });
+  box(8, 0.15, 7, MAT.pave, 0, 0.08, 0.6, g, false);                       // 水泥地坪
+  box(2.6, 0.55, 2.0, red, 0, 0.28, 0, g);                                 // 台座
+  box(2.3, 0.04, 1.7, floorT, 0, 0.58, 0.05, g, false);                    // 神龕內地磚
+  box(2.6, 1.7, 0.12, red, 0, 1.4, -0.94, g);                              // 後牆
+  for (const s of [-1, 1]) box(0.14, 1.7, 2.0, red, s * 1.23, 1.4, 0, g); // 側牆
+  box(2.6, 0.12, 2.0, redD, 0, 2.3, 0, g);                                 // 頂板
+  box(3.0, 0.32, 0.1, red, 0, 2.2, 1.04, g);                              // 紅色前緣封板
+  // 紅瓦兩坡屋頂（前後坡，含瓦楞）
+  for (const s of [-1, 1]) {
+    const r = box(3.4, 0.08, 1.55, tile, 0, 2.62, s * 0.62, g); r.rotation.x = s * 0.42;
+    for (let i = 0; i < 12; i++) { const t = cyl(0.045, 0.045, 1.55, tileD, -1.6 + i * 0.29, 2.68, s * 0.62, g, 6); t.rotation.x = Math.PI / 2 + s * 0.42; }
+  }
+  box(3.5, 0.14, 0.18, tileD, 0, 2.93, 0, g);                              // 屋脊
+  // 「拿督公」橫幅
+  const ban = canvasTex(512, 128, (c, W, H) => { c.fillStyle = '#8a2a22'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a25a'; c.lineWidth = 6; c.strokeRect(8, 8, W - 16, H - 16); c.fillStyle = '#f0d58a'; c.font = 'bold 76px "Microsoft JhengHei",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('拿 督 公', W / 2, H / 2 + 4); });
+  mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshStandardMaterial({ map: ban, roughness: .8 }), 0, 1.86, 0.92, g, false);
+  box(1.7, 0.12, 0.02, M(0xd9b45a, { metalness: .4, roughness: .5 }), 0, 1.6, 0.92, g, false); // 金色流蘇
+  // 神位牌（紅底金字）
+  const tab = canvasTex(128, 256, (c, W, H) => { c.fillStyle = '#8a6f5e'; c.fillRect(0, 0, W, H); c.fillStyle = '#f2cf6a'; c.font = 'bold 30px "Microsoft JhengHei",serif'; c.textAlign = 'center'; ['拿', '督', '公'].forEach((t, i) => c.fillText(t, W / 2, 70 + i * 52)); });
+  mesh(new THREE.PlaneGeometry(0.4, 0.8), new THREE.MeshStandardMaterial({ map: tab, roughness: .9 }), 0.35, 0.98, -0.84, g, false);
+  // 供桌：香爐、蠟燭、茶杯、供品
+  cyl(0.2, 0.15, 0.22, M(0x9aa0a6, { metalness: .5, roughness: .5 }), 0, 0.72, -0.45, g, 16);
+  for (let i = 0; i < 5; i++) { const st = cyl(0.008, 0.008, 0.5, MAT.red, -0.08 + i * 0.04, 1.0, -0.45 + (i % 2) * 0.03, g, 4, false); st.rotation.z = (i - 2) * 0.06; }
+  const ember = M(0xff6a2a, { emissive: 0xff4400, emissiveIntensity: 1.5 });
+  for (let i = 0; i < 5; i++) mesh(new THREE.SphereGeometry(0.012, 6, 4), ember, -0.08 + i * 0.04 + (i - 2) * 0.015, 1.25, -0.45 + (i % 2) * 0.03, g, false);
+  for (const s of [-1, 1]) { cyl(0.05, 0.05, 0.2, MAT.red, s * 0.6, 0.7, -0.6, g, 10); mesh(new THREE.SphereGeometry(0.03, 6, 4), ember, s * 0.6, 0.83, -0.6, g, false); }
+  for (const s of [-1, 1]) cyl(0.05, 0.04, 0.06, MAT.red, s * 0.25, 0.63, -0.1, g, 10);
+  cyl(0.07, 0.07, 0.16, MAT.win, 0, 0.68, -0.05, g, 10, false);
+  cyl(0.11, 0.06, 0.1, M(0xd9b45a, { transparent: true, opacity: .8 }), 0.55, 0.7, -0.15, g, 12, false);
+  for (let i = 0; i < 3; i++) cyl(0.04, 0.04, 0.22, [MAT.orange, MAT.yellow, MAT.white][i], -0.85 + i * 0.1, 0.71, -0.55, g, 8);
+  mesh(new THREE.SphereGeometry(0.07, 8, 6), MAT.orange, 0.85, 0.66, -0.4, g); mesh(new THREE.SphereGeometry(0.07, 8, 6), MAT.orange, 0.95, 0.66, -0.3, g);
+  // 兩側前柱香筒（插香）
+  for (const s of [-1, 1]) { cyl(0.06, 0.05, 0.18, MAT.white, s * 1.33, 1.45, 0.8, g, 10, false); for (let k = 0; k < 4; k++) { const st = cyl(0.007, 0.007, 0.45, MAT.red, s * 1.33 + (k - 1.5) * 0.02, 1.72, 0.8, g, 4, false); st.rotation.z = (k - 1.5) * 0.12; } }
+  // 九重葛花叢＋洗手台（照片右側）
+  const bou = M(0xc43a9a, { roughness: 1 }), leafG = M(0x3f7a34, { roughness: 1 });
+  for (const [x, z, r] of [[3.2, -0.8, 1.0], [3.9, 0.2, 0.8], [2.9, 0.6, 0.7], [-3.2, -0.6, 0.8]]) { mesh(new THREE.SphereGeometry(r, 10, 8), leafG, x, r * 0.8, z, g); for (let k = 0; k < 6; k++) mesh(new THREE.SphereGeometry(r * 0.32, 6, 5), bou, x + Math.cos(k) * r * 0.75, r * 0.8 + Math.sin(k * 2) * r * 0.45, z + Math.sin(k) * r * 0.75, g, false); }
+  box(1.4, 0.08, 0.7, MAT.steel, 2.4, 0.9, 1.6, g); for (const dx of [-0.6, 0.6]) box(0.05, 0.9, 0.6, MAT.steel, 2.4 + dx, 0.45, 1.6, g, false);
+  cyl(0.25, 0.22, 0.5, MAT.white, 1.6, 0.25, 1.9, g, 12);
+  label('拿督公', 'il', new V3(DG.x, 4, DG.z), scene, 'other');
+  // 香煙粒子
+  smoke.geo = new THREE.BufferGeometry(); smoke.p = new Float32Array(smoke.n * 3); smoke.age = new Float32Array(smoke.n);
+  for (let i = 0; i < smoke.n; i++) { smoke.age[i] = Math.random() * 3; resetSmoke(i); }
+  smoke.geo.setAttribute('position', new THREE.BufferAttribute(smoke.p, 3));
+  const sp = new THREE.Points(smoke.geo, new THREE.PointsMaterial({ color: 0xe8e8e8, size: 0.09, transparent: true, opacity: .45, depthWrite: false })); sp.frustumCulled = false; scene.add(sp);
+}
+function resetSmoke(i) { const k = i * 3, a = smoke.age[i]; smoke.p[k] = DG.x + Math.sin(a * 2.3 + i) * 0.05 * a; smoke.p[k + 1] = 1.25 + a * 0.35; smoke.p[k + 2] = DG.z - 0.45 + Math.cos(a * 1.7 + i) * 0.04 * a; }
+function updSmoke(dt) { for (let i = 0; i < smoke.n; i++) { smoke.age[i] += dt; if (smoke.age[i] > 3) smoke.age[i] = 0; resetSmoke(i); } smoke.geo.attributes.position.needsUpdate = true; }
+pickable(shrineG, 'shrine');
+
+/* ================= 樹木、路燈 ================= */
+function tree(x, z, s = 1) { cyl(0.25 * s, 0.35 * s, 3 * s, MAT.trunk, x, 1.5 * s, z, scene, 8); mesh(new THREE.SphereGeometry(2 * s, 10, 8), Math.random() < .5 ? MAT.tree : MAT.tree2, x, 3.6 * s, z); }
+function palm(x, z, h = 8) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const tr = cyl(0.22, 0.32, h, MAT.trunkP, 0, h / 2, 0, g, 8); tr.rotation.z = rnd(-.08, .08);
+  const leaf = new THREE.PlaneGeometry(0.9, 4, 1, 4); leaf.translate(0, 2, 0);
+  for (let i = 0; i < 9; i++) { const l = mesh(leaf, MAT.palm, 0, h, 0, g); l.rotation.set(0, 0, 0); l.rotation.order = 'YXZ'; l.rotation.y = i / 9 * Math.PI * 2; l.rotation.x = 1.15 + rnd(-.15, .15); }
+}
+function lamp(x, z) { cyl(0.08, 0.1, 5, MAT.dark, x, 2.5, z, scene, 8, false); const b = mesh(new THREE.SphereGeometry(0.3, 10, 8), MAT.bulb, x, 5.1, z, scene, false); lamps.push(b); }
+for (let x = SITE.x1 + 6; x < SITE.x2 - 4; x += 12) { tree(x, SITE.z1 + 3, 0.9); if (x > -100) tree(x, SITE.z2 - 2.5, 0.8); }
+for (let z = SITE.z1 + 10; z < SITE.z2 - 4; z += 12) { if (Math.abs(z - ROAD.s) > 20) tree(SITE.x1 + 3, z, 0.9); tree(SITE.x2 - 2.5, z, 0.8); }
+for (let x = -8; x <= 56; x += 8) palm(x, 23.5, 7);
+for (const [x, z] of [[-70, 40], [-78, 30], [-75, 12], [-80, -5], [-88, 42], [-70, -40], [-80, -60], [-95, 20], [-95, -30], [-90, 0]]) palm(x, z, rnd(7, 10));
+for (const [x, z] of [[70, 20], [74, 4], [90, -10], [77, 30], [-28, 40], [-20, 52], [62, 52]]) tree(x, z, rnd(0.8, 1.1));
+for (let x = -88; x <= 110; x += 22) lamp(x, ROAD.s - 5.5);
+for (let z = -75; z <= 55; z += 22) { lamp(ROAD.w - 5.5, z); lamp(ROAD.e - 5.5, z); }
+for (let x = -20; x <= 80; x += 20) lamp(x, -12);
+
+/* ================= 人物 ================= */
+const GEO = { body: new THREE.CylinderGeometry(0.24, 0.28, 0.95, 10), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18), head: new THREE.SphereGeometry(0.2, 12, 10), hat: new THREE.SphereGeometry(0.23, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2) };
+function person(suit, hat) {
+  const g = new THREE.Group(), s = 1.25; g.scale.setScalar(s);
+  const legL = mesh(GEO.leg, MAT.suitG, -0.1, 0.4, 0, g), legR = mesh(GEO.leg, MAT.suitG, 0.1, 0.4, 0, g);
+  legL.geometry = GEO.leg; mesh(GEO.body, suit, 0, 1.25, 0, g); mesh(GEO.head, MAT.skin, 0, 1.92, 0, g);
+  if (hat) mesh(GEO.hat, hat, 0, 1.98, 0, g);
+  g.userData.legs = [legL, legR]; scene.add(g); return g;
+}
+const DOOR = { dorm: [97, 14], fac: [40, -18.8], canN: [37, -0.6], lobby: [-5, 20.8] };
+const workers = [];
+const NW = 32;
+for (let i = 0; i < NW; i++) {
+  const g = person(MAT.suit, MAT.hat); g.visible = false;
+  workers.push({ i, g, path: null, pi: 0, plan: [], k: 0, where: 'dorm', ph: Math.random() * 6, speed: rnd(5.2, 6.4) });
+}
+const plazaSpot = i => [FLAG.x + ((i % 8) - 3.5) * 2.6, 36 + Math.floor(i / 8) * 2.6];
+const seat = i => { const row = Math.floor(i / 12) % 4, side = (i % 12) < 6 ? -1 : 1, k = i % 6; return [28.5 + k * 3.4, [5, 9, 13, 17][row] + side * 1.05]; };
+const restSpot = i => { const a = -1.2 + (i % 10) * 0.27; return [FOUNT.x + Math.cos(a) * 9.2, FOUNT.z + Math.sin(a) * 9.2]; };
+const jx = i => ((i % 5) - 2) * 0.9;
+const ROUTES = {
+  toPlaza: i => [DOOR.dorm, [84, 14], [84, 30], [plazaSpot(i)[0], 30], plazaSpot(i)],
+  plazaToFac: i => [plazaSpot(i), [plazaSpot(i)[0], 30], [84 + jx(i), 30], [84 + jx(i), -10], [40 + jx(i), -10], DOOR.fac],
+  toFac: i => [DOOR.dorm, [84 + jx(i), 14], [84 + jx(i), -10 + jx(i) * .3], [40 + jx(i), -10 + jx(i) * .3], DOOR.fac],
+  lunch: i => [DOOR.fac, [40, -6], [37, -6], DOOR.canN, [seat(i)[0], 2], seat(i)],
+  back: i => [seat(i), [seat(i)[0], 2], DOOR.canN, [37, -6], [40, -6], DOOR.fac],
+  home: i => [DOOR.fac, [40 + jx(i), -10 + jx(i) * .3], [84 + jx(i), -10 + jx(i) * .3], [84 + jx(i), 14], DOOR.dorm],
+  toRest: i => [DOOR.fac, [40 + jx(i), -10], [-24 + jx(i), -10], [-24 + jx(i), 12], restSpot(i)],
+  restHome: i => [restSpot(i), [-24, 12 + jx(i)], [-24, 28 + jx(i) * .3], [84, 28 + jx(i) * .3], [84, 14], DOOR.dorm],
+};
+const HIDE_AT_END = { plazaToFac: 'fac', toFac: 'fac', back: 'fac', home: 'dorm', restHome: 'dorm' };
+function planDay(dow) {
+  workers.forEach(w => {
+    const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, p = [];
+    if (dow === 0) { p.push([430 + j, 'toPlaza'], [486 + (i % 8) * 0.5, 'plazaToFac']); } else p.push([445 + j * 1.3, 'toFac']);
+    p.push([720 + j * 0.6, 'lunch'], [770 + j * 0.8, 'back']);
+    if (i % 3 === 0) p.push([1022 + j, 'toRest'], [1150 + j * 2, 'restHome']); else p.push([1022 + j * 1.5, 'home']);
+    w.plan = p; w.k = 0; w.path = null; w.where = 'dorm'; w.g.visible = false;
+  });
+}
+function startRoute(w, name) {
+  const pts = ROUTES[name](w.i).map(([x, z]) => new V3(x, 0, z));
+  w.path = pts; w.pi = 1; w.route = name; w.g.position.copy(pts[0]); w.g.visible = true; w.where = 'walk';
+}
+function updWorker(w, dt) {
+  while (!w.path && w.k < w.plan.length && S.min >= w.plan[w.k][0]) { startRoute(w, w.plan[w.k][1]); w.k++; }
+  const legs = w.g.userData.legs;
+  if (!w.path) { legs[0].rotation.x = legs[1].rotation.x = 0; return; }
+  const tgt = w.path[w.pi], pos = w.g.position, d = tgt.distanceTo(pos), stepL = w.speed * dt;
+  if (d <= stepL) {
+    pos.copy(tgt); w.pi++;
+    if (w.pi >= w.path.length) {
+      const end = HIDE_AT_END[w.route]; w.path = null; legs[0].rotation.x = legs[1].rotation.x = 0;
+      if (end) { w.g.visible = false; w.where = end; } else { w.where = w.route; if (w.route === 'toPlaza') w.g.rotation.y = Math.PI * 0; if (w.route === 'lunch') w.g.rotation.y = seat(w.i)[1] % 4 > 2 ? Math.PI : 0; if (w.route === 'toRest') w.g.lookAt(FOUNT.x, 0, FOUNT.z); }
+      return;
+    }
+  } else { pos.addScaledVector(tgt.clone().sub(pos).normalize(), stepL); }
+  const nt = w.path[Math.min(w.pi, w.path.length - 1)]; w.g.rotation.y = Math.atan2(nt.x - pos.x, nt.z - pos.z);
+  w.ph += dt * 9; legs[0].rotation.x = Math.sin(w.ph) * 0.6; legs[1].rotation.x = -Math.sin(w.ph) * 0.6;
+}
+// 靜態人員：警衛、辦公室職員、廚房人員
+const guardP = person(MAT.suitG, MAT.white); guardP.position.set(GUARD.x - 2, 0.3, GUARD.z + 5); guardP.rotation.y = Math.PI / 2 * 0 + Math.PI * 0;
+const officeP = officeStaff.map((p, i) => { const g = person(i % 3 ? MAT.suitO : MAT.blanket, null); g.position.set(p.x, p.y - 0.25, p.z); g.rotation.y = Math.PI; b2.add(g); return g; });
+const kitchenP = [[58, 6], [56, 11.5], [62, 13]].map(([x, z]) => { const g = person(MAT.suitK, MAT.hatW); g.position.set(x, 0.3, z); b1.add(g); return g; });
+
+/* ================= 貨車 ================= */
+function truckMesh(cargoMat, txt) {
+  const g = new THREE.Group();
+  box(2.5, 0.4, 10, MAT.dark, 0, 0.9, 0, g); box(2.5, 2.4, 2.3, cargoMat === 'in' ? MAT.orange : MAT.blue, 0, 2.2, 3.7, g);
+  box(2.3, 0.9, 0.1, MAT.winF, 0, 2.7, 4.86, g, false); box(2.6, 3, 7, MAT.white, 0, 2.6, -1.3, g);
+  const sg = sign(txt, 6.6, 1.0, 1.32, 2.8, -1.3, Math.PI / 2, g, cargoMat === 'in' ? '#e8792b' : '#2f6fa8'); const sg2 = sign(txt, 6.6, 1.0, -1.32, 2.8, -1.3, -Math.PI / 2, g, cargoMat === 'in' ? '#e8792b' : '#2f6fa8');
+  for (const z of [3.6, -1.8, -3.6]) for (const s of [-1, 1]) cyl(0.5, 0.5, 0.4, MAT.rubber, s * 1.15, 0.5, z, g, 14).rotation.z = Math.PI / 2;
+  g.visible = false; scene.add(g); return g;
+}
+const TRUCKS = [
+  { name: '原料車', g: truckMesh('in', '磁粉原料'), at: 570, route: [[-138, -150], [-138, 64, 0], [-127, 64, 3], [-100, 64], [ROAD.w, 64], [ROAD.w, -44, 20, '卸原料'], [ROAD.w, ROAD.n], [ROAD.e, ROAD.n], [ROAD.e, 64], [-112, 64, 2], [-138, 64], [-138, 200]] },
+  { name: '出貨車', g: truckMesh('out', '成品出貨'), at: 900, route: [[-138, 200], [-138, 64], [-127, 64, 3], [-100, 64], [ROAD.e, 64], [ROAD.e, -30, 20, '裝成品'], [ROAD.e, ROAD.n], [ROAD.w, ROAD.n], [ROAD.w, 64], [-112, 64, 2], [-138, 64], [-138, -150]] },
+];
+TRUCKS.forEach(t => { t.st = 'away'; t.done = false; });
+function updTruck(t, dt) {
+  if (t.st === 'away') { if (!t.done && S.min >= t.at) { t.st = 'go'; t.idx = 1; t.wait = 0; t.g.visible = true; t.g.position.set(t.route[0][0], 0, t.route[0][1]); log(`🚚 ${t.name}進廠`); } return; }
+  if (t.wait > 0) { t.wait -= dt; return; }
+  const n = t.route[t.idx], tgt = new V3(n[0], 0, n[1]), pos = t.g.position, d = tgt.distanceTo(pos), sp = 11 * dt;
+  const head = Math.atan2(tgt.x - pos.x, tgt.z - pos.z); if (d > 0.5) { let dh = head - t.g.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); t.g.rotation.y += dh * Math.min(1, dt * 6); }
+  if (d <= sp) { pos.copy(tgt); if (n[2]) { t.wait = n[2]; if (n[3]) t.task = n[3]; } else t.task = null; t.idx++; if (t.idx >= t.route.length) { t.st = 'away'; t.done = true; t.g.visible = false; t.task = null; } }
+  else pos.addScaledVector(tgt.sub(pos).normalize(), sp);
+}
+let gateOpen = 0;
+function updGate(dt) {
+  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - SITE.x1) < 26 && Math.abs(t.g.position.z - ROAD.s) < 30);
+  gateOpen = clamp(gateOpen + (near ? dt : -dt) * 0.5, 0, 1);
+  gate.position.z = ROAD.s - gateOpen * 12.5;
+}
+
+/* ================= 日夜 ================= */
+const S = { min: 415, day: 1, speed: 2, paused: false, view: 'ext', logs: [] };
+const CLOCK = 1.5; // 每秒 = 1.5 分鐘（1×）
+const DOW = ['一', '二', '三', '四', '五', '六', '日'];
+function log(t) { S.logs.unshift(t); S.logs.length = Math.min(S.logs.length, 3); }
+function updSky() {
+  const h = S.min / 60, day = sstep(6, 7.2, h) * (1 - sstep(18.2, 19.4, h));
+  const dusk = Math.max(0, 1 - Math.abs(h - 18.7) / 0.9) + Math.max(0, 1 - Math.abs(h - 6.5) / 0.7) * 0.6;
+  const c = SKY_NIGHT.clone().lerp(SKY_DAY, day).lerp(SKY_DUSK, Math.min(0.55, dusk * 0.55));
+  scene.background.copy(c); scene.fog.color.copy(c);
+  const a = clamp((h - 6) / 13, 0, 1) * Math.PI;
+  sun.position.set(Math.cos(a) * 160, 30 + Math.sin(a) * 170, 70); sun.intensity = 0.15 + 1.75 * day; sun.color.setHSL(0.1, 0.6 * Math.min(1, dusk), 0.75 + 0.25 * (1 - Math.min(1, dusk)));
+  hemi.intensity = 0.22 + 0.7 * day; renderer.toneMappingExposure = 0.75 + 0.3 * day;
+  const night = 1 - day; MAT.win.emissiveIntensity = night * 0.9; MAT.winF.emissiveIntensity = night * 0.5; MAT.bulb.emissiveIntensity = night * 2.2;
+  MAT.water.emissive.setHex(night > .5 ? 0x1a6aa8 : 0x0a3050);
+}
+function timeStr(m) { const h = Math.floor(m / 60), mm = Math.floor(m % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
+const dowOf = d => (d - 1) % 7;
+function scheduleText() {
+  const m = S.min, dow = dowOf(S.day);
+  if (m < 430) return '🌅 清晨，員工在宿舍準備上班';
+  if (dow === 0 && m < 488) return m < 465 ? '🇲🇾 週一升旗：員工到草地廣場集合' : '🇲🇾 升旗典禮進行中（三旗齊升）';
+  if (m < 480) return '🚶 員工從宿舍步行到工廠上班';
+  if (m < 720) return '🏭 上午班生產中';
+  if (m < 790) return '🍱 午餐時間：員工到食堂用餐';
+  if (m < 1020) return '🏭 下午班生產中';
+  if (m < 1080) return '🏠 下班：部分員工到噴水池休息區';
+  if (m < 1200) return '🌇 傍晚：降旗、休息區散步';
+  return '🌙 夜間：員工回宿舍休息';
+}
+function updSchedule() {
+  const m = S.min, dow = dowOf(S.day);
+  const up = dow === 0 ? (m >= 466 && m < 1080) : (m >= 450 && m < 1080);
+  flagTarget = up ? 1 : 0;
+  const work = m >= 480 && m < 1050 && dow < 6;
+  officeP.forEach((g, i) => g.visible = work && !(m >= 720 && m < 780 && i % 2));
+  kitchenP.forEach(g => g.visible = m >= 390 && m < 1200);
+}
+
+/* ================= 區域資料 ================= */
+const AREAS = [
+  { id: 'gate', name: '大門', tgt: [-120, 2, 64], cam: [-92, 28, 98], desc: '廠區唯一車輛與人員出入口，位於西南角，接廠外公路。電動推拉門，緊鄰警衛室，貨車進出時由警衛核對後開門。' },
+  { id: 'guard', name: '警衛室', tgt: [-113, 2, 54], cam: [-90, 20, 82], desc: '緊鄰大門（北側門柱旁、圍牆內側），不佔道路。24 小時門禁：訪客登記、換證、貨車進出核對與大門開關。' },
+  { id: 'factory', name: '工廠區', tgt: [22, 3, -45], cam: [22, 95, 40], desc: '磁鐵生產主廠房（約 144m × 54m）。西側原料進貨口、東側成品出貨口，南側人員出入口。點「進入工廠區」可看各工段的 3D 動線模擬。', link: true },
+  { id: 'store', name: '倉庫', tgt: [-38, 3, -25], cam: [-25, 38, 15], desc: '位於工廠區西南角，存放原料與物料，以棧板貨架分區管理。切換「2F／屋內」可看到內部貨架。' },
+  { id: 'mold', name: '模具室', tgt: [82, 3, -61], cam: [95, 40, -25], desc: '位於工廠區東北角，成型模具的保管、保養與修模，配置模具架、工作台與吊車。' },
+  { id: 'bldg', name: '辦公大樓（2F）', tgt: [22, 4, 10], cam: [22, 55, 75], desc: '中央 2 層樓建築。1F：大廳、會議室、食堂、廚房；2F：左側辦公室、右側幹部宿舍，中間以門分隔。可用下方按鈕切換樓層檢視。', floors: true },
+  { id: 'r1', name: '1F 大廳・會議室・食堂・廚房', tgt: [22, 1, 10], cam: [22, 48, 52], view: 'in1', desc: '1F 由西到東：大廳（接待櫃台、沙發區、上 2F 樓梯）→ 會議室 → 食堂（4 排長桌）→ 廚房。午餐時員工由工廠走北側門進食堂。' },
+  { id: 'r2', name: '2F 辦公室｜幹部宿舍', tgt: [22, 5, 10], cam: [22, 52, 55], view: 'in2', desc: '2F 左側為辦公室（開放式座位 + 總經理室），右側為幹部宿舍（4 間房 + 走廊），兩區中間以門分隔（橘色門框）。' },
+  { id: 'dorm', name: '員工宿舍', tgt: [103, 4, 14], cam: [70, 40, 60], desc: '位於廠區東側（示意為 3 層樓），每層 8 間房、每間 2 張上下鋪，西側外走廊、北端外梯。員工每天步行到工廠上班。' },
+  { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
+  { id: 'plaza', name: '草地廣場', tgt: [22, 0, 37], cam: [22, 30, 85], desc: '辦公大樓前的草地廣場，每週一早上員工在此集合舉行升旗典禮。' },
+  { id: 'flag', name: '升旗台（三旗）', tgt: [22, 7, 52], cam: [22, 12, 28], desc: '三支旗桿：中間最高為馬來西亞國旗（Jalur Gemilang），國旗右側（面向旗台的左手邊）為霹靂州州旗（白黃黑），另一側為廠旗。早上升旗、傍晚 18:00 降旗。' },
+  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [82, 5, 54], desc: '廠區東南角的拿督公（Datuk Gong）神龕：紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。' },
+];
+const AIDX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
+const AREA_LBL_POS = { gate: [-120, 7, 64], guard: [-112.6, 6, 52.2], factory: [10, 15, -45], store: [-38, 12, -25], mold: [82, 12, -61], bldg: [22, 13, 10], dorm: [103, 14, 14], fountain: [-40, 6, 12], plaza: [5, 3, 37], flag: [22, 16.5, 52], shrine: [84, 5.2, 46] };
+AREAS.forEach((a, i) => { const p = AREA_LBL_POS[a.id]; if (!p) return; const d = label(`<b>${i + 1}</b>${a.name}`, 'zl', new V3(...p), scene, 'area'); d.onclick = () => { setTour(false); focusArea(i); }; });
+label('廠外公路', 'il', new V3(-138, 1, 20)); label('往工廠（人員）', 'il', new V3(40, 1, -13));
+
+/* ================= UI ================= */
+$('areas').innerHTML = AREAS.map((a, i) => `<div class="ar" id="ar${i}" data-i="${i}"><div class="no">${i + 1}</div><div><div class="nm">${a.name}</div><div class="st" id="as${i}"></div></div></div>`).join('');
+document.querySelectorAll('.ar').forEach(e => e.onclick = () => { setTour(false); focusArea(+e.dataset.i); if (isMobile()) closeSheets(); });
+let selArea = -1;
+function areaLive(id) {
+  const m = S.min, cnt = w => workers.filter(x => x.where === w).length, walking = workers.filter(x => x.where === 'walk').length;
+  switch (id) {
+    case 'gate': return gateOpen > 0.05 ? '🚪 大門開啟中' : '大門關閉';
+    case 'guard': { const t = TRUCKS.find(t => t.st !== 'away'); return t ? `${t.name}在廠內${t.task ? '：' + t.task : ''}` : '值勤中'; }
+    case 'factory': return `廠內員工 ${cnt('fac')} 人${TRUCKS.some(t => t.task) ? '｜' + TRUCKS.filter(t => t.task).map(t => t.name + t.task).join('、') : ''}`;
+    case 'bldg': case 'r1': return `食堂 ${cnt('lunch')} 人｜辦公室 ${officeP.filter(g => g.visible).length} 人`;
+    case 'r2': return `辦公室 ${officeP.filter(g => g.visible).length} 人`;
+    case 'dorm': return `宿舍內 ${cnt('dorm')} 人｜步行中 ${walking} 人`;
+    case 'fountain': return `休息區 ${cnt('toRest')} 人`;
+    case 'plaza': return cnt('toPlaza') ? `集合 ${cnt('toPlaza')} 人` : '';
+    case 'flag': return flagLevel > 0.98 ? '旗幟已升至頂' : flagLevel < 0.02 ? '已降旗' : (flagTarget ? '升旗中…' : '降旗中…');
+    default: return '';
+  }
+}
+function showInfo(i) {
+  const a = AREAS[i];
+  $('infoT').textContent = `${i + 1}. ${a.name}`; $('infoB').textContent = a.desc;
+  const acts = [];
+  if (a.link) acts.push('<a class="lnk" style="margin:0" href="jobshop.html">🏭 進入工廠區（工段動線）→</a>', '<button data-v="in2">👀 看廠房內部</button>');
+  if (a.floors) acts.push('<button data-v="in1">⬇ 看 1F</button>', '<button data-v="in2">⬆ 看 2F</button>', '<button data-v="ext">🏢 外觀</button>');
+  if (a.id === 'store' || a.id === 'mold') acts.push('<button data-v="in2">👀 看內部</button>');
+  $('infoA').innerHTML = acts.join(''); $('infoA').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+  $('info').style.display = 'block'; $('infoL').textContent = areaLive(a.id) ? '▶ ' + areaLive(a.id) : '';
+}
+function closeInfo() { $('info').style.display = 'none'; }
+$('infoX').onclick = () => { closeInfo(); setTour(false); };
+function focusArea(i, info = true) {
+  selArea = i; document.querySelectorAll('.ar').forEach((e, k) => e.classList.toggle('sel', k === i));
+  const a = AREAS[i]; if (a.view) setView(a.view); flyTo(a.cam, a.tgt); if (info) showInfo(i);
+  $(`ar${i}`).scrollIntoView({ block: 'nearest' });
+}
+function setView(v) {
+  S.view = v;
+  document.querySelectorAll('.vw').forEach(b => b.classList.toggle('act', b.dataset.v === v));
+  const inside = v !== 'ext';
+  bRoof.visible = !inside; b2.visible = v !== 'in1'; facRoof.visible = !inside; guardRoof.visible = !inside; dormRoof.visible = !inside;
+  dormF.forEach((g, i) => g.visible = v !== 'in1' || i === 0);
+  LBL.r1.forEach(o => o.visible = v === 'in1');
+  LBL.r2.forEach(o => o.visible = v === 'in2');
+  LBL.fac.forEach(o => o.visible = inside);
+}
+document.querySelectorAll('.vw').forEach(b => b.onclick = () => setView(b.dataset.v));
+$('bPause').onclick = () => { S.paused = !S.paused; $('bPause').textContent = $('bPause').dataset.m ? (S.paused ? '▶' : '⏸') : (S.paused ? '▶ 繼續' : '⏸ 暫停'); };
+document.querySelectorAll('.spd').forEach(b => b.onclick = () => { S.speed = +b.dataset.s; document.querySelectorAll('.spd').forEach(x => x.classList.toggle('act', x === b)); });
+const tour = { on: false, t: 0, idx: 0 };
+function setTour(on) { tour.on = on; tour.t = 0; $('bTour').classList.toggle('act', on); if (on) { tour.idx = 0; focusArea(0); } }
+$('bTour').onclick = () => setTour(!tour.on);
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } if (e.key === '0') $('bOverview').click(); });
+document.querySelectorAll('#mtabs button[data-p]').forEach(b => b.onclick = () => { const el = $(b.dataset.p), show = !el.classList.contains('mshow'); closeSheets(); if (show) { el.classList.add('mshow'); b.classList.add('act'); closeInfo(); } });
+$('mLbl').onclick = () => { document.body.classList.toggle('nolbl'); $('mLbl').classList.toggle('act', document.body.classList.contains('nolbl')); };
+function closeSheets() { $('areas').classList.remove('mshow'); document.querySelectorAll('#mtabs button[data-p]').forEach(x => x.classList.remove('act')); }
+const isMobile = () => innerWidth <= 760;
+if (matchMedia('(pointer:coarse)').matches) { $('hint').textContent = '單指旋轉・雙指縮放／平移・點建築看說明'; renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); sun.shadow.mapSize.set(2048, 2048); }
+if (isMobile()) { $('bPause').dataset.m = '1'; $('bPause').textContent = '⏸'; $('bTour').textContent = '🎥 導覽'; $('bOverview').textContent = '🗺 總覽'; document.querySelector('.spd[data-s="1"]').style.display = 'none'; document.querySelectorAll('.vw').forEach(b => b.textContent = { ext: '🏢 外觀', in2: '⬆ 2F', in1: '⬇ 1F' }[b.dataset.v]); }
+setTimeout(() => $('hint').style.display = 'none', 12000);
+// 點擊
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let downAt = null;
+const visibleHit = list => list.find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = visibleHit(ray.intersectObjects(pickables, false));
+  if (hit) { setTour(false); let id = hit.object.userData.area; const p = hit.point; if (id === 'factory') { if (p.x < -26 && p.z > -32) id = 'store'; else if (p.x > 70 && p.z < -50) id = 'mold'; } if (id === 'bldg' && S.view !== 'ext') id = S.view === 'in1' ? 'r1' : 'r2'; focusArea(AIDX[id]); }
+});
+renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera); renderer.domElement.style.cursor = visibleHit(ray.intersectObjects(pickables, false)) ? 'pointer' : ''; });
+// 鏡頭
+let fly = null;
+function fitPos(pos, tgt) { const a = camera.aspect, f = a < 1 ? Math.min(2.2, 0.95 / a) : 1; const p = new V3(...pos), t = new V3(...tgt); return t.clone().add(p.sub(t).multiplyScalar(f)); }
+function flyTo(pos, tgt, dur = 1.8) { fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: fitPos(pos, tgt), t1: new V3(...tgt) }; }
+const OVERVIEW = () => camera.aspect < 1 ? [[-235, 345, 8], [-15, 0, 8]] : [[-40, 170, 170], [-28, 0, -8]];
+{ const [op, ot] = OVERVIEW(); camera.position.set(...op); controls.target.set(...ot); }
+$('bOverview').onclick = () => { setTour(false); selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel')); closeInfo(); const [op, ot] = OVERVIEW(); fly = { t: 0, dur: 1.8, p0: camera.position.clone(), t0: controls.target.clone(), p1: new V3(...op), t1: new V3(...ot) }; };
+controls.addEventListener('start', () => { fly = null; if (tour.on) setTour(false); });
+
+let uiT = 0;
+function updUI() {
+  $('clock').textContent = `第 ${S.day} 天（週${DOW[dowOf(S.day)]}）${timeStr(S.min)}` + (S.paused ? '（暫停）' : `（${S.speed}×）`);
+  const tk = TRUCKS.find(t => t.st !== 'away');
+  $('evt').textContent = scheduleText() + (tk ? `｜🚚 ${tk.name}${tk.task ? tk.task + '中' : '行駛中'}` : '');
+  AREAS.forEach((a, i) => { $('as' + i).textContent = areaLive(a.id); });
+  if ($('info').style.display === 'block' && selArea >= 0) { const l = areaLive(AREAS[selArea].id); $('infoL').textContent = l ? '▶ ' + l : ''; }
+}
+
+/* ================= 主迴圈 ================= */
+function newDay() { planDay(dowOf(S.day)); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
+function step(dt) {
+  S.min += dt * CLOCK;
+  if (S.min >= 22 * 60) { S.min = 6 * 60; S.day++; newDay(); }
+  updSchedule(); workers.forEach(w => updWorker(w, dt)); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
+  updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt);
+}
+newDay(); updSchedule(); flagLevel = flagTarget; updSky(); setView('ext');
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const rdt = Math.min(clock.getDelta(), 0.1);
+  if (!S.paused) { let dt = rdt * S.speed; while (dt > 0) { const d = Math.min(dt, 0.05); step(d); dt -= d; } updSky(); }
+  if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
+  if (tour.on) { tour.t += rdt; if (tour.t > 8) { tour.t = 0; tour.idx = (tour.idx + 1) % AREAS.length; focusArea(tour.idx); } }
+  uiT -= rdt; if (uiT <= 0) { uiT = 0.25; updUI(); }
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); });
+$('loading').remove();
+if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.min = 470; S.speed = 1; }
+animate();
+window.__site = { cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
+</script>
+</body>
+</html>
