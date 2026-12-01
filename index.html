@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁鐵工廠 3D 生產線模擬</title>
+<style>
+:root{--bg:rgba(13,21,33,.82);--line:rgba(255,255,255,.12);--txt:#e8eef5;--sub:#9fb0c3;--acc:#4fb3ff;--ok:#3ddc84;--warn:#ffb020;--bad:#ff5a5a;--hot:#ff7a2f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--txt)}
+#app{position:fixed;inset:0}
+.panel{position:fixed;background:var(--bg);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:5}
+#hdr{top:12px;left:12px;padding:10px 14px;width:310px}
+#hdr h1{margin:0;font-size:17px;letter-spacing:.5px}
+#hdr .sub{font-size:12px;color:var(--sub);margin-top:3px}
+#clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--acc);margin-top:6px}
+#stages{top:106px;left:12px;width:310px;max-height:calc(100% - 150px);overflow:auto;padding:6px}
+.stg{display:flex;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.stg:hover{background:rgba(255,255,255,.06)}
+.stg.sel{border-color:var(--acc);background:rgba(79,179,255,.12)}
+.stg .no{flex:0 0 26px;height:26px;border-radius:50%;background:#24364b;display:grid;place-items:center;font-weight:700;font-size:13px;transition:.3s}
+.stg.on .no{background:var(--ok);color:#06210f;box-shadow:0 0 10px rgba(61,220,132,.6)}
+.stg .nm{font-size:14px;font-weight:600}
+.stg .st{font-size:12px;color:var(--sub);margin-top:2px;font-variant-numeric:tabular-nums}
+.stg .ds{font-size:12px;color:#c9d6e3;margin-top:5px;display:none;line-height:1.55}
+.stg.sel .ds{display:block}
+#kpi{top:12px;right:12px;display:grid;grid-template-columns:repeat(3,100px);gap:6px;padding:8px}
+.k{background:rgba(255,255,255,.05);border-radius:8px;padding:5px 8px}
+.k .l{font-size:11px;color:var(--sub)}
+.k .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+#params{top:178px;right:12px;width:324px;padding:10px 12px}
+#params h3,#log h3{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.prm{display:grid;grid-template-columns:92px 1fr 54px;align-items:center;gap:6px;font-size:12px;margin:5px 0}
+.prm input[type=range]{width:100%;accent-color:var(--acc)}
+.prm .pv{text-align:right;font-variant-numeric:tabular-nums;color:var(--acc)}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chk{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--sub)}
+#log{right:12px;bottom:58px;width:324px;height:190px;padding:8px 10px;overflow:hidden}
+#logBox{height:156px;overflow:auto}
+.log-item{font-size:12px;line-height:1.55;border-bottom:1px dashed rgba(255,255,255,.06);padding:1px 0}
+.log-item .t{color:var(--sub);margin-right:6px;font-variant-numeric:tabular-nums}
+.log-item.hot{color:#ffb98a}.log-item.bad{color:#ff9a9a}.log-item.ok{color:#9ff0c0}.log-item.truck{color:#9fd3ff}
+#ctrl{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:6px;padding:6px;align-items:center}
+button{background:#1f3046;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+button:hover{background:#2a4262}
+button.act{background:var(--acc);color:#04182b;border-color:var(--acc);font-weight:700}
+button.sm{padding:4px 8px;font-size:12px}
+.sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+#credit{position:fixed;left:12px;bottom:12px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;z-index:5}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;font-size:12px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px #000;z-index:4;pointer-events:none}
+#info{position:fixed;z-index:6;display:none;min-width:230px;max-width:300px;padding:10px 12px;pointer-events:auto}
+#info .tt{font-weight:700;font-size:14px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+#info .tt span{cursor:pointer;color:var(--sub)}
+#info .bd{font-size:12px;line-height:1.6;color:#d6e2ee}
+#info .live{margin-top:6px;font-size:12px;color:var(--acc);font-variant-numeric:tabular-nums}
+#info .row button{font-size:12px;padding:4px 8px}
+.zl{background:rgba(12,22,36,.88);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:3px 10px 3px 4px;font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:"Microsoft JhengHei",sans-serif}
+.zl b{background:var(--acc);color:#04182b;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+.il{background:rgba(0,0,0,.66);color:#fff;border-radius:6px;padding:2px 7px;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:"Microsoft JhengHei",sans-serif}
+.il.hot{background:rgba(120,30,0,.8);color:#ffd2b0}
+.il.ok{background:rgba(0,70,35,.8)}
+.il.bad{background:rgba(110,0,0,.8)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
+#mtabs{display:none}
+@media (max-width:760px){
+ #hdr{top:6px;left:6px;right:6px;width:auto;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ #hdr h1{font-size:14px}#hdr .sub{display:none}#clock{margin:0;font-size:12px;white-space:nowrap}
+ #kpi{top:44px;left:6px;right:6px;display:flex;overflow-x:auto;gap:4px;padding:4px;scrollbar-width:none}
+ #kpi::-webkit-scrollbar{display:none}
+ .k{flex:0 0 auto;padding:3px 7px}.k .l{font-size:10px}.k .v{font-size:14px}
+ #stages,#params,#log{display:none;left:6px;right:6px;top:auto;bottom:100px;width:auto;max-height:44vh;height:auto;overflow:auto}
+ #stages.mshow,#params.mshow,#log.mshow{display:block}
+ #logBox{height:auto;max-height:36vh}
+ .prm{grid-template-columns:96px 1fr 58px}.prm input[type=range]{height:28px}
+ #mtabs{display:flex;position:fixed;left:6px;right:6px;bottom:54px;gap:4px;padding:4px;z-index:6}
+ #mtabs button{flex:1;padding:7px 4px}
+ #ctrl{left:6px;right:6px;transform:none;bottom:6px;justify-content:space-between;gap:3px;padding:4px}
+ #ctrl button{padding:7px 7px;font-size:12px}#ctrl .sep{display:none}
+ #hint{bottom:auto;top:96px;left:8px;right:8px;transform:none;text-align:center;font-size:11px}
+ #credit{left:auto;right:10px;bottom:104px;font-size:10px;z-index:4}
+ #info{left:6px!important;right:6px;top:96px!important;transform:none!important;max-width:none;width:auto}
+ .zl{font-size:11px;padding:2px 7px 2px 3px}.zl b{width:16px;height:16px;font-size:10px}
+ .il{font-size:9.5px;padding:1px 5px}
+ body.lblmin .il{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loading">載入 3D 引擎中…（需連網載入 three.js）</div>
+<div id="app"></div>
+
+<div id="hdr" class="panel">
+  <h1>磁鐵工廠 3D 生產線模擬</h1>
+  <div class="sub">原料進貨 → 成型 → 燒結 → 研磨 → 品檢 → 充磁 → 包裝 → 入庫 → 出貨</div>
+  <div id="clock">第 1 天 08:00</div>
+</div>
+<div id="stages" class="panel"></div>
+
+<div id="kpi" class="panel">
+  <div class="k"><div class="l">原料庫存</div><div class="v" id="k_raw">0</div></div>
+  <div class="k"><div class="l">料斗存量</div><div class="v" id="k_hop">0%</div></div>
+  <div class="k"><div class="l">已成型（塊）</div><div class="v" id="k_mold">0</div></div>
+  <div class="k"><div class="l">燒結爐溫</div><div class="v" id="k_temp" style="color:var(--hot)">0°C</div></div>
+  <div class="k"><div class="l">良品（塊）</div><div class="v" id="k_good" style="color:var(--ok)">0</div></div>
+  <div class="k"><div class="l">不良品（塊）</div><div class="v" id="k_bad" style="color:var(--bad)">0</div></div>
+  <div class="k"><div class="l">良率</div><div class="v" id="k_yield">–</div></div>
+  <div class="k"><div class="l">倉庫（箱）</div><div class="v" id="k_ware">0</div></div>
+  <div class="k"><div class="l">已出貨（箱）</div><div class="v" id="k_ship">0</div></div>
+</div>
+
+<div id="params" class="panel">
+  <h3>生產參數（可即時調整）<button class="sm" id="pReset">重設</button></h3>
+  <div class="prm"><span>輸送帶速度</span><input type="range" id="p_conv" min="1.5" max="6" step="0.5"><span class="pv" id="v_conv"></span></div>
+  <div class="prm"><span>成型沖壓週期</span><input type="range" id="p_press" min="0.5" max="2" step="0.1"><span class="pv" id="v_press"></span></div>
+  <div class="prm"><span>燒結時間</span><input type="range" id="p_sinter" min="8" max="40" step="1"><span class="pv" id="v_sinter"></span></div>
+  <div class="prm"><span>燒結溫度</span><input type="range" id="p_temp" min="1000" max="1350" step="10"><span class="pv" id="v_temp"></span></div>
+  <div class="prm"><span>每批入爐盤數</span><input type="range" id="p_batch" min="1" max="4" step="1"><span class="pv" id="v_batch"></span></div>
+  <div class="prm"><span>不良率</span><input type="range" id="p_defect" min="0" max="30" step="1"><span class="pv" id="v_defect"></span></div>
+  <div class="row">
+    <button class="sm" id="bInbound">🚚 立即叫原料車</button>
+    <button class="sm" id="bOutbound">🚛 立即叫出貨車</button>
+    <button class="sm" id="bPour">🧑‍🏭 指派倒料</button>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="c_autoIn" checked>原料低水位自動叫車</label>
+    <label class="chk"><input type="checkbox" id="c_autoOut" checked>倉庫滿 8 箱自動出貨</label>
+  </div>
+</div>
+
+<div id="log" class="panel"><h3>生產事件紀錄</h3><div id="logBox"></div></div>
+
+<div id="mtabs" class="panel"><button data-p="stages">📋 工段</button><button data-p="params">⚙️ 參數</button><button data-p="log">📝 紀錄</button><button id="mLbl">🏷 標籤</button></div>
+<div id="ctrl" class="panel">
+  <button id="bPause">⏸ 暫停</button>
+  <div class="sep"></div>
+  <button class="spd" data-s="0.5">0.5×</button>
+  <button class="spd act" data-s="1">1×</button>
+  <button class="spd" data-s="2">2×</button>
+  <button class="spd" data-s="4">4×</button>
+  <div class="sep"></div>
+  <button id="bTour">🎥 自動導覽</button>
+  <button id="bOverview">🗺 全廠總覽</button>
+</div>
+<div id="hint">滑鼠左鍵旋轉・右鍵平移・滾輪縮放・點擊機台查看說明</div>
+<div id="info" class="panel"><div class="tt"><span id="infoT" style="color:var(--txt);cursor:default"></span><span id="infoX">✕</span></div><div class="bd" id="infoB"></div><div class="live" id="infoL"></div><div class="row" id="infoA"></div></div>
+<div id="credit">Design by Allan Lo, 2026年12月</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const V3 = THREE.Vector3;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const approach = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
+
+/* ================= 參數 ================= */
+const DEF = { conv: 3, press: 0.9, sinter: 20, temp: 1300, batch: 3, defect: 7 };
+const P = { ...DEF, autoIn: true, autoOut: true };
+
+/* ================= 場景 ================= */
+const app = $('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+app.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer();
+labelR.setSize(innerWidth, innerHeight);
+labelR.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+app.appendChild(labelR.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9cfe3);
+scene.fog = new THREE.Fog(0xb9cfe3, 280, 560);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 1400);
+camera.position.set(0, 105, 135);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, -2);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 4; controls.maxDistance = 420;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x7a8696, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+sun.position.set(30, 90, 60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 2048);
+Object.assign(sun.shadow.camera, { left: -135, right: 135, top: 60, bottom: -60, near: 10, far: 260 });
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.1, ...o });
+const MAT = {
+  floor: M(0xd3d8de, { roughness: .9 }), ground: M(0x9aab8a, { roughness: 1 }), asphalt: M(0x45484d, { roughness: 1 }),
+  wall: M(0xe6eaee, { roughness: .9 }), steel: M(0x8a939c, { metalness: .6, roughness: .4 }), dark: M(0x3a4048, { metalness: .4, roughness: .6 }),
+  machine: M(0x2f6fa8, { metalness: .3, roughness: .5 }), machine2: M(0x3b8f6a, { metalness: .3, roughness: .5 }), machine3: M(0x7a5aa8, { metalness: .3, roughness: .5 }),
+  yellow: M(0xf2c230), orange: M(0xe8792b, { metalness: .3, roughness: .5 }), red: M(0xc63a3a), white: M(0xf4f6f8),
+  tray: M(0x5c6670, { metalness: .5, roughness: .5 }),
+  green: M(0x57514a, { roughness: .95 }),
+  sintered: M(0x3d4046, { metalness: .7, roughness: .5 }),
+  groundM: M(0xa7aeb6, { metalness: .95, roughness: .25 }),
+  magnet: M(0xc9d2dc, { metalness: .95, roughness: .18, emissive: 0x10284a, emissiveIntensity: .7 }),
+  flagDim: M(0xe0a61b, { emissive: 0x7a5200, emissiveIntensity: .7 }),
+  flagMag: M(0x9b59d0, { emissive: 0x4a1a7a, emissiveIntensity: .7 }),
+  reject: M(0xd23b3b, { emissive: 0x6a0a0a, emissiveIntensity: .7 }),
+  bag: M(0xf1eee6, { roughness: 1 }), bagBand: M(0x2d6cdf), card: M(0xc49a6c, { roughness: .9 }), tape: M(0xd8c39a, { roughness: .6 }),
+  wood: M(0x9c7548, { roughness: .9 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0xbfe0ff, transparent: true, opacity: .22, roughness: .05, metalness: .1, depthWrite: false }),
+  copper: M(0xc5713a, { metalness: .9, roughness: .3, emissive: 0x3388ff, emissiveIntensity: 0 }),
+  furnaceShell: M(0x6b7480, { metalness: .5, roughness: .5 }),
+  furnaceInner: M(0x5a2a18, { emissive: 0xff5500, emissiveIntensity: .5 }),
+  abrasive: M(0x8b7d6b, { roughness: 1 }), skin: M(0xf0c8a0), suit: M(0x2f5d8a), suitQC: M(0xf4f6f8), hat: M(0xf5c518), hatQC: M(0x3d8bfd),
+  screen: M(0x0b2540, { emissive: 0x1b5fa8, emissiveIntensity: .6 }), lampG: M(0x2ecc71, { emissive: 0x2ecc71, emissiveIntensity: 1 }),
+  tree: M(0x4f7a3a, { roughness: 1 }), trunk: M(0x6b4a2b),
+};
+
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+}
+const box = (w, h, d, mat, x, y, z, p, s) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p, s);
+const cyl = (r1, r2, h, mat, x, y, z, p, seg = 20, s) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat, x, y, z, p, s);
+function label(html, cls, pos, parent = scene) {
+  const d = document.createElement('div'); d.className = cls; d.innerHTML = html;
+  const o = new CSS2DObject(d); o.position.copy(pos); parent.add(o); return d;
+}
+
+/* ---------- 點選互動登錄 ---------- */
+const pickables = [];
+function pickable(obj, stage) { obj.traverse(o => { if (o.isMesh) { o.userData.stage = stage; pickables.push(o); } }); }
+
+/* ================= 廠房 ================= */
+mesh(new THREE.PlaneGeometry(900, 500), MAT.ground, 0, -0.15, 0).rotation.x = -Math.PI / 2;
+box(190, 0.2, 40, MAT.floor, 0, -0.1, 0);
+box(130, 0.1, 10, MAT.asphalt, -160, -0.08, -10.5);
+box(130, 0.1, 10, MAT.asphalt, 160, -0.08, -10.5);
+for (let i = 0; i < 12; i++) { box(4, 0.02, 0.3, MAT.white, -105 - i * 10, 0, -10.5, scene, false); box(4, 0.02, 0.3, MAT.white, 105 + i * 10, 0, -10.5, scene, false); }
+box(190, 7, 0.5, MAT.wall, 0, 3.5, -20);
+for (const sx of [-95, 95]) {
+  box(0.5, 7, 4, MAT.wall, sx, 3.5, -18);
+  box(0.5, 7, 25, MAT.wall, sx, 3.5, 7.5);
+  box(0.5, 1, 11, MAT.wall, sx, 6.5, -10.5);
+  box(0.6, 0.3, 11, MAT.yellow, sx, 6, -10.5);
+}
+box(190, 0.8, 0.4, MAT.wall, 0, 0.4, 20);
+for (let x = -90; x <= 90; x += 20) { box(0.8, 9, 0.8, MAT.steel, x, 4.5, -19.4); }
+for (let i = 0; i < 26; i++) {
+  const tx = rnd(-200, 200), tz = rnd(-90, -30);
+  cyl(0.3, 0.4, 2, MAT.trunk, tx, 1, tz); mesh(new THREE.ConeGeometry(rnd(2, 3.5), rnd(5, 8), 8), MAT.tree, tx, 5, tz);
+}
+
+function zone(x0, x1, z0, z1, color, n, name) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .28, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.02, (z0 + z1) / 2); scene.add(m);
+  const Y = MAT.yellow;
+  box(x1 - x0, 0.03, 0.15, Y, (x0 + x1) / 2, 0.02, z0, scene, false); box(x1 - x0, 0.03, 0.15, Y, (x0 + x1) / 2, 0.02, z1, scene, false);
+  box(0.15, 0.03, z1 - z0, Y, x0, 0.02, (z0 + z1) / 2, scene, false); box(0.15, 0.03, z1 - z0, Y, x1, 0.02, (z0 + z1) / 2, scene, false);
+}
+zone(-94, -74, -19, -3, 0xe0c080); zone(-58, -40, -12, 6, 0x7fb3e6); zone(-40, 24, -10, 8, 0xff9a66);
+zone(21.5, 39.2, -12.8, 8, 0x9be0b5); zone(39.5, 46.8, -8, 8, 0xa0e8ff); zone(47, 57.5, -9, 8, 0xc6a8f0);
+zone(58, 74, -8, 10, 0xffe08a); zone(76, 94, -19, -1, 0xd0d0d0);
+
+const STAGES = [
+  { name: '原料進貨', at: [-86, 10, -12], cam: [-122, 26, 24], tgt: [-92, 1, -10], desc: '大貨車載運磁粉（釹鐵硼合金粉末）進廠，倒車靠站後一袋一袋卸到原料區棧板，庫存降到低水位時自動叫車。' },
+  { name: '成型工段', at: [-48, 10, -6], cam: [-36, 13, 15], tgt: [-48, 2, -4], desc: '作業員從原料區搬運磁粉，倒入成型機料斗；成型機沖壓出磁鐵生胚，自動排列進料盤，每盤 12 塊。' },
+  { name: '燒結工段', at: [-10, 10, 0], cam: [-6, 21, 32], tgt: [-8, 1, 0], desc: '成型盤在燒結爐前排隊；每批數盤一起入爐，關門升溫至約 1300°C 燒結固化，出爐後在冷卻區由風扇降溫。' },
+  { name: '研磨工段', at: [30, 10.5, -2], cam: [31, 17, 19], tgt: [30, 1, -4], desc: '分三段：4-1 端面研磨（濕式，冷卻液）把厚度磨到公差內；4-2 振動研磨機以陶瓷研磨石滾磨，倒角去毛邊；4-3 吊車將料盤依序浸入超音波清洗槽、純水漂洗槽，再送熱風乾燥。' },
+  { name: '尺寸檢查', at: [42, 9, 0], cam: [48, 9, 13], tgt: [42, 1.5, 0], desc: '品檢單位以雷射掃描量測每塊磁鐵的長、寬、高，公差超出 ±0.05 mm 者標記為黃色。' },
+  { name: '充磁與磁性檢查', at: [52, 9, 0], cam: [59, 10, 14], tgt: [52, 2, 0], desc: '充磁電源對線圈放出高壓脈衝電流，使磁鐵磁化；隨後高斯計探頭量測表面磁通，磁力不足者標記為紫色。' },
+  { name: '包裝工段', at: [65, 9, 1], cam: [67, 10, 17], tgt: [65, 1.5, 1], desc: '視覺檢查相機逐塊檢查外觀與尺寸，不良品剔除至紅色不良品箱，良品裝箱（每箱 24 塊）。' },
+  { name: '裝箱入庫', at: [85, 10, -10], cam: [76, 16, 12], tgt: [85, 2, -9], desc: '滿箱後封蓋貼膠帶，經輸送線送入成品倉庫上架儲存（先進先出）。' },
+  { name: '出貨', at: [101, 10, -10], cam: [122, 22, 16], tgt: [99, 2, -10], desc: '倉庫累積到一定箱數時出貨車到廠，倒車靠站後成品箱逐箱裝車，裝滿後駛離工廠。' },
+];
+STAGES.forEach((s, i) => label(`<b>${i + 1}</b>${s.name}`, 'zl', new V3(...s.at)));
+
+/* ================= 人物 ================= */
+function person(suit, hat) {
+  const g = new THREE.Group();
+  const legL = new THREE.Group(); legL.position.set(-0.22, 1.0, 0); box(0.34, 1.0, 0.36, MAT.dark, 0, -0.5, 0, legL); g.add(legL);
+  const legR = new THREE.Group(); legR.position.set(0.22, 1.0, 0); box(0.34, 1.0, 0.36, MAT.dark, 0, -0.5, 0, legR); g.add(legR);
+  box(0.95, 1.05, 0.55, suit, 0, 1.55, 0, g);
+  mesh(new THREE.SphereGeometry(0.27, 16, 12), MAT.skin, 0, 2.33, 0, g);
+  mesh(new THREE.SphereGeometry(0.31, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hat, 0, 2.4, 0, g);
+  const armL = new THREE.Group(); armL.position.set(-0.6, 2.0, 0); box(0.26, 0.95, 0.3, suit, 0, -0.45, 0, armL); g.add(armL);
+  const armR = new THREE.Group(); armR.position.set(0.6, 2.0, 0); box(0.26, 0.95, 0.3, suit, 0, -0.45, 0, armR); g.add(armR);
+  g.userData = { legL, legR, armL, armR }; scene.add(g); return g;
+}
+
+/* ================= 粒子 ================= */
+function makeParticles(max, size, additive) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(max * 3).fill(-999), col = new Float32Array(max * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size, vertexColors: true, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+  const vel = new Float32Array(max * 3), life = new Float32Array(max); let head = 0;
+  return {
+    spawn(x, y, z, vx, vy, vz, r, g, b, l) { const i = head; head = (head + 1) % max; pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; vel[i * 3] = vx; vel[i * 3 + 1] = vy; vel[i * 3 + 2] = vz; col[i * 3] = r; col[i * 3 + 1] = g; col[i * 3 + 2] = b; life[i] = l; },
+    update(dt, grav) {
+      for (let i = 0; i < max; i++) {
+        if (life[i] <= 0) continue; life[i] -= dt;
+        if (life[i] <= 0) { pos[i * 3 + 1] = -999; continue; }
+        vel[i * 3 + 1] -= grav * dt; pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    }
+  };
+}
+const sparks = makeParticles(1500, 0.12, true);
+const dust = makeParticles(800, 0.14, false);
+
+/* ================= 補間動畫 ================= */
+const tweens = [];
+function tween(dur, fn, done) { const w = { t: 0, dur, fn, done }; tweens.push(w); fn(0); return w; }
+function updTweens(dt) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i]; if (!w) continue; w.t += dt; const k = Math.min(1, w.t / w.dur); w.fn(k);
+    if (k >= 1) { tweens.splice(i, 1); w.done && w.done(); }
+  }
+}
+function arcMove(obj, to, dur, h, done, extra) {
+  const from = obj.position.clone(), T = to.clone();
+  tween(dur, k => { const e = ease(k); obj.position.lerpVectors(from, T, e); obj.position.y += Math.sin(Math.PI * e) * h; extra && extra(k, e); }, done);
+}
+
+/* ================= 統計 / 紀錄 ================= */
+const S = { time: 0, speed: 1, paused: false };
+const stats = { bagsIn: 0, molded: 0, good: 0, reject: 0, boxes: 0, shipped: 0, batches: 0 };
+function clockStr() { const m = Math.floor(8 * 60 + S.time); const d = Math.floor(m / 1440) + 1, hh = Math.floor(m % 1440 / 60), mm = m % 60; return `第 ${d} 天 ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
+function log(msg, type = '') {
+  const el = document.createElement('div'); el.className = 'log-item ' + type;
+  el.innerHTML = `<span class="t">${clockStr().slice(-5)}</span>${msg}`;
+  const lb = $('logBox'); lb.prepend(el); while (lb.children.length > 60) lb.lastChild.remove();
+}
+
+/* ================= 輸送帶 ================= */
+const CY = 1.0, SP = 4.2, HALF = 1.8, MOLD_X = -46, END_X = 74;
+box(122, 0.95, 4.2, MAT.dark, 13, 0.475, 0);
+const cv = document.createElement('canvas'); cv.width = 64; cv.height = 16;
+const cx = cv.getContext('2d'); cx.fillStyle = '#2b2f35'; cx.fillRect(0, 0, 64, 16); cx.fillStyle = '#454c55'; cx.fillRect(0, 0, 10, 16);
+const beltTex = new THREE.CanvasTexture(cv); beltTex.wrapS = beltTex.wrapT = THREE.RepeatWrapping; beltTex.repeat.set(122, 1); beltTex.colorSpace = THREE.SRGBColorSpace;
+const belt = mesh(new THREE.PlaneGeometry(122, 3.8), new THREE.MeshStandardMaterial({ map: beltTex, roughness: .85 }), 13, 0.965, 0, scene, false);
+belt.rotation.x = -Math.PI / 2;
+box(122, 0.25, 0.15, MAT.yellow, 13, 1.05, 2.05); box(122, 0.25, 0.15, MAT.yellow, 13, 1.05, -2.05);
+// 箱子輸送線
+box(15, 0.95, 2.6, MAT.dark, 70, 0.475, 5.6);
+const belt2 = mesh(new THREE.PlaneGeometry(15, 2.3), new THREE.MeshStandardMaterial({ map: beltTex.clone(), roughness: .85 }), 70, 0.965, 5.6, scene, false);
+belt2.rotation.x = -Math.PI / 2; belt2.material.map.repeat.set(15, 1);
+
+/* ================= 1. 原料區 ================= */
+box(5.8, 0.15, 2.8, MAT.wood, -84.35, 0.075, -12.03);
+const raw = { slots: Array(12).fill(null) };
+function rawSlotPos(i) { const L = Math.floor(i / 6), j = i % 6, xi = j % 3, zi = Math.floor(j / 3); return new V3(-86 + xi * 1.65, 0.15 + 0.35 + L * 0.72, -12.6 + zi * 1.12); }
+function makeBag() {
+  const g = new THREE.Group(); box(1.5, 0.7, 1.0, MAT.bag, 0, 0, 0, g); box(0.25, 0.72, 1.02, MAT.bagBand, 0, 0, 0, g); g.userData.landed = true; scene.add(g); return g;
+}
+const rawCount = () => raw.slots.filter(Boolean).length;
+const rawLanded = () => raw.slots.filter(b => b && b.userData.landed).length;
+function rawTakeTop() { for (let i = 11; i >= 0; i--) { const b = raw.slots[i]; if (b && b.userData.landed) { raw.slots[i] = null; return b; } } return null; }
+const rawLbl = label('', 'il', new V3(-84.3, 3.2, -12));
+pickable(scene.children[scene.children.length - 2], 0);
+
+/* ---------- 卡車 ---------- */
+function makeTruck(cabColor) {
+  const g = new THREE.Group();
+  box(12, 0.6, 3.6, MAT.dark, -0.5, 1.0, 0, g);
+  const cabM = M(cabColor, { metalness: .4, roughness: .4 });
+  box(3, 3, 4.2, cabM, 3.5, 2.8, 0, g); box(0.1, 1.2, 3.6, MAT.glass, 5.03, 3.4, 0, g); box(2.6, 0.1, 4.25, MAT.white, 3.5, 4.32, 0, g);
+  box(8, 0.3, 4.4, MAT.steel, -2, 1.45, 0, g);
+  box(8, 0.9, 0.15, cabM, -2, 2.05, 2.15, g); box(8, 0.9, 0.15, cabM, -2, 2.05, -2.15, g); box(0.15, 1.6, 4.4, cabM, 1.93, 2.4, 0, g);
+  const wheels = [];
+  for (const wx of [-4.5, -3, 3.5]) for (const wz of [-1.95, 1.95]) { const w = cyl(0.72, 0.72, 0.5, MAT.dark, wx, 0.72, wz, g, 16); w.rotation.x = Math.PI / 2; wheels.push(w); }
+  g.userData.wheels = wheels; scene.add(g); return g;
+}
+function spinWheels(t, d) { t.userData.wheels.forEach(w => w.rotation.y += d / 0.72); }
+const bedBag = i => new V3(-5.1 + (i % 4) * 1.6, 1.95, i < 4 ? -1.05 : 1.05);
+const bedBox = i => new V3(-4.65 + (i % 3) * 2.65, 1.6 + (i >= 6 ? 1.32 : 0), (i % 6) < 3 ? -1.05 : 1.05);
+
+const IN_PARK = -102, IN_Z = -11;
+const inT = { g: makeTruck(0x2d6cdf), state: 'away', t: 0, cd: 2, bags: [], total: 0, unl: 0 };
+inT.g.rotation.y = Math.PI; inT.g.position.set(-220, 0, IN_Z); inT.g.visible = false;
+const inLbl = label('原料車', 'il', new V3(0, 6.2, 0), inT.g);
+pickable(inT.g, 0);
+function callInbound(manual) {
+  if (inT.state !== 'away') { if (manual) log('原料車已在途中', 'truck'); return; }
+  const free = 12 - rawCount(); if (free <= 0) { if (manual) log('原料區已滿，無須叫車', 'truck'); return; }
+  const n = Math.min(8, free);
+  inT.bags = []; for (let i = 0; i < n; i++) { const b = makeBag(); inT.g.add(b); b.position.copy(bedBag(i)); inT.bags.push(b); }
+  inT.total = n; inT.unl = 0; inT.state = 'arriving'; inT.t = 0; inT.g.visible = true;
+  log(`原料車出發，載運磁粉 ${n} 袋${manual ? '（手動叫車）' : ''}`, 'truck');
+}
+function updInbound(dt) {
+  const T = inT;
+  if (T.state === 'away') { T.cd -= dt; if (P.autoIn && T.cd <= 0 && rawCount() <= 4) callInbound(false); return; }
+  T.t += dt;
+  if (T.state === 'arriving') {
+    const k = Math.min(1, T.t / 6), x = -220 + (IN_PARK + 220) * (1 - Math.pow(1 - k, 2));
+    spinWheels(T.g, x - T.g.position.x); T.g.position.x = x;
+    if (k >= 1) { T.state = 'unloading'; T.t = 0; log('原料車到廠，開始卸貨', 'truck'); }
+  } else if (T.state === 'unloading') {
+    if (T.t >= 0.8 && T.bags.length) {
+      const slot = raw.slots.indexOf(null); if (slot < 0) return;
+      T.t = 0; const b = T.bags.pop(); raw.slots[slot] = b; b.userData.landed = false; scene.attach(b);
+      arcMove(b, rawSlotPos(slot), 1.1, 2.6, () => { b.userData.landed = true; });
+      stats.bagsIn++; T.unl++;
+    }
+    if (!T.bags.length && T.t > 1.2) { T.state = 'leaving'; T.t = 0; log(`卸貨完成：入庫磁粉 ${T.unl} 袋`, 'truck'); }
+  } else if (T.state === 'leaving') {
+    const k = Math.min(1, T.t / 6), x = IN_PARK + (-220 - IN_PARK) * k * k;
+    spinWheels(T.g, T.g.position.x - x); T.g.position.x = x;
+    if (k >= 1) { T.state = 'away'; T.cd = 8; T.g.visible = false; }
+  }
+}
+
+/* ================= 2. 成型 ================= */
+const PX = -46, PZ = -6;
+const pressG = new THREE.Group(); scene.add(pressG);
+box(5, 1.4, 4, MAT.machine, PX, 0.7, PZ, pressG);
+box(3, 0.4, 2.6, MAT.steel, PX, 1.6, PZ, pressG);
+for (const ox of [-1.9, 1.9]) for (const oz of [-1.4, 1.4]) cyl(0.22, 0.22, 5, MAT.steel, PX + ox, 3.5, PZ + oz, pressG);
+box(5, 1.4, 4, MAT.machine, PX, 6.3, PZ, pressG);
+const ram = box(2, 1.2, 1.8, MAT.steel, PX, 5.0, PZ, pressG);
+const chute = box(0.9, 0.08, 3.4, MAT.steel, PX, 1.45, -3.0, pressG); chute.rotation.x = -0.15;
+box(1.2, 1.6, 0.8, MAT.dark, PX + 3.2, 0.8, PZ + 1.6, pressG);
+const pressLamp = cyl(0.15, 0.15, 0.3, MAT.lampG, PX + 3.2, 1.8, PZ + 1.6, pressG);
+// 料斗
+const HX = -50.2;
+const hopCone = mesh(new THREE.ConeGeometry(1.0, 1.4, 24, 1, true), M(0x9aa4ae, { metalness: .6, roughness: .4, side: THREE.DoubleSide }), HX, 2.3, PZ, pressG);
+hopCone.rotation.x = Math.PI;
+cyl(0.1, 0.1, 1.6, MAT.steel, HX, 0.8, PZ, pressG); cyl(0.16, 0.16, 1.6, MAT.steel, HX + 0.9, 1.6, PZ, pressG).rotation.z = Math.PI / 2;
+const fillGeo = new THREE.ConeGeometry(1.0, 1.4, 24); fillGeo.rotateX(Math.PI); fillGeo.translate(0, 0.7, 0);
+const hopFill = mesh(fillGeo, MAT.green, HX, 1.6, PZ, scene, false);
+const hopper = { level: 30, cap: 60 };
+pickable(pressG, 1);
+const pressLbl = label('', 'il', new V3(PX, 7.8, PZ));
+const press = { state: 'idle', t: 0, spawned: false };
+
+const worker = person(MAT.suit, MAT.hat);
+const HOME = { x: -52.2, z: PZ }, PICK = { x: -84.3, z: -9.7 };
+const W = { state: 'idle', t: 0, bag: null, phase: 0, target: null, next: null, x: HOME.x, z: HOME.z, force: false };
+worker.position.set(W.x, 0, W.z); worker.rotation.y = Math.PI / 2;
+pickable(worker, 1);
+function walkTo(p, next) { W.target = p; W.next = next; W.state = 'walk'; }
+function startPick() {
+  W.state = 'pick'; worker.rotation.y = Math.PI;
+  const b = rawTakeTop(); if (!b) { W.state = 'idle'; return; }
+  W.bag = b; scene.attach(b);
+  const hand = worker.localToWorld(new V3(0, 2.0, 0.8));
+  arcMove(b, hand, 0.7, 0.6, () => { worker.attach(b); b.position.set(0, 2.0, 0.8); b.rotation.set(0, 0, 0); walkTo(HOME, startPour); });
+}
+function startPour() {
+  W.state = 'lift'; worker.rotation.y = Math.PI / 2; const b = W.bag;
+  tween(0.8, k => { const e = ease(k); b.position.set(0, 2.0 + 1.35 * e, 0.8 - 0.05 * e); b.rotation.x = 1.9 * e; worker.userData.armL.rotation.x = worker.userData.armR.rotation.x = -1.25 - 1.35 * e; },
+    () => { W.state = 'pouring'; W.t = 0; });
+}
+function wantPour() { return (hopper.level <= 30 || W.force) && rawLanded() > 0 && hopper.level <= hopper.cap - 24; }
+function updWorker(dt) {
+  const u = worker.userData;
+  switch (W.state) {
+    case 'idle':
+      u.legL.rotation.x = u.legR.rotation.x = 0; u.armL.rotation.x = u.armR.rotation.x = 0;
+      if (wantPour()) { W.force = false; walkTo(PICK, startPick); }
+      break;
+    case 'walk': {
+      const dx = W.target.x - W.x, dz = W.target.z - W.z, d = Math.hypot(dx, dz);
+      if (d < 0.05) { W.x = W.target.x; W.z = W.target.z; worker.position.set(W.x, 0, W.z); W.state = 'arrived'; W.next(); break; }
+      const st = Math.min(d, 3.4 * dt); W.x += dx / d * st; W.z += dz / d * st; worker.position.set(W.x, 0, W.z);
+      worker.rotation.y = Math.atan2(dx, dz); W.phase += dt * 9;
+      u.legL.rotation.x = Math.sin(W.phase) * 0.6; u.legR.rotation.x = -Math.sin(W.phase) * 0.6;
+      if (W.bag) u.armL.rotation.x = u.armR.rotation.x = -1.25; else { u.armL.rotation.x = -Math.sin(W.phase) * 0.5; u.armR.rotation.x = Math.sin(W.phase) * 0.5; }
+      break;
+    }
+    case 'pouring': {
+      W.t += dt;
+      const p = worker.localToWorld(new V3(0, 3.1, 1.25));
+      for (let i = 0; i < 6; i++) { const c = rnd(.3, .42); dust.spawn(p.x + rnd(-.2, .2), p.y, p.z + rnd(-.3, .3), rnd(0, .6), rnd(-1, 0), rnd(-.2, .2), c, c * .95, c * .9, 0.38); }
+      hopper.level = Math.min(hopper.cap, hopper.level + 24 * dt / 2.4);
+      if (W.t >= 2.4) {
+        worker.remove(W.bag); W.bag = null; W.state = 'idle';
+        log('作業員將 1 袋磁粉倒入成型機料斗（+24 塊份）');
+      }
+      break;
+    }
+  }
+}
+
+/* ================= 料盤 / 磁鐵 ================= */
+const trays = [], gates = [], stations = [];
+let trayId = 1;
+const TRAY_GEO = new THREE.BoxGeometry(3.6, 0.12, 2.8);
+const MAG_GEO = new THREE.BoxGeometry(0.62, 0.32, 0.46);
+function newTray(x) {
+  const g = new THREE.Group();
+  mesh(TRAY_GEO, MAT.tray, 0, 0.06, 0, g);
+  box(3.6, 0.1, 0.08, MAT.tray, 0, 0.17, 1.36, g, false); box(3.6, 0.1, 0.08, MAT.tray, 0, 0.17, -1.36, g, false);
+  box(0.08, 0.1, 2.8, MAT.tray, 1.76, 0.17, 0, g, false); box(0.08, 0.1, 2.8, MAT.tray, -1.76, 0.17, 0, g, false);
+  g.position.set(x, CY, 0); scene.add(g);
+  const tr = { id: trayId++, g, x, magnets: [], pending: 0, done: new Set(), held: false, moving: false, heat: 0, hotMat: null };
+  trays.push(tr); return tr;
+}
+const slotLocal = i => new V3(((i % 4) - 1.5) * 0.82, 0.28, (Math.floor(i / 4) - 1) * 0.85);
+function newMagnet() {
+  const m = new THREE.Mesh(MAG_GEO, MAT.green); m.castShadow = m.receiveShadow = true;
+  const r = Math.random() * 100, d = P.defect;
+  m.userData = { defect: r < d * .45 ? 'chip' : r < d * .8 ? 'dim' : r < d ? 'mag' : null, flag: false };
+  return m;
+}
+const setTrayMat = (tr, mat) => tr.magnets.forEach(m => { if (!m.userData.flag) m.material = mat; });
+const flag = (m, mat) => { m.material = mat; m.userData.flag = true; };
+function applyChip(tr) { tr.magnets.forEach(m => { if (m.userData.defect === 'chip') { m.scale.set(0.9, 0.78, 0.86); m.rotation.y = 0.22; } }); }
+function updHeat(tr, dt) {
+  if (F.state === 'sintering' && insideF(tr)) tr.heat = Math.min(1, tr.heat + dt / 3);
+  else if (tr.heat > 0) tr.heat = Math.max(0, tr.heat - dt / 15);
+  if (tr.heat > 0) {
+    if (!tr.hotMat) { tr.hotMat = MAT.sintered.clone(); tr.hotMat.emissive = new THREE.Color(); setTrayMat(tr, tr.hotMat); }
+    const h = tr.heat * (0.55 + 0.45 * (P.temp - 1000) / 350);
+    tr.hotMat.emissive.setRGB(1, 0.22 + 0.5 * h, 0.04 + 0.3 * h * h); tr.hotMat.emissiveIntensity = h * h * 2.4;
+  } else if (tr.hotMat) { setTrayMat(tr, MAT.sintered); tr.hotMat.dispose(); tr.hotMat = null; }
+}
+
+function addStation(id, x, o) { const s = { id, x, busy: null, t: 0, ...o }; stations.push(s); return s; }
+function updStations(dt) {
+  for (const s of stations) {
+    if (!s.busy) continue; const tr = s.busy; s.t += dt; s.tick && s.tick(tr, dt, s.t);
+    const fin = s.isDone ? s.isDone(tr, s.t) : s.t >= s.dur;
+    if (fin) { s.onEnd && s.onEnd(tr); tr.done.add(s.id); tr.held = false; s.busy = null; }
+  }
+}
+function updConveyor(dt) {
+  const V = P.conv;
+  trays.sort((a, b) => b.x - a.x);
+  for (let i = 0; i < trays.length; i++) {
+    const tr = trays[i];
+    if (tr.held) { tr.moving = false; continue; }
+    let lim = END_X;
+    if (i > 0) lim = Math.min(lim, trays[i - 1].x - SP);
+    for (const g of gates) if (g.closed && g.x >= tr.x - 1e-4) lim = Math.min(lim, g.x);
+    for (const s of stations) if (!tr.done.has(s.id) && s.x >= tr.x - 1e-4) lim = Math.min(lim, s.x);
+    const nx = Math.min(tr.x + V * dt, lim);
+    tr.moving = nx > tr.x + 1e-5; if (nx > tr.x) tr.x = nx;
+    tr.g.position.x = tr.x;
+    for (const s of stations) if (!tr.done.has(s.id) && !s.busy && Math.abs(tr.x - s.x) < 1e-3) { s.busy = tr; s.t = 0; tr.held = true; s.onStart && s.onStart(tr); }
+  }
+  for (let i = trays.length - 1; i >= 0; i--) {
+    const tr = trays[i];
+    if (tr.x >= END_X - 1e-3 && tr.done.has('pack')) {
+      trays.splice(i, 1); const g = tr.g, from = g.position.clone();
+      tween(1.0, k => { const e = ease(k); g.position.set(from.x + 1.8 * e, from.y + Math.sin(Math.PI * e) * 0.8 - 0.1 * e, -3.8 * e); }, () => scene.remove(g));
+    }
+  }
+  if (!trays.some(t => t.x < MOLD_X + SP - 0.001)) newTray(MOLD_X);
+  beltTex.offset.x -= V * dt; belt2.material.map.offset.x -= 2 * dt;
+}
+for (let i = 0; i < 4; i++) box(3.6, 0.12, 2.8, MAT.tray, 75.8, 0.06 + i * 0.13, -3.8);
+label('空盤回收', 'il', new V3(75.8, 1.6, -3.8));
+
+// 成型站
+addStation('mold', MOLD_X, { isDone: tr => tr.magnets.length >= 12 && tr.pending === 0, onEnd: tr => log(`成型完成：料盤 #${tr.id}（12 塊生胚）→ 送往燒結區`) });
+function updPress(dt) {
+  const s = stations[0], tr = s.busy;
+  if (press.state === 'idle') {
+    ram.position.y = 5.0;
+    if (tr && tr.magnets.length < 12 && hopper.level >= 1) { press.state = 'stroke'; press.t = 0; press.spawned = false; hopper.level -= 1; }
+  } else {
+    press.t += dt; const k = Math.min(1, press.t / P.press);
+    ram.position.y = 5.0 - Math.sin(k * Math.PI) * 2.6;
+    if (k >= 0.5 && !press.spawned) {
+      press.spawned = true;
+      const m = newMagnet(); m.position.set(PX, 1.95, PZ + 1.0); scene.add(m);
+      const i = tr.magnets.length; tr.magnets.push(m); tr.pending++; stats.molded++;
+      const dst = tr.g.localToWorld(slotLocal(i));
+      for (let j = 0; j < 8; j++) dust.spawn(PX + rnd(-1, 1), 1.9, PZ + rnd(-1, 1), rnd(-1, 1), rnd(0.5, 1.5), rnd(-1, 1), .45, .43, .4, .5);
+      arcMove(m, dst, 0.55, 1.0, () => { tr.g.attach(m); m.position.copy(slotLocal(i)); m.rotation.set(0, 0, 0); tr.pending--; });
+    }
+    if (k >= 1) press.state = 'idle';
+  }
+  pressLamp.material = press.state === 'stroke' ? MAT.lampG : MAT.dark;
+  const f = hopper.level / hopper.cap; hopFill.visible = f > 0.01; hopFill.scale.setScalar(Math.cbrt(Math.max(f, 0.001)) * 0.96);
+}
+
+/* ================= 3. 燒結 ================= */
+const F = { state: 'sintering', t: 6, temp: 1300, entry: { x: -21.2, closed: true }, exit: { x: -2.2, closed: true }, doorIn: 0, doorOut: 0, wait: 0, n: 3 };
+gates.push(F.entry, F.exit);
+const insideF = tr => tr.x - HALF < 0 && tr.x + HALF > -19;
+const furnG = new THREE.Group(); scene.add(furnG);
+box(19, 0.85, 0.5, MAT.furnaceShell, -9.5, 0.425, 3.35, furnG);
+box(19, 5, 0.6, MAT.furnaceShell, -9.5, 2.5, -3.4, furnG);
+box(18.6, 4, 0.1, MAT.furnaceInner, -9.5, 2.6, -3.05, furnG);
+box(19.6, 0.9, 7.6, MAT.furnaceShell, -9.5, 5.25, 0, furnG);
+box(19, 0.15, 7, MAT.furnaceInner, -9.5, 4.72, 0, furnG, false);
+box(19, 3.95, 0.08, MAT.glass, -9.5, 2.85, 3.35, furnG, false);
+for (const x of [-19, -12.67, -6.33, 0]) box(0.3, 4.4, 0.4, MAT.furnaceShell, x, 2.6, 3.4, furnG);
+for (const x of [-19.3, 0.3]) for (const z of [-3.8, 3.8]) box(0.5, 9, 0.5, MAT.dark, x, 4.5, z, furnG);
+const doorIn = box(0.4, 4.3, 7.2, MAT.orange, -19.3, 2.6, 0, furnG);
+const doorOut = box(0.4, 4.3, 7.2, MAT.orange, 0.3, 2.6, 0, furnG);
+cyl(0.6, 0.7, 3.5, MAT.dark, -15, 7.4, -2, furnG);
+box(2.2, 3, 1.2, MAT.dark, -9.5, 1.5, -5, furnG);
+const furnScreen = box(1.6, 0.9, 0.05, MAT.screen, -9.5, 2.3, -4.38, furnG, false);
+const fLight = new THREE.PointLight(0xff6a20, 0, 28, 1.5); fLight.position.set(-9.5, 2.6, 0); scene.add(fLight);
+pickable(furnG, 2);
+const furnLbl = label('', 'il hot', new V3(-9.5, 7.6, 3));
+label('待燒結排隊區', 'il', new V3(-31, 2.6, 2.6));
+// 冷卻區
+const fans = [];
+box(20, 0.4, 0.4, MAT.steel, 11, 6, 0); for (const x of [1, 21]) box(0.4, 6, 0.4, MAT.steel, x, 3, -2.6);
+for (const x of [4, 9, 14, 19]) {
+  const g = new THREE.Group(); g.position.set(x, 5.4, 0); scene.add(g);
+  for (let i = 0; i < 4; i++) { const b = box(1.5, 0.05, 0.4, MAT.steel, 0, 0, 0, g, false); b.rotation.y = i * Math.PI / 2; b.position.set(Math.cos(i * Math.PI / 2) * 0.75, 0, -Math.sin(i * Math.PI / 2) * 0.75); b.rotation.x = 0.3; }
+  cyl(0.25, 0.25, 0.3, MAT.dark, x, 5.6, 0); fans.push(g);
+  const ring = mesh(new THREE.TorusGeometry(1.6, 0.06, 6, 30), MAT.steel, x, 5.4, 0, scene, false); ring.rotation.x = Math.PI / 2;
+}
+label('冷卻區', 'il', new V3(11, 7, 0));
+addStation('cool', 19, { isDone: tr => tr.heat <= 0.02, onEnd: tr => applyChip(tr) });
+function updFurnace(dt) {
+  const ins = trays.filter(insideF);
+  const passed = trays.filter(t => t.x > F.entry.x + 0.01 && t.x - HALF < 0);
+  let tIn = 0, tOut = 0;
+  switch (F.state) {
+    case 'loading': {
+      tIn = 1; F.exit.closed = true;
+      F.entry.closed = F.doorIn < 0.95 || passed.length >= P.batch;
+      if (passed.length) F.wait += dt;
+      const settled = passed.length > 0 && passed.every(t => !t.moving && t.x - HALF > -18.9);
+      if (settled && (passed.length >= P.batch || F.wait > 40)) { F.state = 'closing'; F.t = 0; F.entry.closed = true; F.n = passed.length; }
+      break;
+    }
+    case 'closing': F.t += dt; if (F.t > 1.4) { F.state = 'sintering'; F.t = 0; stats.batches++; log(`燒結爐關門升溫：第 ${stats.batches} 批（${F.n} 盤）目標 ${P.temp}°C`, 'hot'); } break;
+    case 'sintering': F.t += dt; if (F.t >= P.sinter) { F.state = 'opening'; F.t = 0; log(`第 ${stats.batches} 批燒結完成，出爐門開啟`, 'hot'); } break;
+    case 'opening': tOut = 1; F.t += dt; if (F.t > 1.2) { F.state = 'unloading'; F.exit.closed = false; } break;
+    case 'unloading': tOut = 1; if (!ins.length) { F.state = 'loading'; F.exit.closed = true; F.wait = 0; } break;
+  }
+  F.doorIn = approach(F.doorIn, tIn, dt * 1.2); F.doorOut = approach(F.doorOut, tOut, dt * 1.2);
+  doorIn.position.y = 2.6 + 4.6 * F.doorIn; doorOut.position.y = 2.6 + 4.6 * F.doorOut;
+  const target = F.state === 'sintering' ? P.temp : P.temp - 150;
+  F.temp = approach(F.temp, target, dt * (F.state === 'sintering' ? 60 : 25));
+  const g = Math.max(0, (F.temp - 950) / 400);
+  MAT.furnaceInner.emissiveIntensity = 0.3 + g * 2.2; fLight.intensity = F.state === 'sintering' ? 40 * g : 12 * g;
+}
+
+/* ================= 4. 研磨工段：4-1 端面研磨定厚 → 4-2 振動研磨倒角去毛邊 → 4-3 超音波清洗・乾燥 ================= */
+MAT.faceM = M(0x7c838b, { metalness: .9, roughness: .35 });
+MAT.cleanM = M(0xc3cad2, { metalness: .95, roughness: .18 });
+const coolant = (x, y, z, vx, vy, vz, l) => dust.spawn(x, y, z, vx, vy, vz, .75, .88, 1, l);
+
+// ---- 4-1 端面研磨（濕式，冷卻液）----
+const G1X = 24.5, g1G = new THREE.Group(); scene.add(g1G);
+box(5.6, 5.2, 0.6, MAT.machine2, G1X, 2.6, -2.9, g1G);
+box(6, 0.9, 6.4, MAT.machine2, G1X, 5.6, 0, g1G);
+box(5.6, 3.6, 0.08, MAT.glass, G1X, 3.2, 2.9, g1G, false);
+for (const ox of [-2.8, 2.8]) box(0.3, 5.2, 0.3, MAT.machine2, G1X + ox, 2.6, 2.9, g1G);
+box(1.6, 1.4, 1.6, MAT.dark, G1X, 6.7, 0, g1G);
+const g1Head = new THREE.Group(); g1Head.position.set(G1X, 3.6, 0); scene.add(g1Head);
+cyl(0.25, 0.25, 4.4, MAT.steel, 0, 2.4, 0, g1Head);
+const g1Wheel = new THREE.Group(); g1Head.add(g1Wheel);
+cyl(2.0, 2.0, 0.45, MAT.abrasive, 0, 0, 0, g1Wheel, 40);
+cyl(0.7, 0.7, 0.55, MAT.steel, 0, 0, 0, g1Wheel);
+for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, s = box(1.3, 0.03, 0.12, MAT.dark, Math.cos(a) * 1.35, 0.24, -Math.sin(a) * 1.35, g1Wheel, false); s.rotation.y = a; }
+pickable(g1G, 3); pickable(g1Head, 3);
+const g1Lbl = label('4-1 端面研磨（定厚度）', 'il', new V3(G1X, 7.9, 0));
+addStation('g1', G1X, {
+  dur: 4.2,
+  onStart(tr) { tr.magnets.forEach(m => m.userData.sy0 = m.scale.y); },
+  tick(tr, dt, t) {
+    const down = t < 0.8 ? ease(t / 0.8) : t < 3.4 ? 1 : 1 - ease(Math.min(1, (t - 3.4) / 0.8));
+    g1Head.position.y = 3.6 - (3.6 - 1.68) * down;
+    g1Wheel.rotation.y += dt * 18;
+    if (t >= 0.8 && t < 3.4) {
+      const k = (t - 0.8) / 2.6; g1Head.position.x = G1X + Math.sin(t * 3) * 0.35;
+      tr.magnets.forEach(m => m.scale.y = m.userData.sy0 * (1 - 0.08 * k));
+      for (let i = 0; i < 5; i++) { const a = rnd(0, Math.PI * 2); coolant(g1Head.position.x + Math.cos(a) * 2, 1.55, Math.sin(a) * 2, Math.cos(a) * rnd(1, 3), rnd(.5, 2), Math.sin(a) * rnd(1, 3), .5); }
+      g1Lbl.textContent = `4-1 端面研磨｜料盤 #${tr.id} 厚度 ${(5.15 - 0.15 * k).toFixed(2)} mm`;
+    }
+  },
+  onEnd(tr) { setTrayMat(tr, MAT.faceM); g1Head.position.set(G1X, 3.6, 0); g1Lbl.textContent = `4-1 端面研磨｜料盤 #${tr.id} 厚度 5.00 mm ✓`; }
+});
+
+// ---- 4-2 振動研磨機（陶瓷研磨石，倒角去毛邊）----
+const G2X = 30, BZ = -5.6, g2G = new THREE.Group(); g2G.position.set(G2X, 0, BZ); scene.add(g2G);
+cyl(2.0, 2.2, 0.9, MAT.machine2, 0, 0.45, 0, g2G, 32);
+for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; cyl(0.15, 0.15, 0.4, MAT.steel, Math.cos(a) * 1.7, 1.05, Math.sin(a) * 1.7, g2G, 8); }
+const bowl = new THREE.Group(); bowl.position.y = 1.25; g2G.add(bowl);
+const PU = M(0xd8b23a, { roughness: .8, side: THREE.DoubleSide });
+mesh(new THREE.CylinderGeometry(2.4, 2.3, 0.9, 40, 1, true), PU, 0, 0.45, 0, bowl);
+cyl(2.35, 2.35, 0.1, PU, 0, 0.05, 0, bowl, 40);
+cyl(0.75, 0.9, 1.3, PU, 0, 0.65, 0, bowl, 24);
+const media = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 0.2, 3), M(0xcfc6b4, { roughness: 1 }), 340);
+{ const d = new THREE.Object3D(); for (let i = 0; i < 340; i++) { const a = rnd(0, Math.PI * 2), r = rnd(1.0, 2.2); d.position.set(Math.cos(a) * r, rnd(0.15, 0.55), Math.sin(a) * r); d.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3)); d.updateMatrix(); media.setMatrixAt(i, d.matrix); } }
+media.castShadow = true; bowl.add(media);
+pickable(g2G, 3);
+const g2Lbl = label('4-2 振動研磨（倒角・去毛邊）', 'il', new V3(G2X, 4.2, BZ));
+const ringPos = (a, t) => new V3(G2X + Math.cos(a) * 1.6, 1.95 + Math.sin(t * 20 + a * 3) * 0.05, BZ + Math.sin(a) * 1.6);
+addStation('g2', G2X, {
+  onStart(tr) {
+    tr.g2back = false;
+    tr.magnets.forEach((m, i) => {
+      const ud = m.userData; ud.inBowl = false; ud.home = false; ud.a0 = i / 12 * Math.PI * 2;
+      const tArr = i * 0.07 + 0.6;
+      tween(i * 0.07 + 0.001, () => { }, () => { scene.attach(m); arcMove(m, ringPos(ud.a0 + 0.9 * tArr, tArr), 0.6, 1.6, () => { ud.inBowl = true; }); });
+    });
+    g2Lbl.textContent = `4-2 振動研磨｜料盤 #${tr.id} 入料`;
+  },
+  tick(tr, dt, t) {
+    bowl.position.x = rnd(-.04, .04); bowl.position.z = rnd(-.04, .04); media.rotation.y += dt * 0.9;
+    tr.magnets.forEach(m => { const ud = m.userData; if (ud.inBowl) { const a = ud.a0 + 0.9 * t; m.position.copy(ringPos(a, t)); m.rotation.set(Math.sin(t * 13 + a) * 0.3, -a, Math.cos(t * 11 + a) * 0.3); } });
+    if (Math.random() < 0.5) dust.spawn(G2X + rnd(-2, 2), 2.0, BZ + rnd(-2, 2), 0, rnd(.3, .8), 0, .6, .58, .55, .4);
+    if (t > 1.2 && t < 5) g2Lbl.textContent = `4-2 振動研磨｜料盤 #${tr.id} 倒角去毛邊 ${Math.ceil(5 - t)}s`;
+    if (t >= 5 && !tr.g2back) {
+      tr.g2back = true; g2Lbl.textContent = `4-2 振動研磨｜料盤 #${tr.id} 出料`;
+      tr.magnets.forEach((m, i) => tween(i * 0.06 + 0.001, () => { }, () => {
+        const ud = m.userData; ud.inBowl = false; const loc = slotLocal(i);
+        arcMove(m, tr.g.localToWorld(loc.clone()), 0.6, 1.6, () => { tr.g.attach(m); m.position.copy(loc); m.rotation.set(0, ud.defect === 'chip' ? 0.22 : 0, 0); ud.home = true; });
+      }));
+    }
+  },
+  isDone: (tr, t) => t >= 5 && tr.magnets.every(m => m.userData.home),
+  onEnd(tr) { tr.magnets.forEach(m => m.userData.home = false); setTrayMat(tr, MAT.groundM); bowl.position.set(0, 1.25, 0); g2Lbl.textContent = '4-2 振動研磨（倒角・去毛邊）'; }
+});
+
+// ---- 4-3 超音波清洗 → 純水漂洗 → 熱風乾燥（吊車搬送）----
+const G3X = 36, g3G = new THREE.Group(); scene.add(g3G);
+const TANKS = [{ z: -4.8, name: '超音波清洗', liq: 0xbfe6ff, op: .55 }, { z: -7.8, name: '純水漂洗', liq: 0x9fd8ff, op: .4 }, { z: -10.8, name: '熱風乾燥', dry: true }];
+TANKS.forEach(T => {
+  const c = T.dry ? MAT.dark : MAT.steel;
+  box(4.4, 1.8, 0.12, c, G3X, 0.9, T.z + 1.35, g3G); box(4.4, 1.8, 0.12, c, G3X, 0.9, T.z - 1.35, g3G);
+  box(0.12, 1.8, 2.7, c, G3X + 2.2, 0.9, T.z, g3G); box(0.12, 1.8, 2.7, c, G3X - 2.2, 0.9, T.z, g3G);
+  box(4.4, 0.1, 2.7, c, G3X, 0.05, T.z, g3G);
+  if (T.dry) box(4.2, 0.08, 2.5, M(0x552211, { emissive: 0xff6a1a, emissiveIntensity: 1.2 }), G3X, 0.14, T.z, g3G, false);
+  else { const l = mesh(new THREE.PlaneGeometry(4.3, 2.6), new THREE.MeshStandardMaterial({ color: T.liq, transparent: true, opacity: T.op, roughness: .05, metalness: .2, depthWrite: false }), G3X, 1.45, T.z, g3G, false); l.rotation.x = -Math.PI / 2; }
+  label(T.name, 'il', new V3(G3X - 3.3, 1.9, T.z));
+});
+for (const ox of [-2.5, 2.5]) { box(0.3, 0.3, 15.2, MAT.yellow, G3X + ox, 6.6, -5.0, g3G); for (const z of [2.6, -12.6]) box(0.3, 6.6, 0.3, MAT.yellow, G3X + ox, 3.3, z, g3G); }
+const trolley = new THREE.Group(); trolley.position.set(G3X, 6.6, 0); scene.add(trolley);
+box(5.3, 0.35, 0.6, MAT.dark, 0, 0, 0, trolley); box(1.2, 0.6, 1.0, MAT.orange, 0, -0.45, 0, trolley);
+const cables = [[-1.6, -1.2], [1.6, -1.2], [-1.6, 1.2], [1.6, 1.2]].map(([ox, oz]) => { const c = cyl(0.03, 0.03, 1, MAT.dark, 0, 0, 0, scene, 6, false); c.userData.o = [ox, oz]; return c; });
+let hookY = 4.2;
+function setCables(z, y) { const top = 5.85, bot = y + 0.2; cables.forEach(c => { c.position.set(G3X + c.userData.o[0], (top + bot) / 2, z + c.userData.o[1]); c.scale.y = Math.max(0.05, top - bot); }); }
+setCables(0, hookY);
+pickable(g3G, 3); pickable(trolley, 3);
+const g3Lbl = label('4-3 清洗・乾燥', 'il', new V3(G3X, 7.6, -5));
+const K3 = [[0, CY, 0], [0.4, CY, 0], [1.1, 4.2, 0], [1.8, 4.2, -4.8], [2.3, 0.55, -4.8], [3.8, 0.55, -4.8], [4.3, 4.2, -4.8], [4.7, 4.2, -7.8], [5.2, 0.55, -7.8], [6.2, 0.55, -7.8], [6.7, 4.2, -7.8], [7.1, 4.2, -10.8], [7.6, 1.3, -10.8], [8.8, 1.3, -10.8], [9.3, 4.2, -10.8], [10.1, 4.2, 0], [10.7, CY, 0]];
+function kf(t) { for (let i = 1; i < K3.length; i++) if (t <= K3[i][0]) { const a = K3[i - 1], b = K3[i], k = ease((t - a[0]) / (b[0] - a[0])); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } const l = K3[K3.length - 1]; return [l[1], l[2]]; }
+const g3 = { busy: false };
+addStation('g3', G3X, {
+  dur: 10.7,
+  onStart() { g3.busy = true; },
+  tick(tr, dt, t) {
+    const [y, z] = kf(t);
+    tr.g.position.set(G3X, y, z); trolley.position.z = z;
+    hookY = t < 0.4 ? 4.2 - (4.2 - CY) * t / 0.4 : y; setCables(z, hookY);
+    let step = '吊起料盤';
+    if (t >= 2.3 && t < 3.8) { step = '超音波清洗（脫脂、去研磨粉）'; tr.g.position.x += rnd(-.03, .03); for (let i = 0; i < 8; i++) dust.spawn(G3X + rnd(-2, 2), 1.47, -4.8 + rnd(-1.2, 1.2), 0, rnd(.4, 1), 0, 1, 1, 1, .2); }
+    else if (t >= 5.2 && t < 6.2) { step = '純水漂洗'; for (let i = 0; i < 3; i++) dust.spawn(G3X + rnd(-2, 2), 1.47, -7.8 + rnd(-1.2, 1.2), 0, rnd(.3, .7), 0, .8, .95, 1, .2); }
+    else if (t >= 7.6 && t < 8.8) { step = '熱風乾燥'; for (let i = 0; i < 3; i++) sparks.spawn(G3X + rnd(-2, 2), 0.4, -10.8 + rnd(-1.2, 1.2), 0, rnd(1.5, 3), 0, .5, .2, .05, .8); }
+    else if (t >= 3.8 && t < 7.1) step = t < 5.2 ? '移往純水槽' : '移往乾燥槽';
+    else if (t >= 8.8) step = '放回輸送帶';
+    if (((t >= 3.8 && t < 4.6) || (t >= 6.2 && t < 7.0))) for (let i = 0; i < 2; i++) coolant(G3X + rnd(-1.7, 1.7), y, z + rnd(-1.3, 1.3), 0, -1, 0, .4);
+    g3Lbl.textContent = `4-3 清洗・乾燥｜料盤 #${tr.id} ${step}`;
+  },
+  onEnd(tr) { g3.busy = false; tr.g.position.set(tr.x, CY, 0); trolley.position.z = 0; setTrayMat(tr, MAT.cleanM); g3Lbl.textContent = '4-3 清洗・乾燥'; }
+});
+function updG3Idle(dt) { if (!g3.busy && hookY < 4.2) { hookY = approach(hookY, 4.2, dt * 6); setCables(0, hookY); } }
+
+/* ================= 5. 尺寸檢查 ================= */
+const QX = 42, qcG = new THREE.Group(); scene.add(qcG);
+for (const ox of [-2.6, 2.6]) for (const oz of [-2.7, 2.7]) box(0.3, 4.7, 0.3, MAT.steel, QX + ox, 2.35, oz, qcG);
+box(5.5, 0.3, 0.3, MAT.steel, QX, 4.6, 2.7, qcG); box(5.5, 0.3, 0.3, MAT.steel, QX, 4.6, -2.7, qcG);
+const qBridge = new THREE.Group(); qBridge.position.x = QX; qcG.add(qBridge);
+box(0.35, 0.3, 5.7, MAT.yellow, 0, 4.4, 0, qBridge); box(0.6, 0.5, 0.8, MAT.dark, 0, 4.0, 0, qBridge);
+const laserMat = new THREE.MeshBasicMaterial({ color: 0xff2020, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide });
+const laserSheet = mesh(new THREE.PlaneGeometry(2.8, 2.3), laserMat, 0, 2.6, 0, qBridge, false); laserSheet.rotation.y = Math.PI / 2;
+const laserLine = box(0.06, 0.02, 2.8, new THREE.MeshBasicMaterial({ color: 0xff3030 }), 0, 1.46, 0, qBridge, false);
+laserSheet.visible = laserLine.visible = false;
+const inspector = person(MAT.suitQC, MAT.hatQC); inspector.position.set(QX - 1, 0, 4.4); inspector.rotation.y = Math.PI;
+inspector.userData.armR.rotation.x = -1.0; box(0.5, 0.05, 0.65, MAT.white, 0, -0.9, 0.2, inspector.userData.armR);
+cyl(0.08, 0.08, 1.8, MAT.dark, QX + 2.2, 0.9, 4.0, qcG); const qScreen = box(1.7, 1.05, 0.08, MAT.screen, QX + 2.2, 2.3, 4.0, qcG, false);
+pickable(qcG, 4); pickable(inspector, 4);
+const qcLbl = label('尺寸量測待料', 'il', new V3(QX + 2.2, 3.3, 4.0));
+addStation('qc', QX, {
+  dur: 5,
+  onStart(tr) { tr.qcCol = 0; tr.qcNG = 0; laserSheet.visible = laserLine.visible = true; },
+  tick(tr, dt, t) {
+    const lx = tr.x - 1.9 + 3.8 * Math.min(1, t / 4); qBridge.position.x = lx;
+    while (tr.qcCol < 4 && tr.x + (tr.qcCol - 1.5) * 0.82 <= lx) {
+      const c = tr.qcCol++; let txt = '';
+      for (let r = 0; r < 3; r++) {
+        const m = tr.magnets[r * 4 + c]; if (!m) continue;
+        let L = 20 + rnd(-.03, .03), Wd = 10 + rnd(-.03, .03), H = 5 + rnd(-.02, .02);
+        if (m.userData.defect === 'dim') { L += rnd(.09, .18); flag(m, MAT.flagDim); tr.qcNG++; }
+        txt = `L ${L.toFixed(2)}｜W ${Wd.toFixed(2)}｜H ${H.toFixed(2)} mm ${m.userData.defect === 'dim' ? '<b style="color:#ffb020">NG</b>' : '✓'}`;
+      }
+      qcLbl.innerHTML = `料盤 #${tr.id} 第 ${c + 1}/4 列<br>${txt}`;
+    }
+  },
+  onEnd(tr) {
+    laserSheet.visible = laserLine.visible = false; qBridge.position.x = QX;
+    const n = tr.magnets.length;
+    log(`尺寸檢查 料盤 #${tr.id}：OK ${n - tr.qcNG}／NG ${tr.qcNG}`, tr.qcNG ? 'bad' : '');
+    qcLbl.innerHTML = `料盤 #${tr.id}：OK ${n - tr.qcNG}／NG ${tr.qcNG}`;
+  }
+});
+
+/* ================= 6. 充磁 ================= */
+const MX = 52, magG = new THREE.Group(); scene.add(magG);
+const coils = [];
+for (const ox of [-0.8, 0, 0.8]) { const c = mesh(new THREE.TorusGeometry(2.6, 0.28, 10, 40), MAT.copper, MX + ox, 2.0, 0, magG); c.rotation.y = Math.PI / 2; c.scale.set(1, 0.75, 1); coils.push(c); }
+box(2.4, 0.4, 0.8, MAT.dark, MX, 4.05, 0, magG);
+box(2.6, 3.6, 1.6, MAT.machine3, MX, 1.8, -6.2, magG);
+box(1.4, 0.8, 0.05, MAT.screen, MX, 2.6, -5.38, magG, false);
+cyl(0.15, 0.15, 3.2, MAT.dark, MX, 0.2, -4.0, magG).rotation.x = Math.PI / 2;
+const probe = new THREE.Group(); probe.position.set(MX, 4.6, 0); scene.add(probe);
+cyl(0.07, 0.07, 2.4, MAT.steel, 0, 1.2, 0, probe); cyl(0.14, 0.05, 0.3, MAT.yellow, 0, 0.15, 0, probe);
+box(0.4, 0.3, 0.4, MAT.dark, MX, 5.9, 0, magG); cyl(0.05, 0.05, 1.8, MAT.steel, MX, 5.2, 0, magG);
+const arcPos = new Float32Array(8 * 7 * 2 * 3);
+const arcGeo = new THREE.BufferGeometry(); arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
+const arcs = new THREE.LineSegments(arcGeo, new THREE.LineBasicMaterial({ color: 0xaee4ff, transparent: true, blending: THREE.AdditiveBlending })); arcs.frustumCulled = false; arcs.visible = false; scene.add(arcs);
+const magLight = new THREE.PointLight(0x66aaff, 0, 18, 1.5); magLight.position.set(MX, 2.5, 0); scene.add(magLight);
+pickable(magG, 5);
+const magLbl = label('充磁待料', 'il', new V3(MX, 5.6, -6.2));
+function genArcs(tr) {
+  let p = 0;
+  for (let b = 0; b < 8; b++) {
+    const a = rnd(0.2, Math.PI - 0.2), ox = [-0.8, 0, 0.8][b % 3];
+    const s = new V3(MX + ox, 2.0 + 1.95 * Math.sin(a), 2.6 * Math.cos(a));
+    const e = new V3(tr.x + rnd(-1.5, 1.5), CY + 0.45, rnd(-1.1, 1.1));
+    let prev = s.clone();
+    for (let k = 1; k <= 7; k++) {
+      const q = s.clone().lerp(e, k / 7); if (k < 7) q.add(new V3(rnd(-.35, .35), rnd(-.35, .35), rnd(-.35, .35)));
+      arcPos.set([prev.x, prev.y, prev.z, q.x, q.y, q.z], p); p += 6; prev = q;
+    }
+  }
+  arcGeo.attributes.position.needsUpdate = true;
+}
+addStation('mag', MX, {
+  dur: 5.2,
+  onStart(tr) { tr.magDone = false; tr.gaussDone = false; },
+  tick(tr, dt, t) {
+    if (t < 1.5) { MAT.copper.emissiveIntensity = t / 1.5 * 0.8; magLbl.innerHTML = `料盤 #${tr.id}｜電容充電 ${Math.round(t / 1.5 * 2000)} V`; }
+    else if (t < 2.3) {
+      if (!tr.magDone) { tr.magDone = true; setTrayMat(tr, MAT.magnet); }
+      arcs.visible = Math.random() > 0.2; genArcs(tr); magLight.intensity = rnd(20, 70); MAT.copper.emissiveIntensity = rnd(1, 2.5);
+      magLbl.innerHTML = `料盤 #${tr.id}｜⚡ 脈衝放電充磁`;
+    } else {
+      arcs.visible = false; magLight.intensity = 0; MAT.copper.emissiveIntensity = 0;
+      const k = t < 3 ? (t - 2.3) / 0.7 : t < 4.4 ? 1 : 1 - (t - 4.4) / 0.8;
+      probe.position.y = 4.6 - 3.1 * ease(Math.max(0, Math.min(1, k)));
+      if (t > 3.5 && !tr.gaussDone) {
+        tr.gaussDone = true; let sum = 0, n = 0, ng = 0;
+        tr.magnets.forEach(m => { if (m.userData.defect === 'mag') { flag(m, MAT.flagMag); ng++; } else { sum += rnd(3800, 3960); n++; } });
+        tr.magNG = ng;
+        magLbl.innerHTML = `料盤 #${tr.id}｜表面磁通 平均 ${n ? Math.round(sum / n).toLocaleString() : '-'} Gs｜NG ${ng}`;
+      }
+    }
+  },
+  onEnd(tr) { probe.position.y = 4.6; if (tr.magNG) log(`磁性檢查 料盤 #${tr.id}：磁通不足 ${tr.magNG} 塊`, 'bad'); }
+});
+
+/* ================= 7. 包裝 ================= */
+const KX = 64, BOX_SPOT = new V3(KX, CY, 5.6);
+const packG = new THREE.Group(); scene.add(packG);
+for (const ox of [-2.4, 2.4]) for (const oz of [-2.8, 2.8]) box(0.3, 5, 0.3, MAT.steel, KX + ox, 2.5, oz, packG);
+box(5.1, 0.3, 0.3, MAT.steel, KX, 5, 2.8, packG); box(5.1, 0.3, 0.3, MAT.steel, KX, 5, -2.8, packG);
+const cam = new THREE.Group(); cam.position.set(KX, 4.3, 0); scene.add(cam);
+box(0.7, 0.6, 0.7, MAT.dark, 0, 0, 0, cam); cyl(0.2, 0.25, 0.4, MAT.steel, 0, -0.45, 0, cam);
+const camLamp = cyl(0.12, 0.12, 0.1, MAT.lampG, 0, 0.35, 0, cam);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x3ddc84, side: THREE.DoubleSide, transparent: true, opacity: .9 });
+const ring = mesh(new THREE.RingGeometry(0.42, 0.52, 24), ringMat, 0, 0, 0, scene, false); ring.rotation.x = -Math.PI / 2; ring.visible = false;
+// 不良品箱
+const binG = new THREE.Group(); binG.position.set(KX, 0, -5); scene.add(binG);
+box(2.4, 0.1, 2, MAT.red, 0, 0.05, 0, binG); box(2.4, 1.3, 0.1, MAT.red, 0, 0.65, 1, binG); box(2.4, 1.3, 0.1, MAT.red, 0, 0.65, -1, binG);
+box(0.1, 1.3, 2, MAT.red, 1.2, 0.65, 0, binG); box(0.1, 1.3, 2, MAT.red, -1.2, 0.65, 0, binG);
+label('不良品箱', 'il bad', new V3(KX, 2.2, -5));
+const rejectPile = [];
+const packer = person(MAT.suit, MAT.hat); packer.position.set(KX + 1.5, 0, 8.4); packer.rotation.y = Math.PI;
+pickable(packG, 6); pickable(binG, 6); pickable(packer, 6);
+const packLbl = label('', 'il', new V3(KX, 3.6, 5.6));
+
+const pack = { idx: 0, t: 0, box: null, ready: false };
+let boxId = 1;
+function makeBox() {
+  const g = new THREE.Group();
+  box(2.6, 0.08, 2.0, MAT.card, 0, 0.04, 0, g);
+  box(2.6, 1.3, 0.06, MAT.card, 0, 0.65, 0.97, g); box(2.6, 1.3, 0.06, MAT.card, 0, 0.65, -0.97, g);
+  box(0.06, 1.3, 2.0, MAT.card, 1.27, 0.65, 0, g); box(0.06, 1.3, 2.0, MAT.card, -1.27, 0.65, 0, g);
+  box(0.9, 0.45, 0.02, MAT.white, 0.5, 0.7, 1.01, g, false);
+  const lid = new THREE.Group(); lid.position.set(0, 1.3, -1.0); g.add(lid); box(2.6, 0.06, 2.0, MAT.card, 0, 0.03, 1.0, lid);
+  scene.add(g);
+  return { id: boxId++, g, lid, count: 0, mags: [] };
+}
+function sealVisual(b) { box(0.4, 0.02, 2.02, MAT.tape, 0, 0.07, 1.0, b.lid, false); }
+const boxSlot = i => { const L = Math.floor(i / 12), j = i % 12; return new V3(((j % 4) - 1.5) * 0.56, 0.21 + L * 0.27, (Math.floor(j / 4) - 1) * 0.5); };
+function spawnPackBox() {
+  const b = makeBox(); b.lid.rotation.x = -1.9; b.g.position.copy(BOX_SPOT); b.g.scale.setScalar(0.01); pack.box = b; pack.ready = false;
+  tween(0.5, k => b.g.scale.setScalar(Math.max(0.01, ease(k))), () => pack.ready = true);
+}
+const wareQueue = [];
+function sealBox(b) {
+  pack.ready = false; pack.box = null;
+  tween(0.9, () => { }, () => tween(0.8, k => b.lid.rotation.x = -1.9 * (1 - ease(k)), () => {
+    b.mags.forEach(m => b.g.remove(m)); b.mags = []; sealVisual(b); stats.boxes++;
+    log(`封箱完成：成品箱 #${b.id}（良品 24 塊）`, 'ok');
+    const fx = b.g.position.x; tween(3.0, k => b.g.position.x = fx + (77.2 - fx) * k, () => wareQueue.push(b));
+    spawnPackBox();
+  }));
+}
+const REASON = { chip: '外觀缺角', dim: '尺寸超差', mag: '磁通不足' };
+addStation('pack', KX, {
+  onStart() { pack.idx = 0; pack.t = 0; },
+  tick(tr, dt) {
+    const m = tr.magnets[pack.idx];
+    if (m) { const p = m.getWorldPosition(new V3()); cam.position.x += (p.x - cam.position.x) * Math.min(1, dt * 10); cam.position.z += (p.z - cam.position.z) * Math.min(1, dt * 10); ring.position.set(p.x, p.y + 0.18, p.z); ring.visible = true; ringMat.color.set(m.userData.defect ? 0xff4040 : 0x3ddc84); }
+    if (!pack.ready || !m) return;
+    pack.t += dt;
+    if (pack.t < 0.45) return;
+    pack.t = 0; pack.idx++;
+    scene.attach(m);
+    if (m.userData.defect) {
+      m.material = MAT.reject; stats.reject++;
+      const dst = new V3(KX + rnd(-0.9, 0.9), 0.3 + Math.min(0.8, rejectPile.length * 0.01), -5 + rnd(-0.7, 0.7));
+      arcMove(m, dst, 0.7, 1.5, () => { m.rotation.set(rnd(0, 3), rnd(0, 3), 0); rejectPile.push(m); if (rejectPile.length > 60) scene.remove(rejectPile.shift()); });
+      log(`剔除不良品（${REASON[m.userData.defect]}）`, 'bad');
+    } else {
+      const b = pack.box, i = b.count++, loc = boxSlot(i), dst = b.g.localToWorld(loc.clone());
+      stats.good++;
+      arcMove(m, dst, 0.6, 1.2, () => { b.g.attach(m); m.position.copy(loc); m.rotation.set(0, 0, 0); m.scale.setScalar(0.8); b.mags.push(m); }, (k, e) => m.scale.setScalar(1 - 0.2 * e));
+      if (b.count >= 24) sealBox(b);
+    }
+  },
+  isDone: tr => pack.idx >= tr.magnets.length,
+  onEnd(tr) { tr.magnets = []; ring.visible = false; cam.position.set(KX, 4.3, 0); }
+});
+
+/* ================= 8. 倉庫 ================= */
+const ware = { slots: Array(36).fill(null), order: [] };
+const wareSlot = i => { const L = Math.floor(i / 12), j = i % 12; return new V3(79.5 + (j % 4) * 3, 0.15 + L * 1.6, -13 + Math.floor(j / 4) * 2.5); };
+const wareG = new THREE.Group(); scene.add(wareG);
+for (const x of [77.9, 84, 90.1]) for (const z of [-14.3, -6.7]) box(0.25, 5.2, 0.25, MAT.orange, x, 2.6, z, wareG);
+for (const L of [1, 2]) box(12.4, 0.12, 7.8, MAT.steel, 84, 0.15 + L * 1.6 - 0.07, -10.5, wareG);
+for (let i = 0; i < 12; i++) { const p = wareSlot(i); box(2.8, 0.15, 2.2, MAT.wood, p.x, 0.075, p.z, wareG); }
+pickable(wareG, 7);
+const wareLbl = label('', 'il', new V3(84, 5.9, -10.5));
+function updWare() {
+  if (!wareQueue.length) return;
+  const i = ware.slots.indexOf(null); if (i < 0) return;
+  const b = wareQueue.shift(); ware.slots[i] = b; b.slot = i;
+  arcMove(b.g, wareSlot(i), 1.8, 2.5, () => ware.order.push(b));
+}
+
+/* ================= 9. 出貨 ================= */
+const OUT_PARK = 102, OUT_Z = -10.5;
+const outT = { g: makeTruck(0xd9472b), state: 'away', t: 0, cd: 4, loaded: [], pend: 0 };
+outT.g.position.set(220, 0, OUT_Z); outT.g.visible = false;
+const outLbl = label('出貨車', 'il', new V3(0, 6.2, 0), outT.g);
+pickable(outT.g, 8);
+function callOutbound(manual) {
+  if (outT.state !== 'away') { if (manual) log('出貨車已在途中', 'truck'); return; }
+  if (!ware.order.length) { if (manual) log('倉庫目前沒有成品可出貨', 'truck'); return; }
+  outT.state = 'arriving'; outT.t = 0; outT.loaded = []; outT.pend = 0; outT.g.visible = true;
+  log(`出貨車出發前往工廠${manual ? '（手動叫車）' : ''}`, 'truck');
+}
+function updOutbound(dt) {
+  const T = outT;
+  if (T.state === 'away') { T.cd -= dt; if (P.autoOut && T.cd <= 0 && ware.order.length >= 8) callOutbound(false); return; }
+  T.t += dt;
+  if (T.state === 'arriving') {
+    const k = Math.min(1, T.t / 6), x = 220 + (OUT_PARK - 220) * (1 - Math.pow(1 - k, 2));
+    spinWheels(T.g, T.g.position.x - x); T.g.position.x = x;
+    if (k >= 1) { T.state = 'loading'; T.t = 0; log('出貨車到廠，開始裝車', 'truck'); }
+  } else if (T.state === 'loading') {
+    const n = T.loaded.length + T.pend;
+    if (T.t >= 1.0 && n < 8 && ware.order.length) {
+      T.t = 0; const b = ware.order.shift(); ware.slots[b.slot] = null; T.pend++;
+      const i = n, dst = T.g.localToWorld(bedBox(i));
+      arcMove(b.g, dst, 1.6, 3.0, () => { T.g.attach(b.g); b.g.position.copy(bedBox(i)); b.g.rotation.set(0, 0, 0); T.pend--; T.loaded.push(b); });
+    }
+    if (T.pend === 0 && T.loaded.length && (T.loaded.length >= 8 || !ware.order.length) && T.t > 1.5) { T.state = 'leaving'; T.t = 0; }
+  } else if (T.state === 'leaving') {
+    const k = Math.min(1, T.t / 6), x = OUT_PARK + (230 - OUT_PARK) * k * k;
+    spinWheels(T.g, x - T.g.position.x); T.g.position.x = x;
+    if (k >= 1) {
+      stats.shipped += T.loaded.length; log(`出貨完成：${T.loaded.length} 箱（${T.loaded.length * 24} 塊磁鐵）`, 'ok');
+      T.loaded.forEach(b => T.g.remove(b.g)); T.loaded = []; T.state = 'away'; T.cd = 15; T.g.visible = false;
+    }
+  }
+}
+
+/* ================= 初始狀態（讓各工段一開始就有東西在動） ================= */
+for (let i = 0; i < 5; i++) { const b = makeBag(); raw.slots[i] = b; b.position.copy(rawSlotPos(i)); }
+function seedTray(x, stage) {
+  const tr = newTray(x);
+  for (let i = 0; i < 12; i++) { const m = newMagnet(); m.position.copy(slotLocal(i)); tr.g.add(m); tr.magnets.push(m); }
+  tr.done.add('mold');
+  if (stage === 'furnace') tr.heat = 1;
+  if (stage === 'hot') tr.heat = 0.5;
+  if (['cooled', 'ground', 'magnet'].includes(stage)) { tr.done.add('cool'); setTrayMat(tr, MAT.sintered); applyChip(tr); }
+  if (['ground', 'magnet'].includes(stage)) { ['g1', 'g2', 'g3', 'qc'].forEach(k => tr.done.add(k)); setTrayMat(tr, MAT.cleanM); tr.magnets.forEach(m => m.userData.defect === 'dim' && flag(m, MAT.flagDim)); }
+  if (stage === 'magnet') { tr.done.add('mag'); setTrayMat(tr, MAT.magnet); tr.magnets.forEach(m => m.userData.defect === 'mag' && flag(m, MAT.flagMag)); }
+  return tr;
+}
+[-2.2, -6.4, -10.6].forEach(x => seedTray(x, 'furnace'));
+seedTray(-21.2, 'green'); seedTray(-25.4, 'green');
+seedTray(12, 'hot'); seedTray(22, 'cooled'); seedTray(46, 'ground'); seedTray(59, 'magnet');
+for (let i = 0; i < 7; i++) { const b = makeBox(); b.lid.rotation.x = 0; sealVisual(b); b.g.position.copy(wareSlot(i)); ware.slots[i] = b; b.slot = i; ware.order.push(b); }
+spawnPackBox();
+log('模擬開始：各工段運轉中', 'ok');
+
+/* ================= UI ================= */
+const stgBox = $('stages');
+STAGES.forEach((s, i) => {
+  const d = document.createElement('div'); d.className = 'stg'; d.id = 'stg' + i;
+  d.innerHTML = `<div class="no">${i + 1}</div><div style="flex:1"><div class="nm">${s.name}</div><div class="st" id="st${i}"></div><div class="ds">${s.desc}</div></div>`;
+  d.onclick = () => { setTour(false); focusStage(i); if (isMobile()) closeSheets(); };
+  stgBox.appendChild(d);
+});
+let selStage = -1;
+function focusStage(i, showInfo = true) {
+  selStage = i; document.querySelectorAll('.stg').forEach((e, j) => e.classList.toggle('sel', j === i));
+  flyTo(STAGES[i].cam, STAGES[i].tgt);
+  $('stg' + i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (showInfo) openInfo(i); else closeInfo();
+}
+const ACTIONS = {
+  0: [['🚚 立即叫原料車', () => callInbound(true)]],
+  1: [['🧑‍🏭 指派倒料', () => assignPour()]],
+  8: [['🚛 立即叫出貨車', () => callOutbound(true)]],
+};
+function openInfo(i) {
+  const el = $('info'); el.style.display = 'block'; el.dataset.stage = i;
+  $('infoT').textContent = `${i + 1}. ${STAGES[i].name}`; $('infoB').textContent = STAGES[i].desc;
+  const a = $('infoA'); a.innerHTML = '';
+  (ACTIONS[i] || []).forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; a.appendChild(b); });
+  const sp = new V3(...STAGES[i].tgt).project(camera);
+  el.style.left = '50%'; el.style.top = '120px'; el.style.transform = 'translateX(-50%)';
+}
+function closeInfo() { $('info').style.display = 'none'; }
+$('infoX').onclick = closeInfo;
+function assignPour() {
+  if (!rawLanded()) { log('原料區沒有磁粉，請先叫原料車'); return; }
+  if (hopper.level > hopper.cap - 24) { log('料斗已接近滿載，暫不需倒料'); return; }
+  if (W.state !== 'idle') { log('作業員正在作業中'); return; }
+  W.force = true; log('已指派作業員搬運磁粉');
+}
+
+// 參數
+const PRM = [['conv', v => v + ' m/s'], ['press', v => v + ' 秒'], ['sinter', v => v + ' 秒'], ['temp', v => v + '°C'], ['batch', v => v + ' 盤'], ['defect', v => v + '%']];
+function syncParams() { PRM.forEach(([k, f]) => { $('p_' + k).value = P[k]; $('v_' + k).textContent = f(P[k]); }); }
+PRM.forEach(([k, f]) => $('p_' + k).addEventListener('input', e => { P[k] = parseFloat(e.target.value); $('v_' + k).textContent = f(P[k]); }));
+PRM.forEach(([k]) => $('p_' + k).addEventListener('change', () => log(`參數調整：${$('p_' + k).parentElement.firstElementChild.textContent} = ${$('v_' + k).textContent}`)));
+$('pReset').onclick = () => { Object.assign(P, DEF); syncParams(); log('參數已重設為預設值'); };
+syncParams();
+$('bInbound').onclick = () => callInbound(true);
+$('bOutbound').onclick = () => callOutbound(true);
+$('bPour').onclick = assignPour;
+$('c_autoIn').onchange = e => P.autoIn = e.target.checked;
+$('c_autoOut').onchange = e => P.autoOut = e.target.checked;
+
+$('bPause').onclick = () => { S.paused = !S.paused; $('bPause').textContent = $('bPause').dataset.m ? (S.paused ? '▶' : '⏸') : (S.paused ? '▶ 繼續' : '⏸ 暫停'); $('bPause').classList.toggle('act', S.paused); };
+document.querySelectorAll('.spd').forEach(b => b.onclick = () => { S.speed = parseFloat(b.dataset.s); document.querySelectorAll('.spd').forEach(x => x.classList.toggle('act', x === b)); });
+$('bOverview').onclick = () => { setTour(false); selStage = -1; document.querySelectorAll('.stg').forEach(e => e.classList.remove('sel')); closeInfo(); const [op, ot] = OVERVIEW(); fly = { t: 0, dur: 1.8, p0: camera.position.clone(), t0: controls.target.clone(), p1: new V3(...op), t1: new V3(...ot) }; };
+const tour = { on: false, idx: 0, t: 0 };
+function setTour(on) { tour.on = on; tour.t = 0; $('bTour').classList.toggle('act', on); if (on) { tour.idx = selStage >= 0 ? selStage : 0; focusStage(tour.idx, false); } }
+$('bTour').onclick = () => setTour(!tour.on);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); }
+  const n = parseInt(e.key); if (n >= 1 && n <= 9) { setTour(false); focusStage(n - 1); }
+  if (e.key === '0') $('bOverview').click();
+});
+
+
+// ---- 手機版 ----
+document.querySelectorAll('#mtabs button[data-p]').forEach(b => b.onclick = () => {
+  const id = b.dataset.p, el = $(id), show = !el.classList.contains('mshow');
+  ['stages', 'params', 'log'].forEach(k => $(k).classList.remove('mshow'));
+  document.querySelectorAll('#mtabs button[data-p]').forEach(x => x.classList.remove('act'));
+  if (show) { el.classList.add('mshow'); b.classList.add('act'); closeInfo(); }
+});
+$('mLbl').onclick = () => { document.body.classList.toggle('lblmin'); $('mLbl').classList.toggle('act', document.body.classList.contains('lblmin')); };
+const closeSheets = () => { ['stages', 'params', 'log'].forEach(k => $(k).classList.remove('mshow')); document.querySelectorAll('#mtabs button[data-p]').forEach(x => x.classList.remove('act')); };
+if (matchMedia('(pointer:coarse)').matches) {
+  $('hint').textContent = '單指旋轉・雙指縮放／平移・點機台看說明';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); sun.shadow.mapSize.set(2048, 1024);
+}
+setTimeout(() => $('hint').style.display = 'none', 12000);
+if (isMobileInit()) {
+  document.body.classList.add('lblmin'); $('mLbl').classList.add('act');
+  $('bPause').dataset.m = '1'; $('bPause').textContent = '⏸'; $('bTour').textContent = '🎥 導覽'; $('bOverview').textContent = '🗺 總覽';
+  document.querySelector('.spd[data-s="0.5"]').style.display = 'none';
+}
+function isMobileInit() { return innerWidth <= 760; }
+// 點擊 3D 物件
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(pickables, false).find(h => h.object.visible);
+  if (hit) { setTour(false); focusStage(hit.object.userData.stage); }
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
+  renderer.domElement.style.cursor = ray.intersectObjects(pickables, false).length ? 'pointer' : '';
+});
+
+// 鏡頭飛行
+let fly = null;
+const isMobile = () => innerWidth <= 760;
+function fitPos(pos, tgt) { const a = camera.aspect, f = a < 1 ? Math.min(2.3, 0.95 / a) : 1; const p = new V3(...pos), t = new V3(...tgt); return t.clone().add(p.sub(t).multiplyScalar(f)); }
+function flyTo(pos, tgt, dur = 1.8) { fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: fitPos(pos, tgt), t1: new V3(...tgt) }; }
+const OVERVIEW = () => camera.aspect < 1 ? [[-185, 120, 32], [0, 0, -6]] : [[0, 105, 135], [0, 0, -2]];
+if (camera.aspect < 1) { const [op, ot] = OVERVIEW(); camera.position.set(...op); controls.target.set(...ot); }
+
+controls.addEventListener('start', () => { fly = null; if (tour.on) setTour(false); });
+
+// 狀態文字
+const FSTATE = { loading: '裝爐中', closing: '關爐門', sintering: '燒結中', opening: '開爐門', unloading: '出爐中' };
+function stageTexts() {
+  const st = [];
+  const iS = { away: `待命｜原料庫存 ${rawCount()} 袋`, arriving: '原料車進廠中…', unloading: `卸貨中 ${inT.unl}/${inT.total} 袋`, leaving: '原料車離廠' }[inT.state];
+  st.push([iS, inT.state !== 'away']);
+  const ms = stations[0].busy, wS = { idle: '', walk: W.bag ? '作業員搬運磁粉中' : '作業員前往原料區', pick: '作業員取料', lift: '作業員舉起料袋', pouring: '作業員倒料中', arrived: '' }[W.state];
+  st.push([`${ms ? `沖壓 ${ms.magnets.length}/12 塊` : '等待空盤'}｜料斗 ${Math.round(hopper.level / hopper.cap * 100)}%${wS ? '｜' + wS : ''}`, press.state === 'stroke' || W.state !== 'idle']);
+  const q = trays.filter(t => t.done.has('mold') && t.x <= F.entry.x + 0.01).length, c = trays.filter(t => t.x > 0 && !t.done.has('cool')).length;
+  const ins = trays.filter(insideF).length;
+  let fs = FSTATE[F.state] + (F.state === 'loading' ? ` ${ins}/${P.batch}` : F.state === 'sintering' ? ` 剩 ${Math.ceil(P.sinter - F.t)}s` : '');
+  st.push([`${fs}｜${Math.round(F.temp)}°C｜排隊 ${q}｜冷卻 ${c}`, true]);
+  const sb = id => stations.find(s => s.id === id).busy;
+  const g1b = sb('g1'), g2b = sb('g2'), g3b = sb('g3');
+  st.push([[g1b && `定厚研磨 #${g1b.id}`, g2b && `倒角去毛邊 #${g2b.id}`, g3b && `清洗乾燥 #${g3b.id}`].filter(Boolean).join('｜') || '待料', !!(g1b || g2b || g3b)]);
+  st.push([sb('qc') ? `雷射量測中｜料盤 #${sb('qc').id}` : '待料', !!sb('qc')]);
+  st.push([sb('mag') ? `充磁／磁通檢查｜料盤 #${sb('mag').id}` : '待料', !!sb('mag')]);
+  st.push([`${sb('pack') ? `檢查 ${pack.idx}/12` : '待料'}｜箱內 ${pack.box ? pack.box.count : 24}/24`, !!sb('pack')]);
+  st.push([`庫存 ${ware.order.length} 箱｜累計封箱 ${stats.boxes}`, wareQueue.length > 0]);
+  const oS = { away: `待命｜累計出貨 ${stats.shipped} 箱`, arriving: '出貨車進廠中…', loading: `裝車中 ${outT.loaded.length}/8 箱`, leaving: '出貨車駛離' }[outT.state];
+  st.push([oS, outT.state !== 'away']);
+  return st;
+}
+let uiT = 0;
+function updUI() {
+  const st = stageTexts();
+  st.forEach(([t, on], i) => { $('st' + i).textContent = t; $('stg' + i).classList.toggle('on', on); });
+  const info = $('info'); if (info.style.display === 'block') $('infoL').textContent = '▶ ' + st[+info.dataset.stage][0];
+  $('clock').textContent = clockStr() + (S.paused ? '（暫停）' : `（${S.speed}×）`);
+  $('k_raw').textContent = rawCount() + ' 袋'; $('k_hop').textContent = Math.round(hopper.level / hopper.cap * 100) + '%';
+  $('k_mold').textContent = stats.molded; $('k_temp').textContent = Math.round(F.temp) + '°C';
+  $('k_good').textContent = stats.good; $('k_bad').textContent = stats.reject;
+  $('k_yield').textContent = stats.good + stats.reject ? (stats.good / (stats.good + stats.reject) * 100).toFixed(1) + '%' : '–';
+  $('k_ware').textContent = ware.order.length; $('k_ship').textContent = stats.shipped;
+  rawLbl.textContent = `原料 ${rawCount()}/12 袋`;
+  pressLbl.textContent = `料斗 ${Math.round(hopper.level / hopper.cap * 100)}%`;
+  furnLbl.textContent = `🔥 ${Math.round(F.temp)}°C｜${st[2][0].split('｜')[0]}`;
+  packLbl.textContent = `成品箱 ${pack.box ? pack.box.count : 24}/24`;
+  wareLbl.textContent = `成品倉 ${ware.order.length}/36 箱`;
+  inLbl.textContent = '原料車｜' + st[0][0]; outLbl.textContent = '出貨車｜' + st[8][0];
+}
+
+/* ================= 主迴圈 ================= */
+function step(dt) {
+  S.time += dt;
+  updInbound(dt); updWorker(dt); updPress(dt);
+  updFurnace(dt); updConveyor(dt); updStations(dt);
+  trays.forEach(t => updHeat(t, dt));
+  updWare(); updOutbound(dt); updTweens(dt); updG3Idle(dt);
+  fans.forEach(f => f.rotation.y += dt * 8);
+  if (stations.find(s => s.id === 'pack').busy) { packer.userData.armL.rotation.x = -0.9 + Math.sin(S.time * 6) * 0.3; packer.userData.armR.rotation.x = -0.9 - Math.sin(S.time * 6) * 0.3; }
+  sparks.update(dt, 9.8); dust.update(dt, 6);
+}
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const rdt = Math.min(clock.getDelta(), 0.1);
+  if (!S.paused) { let dt = rdt * S.speed; while (dt > 0) { const d = Math.min(dt, 0.04); step(d); dt -= d; } }
+  if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
+  if (tour.on) { tour.t += rdt; if (tour.t > 9) { tour.t = 0; tour.idx = (tour.idx + 1) % 9; focusStage(tour.idx, false); } }
+  uiT -= rdt; if (uiT <= 0) { uiT = 0.25; updUI(); }
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); });
+$('loading').remove();
+animate();
+setTimeout(() => { if (!fly && selStage < 0) setTour(true); }, 2500);
+window.__sim = { step, trays, stations, F, P, stats, ware, inT, outT, W, hopper };
+</script>
+</body>
+</html>
