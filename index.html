@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;font-family:"M
 #hdr h1{margin:0;font-size:17px;letter-spacing:.5px}
 #hdr .sub{font-size:12px;color:var(--sub);margin-top:3px}
 #clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--acc);margin-top:6px}
-#stages{top:106px;left:12px;width:310px;max-height:calc(100% - 150px);overflow:auto;padding:6px}
+#stages{top:158px;left:12px;width:310px;max-height:calc(100% - 205px);overflow:auto;padding:6px}
 .stg{display:flex;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .stg:hover{background:rgba(255,255,255,.06)}
 .stg.sel{border-color:var(--acc);background:rgba(79,179,255,.12)}
@@ -72,10 +72,14 @@ button.sm{padding:4px 8px;font-size:12px}
 .il.ok{background:rgba(0,70,35,.8)}
 .il.bad{background:rgba(110,0,0,.8)}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
+#swLink{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
+#swLink:hover{background:rgba(255,176,32,.3)}
+#swLink .short{display:none}
 #mtabs{display:none}
 @media (max-width:760px){
  #hdr{top:6px;left:6px;right:6px;width:auto;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
- #hdr h1{font-size:14px}#hdr .sub{display:none}#clock{margin:0;font-size:12px;white-space:nowrap}
+ #hdr h1{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #swLink{margin:0;padding:3px 8px;font-size:11px;white-space:nowrap}#swLink .full{display:none}#swLink .short{display:inline}#hdr .sub{display:none}#clock{margin:0;font-size:12px;white-space:nowrap}
  #kpi{top:44px;left:6px;right:6px;display:flex;overflow-x:auto;gap:4px;padding:4px;scrollbar-width:none}
  #kpi::-webkit-scrollbar{display:none}
  .k{flex:0 0 auto;padding:3px 7px}.k .l{font-size:10px}.k .v{font-size:14px}
@@ -107,6 +111,7 @@ button.sm{padding:4px 8px;font-size:12px}
   <h1>Allan's磁鐵工廠-生產線模擬</h1>
   <div class="sub">原料進貨 → 成型 → 燒結 → 研磨 → 品檢 → 充磁 → 包裝 → 入庫 → 出貨</div>
   <div id="clock">第 1 天 08:00</div>
+  <a id="swLink" href="jobshop.html" title="各工段獨立區域、台車推送的工段動線版"><span class="full">🏭 切換到工段動線版 →</span><span class="short">工段版 →</span></a>
 </div>
 <div id="stages" class="panel"></div>
 
