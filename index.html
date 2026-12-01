@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Allan's磁鐵工廠-生產線模擬</title>
+<meta name="description" content="磁鐵工廠 9 大工段 3D 互動模擬：原料進貨、成型、1300°C 燒結、研磨、尺寸檢查、充磁、包裝、入庫、出貨。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Allan's磁鐵工廠-生產線模擬">
+<meta property="og:description" content="磁鐵工廠 9 大工段 3D 互動模擬：原料進貨→成型→1300°C 燒結→研磨→尺寸檢查→充磁→包裝→入庫→出貨。可調參數、點機台看說明，手機也能操作。">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Allan's磁鐵工廠-生產線模擬 3D 畫面">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B2%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:rgba(13,21,33,.82);--line:rgba(255,255,255,.12);--txt:#e8eef5;--sub:#9fb0c3;--acc:#4fb3ff;--ok:#3ddc84;--warn:#ffb020;--bad:#ff5a5a;--hot:#ff7a2f}
 *{box-sizing:border-box}
@@ -1190,7 +1200,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 $('loading').remove();
 animate();
 setTimeout(() => { if (!fly && selStage < 0) setTour(true); }, 2500);
-window.__sim = { step, trays, stations, F, P, stats, ware, inT, outT, W, hopper };
+window.__sim = { step, renderer, scene, camera, controls, labelR, trays, stations, F, P, stats, ware, inT, outT, W, hopper };
 </script>
 </body>
 </html>
