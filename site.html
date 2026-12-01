@@ -48,7 +48,7 @@ button.sm{padding:4px 8px;font-size:12px}
 .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
 #credit{position:fixed;left:12px;bottom:12px;font-size:11px;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000;z-index:5}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;font-size:12px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px #000;z-index:4;pointer-events:none}
-#info{position:fixed;z-index:6;display:none;right:12px;top:150px;width:300px;padding:10px 12px}
+#info{position:fixed;z-index:6;display:none;right:12px;top:300px;width:300px;padding:10px 12px}
 #info .tt{font-weight:700;font-size:15px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
 #info .tt span{cursor:pointer;color:var(--sub)}
 #info .bd{font-size:12.5px;line-height:1.65;color:#d6e2ee}
@@ -61,6 +61,17 @@ button.sm{padding:4px 8px;font-size:12px}
 .il.rm{background:rgba(20,60,110,.85);font-size:12.5px;font-weight:600}
 .il.door{background:rgba(200,110,20,.92)}
 body.nolbl .zl,body.nolbl .il{display:none}
+.nm{background:rgba(10,18,30,.84);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:1px 7px 1px 4px;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:4px;font-family:"Microsoft JhengHei",sans-serif}
+.nm i,.cl i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+#crew{top:112px;right:12px;width:250px;padding:8px 12px}
+#crew h3{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#crewBar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:6px}
+#crewBar span{display:block;height:100%}
+#crewLeg{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+.cl{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:6px;border:1px solid transparent}
+.cl:hover{background:rgba(255,255,255,.06)}.cl.sel{border-color:var(--acc);background:rgba(79,179,255,.12)}
+.cl b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--acc)}
+#crew .note{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
 #mtabs{display:none}
 @media (max-width:760px){
@@ -72,6 +83,9 @@ body.nolbl .zl,body.nolbl .il{display:none}
  #views h3{display:none}#views .row{margin:0;flex:1}#views .row button{padding:5px 4px;font-size:12px}
  #areas{display:none;left:6px;right:6px;top:auto;bottom:100px;width:auto;max-height:46vh}
  #areas.mshow{display:block}
+ #crew{display:none;left:6px;right:6px;top:auto;bottom:100px;width:auto}
+ #crew.mshow{display:block}
+ .nm{font-size:9.5px;padding:0 5px 0 3px}
  #mtabs{display:flex;position:fixed;left:6px;right:6px;bottom:54px;gap:4px;padding:4px;z-index:6}
  #mtabs button{flex:1;padding:7px 4px}
  #ctrl{left:6px;right:6px;transform:none;bottom:6px;justify-content:space-between;gap:3px;padding:4px}
@@ -109,7 +123,13 @@ body.nolbl .zl,body.nolbl .il{display:none}
   </div>
 </div>
 
-<div id="mtabs" class="panel"><button data-p="areas">📋 區域</button><button id="mLbl">🏷 標籤</button></div>
+<div id="crew" class="panel">
+  <h3>👥 員工組成 <span id="crewN"></span><button class="sm" id="bNames">🏷 姓名</button></h3>
+  <div id="crewBar"></div>
+  <div id="crewLeg"></div>
+  <div class="note">本地員工（華人、馬來人、印度人）每天經大門通勤；外籍員工（越南、尼泊爾、印尼）住員工宿舍。點族群可只顯示該族群姓名，點人物看個人資料。</div>
+</div>
+<div id="mtabs" class="panel"><button data-p="areas">📋 區域</button><button data-p="crew">👥 員工</button><button id="mLbl">🏷 標籤</button></div>
 <div id="ctrl" class="panel">
   <button id="bPause">⏸ 暫停</button>
   <div class="sep"></div>
@@ -219,28 +239,32 @@ function sign(text, w, h, x, y, z, ry = 0, parent = scene, bg = '#16365a', fg = 
 
 const lamps = [];
 /* ================= 配置座標（公尺，北 = -z） ================= */
-const SITE = { x1: -120, x2: 120, z1: -88, z2: 72 };
+const SITE = { x1: -120, x2: 120, z1: -88, z2: 57.6 };
 const FAC = { x1: -50, x2: 94, z1: -72, z2: -18, h: 9 };
 const BLD = { x1: -20, x2: 64, z1: 0, z2: 20, h1: 4.2, h2: 4.0 };
 const DORM = { x1: 98, x2: 108, z1: -6, z2: 34, fh: 3.3, n: 3 };
 const FOUNT = { x: -40, z: 12 };
 const PLAZA = { x1: -12, x2: 58, z1: 26, z2: 48 };
 const FLAG = { x: 22, z: 52 };
-const ROAD = { w: -61, e: 113, n: -79, s: 64, hw: 4 };
+const ROAD = { w: -61, e: 113, n: -79, s: 64, hw: 4, a: -114 }; // s = 廠外大馬路；a = 西側進廠車道
 
 /* ================= 地面、道路、圍牆 ================= */
 mesh(new THREE.PlaneGeometry(1400, 1000), MAT.grass, 0, -0.2, 0).rotation.x = -Math.PI / 2;
 box(SITE.x2 - SITE.x1, 0.1, SITE.z2 - SITE.z1, M(0x8fb06a, { roughness: 1 }), 0, -0.1, (SITE.z1 + SITE.z2) / 2, scene, false);
 const roadSeg = (x1, z1, x2, z2) => box(Math.abs(x2 - x1) || ROAD.hw * 2, 0.06, Math.abs(z2 - z1) || ROAD.hw * 2, MAT.asphalt, (x1 + x2) / 2, 0.0, (z1 + z2) / 2, scene, false);
-roadSeg(-150, ROAD.s, ROAD.e + ROAD.hw, ROAD.s);       // 南側主道路（接大門）
-roadSeg(ROAD.w, ROAD.n - ROAD.hw, ROAD.w, ROAD.s);       // 西側道路
-roadSeg(ROAD.e, ROAD.n - ROAD.hw, ROAD.e, ROAD.s + ROAD.hw);
-roadSeg(ROAD.w - ROAD.hw, ROAD.n, ROAD.e + ROAD.hw, ROAD.n);
-box(12, 0.05, 1000, MAT.asphalt, -138, -0.02, 0, scene, false);  // 廠外公路
-for (let z = -480; z < 480; z += 8) box(0.25, 0.06, 4, MAT.line, -138, 0.02, z, scene, false);
+box(1000, 0.06, 10, MAT.asphalt, 0, 0.0, ROAD.s, scene, false);            // 廠外大馬路（大門、警衛室正前方）
+box(1000, 0.08, 2.2, MAT.pave, 0, 0.02, SITE.z2 + 1.3, scene, false);        // 圍牆外人行道
+box(1000, 0.08, 2.2, MAT.pave, 0, 0.02, ROAD.s + 6.1, scene, false);
+box(12, 0.07, 3, MAT.pave, ROAD.a, 0.025, SITE.z2 + 1.3, scene, false);
+roadSeg(ROAD.a, ROAD.n - ROAD.hw, ROAD.a, SITE.z2);     // 西側進廠車道（大門→廠內）
+roadSeg(ROAD.w, ROAD.n - ROAD.hw, ROAD.w, -40);           // 原料口車道
+roadSeg(ROAD.a - ROAD.hw, -44, ROAD.w + ROAD.hw, -44);
+roadSeg(ROAD.e, ROAD.n - ROAD.hw, ROAD.e, -22);          // 出貨口車道
+roadSeg(ROAD.a - ROAD.hw, ROAD.n, ROAD.e + ROAD.hw, ROAD.n);
 // 道路中線
 const dash = (x1, z1, x2, z2) => { const L = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(L / 7); for (let i = 0; i < n; i++) { const k = (i + .5) / n, x = x1 + (x2 - x1) * k, z = z1 + (z2 - z1) * k; box(x1 === x2 ? 0.2 : 3, 0.07, x1 === x2 ? 3 : 0.2, MAT.line, x, 0.02, z, scene, false); } };
-dash(-120, ROAD.s, ROAD.e - 6, ROAD.s); dash(ROAD.w, ROAD.n + 6, ROAD.w, ROAD.s - 6); dash(ROAD.e, ROAD.n + 6, ROAD.e, ROAD.s - 6); dash(ROAD.w + 6, ROAD.n, ROAD.e - 6, ROAD.n);
+dash(-400, ROAD.s, 400, ROAD.s); dash(ROAD.a, ROAD.n + 6, ROAD.a, SITE.z2 - 3); dash(ROAD.e, ROAD.n + 6, ROAD.e, -24); dash(ROAD.a + 6, ROAD.n, ROAD.e - 6, ROAD.n);
+for (let x = -400; x <= 400; x += 3) if (Math.abs(x - ROAD.a) > 9) box(0.15, 0.07, 0.15, MAT.yline, x, 0.03, ROAD.s - 4.6, scene, false);
 // 人行步道
 const walk = (x1, z1, x2, z2, w = 2.4) => box(x1 === x2 ? w : Math.abs(x2 - x1) + w, 0.05, z1 === z2 ? w : Math.abs(z2 - z1) + w, MAT.pave, (x1 + x2) / 2, 0.01, (z1 + z2) / 2, scene, false);
 walk(84, 14, 97, 14); walk(84, -10, 84, 28); walk(-24, -10, 84, -10); walk(-24, -10, -24, 28); walk(-24, 28, 84, 28); walk(40, -17, 40, -10);
@@ -253,26 +277,30 @@ function fence(axis, a1, a2, c) {
   for (let a = a1; a <= a2 + 0.01; a += 3) { if (axis === 'x') box(0.08, 1.4, 0.08, FR, a, 1.5, c, scene, false); else box(0.08, 1.4, 0.08, FR, c, 1.5, a, scene, false); }
   for (let a = a1; a <= a2 + 0.01; a += 12) { if (axis === 'x') box(0.6, 2.4, 0.6, FW, a, 1.2, c); else box(0.6, 2.4, 0.6, FW, c, 1.2, a); }
 }
-fence('x', SITE.x1, SITE.x2, SITE.z1); fence('x', SITE.x1, SITE.x2, SITE.z2); fence('z', SITE.z1, SITE.z2, SITE.x2);
-fence('z', SITE.z1, ROAD.s - 6, SITE.x1); fence('z', ROAD.s + 6, SITE.z2, SITE.x1);
+fence('x', SITE.x1, SITE.x2, SITE.z1); fence('z', SITE.z1, SITE.z2, SITE.x2); fence('z', SITE.z1, SITE.z2, SITE.x1);
+fence('x', -98, SITE.x2, SITE.z2); // 南側圍牆：大門（-120~-108）＋警衛室（-108~-98）在圍牆線上
 
 /* ================= 大門 + 警衛室 ================= */
 const gate = new THREE.Group(); scene.add(gate);
-box(1.2, 4.2, 1.2, FW, SITE.x1, 2.1, ROAD.s - 6.6); box(1.2, 4.2, 1.2, FW, SITE.x1, 2.1, ROAD.s + 6.6);
-box(1.6, 0.9, 16, FW, SITE.x1, 4.6, ROAD.s); sign('大門  MAIN GATE', 10, 0.8, SITE.x1 - 0.82, 4.6, ROAD.s, -Math.PI / 2);
-{ // 電動推拉門（往北收）
-  const gm = M(0x2f3a46, { metalness: .6, roughness: .4 });
-  box(0.15, 0.12, 12, gm, 0, 0.3, 0, gate); box(0.15, 0.12, 12, gm, 0, 1.9, 0, gate);
-  for (let z = -5.8; z <= 5.8; z += 0.4) box(0.06, 1.7, 0.06, gm, 0, 1.1, z, gate, false);
-  gate.position.set(SITE.x1 + 0.6, 0, ROAD.s);
+const GATE = { x1: -119.6, x2: -108.4, z: SITE.z2 };
+box(1.2, 4.6, 1.2, FW, GATE.x1, 2.3, GATE.z); box(1.2, 4.6, 1.2, FW, GATE.x2, 2.3, GATE.z);
+box(GATE.x2 - GATE.x1 + 1.2, 0.9, 1.6, FW, (GATE.x1 + GATE.x2) / 2, 4.9, GATE.z); sign('大門  MAIN GATE', 9, 0.8, (GATE.x1 + GATE.x2) / 2, 4.9, GATE.z + 0.82, 0, scene);
+const gateLeaves = [];
+{ // 雙扇鐵門（向廠內開）
+  const gm = M(0x2f3a46, { metalness: .6, roughness: .4 }), L = (GATE.x2 - GATE.x1 - 1.2) / 2;
+  [[GATE.x1 + 0.6, 1], [GATE.x2 - 0.6, -1]].forEach(([hx, dir]) => {
+    const lf = new THREE.Group(); lf.position.set(hx, 0, GATE.z); gate.add(lf); lf.userData.dir = dir;
+    box(L, 0.12, 0.12, gm, dir * L / 2, 0.3, 0, lf); box(L, 0.12, 0.12, gm, dir * L / 2, 1.9, 0, lf);
+    for (let x = 0.2; x < L; x += 0.4) box(0.06, 1.7, 0.06, gm, dir * x, 1.1, 0, lf, false);
+    gateLeaves.push(lf);
+  });
 }
-const GUARD = { x: -112.6, z: 52.2 }; // 緊貼大門北側門柱、圍牆內側，不佔道路
+const GUARD = { x: -103, z: 54 }; // 位於南側圍牆線上、緊鄰大門東側，正面朝大馬路
 const guardG = G();
-walk(GUARD.x - 3.6, GUARD.z + 4.2, GUARD.x - 3.6, ROAD.s - 4); // 警衛室門口
 box(10, 0.3, 7, MAT.slab, GUARD.x, 0.15, GUARD.z, guardG);
-wall('x', GUARD.x - 5, GUARD.x + 5, GUARD.z + 3.4, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.x - 5, GUARD.x + 5, 3.3, 2.4, 1, 2.6, [[GUARD.x - 4.5, GUARD.x - 2.5]]).concat([{ a: GUARD.x - 4.4, b: GUARD.x - 2.8, lo: 0, hi: 2.4 }]));
+wall('x', GUARD.x - 5, GUARD.x + 5, GUARD.z + 3.4, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.x - 5, GUARD.x + 5, 3.3, 2.4, 1, 2.6)); // 正面大窗朝大馬路
 wall('x', GUARD.x - 5, GUARD.x + 5, GUARD.z - 3.4, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.x - 5, GUARD.x + 5, 5, 3, 1, 2.6));
-wall('z', GUARD.z - 3.4, GUARD.z + 3.4, GUARD.x - 5, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.z - 3.4, GUARD.z + 3.4, 6.8, 4, 1, 2.6));
+wall('z', GUARD.z - 3.4, GUARD.z + 3.4, GUARD.x - 5, 0, 3.2, 0.25, MAT.wallB, guardG, [{ a: GUARD.z - 2.6, b: GUARD.z - 1, lo: 0, hi: 2.4 }, { a: GUARD.z, b: GUARD.z + 2.6, lo: 1, hi: 2.6, glass: true }]); // 側門與側窗朝大門
 wall('z', GUARD.z - 3.4, GUARD.z + 3.4, GUARD.x + 5, 0, 3.2, 0.25, MAT.wallB, guardG, wins(GUARD.z - 3.4, GUARD.z + 3.4, 6.8, 4, 1, 2.6));
 const guardRoof = new THREE.Group(); scene.add(guardRoof);
 box(12, 0.4, 9, MAT.facBand, GUARD.x, 3.4, GUARD.z + 0.5, guardRoof);
@@ -569,7 +597,7 @@ const DG = { x: 84, z: 46 };
 const shrineG = G();
 const smoke = { n: 90 };
 {
-  const g = new THREE.Group(); g.position.set(DG.x, 0, DG.z); g.rotation.y = 0; shrineG.add(g); // 正面朝南（朝道路）
+  const g = new THREE.Group(); g.position.set(DG.x, 0, DG.z); g.rotation.y = Math.PI / 2; shrineG.add(g); // 正面朝東（依使用者指示左轉 90°）
   const red = M(0xd8333a, { roughness: .85 }), redD = M(0xb52a30, { roughness: .9 }), tile = M(0xa03a34, { roughness: .9 }), tileD = M(0x6e2a28, { roughness: .9 }), floorT = M(0xd9a49a, { roughness: .8 });
   box(8, 0.15, 7, MAT.pave, 0, 0.08, 0.6, g, false);                       // 水泥地坪
   box(2.6, 0.55, 2.0, red, 0, 0.28, 0, g);                                 // 台座
@@ -616,7 +644,7 @@ const smoke = { n: 90 };
   smoke.geo.setAttribute('position', new THREE.BufferAttribute(smoke.p, 3));
   const sp = new THREE.Points(smoke.geo, new THREE.PointsMaterial({ color: 0xe8e8e8, size: 0.09, transparent: true, opacity: .45, depthWrite: false })); sp.frustumCulled = false; scene.add(sp);
 }
-function resetSmoke(i) { const k = i * 3, a = smoke.age[i]; smoke.p[k] = DG.x + Math.sin(a * 2.3 + i) * 0.05 * a; smoke.p[k + 1] = 1.25 + a * 0.35; smoke.p[k + 2] = DG.z - 0.45 + Math.cos(a * 1.7 + i) * 0.04 * a; }
+function resetSmoke(i) { const k = i * 3, a = smoke.age[i]; smoke.p[k] = DG.x - 0.45 + Math.sin(a * 2.3 + i) * 0.05 * a; smoke.p[k + 1] = 1.25 + a * 0.35; smoke.p[k + 2] = DG.z + Math.cos(a * 1.7 + i) * 0.04 * a; }
 function updSmoke(dt) { for (let i = 0; i < smoke.n; i++) { smoke.age[i] += dt; if (smoke.age[i] > 3) smoke.age[i] = 0; resetSmoke(i); } smoke.geo.attributes.position.needsUpdate = true; }
 pickable(shrineG, 'shrine');
 
@@ -629,53 +657,121 @@ function palm(x, z, h = 8) {
   for (let i = 0; i < 9; i++) { const l = mesh(leaf, MAT.palm, 0, h, 0, g); l.rotation.set(0, 0, 0); l.rotation.order = 'YXZ'; l.rotation.y = i / 9 * Math.PI * 2; l.rotation.x = 1.15 + rnd(-.15, .15); }
 }
 function lamp(x, z) { cyl(0.08, 0.1, 5, MAT.dark, x, 2.5, z, scene, 8, false); const b = mesh(new THREE.SphereGeometry(0.3, 10, 8), MAT.bulb, x, 5.1, z, scene, false); lamps.push(b); }
-for (let x = SITE.x1 + 6; x < SITE.x2 - 4; x += 12) { tree(x, SITE.z1 + 3, 0.9); if (x > -100) tree(x, SITE.z2 - 2.5, 0.8); }
-for (let z = SITE.z1 + 10; z < SITE.z2 - 4; z += 12) { if (Math.abs(z - ROAD.s) > 20) tree(SITE.x1 + 3, z, 0.9); tree(SITE.x2 - 2.5, z, 0.8); }
+for (let x = SITE.x1 + 6; x < SITE.x2 - 4; x += 12) { tree(x, SITE.z1 + 3, 0.9); if (x > -92 && (x < 8 || x > 36)) tree(x, SITE.z2 - 2.5, 0.8); }
+for (let x = -300; x <= 300; x += 16) tree(x, ROAD.s + 9, 0.9);
+for (let z = SITE.z1 + 10; z < SITE.z2 - 4; z += 12) tree(SITE.x2 - 2.5, z, 0.8);
 for (let x = -8; x <= 56; x += 8) palm(x, 23.5, 7);
-for (const [x, z] of [[-70, 40], [-78, 30], [-75, 12], [-80, -5], [-88, 42], [-70, -40], [-80, -60], [-95, 20], [-95, -30], [-90, 0]]) palm(x, z, rnd(7, 10));
+for (const [x, z] of [[-70, 40], [-78, 30], [-75, 12], [-80, -5], [-88, 42], [-70, -30], [-80, -62], [-95, 20], [-95, -30], [-90, 0]]) palm(x, z, rnd(7, 10));
 for (const [x, z] of [[70, 20], [74, 4], [90, -10], [77, 30], [-28, 40], [-20, 52], [62, 52]]) tree(x, z, rnd(0.8, 1.1));
-for (let x = -88; x <= 110; x += 22) lamp(x, ROAD.s - 5.5);
-for (let z = -75; z <= 55; z += 22) { lamp(ROAD.w - 5.5, z); lamp(ROAD.e - 5.5, z); }
+for (let x = -200; x <= 200; x += 22) lamp(x, ROAD.s + 5.2);
+for (let z = -75; z <= 40; z += 22) lamp(ROAD.a + 5.6, z); for (let z = -75; z <= -30; z += 22) lamp(ROAD.e - 5.5, z);
 for (let x = -20; x <= 80; x += 20) lamp(x, -12);
 
-/* ================= 人物 ================= */
-const GEO = { body: new THREE.CylinderGeometry(0.24, 0.28, 0.95, 10), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18), head: new THREE.SphereGeometry(0.2, 12, 10), hat: new THREE.SphereGeometry(0.23, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2) };
-function person(suit, hat) {
-  const g = new THREE.Group(), s = 1.25; g.scale.setScalar(s);
+/* ================= 人物（多元族群員工） ================= */
+// 外觀以膚色、髮型與頭巾（穆斯林女性 tudung）區分，制服一致
+const NAT = {
+  cn: { n: '華人', c: '#ff8a5c', local: true, skin: [0xf1caa6, 0xe8bd94, 0xedc39c] },
+  my: { n: '馬來人', c: '#3ddc84', local: true, skin: [0xc99467, 0xb98258, 0xc48c60] },
+  in: { n: '印度人', c: '#ffc23a', local: true, skin: [0x8d5a3b, 0x9c6644, 0x7d4e33] },
+  vn: { n: '越南人', c: '#ff7aa8', local: false, skin: [0xe2b48a, 0xd9a87c, 0xdcae84] },
+  np: { n: '尼泊爾人', c: '#5cc2ff', local: false, skin: [0xc8976b, 0xb88358, 0xd2a074] },
+  id: { n: '印尼人', c: '#b99cff', local: false, skin: [0xc08a5e, 0xb07a50, 0xba8458] },
+};
+const NAT_ORDER = ['cn', 'my', 'in', 'vn', 'np', 'id'];
+// [族群, 姓名, 性別, 髮型]  s 短髮、p 馬尾、l 長辮、b 髮髻、t 頭巾
+const PROD = [
+  ['cn', '陳偉強', 'M', 's'], ['cn', '林美玲', 'F', 'p'], ['cn', '黃志明', 'M', 's'], ['cn', '李嘉欣', 'F', 's'], ['cn', '張國華', 'M', 's'],
+  ['my', 'Ahmad Faizal', 'M', 's'], ['my', 'Nurul Aina', 'F', 't'], ['my', 'Muhammad Hafiz', 'M', 's'], ['my', 'Siti Aishah', 'F', 't'], ['my', 'Mohd Azlan', 'M', 's'], ['my', 'Nur Izzati', 'F', 't'],
+  ['in', 'Ravi Kumar', 'M', 's'], ['in', 'Priya Devi', 'F', 'l'], ['in', 'Suresh Muthu', 'M', 's'], ['in', 'Kavitha Rajan', 'F', 'l'],
+  ['vn', 'Nguyễn Văn An', 'M', 's'], ['vn', 'Trần Thị Mai', 'F', 'p'], ['vn', 'Lê Minh Tuấn', 'M', 's'], ['vn', 'Phạm Thị Hoa', 'F', 'l'], ['vn', 'Hoàng Văn Nam', 'M', 's'],
+  ['np', 'Ram Bahadur Thapa', 'M', 's'], ['np', 'Sita Gurung', 'F', 'b'], ['np', 'Bikash Tamang', 'M', 's'], ['np', 'Hari Magar', 'M', 's'], ['np', 'Krishna Rai', 'M', 's'], ['np', 'Suman Shrestha', 'M', 's'],
+  ['id', 'Budi Santoso', 'M', 's'], ['id', 'Siti Rahayu', 'F', 't'], ['id', 'Agus Setiawan', 'M', 's'], ['id', 'Dewi Lestari', 'F', 't'], ['id', 'Rudi Hartono', 'M', 's'], ['id', 'Wulan Sari', 'F', 't'],
+];
+const OFFICE = [
+  ['cn', '陳家豪', 'M', 's', '總經理'], ['cn', '劉淑芬', 'F', 's', '財務'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'Farah Nadia', 'F', 't', '人資'],
+  ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'Nor Hidayah', 'F', 't', '採購'], ['in', 'Anita Nair', 'F', 'l', '業務'],
+  ['cn', '蔡佩珊', 'F', 'p', '會計'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
+  ['in', 'Vijay Subramaniam', 'M', 's', '工程'], ['cn', '許雅婷', 'F', 's', '行政'], ['my', 'Aisyah Rahman', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
+];
+const KITCHEN = [['my', 'Rohani Ismail', 'F', 't', '廚師'], ['my', 'Kamal Yusof', 'M', 's', '廚師'], ['id', 'Sri Wahyuni', 'F', 't', '廚房助理']];
+const GUARDS = [['np', 'Dil Bahadur Gurung', 'M', 's', '警衛']];
+
+const GEO = {
+  body: new THREE.CylinderGeometry(0.24, 0.28, 0.95, 10), bodyF: new THREE.CylinderGeometry(0.21, 0.3, 0.95, 10), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18),
+  head: new THREE.SphereGeometry(0.2, 14, 10), hat: new THREE.SphereGeometry(0.23, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+  hairS: new THREE.SphereGeometry(0.214, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42),
+  hairBack: new THREE.SphereGeometry(0.212, 14, 10, Math.PI * 1.1, Math.PI * 0.8, 0, Math.PI * 0.64),
+  pony: new THREE.CylinderGeometry(0.05, 0.03, 0.42, 8), braid: new THREE.CylinderGeometry(0.06, 0.04, 0.62, 8), bun: new THREE.SphereGeometry(0.1, 10, 8),
+  tudung: new THREE.SphereGeometry(0.232, 16, 12, Math.PI / 2 + 0.72, Math.PI * 2 - 1.44, 0, Math.PI * 0.86),
+  drape: new THREE.CylinderGeometry(0.2, 0.36, 0.38, 14, 1, true),
+};
+const matCache = {};
+const cMat = (hex, o = {}) => matCache[hex + (o.side ? 'd' : '')] || (matCache[hex + (o.side ? 'd' : '')] = M(hex, { roughness: .75, ...o }));
+const HAIR = cMat(0x1c1714, { roughness: .9 });
+const TUDUNG_C = [0x2f8f8a, 0xc75b7a, 0x6b5fb5, 0x3b6fb6, 0xd98a3a, 0x8a4a6a, 0x4f8a5a, 0xe2d6c0];
+let tudungN = 0;
+function person(o) {
+  const g = new THREE.Group(); g.scale.setScalar(1.25);
   const legL = mesh(GEO.leg, MAT.suitG, -0.1, 0.4, 0, g), legR = mesh(GEO.leg, MAT.suitG, 0.1, 0.4, 0, g);
-  legL.geometry = GEO.leg; mesh(GEO.body, suit, 0, 1.25, 0, g); mesh(GEO.head, MAT.skin, 0, 1.92, 0, g);
-  if (hat) mesh(GEO.hat, hat, 0, 1.98, 0, g);
+  mesh(o.female ? GEO.bodyF : GEO.body, o.suit, 0, 1.25, 0, g); mesh(GEO.head, cMat(o.skin), 0, 1.92, 0, g);
+  const h = o.hair || 's';
+  if (h === 't') { const tc = cMat(TUDUNG_C[tudungN++ % TUDUNG_C.length], { side: THREE.DoubleSide }); mesh(GEO.tudung, tc, 0, 1.93, -0.005, g); mesh(GEO.drape, tc, 0, 1.66, 0, g); }
+  else {
+    mesh(GEO.hairS, HAIR, 0, 1.935, -0.01, g);
+    if (o.female) mesh(GEO.hairBack, HAIR, 0, 1.92, 0, g);
+    if (h === 'p') mesh(GEO.pony, HAIR, 0, 1.8, -0.24, g).rotation.x = 0.35;
+    if (h === 'l') mesh(GEO.braid, HAIR, 0, 1.62, -0.2, g);
+    if (h === 'b') mesh(GEO.bun, HAIR, 0, 2.0, -0.18, g);
+  }
+  if (o.hat) mesh(GEO.hat, o.hat, 0, 1.98, 0, g);
   g.userData.legs = [legL, legR]; scene.add(g); return g;
 }
-const DOOR = { dorm: [97, 14], fac: [40, -18.8], canN: [37, -0.6], lobby: [-5, 20.8] };
-const workers = [];
-const NW = 32;
-for (let i = 0; i < NW; i++) {
-  const g = person(MAT.suit, MAT.hat); g.visible = false;
-  workers.push({ i, g, path: null, pi: 0, plan: [], k: 0, where: 'dorm', ph: Math.random() * 6, speed: rnd(5.2, 6.4) });
+const STAFF = [], staffPick = [];
+const KIND_TXT = { prod: '產線作業員', office: '辦公室', kitchen: '廚房', guard: '警衛室' };
+function makeStaff([nat, name, sex, hair, role], i, kind, suit, hat) {
+  const N = NAT[nat], g = person({ suit, skin: N.skin[i % N.skin.length], hair, female: sex === 'F', hat });
+  const st = { nat, name, sex, role: role || '產線作業員', kind, local: N.local, g };
+  const d = document.createElement('div'); d.className = 'nm'; d.innerHTML = `<i style="background:${N.c}"></i>${name}`;
+  const lo = new CSS2DObject(d); lo.position.set(0, 2.5, 0); lo.visible = false; g.add(lo); st.lbl = lo;
+  g.traverse(m => { if (m.isMesh) { m.userData.staff = st; staffPick.push(m); } });
+  STAFF.push(st); return st;
 }
+const DOOR = { dorm: [97, 14], fac: [40, -18.8], canN: [37, -0.6], lobby: [-5, 20.8] };
+const SW = SITE.z2 + 1.3, GW = -109.3; // 圍牆外人行道、大門內側人行路線
+const workers = PROD.map((d, i) => {
+  const st = makeStaff(d, i, 'prod', MAT.suit, null); st.g.visible = false;
+  const w = { i, g: st.g, st, local: st.local, path: null, pi: 0, plan: [], k: 0, where: st.local ? 'home' : 'dorm', ph: Math.random() * 6, speed: rnd(5.2, 6.4) };
+  st.w = w; return w;
+});
+const NW = workers.length;
 const plazaSpot = i => [FLAG.x + ((i % 8) - 3.5) * 2.6, 36 + Math.floor(i / 8) * 2.6];
 const seat = i => { const row = Math.floor(i / 12) % 4, side = (i % 12) < 6 ? -1 : 1, k = i % 6; return [28.5 + k * 3.4, [5, 9, 13, 17][row] + side * 1.05]; };
 const restSpot = i => { const a = -1.2 + (i % 10) * 0.27; return [FOUNT.x + Math.cos(a) * 9.2, FOUNT.z + Math.sin(a) * 9.2]; };
 const jx = i => ((i % 5) - 2) * 0.9;
 const ROUTES = {
   toPlaza: i => [DOOR.dorm, [84, 14], [84, 30], [plazaSpot(i)[0], 30], plazaSpot(i)],
+  toPlazaL: i => [[-135 - (i % 6) * 2.5, SW], [GW + jx(i) * .3, SW], [GW + jx(i) * .3, 33], [plazaSpot(i)[0], 33], plazaSpot(i)],
   plazaToFac: i => [plazaSpot(i), [plazaSpot(i)[0], 30], [84 + jx(i), 30], [84 + jx(i), -10], [40 + jx(i), -10], DOOR.fac],
+  plazaToFacL: i => [plazaSpot(i), [plazaSpot(i)[0], 30], [-24 + jx(i), 30], [-24 + jx(i), -10], [40 + jx(i), -10], DOOR.fac],
   toFac: i => [DOOR.dorm, [84 + jx(i), 14], [84 + jx(i), -10 + jx(i) * .3], [40 + jx(i), -10 + jx(i) * .3], DOOR.fac],
+  toFacL: i => [[-135 - (i % 6) * 2.5, SW], [GW + jx(i) * .3, SW], [GW + jx(i) * .3, -10 + jx(i) * .3], [40 + jx(i), -10 + jx(i) * .3], DOOR.fac],
   lunch: i => [DOOR.fac, [40, -6], [37, -6], DOOR.canN, [seat(i)[0], 2], seat(i)],
   back: i => [seat(i), [seat(i)[0], 2], DOOR.canN, [37, -6], [40, -6], DOOR.fac],
   home: i => [DOOR.fac, [40 + jx(i), -10 + jx(i) * .3], [84 + jx(i), -10 + jx(i) * .3], [84 + jx(i), 14], DOOR.dorm],
+  homeL: i => [DOOR.fac, [40 + jx(i), -10 + jx(i) * .3], [GW + jx(i) * .3, -10 + jx(i) * .3], [GW + jx(i) * .3, SW], [-150 - (i % 6) * 3, SW]],
   toRest: i => [DOOR.fac, [40 + jx(i), -10], [-24 + jx(i), -10], [-24 + jx(i), 12], restSpot(i)],
   restHome: i => [restSpot(i), [-24, 12 + jx(i)], [-24, 28 + jx(i) * .3], [84, 28 + jx(i) * .3], [84, 14], DOOR.dorm],
 };
-const HIDE_AT_END = { plazaToFac: 'fac', toFac: 'fac', back: 'fac', home: 'dorm', restHome: 'dorm' };
+const HIDE_AT_END = { plazaToFac: 'fac', plazaToFacL: 'fac', toFac: 'fac', toFacL: 'fac', back: 'fac', home: 'dorm', homeL: 'home', restHome: 'dorm' };
 function planDay(dow) {
   workers.forEach(w => {
-    const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, p = [];
-    if (dow === 0) { p.push([430 + j, 'toPlaza'], [486 + (i % 8) * 0.5, 'plazaToFac']); } else p.push([445 + j * 1.3, 'toFac']);
+    const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, p = [], L = w.local;
+    if (dow === 0) p.push([(L ? 410 : 430) + j, L ? 'toPlazaL' : 'toPlaza'], [486 + (i % 8) * 0.5, L ? 'plazaToFacL' : 'plazaToFac']);
+    else p.push([(L ? 385 : 445) + j * 1.3, L ? 'toFacL' : 'toFac']);
     p.push([720 + j * 0.6, 'lunch'], [770 + j * 0.8, 'back']);
-    if (i % 3 === 0) p.push([1022 + j, 'toRest'], [1150 + j * 2, 'restHome']); else p.push([1022 + j * 1.5, 'home']);
-    w.plan = p; w.k = 0; w.path = null; w.where = 'dorm'; w.g.visible = false;
+    if (L) p.push([1022 + j * 1.5, 'homeL']);
+    else if (i % 3 === 0) p.push([1022 + j, 'toRest'], [1150 + j * 2, 'restHome']); else p.push([1022 + j * 1.5, 'home']);
+    w.plan = p; w.k = 0; w.path = null; w.where = L ? 'home' : 'dorm'; w.g.visible = false;
   });
 }
 function startRoute(w, name) {
@@ -691,7 +787,8 @@ function updWorker(w, dt) {
     pos.copy(tgt); w.pi++;
     if (w.pi >= w.path.length) {
       const end = HIDE_AT_END[w.route]; w.path = null; legs[0].rotation.x = legs[1].rotation.x = 0;
-      if (end) { w.g.visible = false; w.where = end; } else { w.where = w.route; if (w.route === 'toPlaza') w.g.rotation.y = Math.PI * 0; if (w.route === 'lunch') w.g.rotation.y = seat(w.i)[1] % 4 > 2 ? Math.PI : 0; if (w.route === 'toRest') w.g.lookAt(FOUNT.x, 0, FOUNT.z); }
+      if (end) { w.g.visible = false; w.where = end; }
+      else { w.where = w.route.replace(/L$/, ''); if (w.where === 'toPlaza') w.g.rotation.y = 0; if (w.route === 'lunch') w.g.rotation.y = seat(w.i)[1] % 4 > 2 ? Math.PI : 0; if (w.route === 'toRest') w.g.lookAt(FOUNT.x, 0, FOUNT.z); }
       return;
     }
   } else { pos.addScaledVector(tgt.clone().sub(pos).normalize(), stepL); }
@@ -699,9 +796,9 @@ function updWorker(w, dt) {
   w.ph += dt * 9; legs[0].rotation.x = Math.sin(w.ph) * 0.6; legs[1].rotation.x = -Math.sin(w.ph) * 0.6;
 }
 // 靜態人員：警衛、辦公室職員、廚房人員
-const guardP = person(MAT.suitG, MAT.white); guardP.position.set(GUARD.x - 2, 0.3, GUARD.z + 5); guardP.rotation.y = Math.PI / 2 * 0 + Math.PI * 0;
-const officeP = officeStaff.map((p, i) => { const g = person(i % 3 ? MAT.suitO : MAT.blanket, null); g.position.set(p.x, p.y - 0.25, p.z); g.rotation.y = Math.PI; b2.add(g); return g; });
-const kitchenP = [[58, 6], [56, 11.5], [62, 13]].map(([x, z]) => { const g = person(MAT.suitK, MAT.hatW); g.position.set(x, 0.3, z); b1.add(g); return g; });
+const guardP = makeStaff(GUARDS[0], 0, 'guard', MAT.suitG, null).g; guardP.position.set(GUARD.x - 6.2, 0.05, GUARD.z - 0.5); guardP.rotation.y = -Math.PI / 2;
+const officeP = officeStaff.map((p, i) => { const g = makeStaff(OFFICE[i], i, 'office', i % 3 ? MAT.suitO : MAT.blanket, null).g; g.position.set(p.x, p.y - 0.25, p.z); g.rotation.y = Math.PI; b2.add(g); return g; });
+const kitchenP = [[58, 6], [56, 11.5], [62, 13]].map(([x, z], i) => { const g = makeStaff(KITCHEN[i], i, 'kitchen', MAT.suitK, MAT.hatW).g; g.position.set(x, 0.3, z); b1.add(g); return g; });
 
 /* ================= 貨車 ================= */
 function truckMesh(cargoMat, txt) {
@@ -713,8 +810,8 @@ function truckMesh(cargoMat, txt) {
   g.visible = false; scene.add(g); return g;
 }
 const TRUCKS = [
-  { name: '原料車', g: truckMesh('in', '磁粉原料'), at: 570, route: [[-138, -150], [-138, 64, 0], [-127, 64, 3], [-100, 64], [ROAD.w, 64], [ROAD.w, -44, 20, '卸原料'], [ROAD.w, ROAD.n], [ROAD.e, ROAD.n], [ROAD.e, 64], [-112, 64, 2], [-138, 64], [-138, 200]] },
-  { name: '出貨車', g: truckMesh('out', '成品出貨'), at: 900, route: [[-138, 200], [-138, 64], [-127, 64, 3], [-100, 64], [ROAD.e, 64], [ROAD.e, -30, 20, '裝成品'], [ROAD.e, ROAD.n], [ROAD.w, ROAD.n], [ROAD.w, 64], [-112, 64, 2], [-138, 64], [-138, -150]] },
+  { name: '原料車', g: truckMesh('in', '磁粉原料'), at: 570, route: [[-320, ROAD.s + 2], [ROAD.a - 8, ROAD.s + 2], [ROAD.a, ROAD.s - 1, 3], [ROAD.a, -44], [ROAD.w, -44, 20, '卸原料'], [ROAD.w, ROAD.n], [ROAD.a, ROAD.n], [ROAD.a, SITE.z2 - 4, 2], [ROAD.a, ROAD.s - 1], [ROAD.a + 8, ROAD.s - 2], [320, ROAD.s - 2]] },
+  { name: '出貨車', g: truckMesh('out', '成品出貨'), at: 900, route: [[320, ROAD.s - 2], [ROAD.a + 8, ROAD.s - 2], [ROAD.a, ROAD.s - 1, 3], [ROAD.a, ROAD.n], [ROAD.e, ROAD.n], [ROAD.e, -30, 20, '裝成品'], [ROAD.e, -24], [ROAD.e, ROAD.n], [ROAD.a, ROAD.n], [ROAD.a, SITE.z2 - 4, 2], [ROAD.a, ROAD.s - 1], [ROAD.a - 8, ROAD.s + 2], [-320, ROAD.s + 2]] },
 ];
 TRUCKS.forEach(t => { t.st = 'away'; t.done = false; });
 function updTruck(t, dt) {
@@ -727,9 +824,10 @@ function updTruck(t, dt) {
 }
 let gateOpen = 0;
 function updGate(dt) {
-  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - SITE.x1) < 26 && Math.abs(t.g.position.z - ROAD.s) < 30);
+  const gx = (GATE.x1 + GATE.x2) / 2, nearP = o => Math.abs(o.x - gx) < 12 && Math.abs(o.z - GATE.z) < 14;
+  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || workers.some(w => w.g.visible && w.path && nearP(w.g.position));
   gateOpen = clamp(gateOpen + (near ? dt : -dt) * 0.5, 0, 1);
-  gate.position.z = ROAD.s - gateOpen * 12.5;
+  gateLeaves.forEach(l => l.rotation.y = l.userData.dir * ease(gateOpen) * 1.45);
 }
 
 /* ================= 日夜 ================= */
@@ -773,8 +871,8 @@ function updSchedule() {
 
 /* ================= 區域資料 ================= */
 const AREAS = [
-  { id: 'gate', name: '大門', tgt: [-120, 2, 64], cam: [-92, 28, 98], desc: '廠區唯一車輛與人員出入口，位於西南角，接廠外公路。電動推拉門，緊鄰警衛室，貨車進出時由警衛核對後開門。' },
-  { id: 'guard', name: '警衛室', tgt: [-113, 2, 54], cam: [-90, 20, 82], desc: '緊鄰大門（北側門柱旁、圍牆內側），不佔道路。24 小時門禁：訪客登記、換證、貨車進出核對與大門開關。' },
+  { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
+  { id: 'guard', name: '警衛室', tgt: [-103, 2, 54], cam: [-84, 18, 86], desc: '位於南側圍牆線上、緊鄰大門東側，正面大窗朝大馬路、側門朝大門。24 小時門禁：訪客登記、換證、貨車進出核對與大門開關。' },
   { id: 'factory', name: '工廠區', tgt: [22, 3, -45], cam: [22, 95, 40], desc: '磁鐵生產主廠房（約 144m × 54m）。西側原料進貨口、東側成品出貨口，南側人員出入口。點「進入工廠區」可看各工段的 3D 動線模擬。', link: true },
   { id: 'store', name: '倉庫', tgt: [-38, 3, -25], cam: [-25, 38, 15], desc: '位於工廠區西南角，存放原料與物料，以棧板貨架分區管理。切換「2F／屋內」可看到內部貨架。' },
   { id: 'mold', name: '模具室', tgt: [82, 3, -61], cam: [95, 40, -25], desc: '位於工廠區東北角，成型模具的保管、保養與修模，配置模具架、工作台與吊車。' },
@@ -785,12 +883,12 @@ const AREAS = [
   { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
   { id: 'plaza', name: '草地廣場', tgt: [22, 0, 37], cam: [22, 30, 85], desc: '辦公大樓前的草地廣場，每週一早上員工在此集合舉行升旗典禮。' },
   { id: 'flag', name: '升旗台（三旗）', tgt: [22, 7, 52], cam: [22, 12, 28], desc: '三支旗桿：中間最高為馬來西亞國旗（Jalur Gemilang），國旗右側（面向旗台的左手邊）為霹靂州州旗（白黃黑），另一側為廠旗。早上升旗、傍晚 18:00 降旗。' },
-  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [82, 5, 54], desc: '廠區東南角的拿督公（Datuk Gong）神龕：紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。' },
+  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [90, 4.5, 48.5], desc: '廠區東南角的拿督公（Datuk Gong）神龕：正面朝東，紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。' },
 ];
 const AIDX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
-const AREA_LBL_POS = { gate: [-120, 7, 64], guard: [-112.6, 6, 52.2], factory: [10, 15, -45], store: [-38, 12, -25], mold: [82, 12, -61], bldg: [22, 13, 10], dorm: [103, 14, 14], fountain: [-40, 6, 12], plaza: [5, 3, 37], flag: [22, 16.5, 52], shrine: [84, 5.2, 46] };
+const AREA_LBL_POS = { gate: [-114, 7.2, 57.6], guard: [-103, 6, 54], factory: [10, 15, -45], store: [-38, 12, -25], mold: [82, 12, -61], bldg: [22, 13, 10], dorm: [103, 14, 14], fountain: [-40, 6, 12], plaza: [5, 3, 37], flag: [22, 16.5, 52], shrine: [84, 5.2, 46] };
 AREAS.forEach((a, i) => { const p = AREA_LBL_POS[a.id]; if (!p) return; const d = label(`<b>${i + 1}</b>${a.name}`, 'zl', new V3(...p), scene, 'area'); d.onclick = () => { setTour(false); focusArea(i); }; });
-label('廠外公路', 'il', new V3(-138, 1, 20)); label('往工廠（人員）', 'il', new V3(40, 1, -13));
+label('大馬路', 'il', new V3(-60, 1, ROAD.s)); label('進廠車道', 'il', new V3(ROAD.a, 1, 20)); label('往工廠（人員）', 'il', new V3(40, 1, -13));
 
 /* ================= UI ================= */
 $('areas').innerHTML = AREAS.map((a, i) => `<div class="ar" id="ar${i}" data-i="${i}"><div class="no">${i + 1}</div><div><div class="nm">${a.name}</div><div class="st" id="as${i}"></div></div></div>`).join('');
@@ -799,12 +897,12 @@ let selArea = -1;
 function areaLive(id) {
   const m = S.min, cnt = w => workers.filter(x => x.where === w).length, walking = workers.filter(x => x.where === 'walk').length;
   switch (id) {
-    case 'gate': return gateOpen > 0.05 ? '🚪 大門開啟中' : '大門關閉';
+    case 'gate': return (gateOpen > 0.05 ? '🚪 大門開啟中' : '大門關閉') + `｜本地員工在廠外 ${cnt('home')} 人`;
     case 'guard': { const t = TRUCKS.find(t => t.st !== 'away'); return t ? `${t.name}在廠內${t.task ? '：' + t.task : ''}` : '值勤中'; }
     case 'factory': return `廠內員工 ${cnt('fac')} 人${TRUCKS.some(t => t.task) ? '｜' + TRUCKS.filter(t => t.task).map(t => t.name + t.task).join('、') : ''}`;
     case 'bldg': case 'r1': return `食堂 ${cnt('lunch')} 人｜辦公室 ${officeP.filter(g => g.visible).length} 人`;
     case 'r2': return `辦公室 ${officeP.filter(g => g.visible).length} 人`;
-    case 'dorm': return `宿舍內 ${cnt('dorm')} 人｜步行中 ${walking} 人`;
+    case 'dorm': return `宿舍內 ${cnt('dorm')} 人（外籍員工）｜步行中 ${walking} 人`;
     case 'fountain': return `休息區 ${cnt('toRest')} 人`;
     case 'plaza': return cnt('toPlaza') ? `集合 ${cnt('toPlaza')} 人` : '';
     case 'flag': return flagLevel > 0.98 ? '旗幟已升至頂' : flagLevel < 0.02 ? '已降旗' : (flagTarget ? '升旗中…' : '降旗中…');
@@ -812,6 +910,7 @@ function areaLive(id) {
   }
 }
 function showInfo(i) {
+  crew.pick = null;
   const a = AREAS[i];
   $('infoT').textContent = `${i + 1}. ${a.name}`; $('infoB').textContent = a.desc;
   const acts = [];
@@ -821,7 +920,7 @@ function showInfo(i) {
   $('infoA').innerHTML = acts.join(''); $('infoA').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
   $('info').style.display = 'block'; $('infoL').textContent = areaLive(a.id) ? '▶ ' + areaLive(a.id) : '';
 }
-function closeInfo() { $('info').style.display = 'none'; }
+function closeInfo() { $('info').style.display = 'none'; crew.pick = null; }
 $('infoX').onclick = () => { closeInfo(); setTour(false); };
 function focusArea(i, info = true) {
   selArea = i; document.querySelectorAll('.ar').forEach((e, k) => e.classList.toggle('sel', k === i));
@@ -847,7 +946,7 @@ $('bTour').onclick = () => setTour(!tour.on);
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } if (e.key === '0') $('bOverview').click(); });
 document.querySelectorAll('#mtabs button[data-p]').forEach(b => b.onclick = () => { const el = $(b.dataset.p), show = !el.classList.contains('mshow'); closeSheets(); if (show) { el.classList.add('mshow'); b.classList.add('act'); closeInfo(); } });
 $('mLbl').onclick = () => { document.body.classList.toggle('nolbl'); $('mLbl').classList.toggle('act', document.body.classList.contains('nolbl')); };
-function closeSheets() { $('areas').classList.remove('mshow'); document.querySelectorAll('#mtabs button[data-p]').forEach(x => x.classList.remove('act')); }
+function closeSheets() { $('areas').classList.remove('mshow'); $('crew').classList.remove('mshow'); document.querySelectorAll('#mtabs button[data-p]').forEach(x => x.classList.remove('act')); }
 const isMobile = () => innerWidth <= 760;
 if (matchMedia('(pointer:coarse)').matches) { $('hint').textContent = '單指旋轉・雙指縮放／平移・點建築看說明'; renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); sun.shadow.mapSize.set(2048, 2048); }
 if (isMobile()) { $('bPause').dataset.m = '1'; $('bPause').textContent = '⏸'; $('bTour').textContent = '🎥 導覽'; $('bOverview').textContent = '🗺 總覽'; document.querySelector('.spd[data-s="1"]').style.display = 'none'; document.querySelectorAll('.vw').forEach(b => b.textContent = { ext: '🏢 外觀', in2: '⬆ 2F', in1: '⬇ 1F' }[b.dataset.v]); }
@@ -859,10 +958,11 @@ renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
-  const hit = visibleHit(ray.intersectObjects(pickables, false));
+  const sh = visibleHit(ray.intersectObjects(staffPick, false)), hit = visibleHit(ray.intersectObjects(pickables, false));
+  if (sh && (!hit || sh.distance <= hit.distance + 0.5)) { setTour(false); showStaff(sh.object.userData.staff); return; }
   if (hit) { setTour(false); let id = hit.object.userData.area; const p = hit.point; if (id === 'factory') { if (p.x < -26 && p.z > -32) id = 'store'; else if (p.x > 70 && p.z < -50) id = 'mold'; } if (id === 'bldg' && S.view !== 'ext') id = S.view === 'in1' ? 'r1' : 'r2'; focusArea(AIDX[id]); }
 });
-renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera); renderer.domElement.style.cursor = visibleHit(ray.intersectObjects(pickables, false)) ? 'pointer' : ''; });
+renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera); renderer.domElement.style.cursor = visibleHit(ray.intersectObjects(pickables, false)) || visibleHit(ray.intersectObjects(staffPick, false)) ? 'pointer' : ''; });
 // 鏡頭
 let fly = null;
 function fitPos(pos, tgt) { const a = camera.aspect, f = a < 1 ? Math.min(2.2, 0.95 / a) : 1; const p = new V3(...pos), t = new V3(...tgt); return t.clone().add(p.sub(t).multiplyScalar(f)); }
@@ -873,7 +973,37 @@ $('bOverview').onclick = () => { setTour(false); selArea = -1; document.querySel
 controls.addEventListener('start', () => { fly = null; if (tour.on) setTour(false); });
 
 let uiT = 0;
+/* 員工組成面板、姓名標籤 */
+const crew = { names: false, nat: null, pick: null };
+{
+  const cnt = Object.fromEntries(NAT_ORDER.map(k => [k, STAFF.filter(s => s.nat === k).length]));
+  $('crewN').textContent = `共 ${STAFF.length} 人`;
+  $('crewBar').innerHTML = NAT_ORDER.map(k => `<span style="width:${cnt[k] / STAFF.length * 100}%;background:${NAT[k].c}" title="${NAT[k].n} ${cnt[k]}"></span>`).join('');
+  $('crewLeg').innerHTML = NAT_ORDER.map(k => `<div class="cl" data-n="${k}"><i style="background:${NAT[k].c}"></i>${NAT[k].n}<small style="color:var(--sub)">${NAT[k].local ? '本地' : '外籍'}</small><b>${cnt[k]}</b></div>`).join('');
+  document.querySelectorAll('.cl').forEach(e => e.onclick = () => { crew.nat = crew.nat === e.dataset.n ? null : e.dataset.n; document.querySelectorAll('.cl').forEach(x => x.classList.toggle('sel', x.dataset.n === crew.nat)); updNames(); });
+  $('bNames').onclick = () => { crew.names = !crew.names; $('bNames').classList.toggle('act', crew.names); updNames(); };
+}
+function stVisible(st) {
+  if (st.kind === 'office') return st.g.visible && S.view === 'in2';
+  if (st.kind === 'kitchen') return st.g.visible && S.view === 'in1';
+  return st.g.visible;
+}
+function updNames() { STAFF.forEach(st => { const want = st === crew.pick || (crew.nat ? st.nat === crew.nat : crew.names); st.lbl.visible = want && stVisible(st); }); }
+function staffWhere(st) {
+  if (st.kind !== 'prod') return { office: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室' }[st.kind];
+  const w = st.w; return { home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
+}
+function showStaff(st) {
+  crew.pick = st; selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel'));
+  const N = NAT[st.nat];
+  $('infoT').innerHTML = `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${N.c};margin-right:6px"></i>${st.name}`;
+  $('infoB').innerHTML = `族群：${N.n}（${N.local ? '本地員工' : '外籍員工'}）<br>職務：${st.kind === 'prod' ? '產線作業員' : st.role}（${KIND_TXT[st.kind]}）<br>住宿：${st.kind === 'prod' ? (st.local ? '自宅通勤，經大門進出' : '員工宿舍') : (N.local ? '自宅通勤' : '員工宿舍')}`;
+  $('infoA').innerHTML = ''; $('info').style.display = 'block'; $('infoL').textContent = '▶ ' + staffWhere(st);
+  updNames();
+}
 function updUI() {
+  updNames();
+  if (crew.pick && $('info').style.display === 'block' && selArea < 0) $('infoL').textContent = '▶ ' + staffWhere(crew.pick);
   $('clock').textContent = `第 ${S.day} 天（週${DOW[dowOf(S.day)]}）${timeStr(S.min)}` + (S.paused ? '（暫停）' : `（${S.speed}×）`);
   const tk = TRUCKS.find(t => t.st !== 'away');
   $('evt').textContent = scheduleText() + (tk ? `｜🚚 ${tk.name}${tk.task ? tk.task + '中' : '行駛中'}` : '');
@@ -904,7 +1034,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 $('loading').remove();
 if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.min = 470; S.speed = 1; }
 animate();
-window.__site = { cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
+window.__site = { render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
 </script>
 </body>
 </html>
