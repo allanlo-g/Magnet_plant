@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>磁鐵工廠 MES 藍圖</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/mes_plan.html">
+<meta property="og:title" content="磁鐵工廠 MES 藍圖">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-mes.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="磁鐵工廠 MES 導入構想：每一顆磁鐵，都有自己的身分證">
+<meta property="og:description" content="磁鐵工廠 MES 導入構想動畫：Tiptop 工單、台車即批次、經過即報工、生產履歷 30 秒追溯，AI 貫穿開發、現場與管理。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 版面：上方章節列 → 16:9 動畫舞台（1280×720 等比縮放）→ 控制列 → 旁白。
+   色票取自磁鐵本身：S 極藍＝Tiptop ERP、燒結爐火橘＝MES、N 極紅＝異常／痛點、AI 青＝AI 引擎；中性色帶鋼材冷灰。 */
+:root{
+  --bg:#E7EBEE; --panel:#FFFFFF; --stage:#F5F7F8; --ink:#16202A; --mute:#5A6773; --line:#C2CBD3;
+  --erp:#2D5DA8; --mes:#C2551C; --ai:#0D8273; --north:#B5332A; --ok:#2C7A4B; --fog:#222C36; --onfog:#EEF2F5;
+  --f-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+    --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+  --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+  color-scheme:dark;
+}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1280px;margin:0 auto;padding-block:18px 28px;display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
+header h1 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px;letter-spacing:.04em}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:500 13px var(--f-body);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}
+nav button.on{background:var(--mes);border-color:var(--mes);color:#fff}
+nav button:hover{border-color:var(--mes)}
+button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.wrap{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/9;max-width:100%;touch-action:pan-y;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wrap:fullscreen{border-radius:0;border:none;background:var(--stage)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;color:var(--ink);font-size:16px;line-height:1.45}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl button{font:700 14px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+.ctrl button.pri{background:var(--mes);border-color:var(--mes);color:#fff;min-width:96px}
+.track{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--mes)}
+.ctr{font:500 13px var(--f-mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.narr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.narr h2{margin:0 0 6px;font-size:19px;font-weight:900;text-wrap:balance}
+.narr p{margin:0;max-width:68ch;color:var(--ink)}
+.narr ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.narr .lbl{font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--mes);text-transform:uppercase;margin-bottom:4px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:12.5px}
+button{touch-action:manipulation}
+/* 劇場模式：手機點畫面進入，直拿時自動轉橫；左右點按／滑動換幕，中間點按暫停 */
+.tz,.tclose,.tbar,.thint,.pbadge{display:none}
+.wrap.theater{position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:50;border:none;border-radius:0;aspect-ratio:auto;max-width:none;touch-action:none}
+.wrap.theater.rot{width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:0 0}
+.wrap.theater .tz{display:block;position:absolute;top:0;bottom:0;z-index:20;-webkit-tap-highlight-color:transparent}
+.tz.l{left:0;width:28%}.tz.m{left:28%;width:44%}.tz.r{right:0;width:28%}
+.wrap.theater .tclose{display:grid;place-items:center;position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:30;width:44px;height:44px;border-radius:50%;border:none;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:20px;cursor:pointer}
+.wrap.theater .tbar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;z-index:30;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.tbar i{display:block;height:100%;width:0;background:var(--mes)}
+.wrap.theater.ispaused .pbadge{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:30px;z-index:25;pointer-events:none}
+@media (max-width:760px){
+  .narr{grid-template-columns:1fr;padding:16px}
+  header h1 small{display:block;margin:0}
+  .app>*,header>*{min-width:0}
+  header{display:grid}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:16px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;min-height:38px;padding:4px 14px;font-size:14px}
+  .ctrl{display:grid;grid-template-columns:60px 1fr 60px;gap:8px}
+  .ctrl .ctr{white-space:nowrap;align-self:center}
+  .ctrl button{min-height:46px;font-size:16px}
+  .ctrl .track{grid-column:1 / -1;order:4;min-width:0}
+  .ctrl .ctr{order:5}
+  .ctrl #bFs{grid-column:2 / -1;order:6}
+  .wrap:not(.theater) .thint{display:block;position:absolute;right:8px;bottom:8px;z-index:20;background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--panel);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+}
+
+/* ===== 舞台元件 ===== */
+.ab{position:absolute}
+.bx{position:absolute;box-sizing:border-box;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);padding:12px 16px}
+.erp{border-color:var(--erp);background:color-mix(in srgb,var(--erp) 8%,var(--panel))}
+.mes{border-color:var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel))}
+.ai{border-color:var(--ai);background:color-mix(in srgb,var(--ai) 9%,var(--panel))}
+.pain{border-color:var(--north);background:color-mix(in srgb,var(--north) 7%,var(--panel))}
+.core{border:none;background:var(--ink);color:var(--panel)}
+.ov{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+.sh{position:absolute;left:56px;top:30px;display:flex;gap:14px;align-items:baseline}
+.sh .no{font:700 18px var(--f-mono);color:var(--mes)}
+.sh b{font-size:32px;font-weight:900;letter-spacing:.01em}
+.mono{font-family:var(--f-mono)}
+.chip{display:inline-block;font-size:14px;font-weight:500;padding:3px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.tag{font:700 12px var(--f-mono);letter-spacing:.08em}
+.ttl{font-size:22px;font-weight:900}
+.mute{color:var(--mute)}
+.c-erp{color:var(--erp)} .c-mes{color:var(--mes)} .c-ai{color:var(--ai)} .c-n{color:var(--north)} .c-ok{color:var(--ok)}
+
+.dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--c,var(--mes));offset-rotate:0deg;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c,var(--mes)) 22%,transparent);animation:mv var(--t,3s) linear var(--d,0s) infinite both;z-index:5}
+@keyframes mv{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.ring{position:absolute;border:2.5px solid var(--c,var(--ai));border-radius:50%;animation:ring 1.6s ease-out var(--d,0s) infinite both}
+@keyframes ring{0%{transform:scale(.3);opacity:0}10%{opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1s) ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.a-up{animation:up .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.a-fade{animation:fade .8s ease var(--d,0s) both}
+@keyframes fade{from{opacity:0}}
+.a-pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.a-left{animation:lft .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes lft{from{opacity:0;transform:translateX(-30px)}}
+.a-none{}
+
+/* 封面 */
+.kick{font:700 15px var(--f-mono);letter-spacing:.14em;color:var(--mes)}
+.hero{font-size:74px;font-weight:900;line-height:1.12;letter-spacing:.01em}
+.hero .hl{color:var(--mes)}
+.lead{font-size:20px;color:var(--mute);width:660px;line-height:1.6}
+.mag{position:absolute;display:flex;border-radius:6px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.mag span{flex:1;display:grid;place-items:center;color:#fff;font:900 30px var(--f-mono)}
+.qr{display:grid;gap:1px}
+.qr i{width:7px;height:7px;background:transparent}
+.qr i.k{background:var(--ink)}
+
+/* 台車 */
+.cart{position:absolute;width:64px;height:30px;background:var(--mes);border-radius:5px;color:#fff;font:700 13px var(--f-mono);display:grid;place-items:center;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cart::before,.cart::after{content:"";position:absolute;bottom:-7px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.cart::before{left:8px}.cart::after{right:8px}
+
+/* 現況 */
+.fog{background:var(--fog);color:var(--onfog);border:none;display:grid;place-items:center;text-align:center;animation:fog 4s ease-in-out .6s infinite alternate both}
+@keyframes fog{from{opacity:.82}to{opacity:.96}}
+.st{border-radius:8px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;padding:6px}
+.st small{display:block;font:500 11px var(--f-mono);color:var(--mute)}
+.pain b{font:700 12px var(--f-mono);letter-spacing:.1em;color:var(--north)}
+.pain p{margin:4px 0 0;font-size:17px;font-weight:700;line-height:1.4}
+
+/* 架構 */
+.layer{display:flex;gap:18px;align-items:flex-start}
+.layer .lab{flex:0 0 150px}
+.layer .lab b{display:block;font-size:19px;font-weight:900}
+.layer .lab small{font-size:12px;color:var(--mute)}
+.ftag{position:absolute;font:700 12px var(--f-mono);padding:2px 7px;border-radius:4px;color:#fff;z-index:6}
+
+/* 工單拆批 */
+.lot{position:absolute;width:62px;height:50px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;text-align:center;font:700 12px var(--f-mono);line-height:1.15}
+.lot small{font-weight:500;color:var(--mute);font-size:10px}
+.lot.hot{animation:up .5s var(--d) both, hot .5s ease calc(var(--d) + 3s) forwards}
+@keyframes hot{to{background:var(--mes);border-color:var(--mes);color:#fff;transform:scale(1.18);box-shadow:0 6px 18px rgba(0,0,0,.25)}}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:15px;margin-top:10px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-family:var(--f-mono);font-weight:700}
+
+/* 報工 */
+.zone{border:2px dashed var(--line);background:transparent}
+.zl{position:absolute;left:14px;top:8px;font-weight:900;font-size:18px}
+.gate{position:absolute;width:10px;height:150px;background:var(--ai);border-radius:4px}
+.gl{position:absolute;font:700 12px var(--f-mono);color:var(--ai)}
+.cnt{font:700 40px var(--f-mono);color:var(--mes);line-height:1.1;font-variant-numeric:tabular-nums}
+.op{position:absolute;width:40px;height:70px}
+.op::before{content:"";position:absolute;left:10px;top:0;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.op::after{content:"";position:absolute;left:4px;top:24px;width:32px;height:44px;border-radius:12px 12px 4px 4px;background:var(--erp)}
+.bub{position:absolute;background:var(--panel);border:1.5px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:17px;white-space:nowrap}
+.log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.log li{font-size:13.5px;line-height:1.35;border-left:3px solid var(--ai);padding-left:9px}
+.log li span{display:block;font:500 11.5px var(--f-mono);color:var(--mute)}
+.log li.ai{border-color:var(--mes)}
+.tier b{display:block;font-size:19px;font-weight:900;margin:4px 0}
+.tier p{margin:0;font-size:15px;color:var(--mute)}
+.tier em{font-style:normal;font:700 13px var(--f-mono)}
+
+/* 履歷 */
+.node{position:absolute;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font:700 14px var(--f-mono);animation:lit .4s ease var(--d) forwards;z-index:3}
+@keyframes lit{to{background:var(--mes);border-color:var(--mes);color:#fff}}
+.nl{position:absolute;width:140px;text-align:center;font-weight:700;font-size:15px}
+.rec{padding:10px 12px;border-top:4px solid var(--mes)}
+.rec div{font:500 12.5px var(--f-mono);line-height:1.65;white-space:nowrap}
+.rec div b{font-family:var(--f-body);font-size:13px;color:var(--mute);font-weight:500}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chain span{font:700 14px var(--f-mono);padding:5px 10px;border-radius:6px;background:color-mix(in srgb,var(--panel) 14%,transparent);border:1px solid color-mix(in srgb,var(--panel) 40%,transparent)}
+.chain i{font-style:normal;color:var(--mes);font-weight:900}
+.big{font-size:42px;font-weight:900;color:var(--mes);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* 追溯 */
+.tn{display:flex;flex-direction:column;justify-content:center}
+.tn small{font-size:12px;color:var(--mute)}
+.tn b{font:700 15px var(--f-mono)}
+.timer{font:700 46px var(--f-mono);color:var(--north);font-variant-numeric:tabular-nums}
+
+/* AI 卡片 */
+.aic{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.aic .tag{color:var(--ai)}
+.aic b{font-size:19px;font-weight:900;line-height:1.3}
+.aic p{margin:0;font-size:14px;color:var(--mute);line-height:1.55}
+.mini{margin-top:auto;height:62px;position:relative;border-radius:8px;background:color-mix(in srgb,var(--ai) 10%,transparent);overflow:hidden}
+.m-code i{position:absolute;left:12px;height:6px;border-radius:3px;background:var(--ai);transform-origin:left;animation:grow 2.4s ease infinite}
+@keyframes grow{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.m-voice{display:flex;align-items:center;justify-content:center;gap:4px}
+.m-voice i{width:6px;height:40px;border-radius:3px;background:var(--ai);animation:vb .9s ease-in-out infinite alternate}
+@keyframes vb{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.m-vis .mg{position:absolute;top:14px;width:46px;height:34px;border-radius:4px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.m-vis .scan{position:absolute;top:6px;bottom:6px;width:3px;background:var(--ai);box-shadow:0 0 10px var(--ai);animation:scan 2.4s linear infinite}
+@keyframes scan{from{left:8px}to{left:calc(100% - 10px)}}
+.m-vis .bad{position:absolute;top:10px;width:54px;height:42px;border:2px solid var(--north);border-radius:5px;animation:blink 2.4s steps(1) infinite}
+@keyframes blink{0%,55%{opacity:0}56%,100%{opacity:1}}
+.m-run i{position:absolute;top:26px;width:12px;height:12px;border-radius:3px;background:var(--mes);animation:run 3s ease-in-out infinite}
+@keyframes run{0%{left:8px}45%,55%{left:calc(50% - 6px)}100%{left:calc(100% - 20px)}}
+.m-chat span{position:absolute;font-size:12px;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.m-chat .q{left:8px;top:6px;background:var(--panel);border:1px solid var(--line)}
+.m-chat .a{right:8px;top:32px;background:var(--ai);color:#fff;animation:pop .5s ease 1s both infinite alternate}
+.m-doc i{position:absolute;top:10px;width:30px;height:40px;border-radius:3px;background:var(--panel);border:1.5px solid var(--ai);animation:up .6s ease both}
+
+/* 戰情 */
+.mon{padding:0;border:2px solid var(--ink);background:var(--panel)}
+.zn{position:absolute;border-radius:8px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--stage) 60%,var(--panel));font-weight:700;font-size:14px;padding:6px 10px}
+.zn em{position:absolute;right:8px;bottom:6px;font:700 20px var(--f-mono);font-style:normal;color:var(--mes)}
+.zn.warn{border-color:var(--north);animation:wz 1.2s ease-in-out infinite alternate}
+@keyframes wz{to{box-shadow:0 0 0 5px color-mix(in srgb,var(--north) 30%,transparent)}}
+.kpi small{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.bar{position:absolute;bottom:0;width:34px;background:var(--mes);border-radius:4px 4px 0 0;transform-origin:bottom;animation:gy 1s cubic-bezier(.2,.7,.2,1) var(--d) both}
+@keyframes gy{from{transform:scaleY(0)}}
+.tick{white-space:nowrap;overflow:hidden}
+.tick span{display:inline-block;animation:tk 16s linear infinite;font-size:14px}
+@keyframes tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+
+/* 時程 */
+.gbar{position:absolute;height:40px;border-radius:7px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;transform-origin:left;animation:gx .9s cubic-bezier(.2,.7,.2,1) var(--d) both;white-space:nowrap;overflow:hidden}
+@keyframes gx{from{transform:scaleX(0)}}
+.mile{position:absolute;width:14px;height:14px;background:var(--north);transform:rotate(45deg)}
+.dec{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
+.dec div{font-size:14.5px;line-height:1.5}
+.dec b{display:block;font-size:16px;color:var(--mes)}
+
+/* 效益 */
+.ben{display:grid;grid-template-columns:200px 1fr 50px 1fr;align-items:center;gap:12px;padding:10px 22px}
+.ben .k{font-weight:900;font-size:19px}
+.ben .was{font-size:19px;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--north)}
+.ben .arr{color:var(--mes);font-weight:900;font-size:24px;text-align:center}
+.ben .now{font-size:26px;font-weight:900;color:var(--mes)}
+
+body.og{padding:0;overflow:hidden;background:var(--stage)}
+body.og .app{padding:0;max-width:none;display:block}
+body.og header,body.og .ctrl,body.og .narr,body.og footer{display:none}
+body.og .wrap{width:100vw;height:100vh;aspect-ratio:auto;border:none;border-radius:0}
+.paused,.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #stage *{animation:none!important}
+  #stage .draw{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>磁鐵工廠 MES 導入構想<small>Tiptop ERP × 工段報工 × 生產履歷 × AI</small></h1>
+    <nav id="nav" aria-label="章節"></nav>
+  </header>
+  <div class="wrap" id="wrap"><div id="stage"></div>
+    <div class="tz l" id="tzL" aria-hidden="true"></div><div class="tz m" id="tzM" aria-hidden="true"></div><div class="tz r" id="tzR" aria-hidden="true"></div>
+    <button class="tclose" id="tClose" aria-label="離開全螢幕">✕</button>
+    <div class="tbar"><i id="tprog"></i></div><div class="pbadge">▶</div>
+    <div class="thint">點畫面放大觀看</div></div>
+  <div class="ctrl">
+    <button id="bPrev" aria-label="上一幕">◀</button>
+    <button id="bPlay" class="pri">⏸ 暫停</button>
+    <button id="bNext" aria-label="下一幕">▶</button>
+    <div class="track"><i id="prog"></i></div>
+    <span class="ctr" id="ctr">01 / 12</span>
+    <button id="bFs">⛶ 全螢幕</button>
+  </div>
+  <section class="narr">
+    <div><div class="lbl" id="nLbl">旁白</div><h2 id="nT"></h2><p id="nP"></p></div>
+    <div><div class="lbl">這一幕的重點</div><ul id="nL"></ul></div>
+  </section>
+  <footer><span>本頁為導入前構想示意，畫面數據為模擬值；實際範圍、設備與時程以現場訪談與試點結果為準。</span><span>Design by Allan Lo, 2026年12月</span></footer>
+</div>
+
+<script>
+/* ========== 小工具 ========== */
+const $ = id => document.getElementById(id);
+const B = (x,y,w,h,cls,inner,d=0,a='up',ex='') => `<div class="bx ${cls} a-${a}" style="left:${x}px;top:${y}px;width:${w}px;${h?`height:${h}px;`:''}--d:${d}s;${ex}">${inner}</div>`;
+const T = (x,y,inner,cls='',d=0,a='fade',ex='') => `<div class="ab ${cls} a-${a}" style="left:${x}px;top:${y}px;--d:${d}s;${ex}">${inner}</div>`;
+const D = (p,c='var(--mes)',t=3,d=0,s=12) => `<i class="dot" style="offset-path:path('${p}');--c:${c};--t:${t}s;--d:${d}s;width:${s}px;height:${s}px"></i>`;
+const H = (n,t) => `<div class="sh a-fade"><span class="no">${String(n).padStart(2,'0')}</span><b>${t}</b></div>`;
+const SVG = c => `<svg class="ov" viewBox="0 0 1280 720"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs>${c}</svg>`;
+const L = (d,st='var(--line)',w=2,dl=0,t=1,mk=false) => `<path class="draw" d="${d}" pathLength="1" style="stroke:${st};stroke-width:${w}px;fill:none;--d:${dl}s;--t:${t}s" ${mk?'marker-end="url(#ah)"':''}/>`;
+const R = (x,y,s,c,d,n='infinite') => `<i class="ring" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;--c:${c};--d:${d}s;animation-iteration-count:${n}"></i>`;
+const pct = (t,d) => (t/d*100).toFixed(2);
+function qr(n=13, seed=7){
+  let s = seed, h = '';
+  const r = () => (s = (s*9301+49297)%233280)/233280;
+  const fin = (x,y) => { for (const [fx,fy] of [[0,0],[n-5,0],[0,n-5]]) { const a=x-fx,b=y-fy; if(a>=0&&a<5&&b>=0&&b<5) return (a===0||a===4||b===0||b===4||(a===2&&b===2)) ? 1 : 0; } return -1; };
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++){ const f=fin(x,y); h += `<i class="${(f===1||(f===-1&&r()>.52))?'k':''}"></i>`; }
+  return `<div class="qr" style="grid-template-columns:repeat(${n},7px)">${h}</div>`;
+}
+
+/* ========== 各幕 ========== */
+const STN9 = ['原料進貨','成型','燒結','研磨','尺寸檢查','充磁／磁檢','包裝','裝箱入庫','出貨'];
+
+const S = [
+/* 1 封面 */
+{ k:'封面', d:12, t:'每一顆磁鐵，都有自己的身分證',
+  n:'這份動畫說明 MES 導入後，工廠會怎麼運作。主軸只有一句話：從 Tiptop 開出工單那一刻起，每一台台車、每一爐、每一箱磁鐵都留下完整紀錄，出了問題 30 秒內就能追回源頭。',
+  p:['ERP 維持用 Tiptop，MES 補上現場這一段','報工方式重新設計：讓作業員不必填表','重點交付：可正追、可逆追的生產履歷','AI 用在開發、現場與管理三個層面'],
+  html:()=>`
+  ${T(64,96,'MES 導入構想｜給總經理與廠長','kick',.1)}
+  ${T(60,140,'每一顆磁鐵，<br><span class="hl">都有自己的身分證</span>','hero',.3,'up')}
+  ${T(64,345,'從 Tiptop 工單出發：台車即批次、經過即報工、履歷一鍵追溯；AI 從撰寫系統，一路用到現場判讀與經營決策。','lead',1)}
+  ${T(64,470,`<div class="chips"><span class="chip c-erp" style="border-color:var(--erp)">Tiptop ERP 整合</span><span class="chip c-mes" style="border-color:var(--mes)">工段報工重建</span><span class="chip c-mes" style="border-color:var(--mes)">生產履歷</span><span class="chip c-ai" style="border-color:var(--ai)">AI 全面應用</span></div>`,'',1.6,'up')}
+  ${SVG([1,2,3,4].map(k=>
+      L(`M850 300 C ${850-55*k} ${300-62*k}, ${1090+55*k} ${300-62*k}, 1090 300`,'var(--line)',1.6,.4+k*.25,1.4)+
+      L(`M850 300 C ${850-55*k} ${300+62*k}, ${1090+55*k} ${300+62*k}, 1090 300`,'var(--line)',1.6,.5+k*.25,1.4)).join(''))}
+  ${[1,2,3].map(k=>D(`M850 300 C ${850-55*k} ${300-62*k}, ${1090+55*k} ${300-62*k}, 1090 300`,'var(--north)',3.2,1.5+k*.6,9)+D(`M850 300 C ${850-55*k} ${300+62*k}, ${1090+55*k} ${300+62*k}, 1090 300`,'var(--erp)',3.2,1.8+k*.6,9)).join('')}
+  <div class="mag a-pop" style="left:850px;top:262px;width:240px;height:76px;--d:.3s"><span style="background:var(--north)">N</span><span style="background:var(--erp)">S</span></div>
+  ${B(790,480,440,150,'',`<div style="display:flex;gap:16px;align-items:center">${qr()}<div class="mono" style="font-size:13px;line-height:1.75"><b style="font-size:15px">箱 BX-1205-0142</b><br>爐次 S2-1203-02<br>台車 C-07 ・ 工單 MOA-26120018<br>原料批 PR-2611-A35</div></div>`,2.4,'up')}
+  ${R(1210,498,46,'var(--ai)',3.2)}
+`},
+
+/* 2 現況 */
+{ k:'現況', d:16, t:'今天的工廠：ERP 與現場之間是黑箱',
+  n:'Tiptop 只看得到工單「開立」和「完工入庫」兩個點，中間九個工段發生什麼事，要靠紙本與口頭回報。資料晚一天、錯一格，追溯就要翻好幾天的單據。',
+  p:['ERP 只有起點與終點，中間無即時資料','紙本報工延遲、易漏、無法分析','追溯靠人工翻單，耗時且不完整','搬運是瓶頸，但沒有數據佐證'],
+  html:()=>`
+  ${H(2,'今天的工廠：ERP 與現場之間是黑箱')}
+  ${B(70,100,1140,70,'erp',`<div style="display:flex;justify-content:space-between;align-items:center"><span class="ttl c-erp">Tiptop ERP</span><span class="chips"><span class="chip">工單開立 ✓</span><span class="chip c-n" style="border-color:var(--north)">中間過程 ？ ？ ？</span><span class="chip">完工入庫 ✓</span></span></div>`,.2)}
+  ${B(70,190,1140,140,'fog',`<div><div style="font-size:26px;font-weight:900">工單發到現場之後，ERP 就看不到了</div><div style="font-size:15px;opacity:.75;margin-top:4px">台車在哪個工段、哪一爐燒的、誰做的、不良多少，全靠紙本與下班補登</div></div>`,.8,'fade')}
+  ${STN9.map((s,i)=>B(70+i*128,360,116,72,'st',`${s}<small>工段 ${i+1}</small>`,.3+i*.08)).join('')}
+  ${SVG(L('M128 455 L1150 455','var(--line)',2,.6,1.2,true))}
+  ${[0,1.6,3.2,4.8,6.4].map(d=>D('M128 455 L1150 455','var(--mes)',8,d,14)).join('')}
+  ${['報工靠紙本，<br>下班才補登','台車在哪裡？<br>要走一圈去找','客訴追爐次，<br>翻單據 2–3 天','ERP 的在製數量<br>跟現場對不上','瓶頸在搬運，<br>卻拿不出數據'].map((t,i)=>B(70+i*230,490,214,120,'pain',`<b>痛點 ${i+1}</b><p>${t}</p>`,2+i*1.4,'pop')).join('')}
+  ${T(70,640,'MES 要補的，就是這段黑箱：讓現場每一個動作，自動變成可查、可追、可分析的資料。','',9.5,'up','font-size:20px;font-weight:700;width:1140px')}
+`},
+
+/* 3 架構 */
+{ k:'架構', d:16, t:'系統全景：四層架構，AI 貫穿其中',
+  n:'Tiptop 繼續管帳、管料、管訂單；新建的 MES 管現場的每一步。兩者透過整合閘道交換資料。最底層是現場的感應門、平板與設備訊號，右側的 AI 引擎同時服務開發、現場與管理。',
+  p:['Tiptop 不改原廠程式，透過介面交換','MES 是現場資料的唯一入口','設備訊號盡量自動擷取，減少人工輸入','AI 引擎跨層運作，不是單一功能'],
+  html:()=>`
+  ${H(3,'系統全景：四層架構，AI 貫穿其中')}
+  ${B(80,100,920,100,'erp',`<div class="layer"><div class="lab"><b class="c-erp">Tiptop ERP</b><small>帳務・料件・訂單</small></div><div class="chips">${['工單','途程','BOM','料件主檔','庫存','客戶訂單','出貨'].map(c=>`<span class="chip">${c}</span>`).join('')}</div></div>`,.2)}
+  ${B(80,224,920,56,'',`<div class="layer" style="align-items:center"><div class="lab"><b style="font-size:16px">整合閘道</b></div><div class="mute" style="font-size:14px">排程同步 ・ 中介資料表／API ・ 每日自動對帳</div></div>`,.6)}
+  ${B(80,304,920,172,'mes',`<div class="layer"><div class="lab"><b class="c-mes">MES 核心</b><small>新建・現場的每一步</small></div><div class="chips">${['工單派工','台車追蹤','工段報工','生產履歷','品質檢驗','爐次與設備','不良與報廢','搬運任務','戰情看板','追溯查詢'].map(c=>`<span class="chip" style="font-size:15px;padding:5px 12px">${c}</span>`).join('')}</div></div>`,1)}
+  ${B(80,500,920,140,'',`<div class="layer"><div class="lab"><b>現場層</b><small>資料自動擷取</small></div><div class="chips">${['台車 RFID／QR','工段感應門','工段平板','識別證','燒結爐 PLC','成型機計數','雷射量測','視覺相機','高斯計','電子秤'].map(c=>`<span class="chip">${c}</span>`).join('')}</div></div>`,1.4)}
+  ${B(1030,100,180,540,'ai',`<b class="c-ai" style="font-size:20px">AI 引擎</b><div class="mute" style="font-size:12px;margin-bottom:10px">跨層服務</div><div style="display:grid;gap:9px">${['協同開發 MES','語音／拍照報工','視覺瑕疵判讀','燒結品質預測','搬運與排程建議','自然語言查詢','報告與稽核證據'].map(c=>`<span class="chip" style="white-space:normal">${c}</span>`).join('')}</div>`,1.8,'left')}
+  ${[0,1.2,2.4].map(d=>D('M700 190 L700 330','var(--erp)',2.4,2.2+d,13)).join('')}
+  ${T(712,242,'工單 ↓','ftag',2.2,'fade','background:var(--erp)')}
+  ${[0,1.2,2.4].map(d=>D('M920 600 L920 330','var(--mes)',2.4,2.6+d,13)).join('')}
+  ${T(850,242,'報工 ↑','ftag',2.6,'fade','background:var(--mes)')}
+  ${[0,1.2,2.4].map(d=>D('M800 330 L800 190','var(--ok)',2.4,3+d,13)).join('')}
+  ${T(740,276,'完工・領料 ↑','ftag',3,'fade','background:var(--ok)')}
+  ${[0,1.3].map(d=>D('M960 380 L1060 380','var(--ai)',1.8,3.4+d,11)+D('M1060 430 L960 430','var(--ai)',1.8,4+d,11)).join('')}
+`},
+
+/* 4 工單 → 台車 */
+{ k:'工單', d:16, t:'工單下放：台車就是生產批',
+  n:'Tiptop 開出工單後，MES 自動依台車容量拆成多個「台車批」，每台車貼上 RFID 或 QR 標籤，並綁定工單與原料批號。從這一刻起，台車走到哪，資料就跟到哪，不必再抄批號。',
+  p:['工單自動拆成台車批（例：3,600 pcs → 25 台車）','台車綁定工單＋原料批，成為追溯的主鍵','現場不用另外寫流程卡','可延伸到料盤層級，細追到每盤'],
+  html:()=>`
+  ${H(4,'工單下放：台車就是生產批')}
+  ${B(70,110,320,340,'erp',`<span class="tag c-erp">TIPTOP ・ 工單</span><div class="ttl" style="margin-top:4px">MOA-26120018</div><dl class="kv"><dt>料號</dt><dd>MG-2010-05</dd><dt>規格</dt><dd>20×10×5 mm</dd><dt>數量</dt><dd>3,600 pcs</dd><dt>交期</dt><dd>12/18</dd><dt>途程</dt><dd>9 個工段</dd></dl>`,.2)}
+  ${SVG(L('M395 280 L470 280','var(--mute)',2.5,1,.6,true)+L('M624 207 C 760 207, 780 170, 895 170','var(--mes)',2.5,4.2,.8,true))}
+  ${T(482,108,'MES 自動拆批','tag c-mes',1,'fade')}
+  ${Array.from({length:25},(_,i)=>{const r=Math.floor(i/5),c=i%5;return `<div class="lot ${i===6?'hot':''} a-up" style="left:${490+c*72}px;top:${132+r*62}px;--d:${(1.2+i*.08).toFixed(2)}s">C-${String(i+1).padStart(2,'0')}<small>144 pcs</small></div>`}).join('')}
+  ${B(900,110,330,340,'mes',`<span class="tag c-mes">台車 C-07 ・ 數位履歷卡</span><dl class="kv"><dt>工單</dt><dd>MOA-26120018</dd><dt>原料批</dt><dd>PR-2611-A35</dd><dt>數量</dt><dd>144 pcs（12 盤）</dd><dt>標籤</dt><dd>RFID ＋ QR</dd><dt>位置</dt><dd>成型區・待加工</dd><dt>狀態</dt><dd class="c-ok">已綁定 ✓</dd></dl>`,4.6)}
+  ${R(1196,140,54,'var(--ai)',5.4)}
+  ${B(70,480,1160,160,'core',`<div style="font-size:15px;opacity:.7">核心設計</div><div style="font-size:38px;font-weight:900;margin:2px 0 6px">台車 ＝ 生產批（Lot）</div><div style="font-size:17px;opacity:.85">台車在工段間移動，資料就跟著移動。燒結時同爐 4 台車共用一個爐次，裝箱時台車再對應到箱號，整條追溯鏈自然形成。</div>`,6.8)}
+`},
+
+/* 5 報工 */
+{ k:'報工', d:24, t:'新的報工方式：從「填表」變成「經過」',
+  n:'台車經過工段入口的感應門，就自動記錄進站；機台計數由 PLC 回傳；作業員只要刷識別證確認身分。有不良時講一句話，AI 就把它轉成不良碼與數量。作業員不再填報工單。',
+  p:['自動：感應門進出站＋機台計數','確認：刷識別證或掃台車 QR，一秒完成','例外：語音或拍照，由 AI 轉成標準不良碼','每筆紀錄都有時間戳，工時與等待時間自動算出'],
+  tick:t=>{ const e=$('cnt5'); if(e) e.textContent = t<5.2?0:t>10.5?144:Math.round((t-5.2)/5.3*144); },
+  html:()=>`
+  <style>@keyframes c5{0%,8.3%{left:90px}16.7%,52%{left:440px}62.5%,100%{left:712px}}</style>
+  ${H(5,'新的報工方式：從「填表」變成「經過」')}
+  ${B(230,110,540,330,'zone','<span class="zl">成型區</span>',.2,'fade')}
+  <div class="gate a-fade" style="left:296px;top:270px;--d:.4s"></div>${T(262,248,'感應門 IN','gl',.4)}
+  <div class="gate a-fade" style="left:696px;top:270px;--d:.4s"></div>${T(660,248,'感應門 OUT','gl',.4)}
+  ${R(301,345,90,'var(--ai)',3.1,2)}${R(701,345,90,'var(--ai)',14.4,2)}
+  ${B(400,150,200,118,'mes',`<b>成型機 #2</b><div class="cnt" id="cnt5">0</div><small class="mute">PLC 自動計數</small>`,.6)}
+  <div class="op a-fade" style="left:640px;top:170px;--d:.8s"></div>
+  ${T(430,286,'<span class="chip c-ok" style="border-color:var(--ok)">刷證 ✓ 王○○</span>','',4.5,'pop')}
+  <div class="cart" style="left:90px;top:332px;animation:c5 24s linear both">C-07</div>
+  ${T(250,390,'<div class="bub" style="position:static">「有三片裂掉」</div>','',11,'pop')}
+  ${T(430,396,'<span class="chip" style="background:var(--mes);color:#fff;border-color:var(--mes)">AI → 不良碼 D03 裂紋 ×3</span>','',11.8,'pop')}
+  ${B(810,110,410,330,'',`<span class="tag c-ai">MES 報工紀錄・自動產生</span><ul class="log">
+    <li class="a-up" style="--d:3.2s"><span>08:12:05</span>C-07 進站｜成型區（感應門）</li>
+    <li class="a-up" style="--d:4.6s"><span>08:12:20</span>王○○ 刷證上工</li>
+    <li class="a-up" style="--d:5.3s"><span>08:13:02</span>成型機 #2 開始計數（PLC）</li>
+    <li class="a-up" style="--d:10.6s"><span>08:41:37</span>計數完成 144 pcs</li>
+    <li class="ai a-up" style="--d:12s"><span>08:41:50</span>語音 → 不良 D03 裂紋 ×3，良品 141</li>
+    <li class="a-up" style="--d:14.1s"><span>08:42:10</span>C-07 出站｜→ 燒結區待料</li></ul>`,.8)}
+  ${[['① 自動','感應門＋機台計數','進出站時間、數量自動記錄','作業員零動作'],['② 確認','刷識別證／掃 QR','確認是誰做、做哪一台車','一秒鐘'],['③ 例外','語音或拍照','AI 轉成不良碼與數量','出狀況才需要說']].map((x,i)=>B(70+i*390,470,370,150,'tier '+(i===2?'mes':'ai'),`<em class="${i===2?'c-mes':'c-ai'}">${x[0]}</em><b>${x[1]}</b><p>${x[2]}</p><p style="margin-top:6px;font-weight:700;color:var(--ink)">${x[3]}</p>`,15.5+i*1)).join('')}
+  ${T(70,648,'報工，從「填表」變成「經過」。','',19,'up','font-size:24px;font-weight:900;color:var(--mes)')}
+`},
+
+/* 6 履歷 */
+{ k:'履歷', d:26, t:'生產履歷：台車走一趟，履歷自動長出來',
+  n:'台車 C-07 從原料到出貨，每經過一個工段就自動累積一段紀錄：原料批、成型壓力、燒結爐次與溫度曲線、研磨尺寸、量測數據、磁通、箱號與出貨客戶。走完一趟，就是一份完整、不可竄改的生產履歷。',
+  p:['每個工段自動寫入，不靠人工抄錄','燒結溫度曲線整條存檔，供日後分析','一條鏈串起：原料批→台車→爐次→箱號→出貨','可直接作為客戶與稽核要求的追溯證據'],
+  tick:t=>{ const e=$('cnt6'); if(!e) return; const c=[5,6,7,6,5,5,5,4]; let s=0; c.forEach((v,i)=>{ if(t>=1.4+2.6*i) s+=v; }); e.textContent=s; },
+  html:()=>{
+    const xs=[0,1,2,3,4,5,6,7].map(i=>95+i*155), names=['原料進貨','成型','燒結','研磨','尺寸檢查','充磁／磁檢','包裝','出貨'];
+    let kf=`0%,${pct(2.6,26)}%{left:${xs[0]-32}px}`;
+    for(let i=1;i<8;i++) kf+=`${pct(1+2.6*i,26)}%,${pct(Math.min(2.6+2.6*i,26),26)}%{left:${xs[i]-32}px}`;
+    kf+=`100%{left:${xs[7]-32}px}`;
+    const rec=[
+      [['原料批','PR-2611-A35'],['供應商','COA ✓'],['進料檢驗','合格'],['Tiptop','領料扣帳']],
+      [['機台','成型機 #2'],['壓力','6.2 t'],['生胚密度','3.21'],['良品','141']],
+      [['爐次','S2-1203-02'],['峰溫','1,300°C'],['溫度曲線','已存檔'],['同爐','4 台車']],
+      [['端研厚度','5.02 mm'],['振研','40 min'],['超音波','8 min'],['乾燥','✓']],
+      [['雷射量測','141 筆'],['尺寸 NG','2'],['Cpk','1.41']],
+      [['充磁','1.8 kV'],['磁通合格','138'],['磁通不足','1']],
+      [['視覺 AI','檢出 0'],['裝箱','24 顆/箱'],['首箱','BX-1205-0142']],
+      [['出貨單','SH-2612-0031'],['客戶','A 公司'],['日期','12/18']]];
+    return `<style>@keyframes c6{${kf}}</style>
+    ${H(6,'生產履歷：台車走一趟，履歷自動長出來')}
+    ${SVG(`<path d="M95 128 L1180 128" style="stroke:var(--line);stroke-width:3px;fill:none"/>`)}
+    ${xs.map((x,i)=>`<div class="node" style="left:${x-22}px;top:106px;--d:${(1+2.6*i).toFixed(1)}s">${i+1}</div><div class="nl" style="left:${x-70}px;top:156px">${names[i]}</div>`).join('')}
+    <div class="cart" style="left:${xs[0]-32}px;top:196px;animation:c6 26s linear both">C-07</div>
+    ${rec.map((r,i)=>B(xs[i]-73,248,146,null,'rec',r.map(([k,v])=>`<div><b>${k}</b><br>${v}</div>`).join(''),1.4+2.6*i)).join('')}
+    ${B(60,500,1160,160,'core',`<div style="display:flex;gap:40px;align-items:flex-end"><div><div style="font-size:15px;opacity:.7">C-07 生產履歷</div><div><span class="big" id="cnt6">0</span><span style="font-size:18px;font-weight:700"> 筆數據・8 個工段・0 張紙</span></div></div></div>
+      <div class="chain"><span>原料批 PR-2611-A35</span><i>→</i><span>台車 C-07</span><i>→</i><span>爐次 S2-1203-02</span><i>→</i><span>箱 BX-1205-0142</span><i>→</i><span>出貨 SH-2612-0031</span></div>`,20.5)}`;
+  }},
+
+/* 7 追溯 */
+{ k:'追溯', d:22, t:'30 秒追溯：逆追找原因，正追圈範圍',
+  n:'客戶反映某一箱磁通偏低。輸入箱號，系統逆向追到台車、爐次與原料批，並發現該爐保溫段溫度偏低；再正向找出同爐次的所有台車、箱數與出貨對象。原本要翻 2 到 3 天的單據，現在 30 秒內完成，召回範圍也從整月縮小到單一爐次。',
+  p:['逆追：箱號 → 台車 → 爐次 → 原料批／溫度曲線','正追：同爐次 4 台車 → 11 箱 → 3 張出貨單','庫存中的 2 箱自動凍結','追溯報告可直接附在 8D 回覆客戶'],
+  tick:t=>{ const e=$('tm7'); if(!e) return; const s=Math.round(Math.min(28,Math.max(0,(t-.5)/14*28))); e.textContent='00:'+String(s).padStart(2,'0'); },
+  html:()=>`
+  ${H(7,'30 秒追溯：逆追找原因，正追圈範圍')}
+  ${T(1010,26,'<div class="mute" style="font-size:13px;text-align:right">追溯耗時</div><div class="timer" id="tm7">00:00</div><div class="mute" style="font-size:12px;text-align:right">紙本時代：2–3 天</div>','',.2,'fade','text-align:right;width:200px')}
+  ${B(70,295,220,110,'pain',`<b>客訴｜客戶 A</b><p style="font-size:16px">箱 BX-1205-0142<br>磁通偏低</p>`,.3,'pop')}
+  ${SVG(
+    L('M290 350 L350 350','var(--north)',3,.8,.5,true)+
+    L('M520 350 L570 350','var(--north)',3,2,.5,true)+
+    L('M720 350 L770 350','var(--north)',3,3.2,.5,true)+
+    L('M865 305 L865 215','var(--north)',3,4.4,.5,true)+
+    L('M960 320 C 990 300, 990 200, 1010 185','var(--north)',3,5.4,.6,true)+
+    L('M960 370 L1010 370','var(--mes)',3,8.4,.5,true)+
+    L('M1120 420 L1120 466','var(--mes)',3,9.6,.5,true)+
+    L('M1010 505 C 900 505, 900 575, 830 575','var(--mes)',3,10.6,.6,true)+
+    L('M1120 540 L1120 576','var(--mes)',3,11.2,.4,true))}
+  ${B(350,315,170,70,'tn',`<small>成品箱</small><b>BX-1205-0142</b>`,1.2,'pop')}
+  ${B(570,315,150,70,'tn',`<small>台車</small><b>C-07</b>`,2.4,'pop')}
+  ${B(770,305,190,90,'tn mes',`<small>燒結爐次</small><b>S2-1203-02</b><small>爐 #2 ・ 12/03</small>`,3.6,'pop')}
+  ${B(770,140,190,74,'tn',`<small>原料批</small><b>PR-2611-A35</b><small class="c-ok">檢驗合格，排除</small>`,4.8,'pop')}
+  ${B(1010,120,210,100,'tn pain',`<small>燒結溫度曲線</small><b class="c-n">保溫段低 22°C</b><small>→ 判定為根本原因</small>`,6,'pop')}
+  ${T(350,250,'① 逆追：從客訴找到原因','',1,'up','font-weight:900;font-size:18px;color:var(--north)')}
+  ${T(560,440,'② 正追：圈出受影響範圍','',8,'up','font-weight:900;font-size:18px;color:var(--mes)')}
+  ${B(1010,320,210,100,'tn mes',`<small>同爐次台車</small><b>C-05 ・ C-06<br>C-07 ・ C-08</b>`,8.9,'pop')}
+  ${B(1010,466,210,74,'tn mes',`<small>成品</small><b>共 11 箱</b>`,10.1,'pop')}
+  ${B(600,540,230,74,'tn mes',`<small>已出貨</small><b>3 張出貨單</b><small>客戶 A、B</small>`,11.2,'pop')}
+  ${B(1010,576,210,60,'tn',`<small>庫存</small><b class="c-n">2 箱 → 自動凍結</b>`,11.6,'pop')}
+  ${B(70,636,500,62,'core',`<div style="font-size:18px;font-weight:900">只處理同爐 4 台車、11 箱，不必整月召回</div>`,14.5,'up')}
+`},
+
+/* 8 Tiptop 整合 */
+{ k:'整合', d:16, t:'與 Tiptop 雙向整合：帳料一致',
+  n:'主檔與工單從 Tiptop 往下送，現場的領料、完工入庫、報廢與工時往上回拋。原則是不改 Tiptop 原廠程式，透過標準介面或中介資料表交換，並在月結前自動產出對帳差異報告。',
+  p:['下行：工單、途程、BOM、料件、人員','上行：領料（含原料批）、完工入庫、報廢、工時','不改原廠程式，降低升級風險','介接方式需與 Tiptop 維護廠商確認'],
+  html:()=>{
+    const down=['工單 ・ 途程（asfi301）','BOM（abmi600）','料件主檔（aimi100）','人員 ・ 工作中心'];
+    const up=['領料（含原料批號）','完工入庫','報廢 ・ 不良','工時 ・ 機時'];
+    let lanes='', dots='';
+    down.forEach((s,i)=>{const y=165+i*52; lanes+=L(`M370 ${y} L905 ${y}`,'var(--erp)',2,.6+i*.2,.8,true); lanes+=''; dots+=D(`M370 ${y} L905 ${y}`,'var(--erp)',3,1.5+i*.4,11)+T(560,y-26,s,'',.6+i*.2,'fade','font-size:14px;font-weight:700;color:var(--erp);width:240px;text-align:center');});
+    up.forEach((s,i)=>{const y=385+i*52; lanes+=L(`M910 ${y} L375 ${y}`,'var(--mes)',2,2.4+i*.2,.8,true); dots+=D(`M910 ${y} L375 ${y}`,'var(--mes)',3,3.3+i*.4,11)+T(560,y-26,s,'',2.4+i*.2,'fade','font-size:14px;font-weight:700;color:var(--mes);width:240px;text-align:center');});
+    return `${H(8,'與 Tiptop 雙向整合：帳料一致')}
+    ${B(70,120,300,440,'erp',`<span class="tag c-erp">ERP</span><div class="ttl c-erp" style="font-size:30px">Tiptop</div><p class="mute" style="font-size:14px;margin:8px 0 0">帳務、料件、訂單、庫存的正式帳</p>`,.2)}
+    ${B(910,120,300,440,'mes',`<span class="tag c-mes">MES</span><div class="ttl c-mes" style="font-size:30px">現場執行</div><p class="mute" style="font-size:14px;margin:8px 0 0">台車、工段、爐次、品質的即時紀錄</p>`,.2)}
+    ${T(380,126,'下行 ▸ 主檔與工單','tag',.4,'fade','color:var(--erp)')}
+    ${T(380,346,'◂ 上行 ・ 現場結果回拋','tag',2.2,'fade','color:var(--mes)')}
+    ${SVG(lanes)}${dots}
+    ${B(70,590,1140,100,'',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:15px"><div><b>同步頻率</b><br><span class="mute">工單每 5 分鐘、完工入庫即時、每日自動對帳；月結前產出差異報告</span></div><div><b>介接原則</b><br><span class="mute">不改 Tiptop 原廠程式，透過標準介面或中介資料表；細節需與 Tiptop 維護廠商確認</span></div></div>`,5)}`;
+  }},
+
+/* 9 AI */
+{ k:'AI', d:26, t:'AI 在哪裡：開發、現場、管理三層都用得上',
+  n:'AI 不只用來寫 MES。開發時，用 Claude Code 協同撰寫程式、測試與文件，需求到雛形以週計；現場用語音報工、視覺瑕疵判讀、燒結品質預測與搬運調度；管理層可以直接用中文問系統、自動產出日報與稽核證據。',
+  p:['開發：AI 協同撰寫，邊試用邊調整','現場：語音、視覺、預測、調度','管理：自然語言查詢、日報、8D 草稿','每項 AI 都以現場資料為基礎，先試點再擴大'],
+  html:()=>{
+    const cards=[
+      ['開發','AI 協同開發 MES','以 Claude Code 撰寫程式、測試與文件，需求到可操作雛形以「週」計，邊用邊改。',`<div class="mini m-code">${[12,24,36,48].map((y,i)=>`<i style="top:${y-4}px;width:${[150,110,170,80][i]}px;animation-delay:${i*.3}s"></i>`).join('')}</div>`],
+      ['現場','語音／拍照報工','作業員說一句「三片裂掉」或拍張照，AI 轉成不良碼與數量，手不離工件。',`<div class="mini m-voice">${Array.from({length:14},(_,i)=>`<i style="animation-delay:${(i*.11)%0.9}s"></i>`).join('')}</div>`],
+      ['現場','視覺瑕疵 AI','包裝前相機逐顆檢查缺角、裂紋與外觀，自動分類並寫回履歷。',`<div class="mini m-vis">${[14,72,130,188].map(x=>`<span class="mg" style="left:${x}px"></span>`).join('')}<span class="bad" style="left:126px"></span><span class="scan"></span></div>`],
+      ['現場','燒結品質預測','比對爐溫曲線與歷史磁性結果，出爐前預估不合格風險，異常即預警。',`<div class="mini"><svg viewBox="0 0 244 62" style="width:100%;height:100%"><path d="M6 52 C40 52 50 14 80 14 L170 14 C200 14 210 52 238 52" style="fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:4 4"/><path class="draw" pathLength="1" d="M6 52 C40 52 50 14 80 14 L120 14 L130 26 L170 24 C200 24 210 52 238 52" style="fill:none;stroke:var(--ai);stroke-width:2.5;--t:2.5s;--d:${(.8+3*1.6+.4).toFixed(1)}s"/><circle cx="130" cy="26" r="5" style="fill:var(--north)"/></svg></div>`],
+      ['現場','搬運調度與湊爐','依台車即時位置派搬運任務、建議燒結湊車，直接對準搬運瓶頸。',`<div class="mini m-run">${[0,1,2].map(i=>`<i style="top:${10+i*18}px;animation-delay:${i*.7}s"></i>`).join('')}</div>`],
+      ['管理','問 MES：用中文查詢','直接問「上週 2 號爐良率？」自動出表出圖；早會日報每天自動產生。',`<div class="mini m-chat"><span class="q">上週 2 號爐良率？</span><span class="a">97.6%，低於 1 號爐 0.8%</span></div>`],
+      ['現場','預知保養','研磨機主軸電流、振動趨勢偏離時，提前開立保養單，減少非計畫停機。',`<div class="mini"><svg viewBox="0 0 244 62" style="width:100%;height:100%"><path d="M6 16 L238 16" style="stroke:var(--north);stroke-width:1.5;stroke-dasharray:5 4"/><path class="draw" pathLength="1" d="M6 46 L30 42 L50 47 L74 40 L96 44 L120 38 L142 41 L166 32 L188 30 L210 22 L232 17" style="fill:none;stroke:var(--ai);stroke-width:2.5;--t:2.5s;--d:${(.8+6*1.6+.4).toFixed(1)}s"/></svg></div>`],
+      ['管理','稽核證據自動產出','ISO 9001／IATF 16949 要求的紀錄、追溯報告與 8D 草稿，由系統自動彙整。',`<div class="mini m-doc">${[0,1,2,3,4].map(i=>`<i style="left:${14+i*42}px;animation-delay:${(.8+7*1.6+.3+i*.25).toFixed(2)}s"></i>`).join('')}</div>`]];
+    return `${H(9,'AI 在哪裡：開發、現場、管理三層都用得上')}
+    ${cards.map((c,i)=>{const r=Math.floor(i/4),col=i%4;return B(60+col*292,100+r*282,276,266,'ai aic',`<span class="tag">AI-${i+1} ・ ${c[0]}</span><b>${c[1]}</b><p>${c[2]}</p>${c[3]}`,.8+i*1.6)}).join('')}
+    ${T(60,670,'AI 不是單一功能，而是貫穿「開發 → 現場 → 管理」的能力；每一項都先試點、看數據，再擴大。','',14,'up','font-size:18px;font-weight:700')}`;
+  }},
+
+/* 10 戰情 */
+{ k:'戰情', d:18, t:'戰情室：一個畫面看懂整座工廠',
+  n:'廠長在辦公室或手機上，就能看到每台台車在哪個工段、在製數量、今日產出與良率。燒結爐曲線偏離時，AI 會立刻推播預警，在問題擴大之前處理。',
+  p:['台車即時位置地圖，取代走動巡查','各工段在製台車數，瓶頸一眼可見','KPI：產出、一次良率、爐稼動、搬運等待','AI 預警推播到手機（畫面為示意）'],
+  tick:t=>{ const e=$('kp10'); if(e) e.textContent=(26880+Math.floor(t*37)).toLocaleString('en-US'); },
+  html:()=>{
+    const zn=[['原料進貨',1],['成型',3],['燒結',6],['研磨',5],['尺寸檢查',3],['充磁／磁檢',2],['包裝',2],['裝箱入庫',1],['出貨',0]];
+    const pos=i=>{const r=Math.floor(i/3),c=r===1?2-(i%3):i%3;return [85+c*205,135+r*165]};
+    const ctr=i=>{const [x,y]=pos(i);return [x+95,y+70]};
+    let p='M'+ctr(0).join(' '); for(let i=1;i<9;i++) p+=' L'+ctr(i).join(' ');
+    const wip=[1,3,6,5,3,2,2,1,0], wl=['原料','成型','燒結','研磨','尺寸','充磁','包裝','入庫','出貨'];
+    return `${H(10,'戰情室：一個畫面看懂整座工廠')}
+    ${B(50,96,1180,600,'mon','',.1,'fade')}
+    ${T(80,106,'台車即時位置','tag',.3,'fade','color:var(--mute)')}
+    ${zn.map((z,i)=>{const [x,y]=pos(i);return `<div class="zn ${i===2?'warn':''} a-fade" style="left:${x}px;top:${y+20}px;width:190px;height:140px;--d:${(.3+i*.08).toFixed(2)}s">${z[0]}<em>${z[1]}</em></div>`}).join('')}
+    ${SVG(`<path class="flow" d="${p}" style="stroke:var(--line);stroke-width:2;fill:none"/>`)}
+    ${[0,1.5,3,4.5,6,7.5,9,10.5].map(d=>D(p,'var(--mes)',12,d,13)).join('')}
+    ${[['今日產出 pcs','<span id="kp10">26,880</span>'],['一次良率','97.8%'],['燒結爐稼動','86%'],['搬運平均等待','12 分']].map((k,i)=>B(730+(i%2)*240,116+Math.floor(i/2)*100,228,88,'kpi',`<small>${k[0]}</small><b>${k[1]}</b>`,.8+i*.2)).join('')}
+    ${T(730,326,'各工段在製台車數','tag',1.6,'fade','color:var(--mute)')}
+    <div class="ab" style="left:740px;top:356px;width:460px;height:150px;border-bottom:1.5px solid var(--line)">${wip.map((v,i)=>`<span class="bar" style="left:${i*51}px;height:${Math.max(v*22,2)}px;--d:${(1.8+i*.1).toFixed(1)}s;${i===2?'background:var(--north)':''}"></span>`).join('')}</div>
+    <div class="ab" style="left:740px;top:512px;width:460px">${wl.map((w,i)=>`<span class="ab mute" style="left:${i*51}px;width:34px;text-align:center;font-size:12px">${w}</span>`).join('')}</div>
+    ${B(730,560,470,110,'pain',`<b>AI 預警 ・ 14:06</b><p style="font-size:15.5px">燒結爐 #2 爐次 S2-1203-03 保溫段低於標準 18°C，預估磁通不合格風險 ↑。已通知燒結組長，建議延長保溫 10 分鐘。</p>`,4,'pop')}
+    ${T(80,668,'畫面為示意，數據為模擬值','',.5,'fade','font-size:12px;color:var(--mute)')}`;
+  }},
+
+/* 11 時程 */
+{ k:'時程', d:20, t:'導入路線圖：先試點、再全廠、再 AI',
+  n:'建議 2027 年 1 月啟動，約 9 個月完成。先用一條工單線（成型→燒結→研磨）試點，驗證台車識別與新報工方式，再擴展到全工段並接上 Tiptop，最後導入 AI 應用與戰情室。啟動前需要經營層拍板四件事。',
+  p:['P0 盤點：流程再設計、台車編碼、Tiptop 介面盤點','P1 試點：履歷骨幹與新報工方式','P2 全工段＋Tiptop 整合','P3 設備接入與 AI 第一波；P4 戰情室與持續優化'],
+  html:()=>{
+    const x0=340,mw=96; const ph=[
+      ['P0 現況盤點','流程再設計・台車編碼',0,1.5,'var(--mute)','訪談・流程圖'],
+      ['P1 履歷骨幹試點','成型→燒結→研磨',1,4,'var(--mes)','台車標籤・平板報工・履歷'],
+      ['P2 全工段＋Tiptop','九工段・雙向拋轉',3,6,'var(--erp)','全廠報工・Tiptop 整合・對帳'],
+      ['P3 設備接入＋AI','PLC・量測・視覺',4.5,8,'var(--ai)','燒結預測・視覺 AI・語音報工'],
+      ['P4 戰情與優化','看板・持續改善',6,9,'var(--ink)','戰情室・預知保養・稽核證據']];
+    return `${H(11,'導入路線圖：先試點、再全廠、再 AI')}
+    ${T(x0,96,'<div style="display:flex">'+Array.from({length:9},(_,i)=>`<span class="mono mute" style="width:${mw}px;font-size:13px">2027/${String(i+1).padStart(2,'0')}</span>`).join('')+'</div>','',.2)}
+    ${SVG(Array.from({length:10},(_,i)=>`<path d="M${x0+i*mw} 122 L${x0+i*mw} 480" style="stroke:var(--line);stroke-width:1;stroke-dasharray:3 5"/>`).join(''))}
+    ${ph.map((p,i)=>T(60,135+i*70,`<b style="font-size:17px">${p[0]}</b><div class="mute" style="font-size:13px">${p[1]}</div>`,'',.3+i*.25,'left')+`<div class="gbar" style="left:${x0+p[2]*mw}px;top:${138+i*70}px;width:${(p[3]-p[2])*mw-4}px;background:${p[4]};--d:${(.8+i*.6).toFixed(1)}s">${p[5]}</div>`).join('')}
+    ${[[4,'試點上線'],[6,'全廠上線'],[8,'AI 第一波']].map((m,i)=>`<div class="mile a-pop" style="left:${x0+m[0]*mw-7}px;top:488px;--d:${4+i*.5}s"></div>`+T(x0+m[0]*mw-40,504,m[1],'',4+i*.5,'fade','font-size:13px;font-weight:700;color:var(--north);width:80px;text-align:center')).join('')}
+    ${B(60,540,1160,160,'core',`<div style="font-size:20px;font-weight:900">啟動前，需要經營層拍板的 4 件事</div><div class="dec">
+      <div><b>① 試點範圍</b>建議一條工單線：成型 → 燒結 → 研磨</div>
+      <div><b>② 台車識別方式</b>QR 低成本先行，或 RFID 感應門做到零按鍵</div>
+      <div><b>③ Tiptop 介接方式</b>中介資料表或 API，需維護廠商配合</div>
+      <div><b>④ 廠內專案 PM</b>指派 PM 與每工段 1 位種子使用者</div></div>`,6.5)}`;
+  }},
+
+/* 12 效益 */
+{ k:'效益', d:16, t:'預期效益與下一步',
+  n:'導入完成後，追溯從數天縮到 30 秒，報工從隔日補登變成即時，召回範圍從整月縮到單一爐次，在製品位置隨時可查，帳料每天自動核對。這些是目標值，實際成效以試點量測為準。下一步是兩天的現場訪談，提出試點範圍、硬體清單與預算。',
+  p:['以下皆為目標值，以試點量測確認','先試點一條線，用數據說服再擴大','下一步：現場訪談 2 天','產出：試點範圍、硬體清單、預算與時程'],
+  html:()=>`
+  ${H(12,'預期效益與下一步')}
+  ${[['生產追溯','翻單據 2–3 天','30 秒內'],['報工時效','隔日補登','經過即記錄'],['召回範圍','整月批量','單一爐次'],['在製品位置','走動巡查','台車即時地圖'],['帳料一致','月底人工對帳','每日自動對帳']].map((r,i)=>B(60,100+i*88,1160,76,'ben',`<span class="k">${r[0]}</span><span class="was">${r[1]}</span><span class="arr">→</span><span class="now">${r[2]}</span>`,.4+i*.8,'left')).join('')}
+  ${T(60,548,'＊ 以上為導入目標值，實際成效以試點量測為準','',4.6,'fade','font-size:13px;color:var(--mute)')}
+  ${B(60,585,1160,110,'core',`<div style="display:flex;justify-content:space-between;align-items:center;gap:20px"><div><div style="font-size:15px;opacity:.7">下一步</div><div style="font-size:28px;font-weight:900">現場訪談 2 天 → 提出試點範圍、硬體清單與預算</div></div><div class="mono" style="font-size:13px;opacity:.7;text-align:right;white-space:nowrap">Design by Allan Lo<br>2026年12月</div></div>`,5.4)}
+`}
+];
+
+/* ========== 播放器 ========== */
+const stage=$('stage'), wrap=$('wrap'), nav=$('nav');
+let cur=0, el=0, playing=true, last=performance.now();
+S.forEach((s,i)=>{ const b=document.createElement('button'); b.id='nv'+i; b.textContent=s.k; b.onclick=()=>{ show(i); }; nav.appendChild(b); });
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i)); el=0;
+  const s=S[cur];
+  stage.innerHTML = s.html();
+  $('nT').textContent=s.t; $('nP').textContent=s.n;
+  $('nL').innerHTML=s.p.map(x=>`<li>${x}</li>`).join('');
+  $('nLbl').textContent=`旁白・第 ${cur+1} 幕`;
+  $('ctr').textContent=`${String(cur+1).padStart(2,'0')} / ${S.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===cur));
+  s.tick && s.tick(0);
+  if(!playing) setPlay(true);   /* 換幕就從頭播放，避免暫停狀態下新畫面停在空白起點 */
+}
+function setPlay(v){ playing=v; stage.classList.toggle('paused',!v); wrap.classList.toggle('ispaused',!v); $('bPlay').textContent = v ? '⏸ 暫停' : (cur===S.length-1 && el>=S[cur].d ? '↻ 重播' : '▶ 播放'); }
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(playing){
+    el+=dt; const s=S[cur];
+    s.tick && s.tick(el);
+    if(el>=s.d){ if(cur<S.length-1) show(cur+1); else { el=s.d; setPlay(false); } }
+  }
+  const pw=Math.min(100,el/S[cur].d*100)+'%'; $('prog').style.width=pw; $('tprog').style.width=pw;
+  requestAnimationFrame(frame);
+}
+$('bPrev').onclick=()=>show(cur-1);
+$('bNext').onclick=()=>show(cur+1);
+$('bPlay').onclick=()=>{ if(!playing && cur===S.length-1 && el>=S[cur].d){ show(0); setPlay(true); } else setPlay(!playing); };
+/* 全螢幕：桌機用 Fullscreen API；手機用劇場模式（iPhone 不支援元素全螢幕），能鎖橫向就鎖，不能就把畫面轉 90° */
+const isPhone=()=>matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)').matches;
+function enterTheater(){
+  wrap.classList.add('theater'); document.documentElement.style.overflow='hidden';
+  try{ const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'}); p&&p.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{}); }catch(e){}
+  fit();
+}
+function exitTheater(){
+  wrap.classList.remove('theater','rot'); document.documentElement.style.overflow='';
+  try{ screen.orientation?.unlock?.(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  fit();
+}
+$('bFs').onclick=()=>{
+  if(isPhone()){ enterTheater(); return; }
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(()=>enterTheater()); }catch(e){ enterTheater(); }
+};
+$('tClose').onclick=e=>{ e.stopPropagation(); exitTheater(); };
+$('tzL').onclick=()=>show(cur-1);
+$('tzR').onclick=()=>show(cur+1);
+$('tzM').onclick=()=>$('bPlay').click();
+wrap.addEventListener('click',e=>{ if(!wrap.classList.contains('theater') && isPhone()) enterTheater(); });
+let tx=null, ty=null;
+wrap.addEventListener('touchstart',e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+wrap.addEventListener('touchend',e=>{
+  if(tx===null||!wrap.classList.contains('theater')) return;
+  const t=e.changedTouches[0]; let dx=t.clientX-tx, dy=t.clientY-ty; tx=null;
+  if(wrap.classList.contains('rot')){ const k=dx; dx=dy; dy=-k; }   /* 轉 90° 時換算成畫面座標 */
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ e.preventDefault(); show(cur+(dx<0?1:-1)); }
+},{passive:false});
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && wrap.classList.contains('theater') && !isPhone()) exitTheater(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && wrap.classList.contains('theater')){ exitTheater(); return; }
+  if(e.key==='ArrowRight'){ show(cur+1); } else if(e.key==='ArrowLeft'){ show(cur-1); }
+  else if(e.key===' '){ e.preventDefault(); $('bPlay').click(); }
+});
+function fit(){
+  if(wrap.classList.contains('theater')) wrap.classList.toggle('rot', innerHeight>innerWidth);
+  const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const s=Math.min(W/1280,Hh/720);
+  stage.style.transform=`scale(${s})`;
+  stage.style.left=((W-1280*s)/2)+'px'; stage.style.top=((Hh-720*s)/2)+'px';
+}
+new ResizeObserver(fit).observe(wrap);
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250));
+document.addEventListener('fullscreenchange',fit);
+window.__mes={show,S,get cur(){return cur}};
+if(location.hash==='#og'){ /* 分享圖輸出模式：只留舞台、封面定格 */
+  document.body.classList.add('og'); show(0); setPlay(false); fit();
+  stage.getAnimations({subtree:true}).forEach(a=>{ a.currentTime=6000; });
+} else { show(0); fit(); requestAnimationFrame(frame); }
+</script>
+</body>
+</html>
