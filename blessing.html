@@ -326,6 +326,20 @@ function drawCard(cv, d) {
 }
 
 /* ---------------- 網址編碼（內容只放在 # 後面，不會傳到伺服器） ---------------- */
+const b64u = u8 => { let s = ''; u8.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const pipeBytes = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+/* 短網址版：內容壓縮（deflate）後放在 #k=，比舊版 #c= 短；舊連結仍可開 */
+async function encShort(o) {
+  if (!window.CompressionStream) return 'c=' + enc(o);
+  try { return 'k=' + b64u(await pipeBytes(new TextEncoder().encode(JSON.stringify([o.t, o.m, o.f, o.s, o.d])), new CompressionStream('deflate-raw'))); } catch (e) { return 'c=' + enc(o); }
+}
+async function decHash(h) {
+  const k = h.match(/k=([A-Za-z0-9_-]+)/);
+  if (k) { try { const a = JSON.parse(new TextDecoder().decode(await pipeBytes(unb64u(k[1]), new DecompressionStream('deflate-raw')))); return clean({ t: a[0], m: a[1], f: a[2], s: a[3], d: a[4] }); } catch (e) { return null; } }
+  const c = h.match(/c=([A-Za-z0-9_-]+)/); return c && dec(c[1]);
+}
+function clean(o) { const cl = (v, n) => String(v || '').slice(0, n); return { t: cl(o.t, LIM.t), m: cl(o.m, LIM.m), f: cl(o.f, LIM.f), s: SCENES.some(x => x.id === o.s) ? o.s : 'ipoh', d: cl(o.d, 20) }; }
 function enc(o) { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function dec(str) {
   try {
@@ -367,14 +381,14 @@ function initMake() {
     if (!cur.t) { $('to').focus(); return toast('請填寫祈福對象 ・ Sila isi Kepada'); }
     if (!cur.m) { $('msg').focus(); return toast('請填寫祈福內容 ・ Sila isi Doa Restu'); }
     await fontsReady(cur.t + cur.m + cur.f + '祈福卡致人拿督公保佑平安順遂年月日霹靂州'); drawCard($('card'), cur);
-    const url = shareBase() + '#c=' + enc(cur);
+    const url = shareBase() + '#' + await encShort(cur);
     $('url').value = url; $('aOpen').href = url;
-    const msg = `🙏 ${cur.f ? cur.f + ' ' : ''}送你一張祈福卡，點開領取：\n${cur.f ? cur.f + ' ' : ''}menghantar Kad Doa Restu kepada anda, buka di sini:`;
-    $('aWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg + '\n' + url);
-    $('aLine').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(msg + '\n' + url);
+    const msg = `🙏 ${cur.f ? cur.f + ' ' : ''}送你一張祈福卡，點開領取：\n${cur.f ? cur.f + ' ' : ''}menghantar Kad Doa Restu kepada anda, buka di sini:`, full = msg + '\n\n' + url + '\n';
+    $('aWa').href = 'https://wa.me/?text=' + encodeURIComponent(full);
+    $('aLine').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(full);
     $('localWarn').hidden = location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname);
     $('qr').innerHTML = ''; if (window.QRCode) new QRCode($('qr'), { text: url, width: 264, height: 264, correctLevel: QRCode.CorrectLevel.L }); else $('qr').textContent = 'QR 載入失敗';
-    $('bShare').hidden = !navigator.share; $('bShare').onclick = () => navigator.share({ title: '祈福卡 Kad Doa Restu', text: msg, url }).catch(() => {});
+    $('bShare').hidden = !navigator.share; $('bShare').onclick = () => navigator.share({ title: '祈福卡 Kad Doa Restu', text: full }).catch(() => {});
     $('share').hidden = false; $('share').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); toast('祈福卡完成 ・ Kad siap dikongsi 🙏');
   };
   $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText($('url').value); } catch (e) { $('url').select(); document.execCommand('copy'); } toast('已複製 ・ Pautan disalin'); };
@@ -397,9 +411,8 @@ function initRecv(d) {
   $('rDl').onclick = () => download($('rcard'), d);
 }
 
-const m = location.hash.match(/c=([A-Za-z0-9_-]+)/), got = m && dec(m[1]);
-if (got && got.t) initRecv(got); else initMake();
-window.__bless = { SCENES, drawCard, enc, dec };
+window.__bless = { SCENES, drawCard, enc, dec, encShort, decHash };
+decHash(location.hash).then(got => { if (got && got.t) initRecv(got); else initMake(); });
 </script>
 </body>
 </html>
