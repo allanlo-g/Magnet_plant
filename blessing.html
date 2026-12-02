@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拿督公祈福卡</title>
+<meta name="description" content="Virtual Factory @Nanyang（馬來西亞霹靂州）拿督公祈福卡：寫下祈福對象與祝福，產生一張馬來風光祈福卡，用網址分享給對方領取。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/blessing.html">
+<meta property="og:title" content="🙏 你收到一張拿督公祈福卡">
+<meta property="og:description" content="打開看看是誰為你祈福——馬來西亞霹靂州・Virtual Factory @Nanyang">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-blessing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f14;--panel:#2a1820;--line:rgba(232,194,90,.28);--txt:#f6ecdc;--sub:#c9b59a;--gold:#e8c25a;--red:#c8102e;--ok:#3ddc84}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(circle at 30% 0%,#3a1622 0,#1a0f14 55%) fixed,#1a0f14;color:var(--txt);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+a{color:var(--gold)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font:900 24px "Noto Serif TC",serif;letter-spacing:2px}
+header h1 small{display:block;font:500 12px "Microsoft JhengHei",sans-serif;color:var(--sub);letter-spacing:0;margin-top:3px}
+.back{font-size:13px;text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:22px;max-width:1180px;margin:0 auto;padding:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+label:first-child{margin-top:0}
+label .n{float:right;font-weight:400;color:var(--sub);font-size:12px}
+input,textarea,select{width:100%;background:#1d1116;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px "Microsoft JhengHei",sans-serif}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);cursor:pointer}
+.chip:hover{color:var(--txt);border-color:var(--gold)}
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scene{border:2px solid var(--line);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:none;color:var(--txt);font-size:12px}
+.scene canvas{display:block;width:100%;aspect-ratio:4/3}
+.scene span{display:block;padding:5px 2px}
+.scene.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,194,90,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--gold);background:linear-gradient(#d8263f,#9e0c22);color:#fff;font:700 15px "Microsoft JhengHei",sans-serif;padding:11px 16px;border-radius:10px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--txt);border-color:var(--line)}
+.btn.wa{background:#1fa855;border-color:#1fa855}.btn.line{background:#06c755;border-color:#06c755}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.big{width:100%;margin-top:18px;font-size:17px;padding:13px}
+.note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:12px}
+.prev{display:flex;flex-direction:column;align-items:center;gap:14px}
+#card{width:100%;max-width:520px;height:auto;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.share{width:100%;max-width:520px}
+.share h3{margin:0 0 10px;font:700 17px "Noto Serif TC",serif;color:var(--gold)}
+.url{display:flex;gap:8px}
+.url input{font-size:12px;color:var(--sub);min-width:0}
+.url .btn{white-space:nowrap;flex-shrink:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts .btn{font-size:14px;padding:9px 13px}
+.qrw{display:flex;gap:14px;align-items:center;margin-top:12px}
+#qr{background:#fff;padding:8px;border-radius:8px;line-height:0}
+#qr img,#qr canvas{width:132px;height:132px}
+.warn{color:#ffb020}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0f6a3a;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+/* 領取頁 */
+#recv{max-width:640px;margin:0 auto;padding:24px 18px;text-align:center}
+#recv h2{font:900 26px "Noto Serif TC",serif;margin:6px 0 4px;color:var(--gold)}
+#recv .who{color:var(--sub);font-size:14px}
+.env{position:relative;width:min(92vw,440px);aspect-ratio:3/2;margin:26px auto;cursor:pointer;perspective:900px}
+.env .body{position:absolute;inset:0;background:linear-gradient(135deg,#b3122c,#7d0a1f);border-radius:12px;border:3px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden}
+.env .body:before{content:"";position:absolute;inset:10px;border:1px dashed rgba(232,194,90,.6);border-radius:8px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#c71a35,#94102a);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;border-top:3px solid var(--gold);z-index:2}
+.env .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);width:84px;height:84px;border-radius:50%;background:radial-gradient(#f4d77a,#c99a2e);color:#7d0a1f;font:900 34px/84px "Noto Serif TC",serif;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:.5s}
+.env .fr{position:absolute;left:0;right:0;bottom:8%;color:#f4d77a;font:500 16px "Noto Serif TC",serif;z-index:1;padding:0 20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.env .to{position:absolute;left:0;right:0;bottom:19%;color:#fde9b8;font:700 22px "Noto Serif TC",serif;z-index:1;padding:0 20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.env.open .flap{transform:rotateX(180deg)}
+.env.open .seal{opacity:0;transform:translate(-50%,-30%) scale(.4)}
+.tap{font-size:14px;color:var(--sub);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+#rcard{width:100%;max-width:520px;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none;margin:10px auto 0;animation:rise .9s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.92)}to{opacity:1;transform:none}}
+.racts{display:none;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+.petal{position:fixed;top:-40px;width:22px;height:22px;pointer-events:none;z-index:8;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:18px 10px 26px}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  header{padding:12px 16px}header h1{font-size:20px}
+  main{grid-template-columns:1fr;padding:14px 16px;gap:16px}
+  .prev{order:-1}
+  #card{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🙏 拿督公祈福卡<small>Virtual Factory @Nanyang・馬來西亞霹靂州　Kad Doa Restu</small></h1>
+  <a class="back" href="site.html">🗺 回廠區</a>
+</header>
+
+<main id="make">
+  <section class="box">
+    <label for="to">祈福對象 <span class="n" id="nTo">0/20</span></label>
+    <input id="to" maxlength="20" placeholder="例如：媽媽、阿明一家人、全體同事">
+    <label for="msg">祈福內容 <span class="n" id="nMsg">0/120</span></label>
+    <textarea id="msg" maxlength="120" placeholder="寫下你想說的祝福…"></textarea>
+    <div class="chips" id="chips"></div>
+    <label for="from">祈福人（可不填）<span class="n" id="nFrom">0/16</span></label>
+    <input id="from" maxlength="16" placeholder="你的名字">
+    <label>卡片風光</label>
+    <div class="scenes" id="scenes"></div>
+    <button class="btn big" id="bMake">🙏 產生祈福卡與分享網址</button>
+    <p class="note">🔒 祈福內容只寫在分享網址裡，不會上傳或存到任何伺服器；拿到網址的人都看得到內容。<br>尊重個人宗教自由：祈福卡由個人自由填寫、自由分享。</p>
+  </section>
+  <section class="prev">
+    <canvas id="card" width="1080" height="1350" aria-label="祈福卡預覽"></canvas>
+    <div class="box share" id="share" hidden>
+      <h3>🎁 卡片領取網址</h3>
+      <div class="url"><input id="url" readonly aria-label="分享網址"><button class="btn" id="bCopy">複製</button></div>
+      <div class="acts">
+        <button class="btn ghost" id="bShare" hidden>📤 分享…</button>
+        <a class="btn wa" id="aWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn line" id="aLine" target="_blank" rel="noopener">LINE</a>
+        <a class="btn ghost" id="aOpen" target="_blank" rel="noopener">👀 預覽領取頁</a>
+        <button class="btn ghost" id="bDl">⬇ 下載卡片</button>
+      </div>
+      <div class="qrw"><div id="qr"></div><div class="note" style="margin:0">用手機掃描 QR Code 也能領取卡片。<br><span id="localWarn" class="warn" hidden>⚠ 目前是本機檔案，網址只有這台電腦打得開；上傳 GitHub Pages 後再分享給別人。</span></div></div>
+    </div>
+  </section>
+</main>
+
+<section id="recv" hidden>
+  <div class="who" id="rWho"></div>
+  <h2>你收到一張拿督公祈福卡</h2>
+  <div class="env" id="env" role="button" tabindex="0" aria-label="打開祈福卡">
+    <div class="body"></div><div class="flap"></div><div class="seal">福</div><div class="to" id="envTo"></div><div class="fr" id="envFr"></div>
+  </div>
+  <div class="tap" id="tap">👆 點信封打開</div>
+  <canvas id="rcard" width="1080" height="1350" aria-label="祈福卡"></canvas>
+  <div class="racts" id="racts">
+    <button class="btn" id="rDl">⬇ 下載卡片</button>
+    <a class="btn ghost" href="blessing.html">✍ 我也要寫一張</a>
+    <a class="btn ghost" href="site.html">🗺 看看廠區</a>
+  </div>
+</section>
+
+<div id="toast"></div>
+<footer>Design by Allan Lo, 2026年12月</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const W = 1080, H = 1350;
+const SERIF = '"Noto Serif TC","PMingLiU","Songti TC",serif', SANS = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+const LIM = { t: 20, m: 120, f: 16 };
+
+/* ---------------- 繪圖工具 ---------------- */
+function lg(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function leaf(c, x0, y0, x1, y1, w) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - L * 0.12;
+  c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx + nx * w, my + ny * w, x1, y1); c.quadraticCurveTo(mx - nx * w, my - ny * w, x0, y0); c.fill();
+}
+function palm(c, x, y, h, lean, trunk, leafC) {
+  const tx = x + lean, ty = y - h;
+  c.strokeStyle = trunk; c.lineCap = 'round';
+  for (let k = 0; k < 2; k++) { c.lineWidth = h * (0.05 - k * 0.012); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + lean * 0.15, y - h * 0.55, tx, ty); c.stroke(); }
+  c.fillStyle = leafC;
+  for (let i = 0; i < 11; i++) {
+    const a = -Math.PI - 0.35 + i * (Math.PI + 0.7) / 10, L = h * (0.4 + ((i * 7) % 3) * 0.05);
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.55 + (1 - Math.abs(Math.sin(a))) * L * 0.42;
+    leaf(c, tx, ty, ex, ey, h * 0.05);
+  }
+  c.beginPath(); c.arc(tx, ty + 4, h * 0.035, 0, 7); c.fillStyle = trunk; c.fill();
+}
+function hibiscus(c, x, y, r, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.fillStyle = '#2f7d32'; for (const a of [0.9, 2.6, 4.4]) { c.save(); c.rotate(a); leaf(c, 0, 0, 0, -r * 1.55, r * 0.32); c.restore(); }
+  for (let i = 0; i < 5; i++) {
+    c.save(); c.rotate(i * Math.PI * 2 / 5);
+    const g = c.createRadialGradient(0, 0, r * 0.05, 0, -r * 0.45, r); g.addColorStop(0, '#6e0014'); g.addColorStop(0.3, '#c8102e'); g.addColorStop(1, '#ff5a6a');
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-r * 0.8, -r * 0.3, -r * 0.65, -r * 1.08, 0, -r * 0.96); c.bezierCurveTo(r * 0.65, -r * 1.08, r * 0.8, -r * 0.3, 0, 0); c.fill();
+    c.strokeStyle = 'rgba(110,0,20,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -r * 0.1); c.lineTo(0, -r * 0.8); c.stroke();
+    c.restore();
+  }
+  c.strokeStyle = '#ffd23a'; c.lineWidth = r * 0.07; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.18, -r * 0.78); c.stroke();
+  c.fillStyle = '#ffd23a'; for (let k = 0; k < 7; k++) { c.beginPath(); c.arc(r * 0.18 + Math.cos(k) * r * 0.09, -r * 0.8 + Math.sin(k) * r * 0.09, r * 0.045, 0, 7); c.fill(); }
+  c.fillStyle = '#c8102e'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(r * 0.18 + Math.cos(k * 1.25) * r * 0.05, -r * 0.88 + Math.sin(k * 1.25) * r * 0.05, r * 0.03, 0, 7); c.fill(); }
+  c.restore();
+}
+function birds(c, pts, col) { c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; pts.forEach(([x, y, s]) => { c.beginPath(); c.moveTo(x - s, y - s * 0.4); c.quadraticCurveTo(x - s * 0.4, y - s * 0.6, x, y); c.quadraticCurveTo(x + s * 0.4, y - s * 0.6, x + s, y - s * 0.4); c.stroke(); }); }
+function karst(c, x, base, w, h, col) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(x, base);
+  c.bezierCurveTo(x + w * 0.04, base - h * 0.75, x + w * 0.1, base - h * 1.02, x + w * 0.3, base - h);
+  c.bezierCurveTo(x + w * 0.45, base - h * 0.98, x + w * 0.5, base - h * 0.82, x + w * 0.62, base - h * 0.86);
+  c.bezierCurveTo(x + w * 0.8, base - h * 0.9, x + w * 0.92, base - h * 0.62, x + w, base); c.closePath(); c.fill();
+}
+function kampung(c, x, y, s) { // 高腳木屋
+  c.fillStyle = '#5a3418'; for (const dx of [-0.42, -0.14, 0.14, 0.42]) c.fillRect(x + dx * s - s * 0.02, y - s * 0.28, s * 0.04, s * 0.28);
+  c.fillStyle = '#9a6332'; c.fillRect(x - s * 0.5, y - s * 0.62, s, s * 0.36);
+  c.fillStyle = '#7d4c22'; for (let k = 0; k < 8; k++) c.fillRect(x - s * 0.5 + k * s / 8, y - s * 0.62, 2, s * 0.36);
+  c.fillStyle = '#f3c77a'; c.fillRect(x - s * 0.32, y - s * 0.54, s * 0.16, s * 0.15); c.fillRect(x + s * 0.12, y - s * 0.54, s * 0.16, s * 0.15);
+  c.fillStyle = '#4a2512'; c.beginPath(); c.moveTo(x - s * 0.62, y - s * 0.6); c.lineTo(x, y - s * 0.98); c.lineTo(x + s * 0.62, y - s * 0.6); c.closePath(); c.fill();
+  c.strokeStyle = '#e8c25a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - s * 0.08, y - s * 1.04); c.lineTo(x, y - s * 0.98); c.lineTo(x + s * 0.08, y - s * 1.04); c.stroke();
+  c.fillStyle = '#6b4020'; for (let k = 0; k < 5; k++) c.fillRect(x + s * 0.5, y - s * 0.26 + k * s * 0.055, s * 0.18, 3);
+}
+
+/* ---------------- 三種馬來風光 ---------------- */
+const SCENES = [
+  { id: 'ipoh', name: '怡保石灰岩山・稻田夕照', draw(c) {
+    c.fillStyle = lg(c, 0, 0, 0, 720, [[0, '#3d2463'], [0.42, '#b8507a'], [0.72, '#ff9a5a'], [1, '#ffd38c']]); c.fillRect(0, 0, W, H);
+    const sg = c.createRadialGradient(720, 520, 10, 720, 520, 260); sg.addColorStop(0, 'rgba(255,245,200,1)'); sg.addColorStop(0.25, 'rgba(255,230,160,.9)'); sg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = sg; c.fillRect(0, 0, W, 800);
+    c.fillStyle = '#fff4cf'; c.beginPath(); c.arc(720, 520, 70, 0, 7); c.fill();
+    karst(c, -60, 640, 420, 300, 'rgba(126,84,128,.75)'); karst(c, 520, 640, 360, 250, 'rgba(126,84,128,.7)'); karst(c, 820, 640, 330, 340, 'rgba(126,84,128,.75)');
+    karst(c, 150, 660, 380, 230, '#5b4a6e'); karst(c, 700, 660, 300, 190, '#5b4a6e');
+    c.fillStyle = 'rgba(70,110,80,.9)'; karst(c, -40, 680, 280, 150, '#3e5b4c'); karst(c, 860, 680, 260, 170, '#3e5b4c');
+    c.fillStyle = lg(c, 0, 640, 0, H, [[0, '#a7c84a'], [0.3, '#6fa23a'], [1, '#2f5d22']]); c.fillRect(0, 650, W, H);
+    c.strokeStyle = 'rgba(255,240,170,.35)'; c.lineWidth = 3; for (let k = 0; k < 14; k++) { c.beginPath(); c.moveTo(W / 2, 650); c.lineTo(-600 + k * 175, H); c.stroke(); }
+    c.fillStyle = 'rgba(255,215,140,.35)'; c.beginPath(); c.ellipse(720, 700, 210, 22, 0, 0, 7); c.fill();
+    kampung(c, 250, 700, 170);
+    palm(c, 70, 760, 330, 40, '#3b2a1e', '#1f3d22'); palm(c, 1010, 780, 380, -60, '#3b2a1e', '#1f3d22'); palm(c, 420, 690, 150, 15, '#4a3a2a', '#2d4d2c'); palm(c, 900, 680, 120, -10, '#4a3a2a', '#2d4d2c');
+    birds(c, [[300, 260, 16], [345, 230, 12], [390, 275, 14], [610, 200, 11]], 'rgba(40,20,40,.7)');
+  } },
+  { id: 'beach', name: '邦咯島椰林海灘', draw(c) {
+    c.fillStyle = lg(c, 0, 0, 0, 560, [[0, '#1c3c78'], [0.5, '#e8706b'], [0.85, '#ffb27a'], [1, '#ffe0a8']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff1c8'; c.beginPath(); c.arc(560, 560, 95, Math.PI, 0); c.fill();
+    c.fillStyle = 'rgba(255,240,200,.25)'; c.beginPath(); c.arc(560, 560, 150, Math.PI, 0); c.fill();
+    c.fillStyle = 'rgba(60,40,80,.8)'; c.beginPath(); c.moveTo(-20, 560); c.bezierCurveTo(60, 470, 150, 440, 240, 480); c.bezierCurveTo(300, 500, 330, 520, 380, 560); c.fill();
+    c.beginPath(); c.moveTo(820, 560); c.bezierCurveTo(870, 520, 950, 505, 1100, 530); c.lineTo(1100, 560); c.fill();
+    c.fillStyle = lg(c, 0, 560, 0, 800, [[0, '#f09a6c'], [0.3, '#7a5b8c'], [1, '#22497a']]); c.fillRect(0, 560, W, 260);
+    c.fillStyle = 'rgba(255,225,150,.75)'; for (let k = 0; k < 16; k++) { const y = 572 + k * 13, w = 180 - k * 8 + (k % 3) * 22; c.fillRect(560 - w / 2 + (k % 2 ? 12 : -12), y, w, 4); }
+    c.save(); c.translate(780, 650); c.fillStyle = '#3a1f14'; c.beginPath(); c.moveTo(-70, 0); c.quadraticCurveTo(0, 26, 70, 0); c.lineTo(84, -14); c.quadraticCurveTo(0, 6, -84, -14); c.closePath(); c.fill();
+    c.fillStyle = '#c8102e'; c.fillRect(-70, -10, 140, 5); c.fillStyle = '#e8c25a'; c.fillRect(-70, -4, 140, 3); c.strokeStyle = '#3a1f14'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -12); c.lineTo(0, -110); c.stroke();
+    c.fillStyle = 'rgba(255,240,220,.92)'; c.beginPath(); c.moveTo(4, -106); c.quadraticCurveTo(60, -70, 52, -18); c.lineTo(4, -18); c.closePath(); c.fill(); c.restore();
+    c.fillStyle = lg(c, 0, 780, 0, H, [[0, '#f5d9a2'], [1, '#d9ae6c']]); c.beginPath(); c.moveTo(0, 800); c.bezierCurveTo(300, 770, 700, 800, W, 775); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 800); c.bezierCurveTo(300, 770, 700, 800, W, 775); c.stroke();
+    palm(c, 40, 900, 520, 200, '#2e1f16', '#14301c'); palm(c, 1060, 880, 470, -170, '#2e1f16', '#14301c'); palm(c, 930, 830, 260, -70, '#3a2a1e', '#1e3d24');
+    birds(c, [[250, 220, 15], [290, 195, 11], [700, 260, 13]], 'rgba(30,20,50,.6)');
+  } },
+  { id: 'tea', name: '金馬崙高原茶園晨霧', draw(c) {
+    c.fillStyle = lg(c, 0, 0, 0, 700, [[0, '#7fc2ec'], [0.6, '#cfe8f3'], [1, '#fde4c8']]); c.fillRect(0, 0, W, H);
+    const sg = c.createRadialGradient(860, 200, 10, 860, 200, 220); sg.addColorStop(0, 'rgba(255,252,230,1)'); sg.addColorStop(0.3, 'rgba(255,245,210,.7)'); sg.addColorStop(1, 'rgba(255,245,210,0)'); c.fillStyle = sg; c.fillRect(0, 0, W, 600);
+    const hill = (pts, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H); c.lineTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; c.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - 30, x1, y1); } c.lineTo(W, H); c.fill(); };
+    hill([[0, 470], [300, 400], [620, 460], [880, 380], [1080, 430]], '#9bb8c9');
+    hill([[0, 540], [260, 480], [560, 540], [820, 470], [1080, 520]], '#7fa58a');
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, 520, W, 40); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 560, W, 30);
+    const terr = (cx, top, w, col, dark) => {
+      c.fillStyle = col; c.beginPath(); c.moveTo(cx - w, H); c.quadraticCurveTo(cx - w * 0.5, top, cx, top); c.quadraticCurveTo(cx + w * 0.5, top, cx + w, H); c.fill();
+      c.save(); c.clip(); c.strokeStyle = dark; c.lineWidth = 9; c.lineCap = 'round';
+      for (let k = 0; k < 22; k++) { const y = top + 20 + k * 30; c.beginPath(); c.moveTo(cx - w, y + 70); c.quadraticCurveTo(cx, y - 25, cx + w, y + 70); c.stroke(); }
+      c.restore();
+    };
+    terr(250, 590, 520, '#5fa04a', 'rgba(30,80,30,.55)'); terr(860, 620, 480, '#6cae52', 'rgba(30,80,30,.5)'); terr(540, 700, 600, '#4f9440', 'rgba(25,70,25,.6)');
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(540, 690, 620, 26, 0, 0, 7); c.fill();
+    c.fillStyle = '#fafafa'; c.fillRect(730, 560, 120, 60); c.fillStyle = '#b8321f'; c.beginPath(); c.moveTo(716, 562); c.lineTo(790, 520); c.lineTo(864, 562); c.fill(); c.fillStyle = '#5a7fa0'; c.fillRect(752, 578, 22, 22); c.fillRect(806, 578, 22, 22);
+    c.fillStyle = '#2d5a2e'; for (const [x, y, r] of [[120, 560, 34], [160, 548, 28], [980, 590, 36], [1030, 600, 30]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    birds(c, [[320, 230, 14], [360, 210, 10], [400, 240, 12]], 'rgba(40,60,80,.55)');
+  } },
+];
+
+/* ---------------- 卡片 ---------------- */
+function songket(c) {
+  const b = 34; c.fillStyle = '#5b0e22'; c.fillRect(0, 0, W, b); c.fillRect(0, H - b, W, b); c.fillRect(0, 0, b, H); c.fillRect(W - b, 0, b, H);
+  const dia = (x, y, s, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); c.fill(); };
+  for (let x = b / 2; x < W; x += 34) { dia(x, b / 2, 11, '#e8c25a'); dia(x, b / 2, 5, '#5b0e22'); dia(x, H - b / 2, 11, '#e8c25a'); dia(x, H - b / 2, 5, '#5b0e22'); }
+  for (let y = b / 2 + 34; y < H - b; y += 34) { dia(b / 2, y, 11, '#e8c25a'); dia(b / 2, y, 5, '#5b0e22'); dia(W - b / 2, y, 11, '#e8c25a'); dia(W - b / 2, y, 5, '#5b0e22'); }
+  c.strokeStyle = '#e8c25a'; c.lineWidth = 3; c.strokeRect(b + 7, b + 7, W - 2 * b - 14, H - 2 * b - 14);
+}
+function wrap(c, text, maxW) {
+  const out = [];
+  text.split('\n').forEach(par => { let line = ''; for (const ch of par) { if (c.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; } out.push(line); });
+  return out;
+}
+const today = () => { const d = new Date(); return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
+function drawCard(cv, d) {
+  const c = cv.getContext('2d'); c.save(); c.clearRect(0, 0, W, H);
+  (SCENES.find(s => s.id === d.s) || SCENES[0]).draw(c);
+  // 上方標題
+  c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14;
+  c.fillStyle = '#fff6dc'; c.font = `700 30px ${SANS}`; c.fillText('Semoga Sentiasa Sejahtera', W / 2, 112);
+  c.font = `900 40px ${SERIF}`; c.fillText('拿督公保佑・平安順遂', W / 2, 166); c.shadowBlur = 0;
+  // 紙卡
+  const px = 92, py = 640, pw = W - 184, ph = 600;
+  c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 30; c.shadowOffsetY = 10; rr(c, px, py, pw, ph, 26); c.fillStyle = 'rgba(255,249,236,.96)'; c.fill(); c.shadowColor = 'transparent';
+  c.strokeStyle = '#c99a2e'; c.lineWidth = 4; c.stroke(); rr(c, px + 14, py + 14, pw - 28, ph - 28, 18); c.strokeStyle = 'rgba(201,154,46,.55)'; c.lineWidth = 1.5; c.stroke();
+  // 標題緞帶
+  c.fillStyle = '#b3122c'; rr(c, W / 2 - 170, py - 40, 340, 82, 14); c.fill(); c.strokeStyle = '#e8c25a'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#fde9b8'; c.font = `900 48px ${SERIF}`; c.textAlign = 'center'; c.fillText('祈 福 卡', W / 2, py + 18);
+  c.fillStyle = '#9c7a3a'; c.font = `italic 600 24px ${SANS}`; c.fillText('Kad Doa Restu', W / 2, py + 82);
+  // 內容
+  c.textAlign = 'left'; c.fillStyle = '#5b0e22'; c.font = `700 44px ${SERIF}`;
+  const toTxt = '致　' + (d.t || '＿＿＿＿'); c.fillText(toTxt, px + 66, py + 160);
+  c.strokeStyle = 'rgba(201,154,46,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(px + 66, py + 180); c.lineTo(px + pw - 66, py + 180); c.stroke();
+  let fs = 40, lines; const maxW = pw - 140;
+  for (; fs >= 28; fs -= 2) { c.font = `500 ${fs}px ${SERIF}`; lines = wrap(c, d.m || '在這裡寫下你的祝福…', maxW); if (lines.length * fs * 1.6 <= 300) break; }
+  c.fillStyle = d.m ? '#3a2418' : '#b9a68a'; lines.slice(0, 9).forEach((l, i) => c.fillText(l, px + 70, py + 245 + i * fs * 1.6));
+  c.textAlign = 'right'; c.fillStyle = '#5b0e22'; c.font = `700 34px ${SERIF}`;
+  if (d.f) c.fillText('祈福人　' + d.f, px + pw - 66, py + ph - 88);
+  c.fillStyle = '#8a6a3a'; c.font = `500 24px ${SANS}`; c.fillText(d.d || today(), px + pw - 66, py + ph - 46);
+  c.textAlign = 'left'; c.fillStyle = '#8a6a3a'; c.font = `500 22px ${SANS}`; c.fillText("Virtual Factory @Nanyang・馬來西亞霹靂州", px + 66, py + ph - 46);
+  hibiscus(c, px + 18, py + 18, 62, -0.5); hibiscus(c, px + pw - 22, py + ph - 20, 56, 2.4); hibiscus(c, px + pw - 64, py + ph - 6, 34, 0.8);
+  // 底部
+  c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 10; c.fillStyle = '#fff6dc'; c.font = `600 24px ${SANS}`;
+  c.fillText((SCENES.find(s => s.id === d.s) || SCENES[0]).name, W / 2, H - 62); c.shadowBlur = 0;
+  songket(c); c.restore();
+}
+
+/* ---------------- 網址編碼（內容只放在 # 後面，不會傳到伺服器） ---------------- */
+function enc(o) { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function dec(str) {
+  try {
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+    const cl = (v, n) => String(v || '').slice(0, n);
+    return { t: cl(o.t, LIM.t), m: cl(o.m, LIM.m), f: cl(o.f, LIM.f), s: SCENES.some(x => x.id === o.s) ? o.s : 'ipoh', d: cl(o.d, 20) };
+  } catch (e) { return null; }
+}
+const shareBase = () => location.href.split('#')[0].split('?')[0];
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1800); }
+function download(cv, d) { const a = document.createElement('a'); a.download = `祈福卡_${(d.t || '平安').replace(/[\\/:*?"<>|]/g, '')}.png`; a.href = cv.toDataURL('image/png'); a.click(); }
+async function fontsReady(text) { try { await Promise.all([document.fonts.load(`900 48px "Noto Serif TC"`, text), document.fonts.load(`500 40px "Noto Serif TC"`, text), document.fonts.load(`700 44px "Noto Serif TC"`, text)]); } catch (e) {} }
+
+/* ---------------- 製作頁 ---------------- */
+const TEMPLATES = [
+  ['闔家平安', '願拿督公保佑你闔家平安、身體健康，萬事順心如意。'],
+  ['出入平安', '出門在外，願你一路平安、工作順利，早日與家人團聚。'],
+  ['身體健康', '願病痛遠離，身體健康，每天都有好精神、好心情。'],
+  ['工作順利', '祝你平安上工、平安回家，工作順利，事事順遂。'],
+  ['生意興隆', '祝工廠生意興隆、訂單滿滿，大家年年加薪、步步高升。'],
+  ['學業進步', '祝孩子學業進步、健康快樂地長大。'],
+];
+let cur = { t: '', m: '', f: '', s: 'ipoh', d: '' };
+function readForm() { cur = { t: $('to').value.trim(), m: $('msg').value.trim(), f: $('from').value.trim(), s: cur.s, d: today() }; }
+let pend = 0;
+function preview() { readForm(); ['to', 'msg', 'from'].forEach((id, i) => $(['nTo', 'nMsg', 'nFrom'][i]).textContent = `${$(id).value.length}/${[LIM.t, LIM.m, LIM.f][i]}`); cancelAnimationFrame(pend); pend = requestAnimationFrame(() => drawCard($('card'), cur)); }
+function initMake() {
+  $('chips').innerHTML = TEMPLATES.map((t, i) => `<button class="chip" data-i="${i}">${t[0]}</button>`).join('');
+  $('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; $('msg').value = TEMPLATES[+b.dataset.i][1]; preview(); };
+  $('scenes').innerHTML = SCENES.map((s, i) => `<button class="scene${i ? '' : ' on'}" data-s="${s.id}"><canvas width="1080" height="810"></canvas><span>${s.name}</span></button>`).join('');
+  document.querySelectorAll('.scene').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.save(); c.translate(0, -220); SCENES.find(s => s.id === b.dataset.s).draw(c); c.restore();
+    b.onclick = () => { document.querySelectorAll('.scene').forEach(x => x.classList.toggle('on', x === b)); cur.s = b.dataset.s; preview(); }; });
+  ['to', 'msg', 'from'].forEach(id => $(id).addEventListener('input', () => { preview(); $('share').hidden = true; }));
+  $('bMake').onclick = async () => {
+    readForm();
+    if (!cur.t) { $('to').focus(); return toast('請填寫祈福對象'); }
+    if (!cur.m) { $('msg').focus(); return toast('請填寫祈福內容'); }
+    await fontsReady(cur.t + cur.m + cur.f + '祈福卡致人拿督公保佑平安順遂'); drawCard($('card'), cur);
+    const url = shareBase() + '#c=' + enc(cur);
+    $('url').value = url; $('aOpen').href = url;
+    const msg = `🙏 ${cur.f ? cur.f + ' ' : ''}送你一張拿督公祈福卡，點開領取：`;
+    $('aWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg + '\n' + url);
+    $('aLine').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(msg + '\n' + url);
+    $('localWarn').hidden = location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname);
+    $('qr').innerHTML = ''; if (window.QRCode) new QRCode($('qr'), { text: url, width: 264, height: 264, correctLevel: QRCode.CorrectLevel.L }); else $('qr').textContent = 'QR 載入失敗';
+    $('bShare').hidden = !navigator.share; $('bShare').onclick = () => navigator.share({ title: '拿督公祈福卡', text: msg, url }).catch(() => {});
+    $('share').hidden = false; $('share').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); toast('祈福卡已完成，可以分享了 🙏');
+  };
+  $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText($('url').value); } catch (e) { $('url').select(); document.execCommand('copy'); } toast('已複製領取網址'); };
+  $('bDl').onclick = () => download($('card'), cur);
+  preview(); fontsReady('祈福卡致拿督公保佑平安順遂在這裡寫下你的祝福…').then(preview);
+}
+
+/* ---------------- 領取頁 ---------------- */
+function petals() { for (let k = 0; k < 26; k++) { const p = document.createElement('canvas'); p.width = p.height = 44; p.className = 'petal'; hibiscus(p.getContext('2d'), 22, 26, 18, Math.random() * 6); p.style.left = Math.random() * 100 + 'vw'; p.style.animationDuration = (3.5 + Math.random() * 3) + 's'; p.style.animationDelay = Math.random() * 1.5 + 's'; document.body.appendChild(p); setTimeout(() => p.remove(), 8000); } }
+function initRecv(d) {
+  $('make').hidden = true; $('recv').hidden = false;
+  document.title = `🙏 給 ${d.t} 的拿督公祈福卡`;
+  $('envTo').textContent = '致　' + d.t; $('envFr').textContent = d.f ? '祈福人　' + d.f : ''; $('rWho').textContent = d.f ? `來自 ${d.f} 的祝福` : '有人為你祈福';
+  const ready = fontsReady(d.t + d.m + d.f + '祈福卡致人拿督公保佑平安順遂').then(() => drawCard($('rcard'), d));
+  const open = async () => {
+    if ($('env').classList.contains('open')) return; $('env').classList.add('open'); $('tap').hidden = true; await ready;
+    setTimeout(() => { $('env').hidden = true; $('rcard').style.display = 'block'; $('racts').style.display = 'flex'; petals(); }, 750);
+  };
+  $('env').onclick = open; $('env').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  $('rDl').onclick = () => download($('rcard'), d);
+}
+
+const m = location.hash.match(/c=([A-Za-z0-9_-]+)/), got = m && dec(m[1]);
+if (got && got.t) initRecv(got); else initMake();
+window.__bless = { SCENES, drawCard, enc, dec };
+</script>
+</body>
+</html>

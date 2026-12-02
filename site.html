@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Allan's磁鐵工廠-廠區配置</title>
+<title>Virtual Factory @Nanyang-廠區配置</title>
 <meta name="description" content="馬來西亞磁鐵工廠 3D 廠區配置動畫：工廠區、辦公大樓（1F 大廳/會議室/食堂/廚房、2F 辦公室/幹部宿舍）、員工宿舍、噴水池休息區、草地廣場與升旗台。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/site.html">
-<meta property="og:title" content="Allan's磁鐵工廠-廠區配置">
+<meta property="og:title" content="Virtual Factory @Nanyang-廠區配置">
 <meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，52 位多元族群員工的即時作息，以及拜拿督公、升旗、全員集會、馬來式自助餐、員工談心、防災預演六項廠區活動。">
 <meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Allan's磁鐵工廠-廠區配置 3D 畫面">
+<meta property="og:image:alt" content="Virtual Factory @Nanyang-廠區配置 3D 畫面">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AD%3C/text%3E%3C/svg%3E">
 <style>
@@ -69,6 +69,9 @@ button.sm{padding:4px 8px;font-size:12px}
 .zl{background:rgba(12,22,36,.88);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:3px 10px 3px 4px;font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:"Microsoft JhengHei",sans-serif;cursor:pointer;pointer-events:auto}
 .zl b{background:var(--acc);color:#04182b;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
 .zl.fac b{background:var(--warn)}
+.zl.bless{background:linear-gradient(#d8263f,#9e0c22);border-color:#e8c25a;padding:4px 12px;animation:bglow 2s ease-in-out infinite}
+.zl.bless a{color:#fff;text-decoration:none;font-weight:700}
+@keyframes bglow{50%{box-shadow:0 0 14px rgba(232,194,90,.9)}}
 .il{background:rgba(0,0,0,.66);color:#fff;border-radius:6px;padding:2px 7px;font-size:11.5px;white-space:nowrap;font-family:"Microsoft JhengHei",sans-serif}
 .il.rm{background:rgba(20,60,110,.85);font-size:12.5px;font-weight:600}
 .il.door{background:rgba(200,110,20,.92)}
@@ -119,7 +122,7 @@ body.nolbl .zl,body.nolbl .il{display:none}
 <div id="app"></div>
 
 <div id="hdr" class="panel">
-  <h1>Allan's磁鐵工廠-廠區配置</h1>
+  <h1>Virtual Factory @Nanyang-廠區配置</h1>
   <div class="sub">馬來西亞霹靂州廠區・建築與空間配置</div>
   <div id="clock">第 1 天（週一）06:55</div>
   <div id="evt"></div>
@@ -248,7 +251,7 @@ function wins(a1, a2, step, w, lo, hi, skip = []) {
 }
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 function sign(text, w, h, x, y, z, ry = 0, parent = scene, bg = '#16365a', fg = '#ffffff') {
-  const tex = canvasTex(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.font = `bold ${Math.round(H * .58)}px "Microsoft JhengHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 2); });
+  const tex = canvasTex(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.font = `bold ${Math.round(H * .58)}px "Microsoft JhengHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 2, W * 0.94); });
   const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), x, y, z, parent, false); m.rotation.y = ry; return m;
 }
 
@@ -396,7 +399,7 @@ box(BX2 - BX1, 0.3, BZ2 - BZ1, MAT.floor1, BXM, 0.15, BZM, b1);
   wall('z', BZ1, BZ2, 50, 0.3, H1 - 0.5, 0.2, MAT.part, b1, [{ a: 15.5, b: 17.3, lo: 0, hi: 2.4 }, { a: 4, b: 12, lo: 1.1, hi: 2.4 }]);
   // 大廳：櫃台、沙發、樓梯、形象牆
   box(6, 1.1, 1.2, MAT.woodL, 0, 0.85, 6, b1); box(6.4, 0.08, 1.5, MAT.white, 0, 1.43, 6, b1, false);
-  box(10, 2.6, 0.2, MAT.facBand, 0, 2.2, 1.0, b1); sign("Allan's 磁鐵工廠", 8, 1.0, 0, 2.6, 1.12, 0, b1, '#2f6fa8');
+  box(10, 2.6, 0.2, MAT.facBand, 0, 2.2, 1.0, b1); sign("Virtual Factory @Nanyang", 8, 1.0, 0, 2.6, 1.12, 0, b1, '#2f6fa8');
   for (const [x, z, r] of [[-12, 14, 0], [-12, 9, Math.PI]]) { const s = new THREE.Group(); s.position.set(x, 0.3, z); s.rotation.y = r; b1.add(s); box(5, 0.6, 1.6, MAT.sofa, 0, 0.3, 0, s); box(5, 0.8, 0.4, MAT.sofa, 0, 0.9, -0.6, s); }
   box(2.4, 0.45, 1.4, MAT.woodL, -12, 0.55, 11.5, b1);
   for (let i = 0; i < 16; i++) box(3.6, 0.27, 0.8, MAT.stone, -18, 0.3 + (i + 1) * 0.245, 17.6 - i * 0.8, b1);  // 樓梯往北上 2F
@@ -462,7 +465,7 @@ box(BX2 - BX1, 0.3, BZ2 - BZ1, MAT.floor1, BXM, 0.15, BZM, b1);
   wall('z', BZ1 - 0.3, BZ2 + 0.3, BX1 - 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof); wall('z', BZ1 - 0.3, BZ2 + 0.3, BX2 + 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof);
   for (let i = 0; i < 6; i++) box(2, 1.2, 1.4, MAT.steel, -12 + i * 12, H1 + H2 + 1.2, 4, bRoof);
   cyl(1.4, 1.4, 2.4, MAT.white, 58, H1 + H2 + 1.9, 14, bRoof, 16);
-  sign("Allan's 磁鐵工廠  辦公大樓", 22, 1.4, 22, H1 + H2 + 2.0, BZ2 + 0.45, 0, bRoof, '#16365a');
+  sign("Virtual Factory @Nanyang  辦公大樓", 22, 1.4, 22, H1 + H2 + 2.0, BZ2 + 0.45, 0, bRoof, '#16365a');
   box(22.4, 1.8, 0.2, MAT.dark, 22, H1 + H2 + 2.0, BZ2 + 0.3, bRoof);
   // 辦公室員工（上班時段可見）
   var officeStaff = desks.filter((_, i) => i % 2 === 0 || i < 8).slice(0, 16);
@@ -592,7 +595,7 @@ function drawCompany(g, W, H) {
   g.strokeStyle = '#4fb3ff'; g.beginPath(); g.arc(W * 0.24, H * 0.4, 54, Math.PI * 1.5, Math.PI * 2); g.stroke();
   g.beginPath(); g.moveTo(W * 0.24 + 54, H * 0.4); g.lineTo(W * 0.24 + 54, H * 0.62); g.stroke();
   g.fillStyle = '#fff'; g.fillRect(W * 0.24 - 68, H * 0.6, 28, 18); g.fillRect(W * 0.24 + 40, H * 0.6, 28, 18);
-  g.font = 'bold 50px "Microsoft JhengHei",sans-serif'; g.textBaseline = 'middle'; g.fillText("ALLAN'S", W * 0.42, H * 0.3); g.fillText('磁鐵工廠', W * 0.42, H * 0.56);
+  g.textBaseline = 'middle'; g.font = 'bold 44px "Microsoft JhengHei",sans-serif'; g.fillText('VIRTUAL FACTORY', W * 0.42, H * 0.3, W * 0.55); g.font = 'bold 48px "Microsoft JhengHei",sans-serif'; g.fillText('@Nanyang', W * 0.42, H * 0.56, W * 0.55);
   g.font = '28px sans-serif'; g.fillStyle = '#dbe8f5'; g.fillText('MAGNET PLANT · PERAK', W * 0.12, H * 0.89);
 }
 let flagT = 0, flagLevel = 0, flagTarget = 0;
@@ -1190,11 +1193,13 @@ const AREAS = [
   { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
   { id: 'plaza', name: '草地廣場', tgt: [22, 0, 37], cam: [22, 30, 85], desc: '辦公大樓前的草地廣場，每週一早上員工在此集合舉行升旗典禮。' },
   { id: 'flag', name: '升旗台（三旗）', tgt: [22, 7, 52], cam: [22, 12, 28], desc: '三支旗桿：中間最高為馬來西亞國旗（Jalur Gemilang），國旗右側（面向旗台的左手邊）為霹靂州州旗（白黃黑），另一側為廠旗。早上升旗、傍晚 18:00 降旗。' },
-  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [77.5, 4.5, 49], desc: '廠區東南角的拿督公（Datuk Gong）神龕：正面朝西，紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。' },
+  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [77.5, 4.5, 49], desc: '廠區東南角的拿督公（Datuk Gong）神龕：正面朝西，紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。可在線上寫祈福卡（祈福對象＋祝福內容），產生馬來風光卡片與領取網址分享給對方。' },
 ];
 const AIDX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
 const AREA_LBL_POS = { gate: [-114, 7.2, 57.6], guard: [-103, 6, 54], factory: [10, 15, -45], store: [-38, 12, -25], mold: [82, 12, -61], bldg: [22, 13, 10], dorm: [103, 14, 14], fountain: [-40, 6, 12], plaza: [5, 3, 37], flag: [22, 16.5, 52], shrine: [84, 5.2, 46] };
 AREAS.forEach((a, i) => { const p = AREA_LBL_POS[a.id]; if (!p) return; const d = label(`<b>${i + 1}</b>${a.name}`, 'zl', new V3(...p), scene, 'area'); d.onclick = () => { setTour(false); focusArea(i); }; });
+/* 拿督公上的祈福連結（直接開祈福卡） */
+{ const d = label('<a href="blessing.html" target="_blank" rel="noopener">🙏 祈福 ✍</a>', 'zl bless', new V3(DG.x, 6.7, DG.z), scene, 'area'); d.onclick = e => e.stopPropagation(); }
 label('大馬路', 'il', new V3(-60, 1, ROAD.s)); label('進廠車道', 'il', new V3(ROAD.a, 1, 20)); label('往工廠（人員）', 'il', new V3(40, 1, -13));
 
 /* ================= UI ================= */
@@ -1225,6 +1230,7 @@ function showInfo(i) {
   if (a.link) acts.push('<a class="lnk" style="margin:0" href="jobshop.html">🏭 進入工廠區（工段動線）→</a>', '<button data-v="in2">👀 看廠房內部</button>');
   if (a.floors) acts.push('<button data-v="in1">⬇ 看 1F</button>', '<button data-v="in2">⬆ 看 2F</button>', '<button data-v="ext">🏢 外觀</button>');
   if (a.id === 'store' || a.id === 'mold') acts.push('<button data-v="in2">👀 看內部</button>');
+  if (a.id === 'shrine') acts.push('<a class="lnk" style="margin:0" href="blessing.html" target="_blank" rel="noopener">🙏 寫祈福卡・分享給對方 →</a>');
   $('infoA').innerHTML = acts.join(''); $('infoA').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
   $('info').style.display = 'block'; $('infoL').textContent = areaLive(a.id) ? '▶ ' + areaLive(a.id) : '';
 }
@@ -1332,7 +1338,7 @@ function nextOcc(sl) {
   return null;
 }
 const occTxt = o => o ? `${o.date.getMonth() + 1}/${o.date.getDate()}（週${DOW[dowOfDate(o.date)]}）` : '—';
-$('actList').innerHTML = EVENTS.map((e, ei) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${ei + 1}. ${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}</div></div>`).join('');
+$('actList').innerHTML = EVENTS.map((e, ei) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${ei + 1}. ${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}</div></div>`).join('');
 document.querySelectorAll('#actList button[data-e]').forEach(b => b.onclick = () => watch(+b.dataset.e, +b.dataset.s));
 function updActs() {
   const cur = activeSlot();
