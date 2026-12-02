@@ -1063,7 +1063,7 @@ function updGate(dt) {
 /* ================= 日期時間（抓現在） ================= */
 const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const S = { date: midnight(new Date()), min: 0, speed: 2, paused: false, view: 'ext', logs: [], slots: [] };
+const S = { date: midnight(new Date()), min: 0, speed: 2, paused: false, view: 'in2', logs: [], slots: [] };
 const CLOCK = 1.5, CLOCK_SLOW = 0.25; // 每秒 1.5 分鐘；活動期間放慢為每秒 15 秒
 const DOW = ['一', '二', '三', '四', '五', '六', '日'];
 const dowOfDate = d => (d.getDay() + 6) % 7;
@@ -1600,7 +1600,7 @@ function closeInfo() { $('info').style.display = 'none'; crew.pick = null; }
 $('infoX').onclick = () => { closeInfo(); setTour(false); };
 function focusArea(i, info = true) {
   selArea = i; document.querySelectorAll('.ar').forEach((e, k) => e.classList.toggle('sel', k === i));
-  const a = AREAS[i]; if (a.view) setView(a.view); flyTo(a.cam, a.tgt);
+  const a = AREAS[i]; if (a.view) setView(a.view); else if (a.floors && S.view === 'ext') setView('in2'); flyTo(a.cam, a.tgt);
   if (info) { if (a.id === 'mtg' && !tour.on) { closeInfo(); openMtg(); } else showInfo(i); }
   $(`ar${i}`).scrollIntoView({ block: 'nearest' });
 }
@@ -1638,7 +1638,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const sh = visibleHit(ray.intersectObjects(staffPick, false)), hit = visibleHit(ray.intersectObjects(pickables, false));
   if (sh && (!hit || sh.distance <= hit.distance + 0.5)) { setTour(false); showStaff(sh.object.userData.staff); return; }
   if (hit && S.view === 'in2' && hit.point.y > H1 && hit.point.z < 1.2 && hit.point.x > 27 && hit.point.x < 35) { const k = DECISIONS.findIndex(d => d.type === 'board' && d.url); if (k >= 0) { openMtg(); projMtg(k); return; } }
-  if (hit) { setTour(false); let id = hit.object.userData.area; const p = hit.point; if (id === 'factory') { if (p.x < -26 && p.z > -32) id = 'store'; else if (p.x > 70 && p.z < -50) id = 'mold'; } if (id === 'bldg' && S.view !== 'ext') id = S.view === 'in1' ? 'r1' : (p.x > -16.5 && p.x < -3.8 && p.z > 10.8 && p.y > H1) ? 'mtg' : 'r2'; focusArea(AIDX[id]); }
+  if (hit) { setTour(false); let id = hit.object.userData.area; const p = hit.point; if (id === 'factory') { if (p.x < -26 && p.z > -32) id = 'store'; else if (p.x > 70 && p.z < -50) id = 'mold'; } if (id === 'bldg' && S.view !== 'ext') id = S.view === 'in1' ? 'r1' : (p.x > -16.5 && p.x < -3.8 && p.z > 10.8 && p.y > H1) ? 'mtg' : (p.x > 36.8 && p.x < 46 && p.z < 9.6 && p.y > H1) ? 'tea' : 'r2'; focusArea(AIDX[id]); }
 });
 renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera); renderer.domElement.style.cursor = visibleHit(ray.intersectObjects(pickables, false)) || visibleHit(ray.intersectObjects(staffPick, false)) ? 'pointer' : ''; });
 // 鏡頭
@@ -1714,11 +1714,11 @@ function updActs() {
     $('ais' + ei).textContent = e.id === 'shrine' ? `個人參拜・想拜就拜（下個農曆初一／十五：${occTxt(nx && nx.o)}）` : nx ? `下一次：${occTxt(nx.o)} ${timeStr(nx.sl.s)}・${nx.sl.lab}` : '';
   });
   const b = $('evBanner');
-  if (cur && location.hash !== '#og') { b.style.display = 'flex'; $('evTxt').textContent = `${cur.ev.icon} 進行中：${cur.ev.name}｜${cur.ev.place}`; $('evGo').onclick = () => { setTour(false); setView(cur.ev.view || 'ext'); flyTo(cur.ev.cam, cur.ev.tgt); }; }
+  if (cur && location.hash !== '#og') { b.style.display = 'flex'; $('evTxt').textContent = `${cur.ev.icon} 進行中：${cur.ev.name}｜${cur.ev.place}`; $('evGo').onclick = () => { setTour(false); setView(cur.ev.view || 'in2'); flyTo(cur.ev.cam, cur.ev.tgt); }; }
   else b.style.display = 'none';
 }
 function watch(ei, si) {
-  const e = EVENTS[ei], sl = e.slots[si]; setTour(false); closeInfo(); setView(e.view || 'ext');
+  const e = EVENTS[ei], sl = e.slots[si]; setTour(false); closeInfo(); setView(e.view || 'in2');
   if (activeSlot() !== sl) { if (sl.shrine) startShrine(Math.ceil(S.min) + 1); else { const o = nextOcc(sl); if (o) warp(o.date, o.min); } }
   flyTo(sl.lab.includes('每日') ? [22, 9, 70] : e.cam, sl.lab.includes('每日') ? [22, 6, 50] : e.tgt);
   if (isMobile()) closeSheets();
@@ -1877,7 +1877,7 @@ function warp(date, min) {
 }
 function toNow() { const n = new Date(); warp(n, n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60); }
 $('bNow').onclick = () => { setTour(false); toNow(); };
-setView('ext');
+setView(location.hash === '#og' ? 'ext' : 'in2');   // 預設 2F／屋內：一開頁就看得到辦公室、茶水間、會議室裡的動態
 if (location.hash === '#og') warp(addDays(S.date, -dowOf()), 472); else toNow();
 
 /* ================= 大紅花會議室模式：決策卡片＋會議室投影 ================= */
