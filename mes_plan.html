@@ -44,6 +44,8 @@ body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-hei
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
 header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
 header h1 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px;letter-spacing:.04em}
+#backMtg{display:inline-block;margin-left:12px;padding:2px 10px;border-radius:8px;border:1px solid #c4122f;color:#e8566b;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;letter-spacing:0}
+#backMtg:hover{background:rgba(196,18,47,.15)}
 nav{display:flex;flex-wrap:wrap;gap:6px}
 nav button{font:500 13px var(--f-body);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}
 nav button.on{background:var(--mes);border-color:var(--mes);color:#fff}
@@ -273,7 +275,7 @@ body.og .wrap{width:100vw;height:100vh;aspect-ratio:auto;border:none;border-radi
 <body>
 <div class="app">
   <header>
-    <h1>Virtual Factory MES 導入構想<small>Tiptop ERP × 工段報工 × 生產履歷 × AI</small></h1>
+    <h1>Virtual Factory MES 導入構想<small>Tiptop ERP × 工段報工 × 生產履歷 × AI</small><a id="backMtg" href="site.html#mtg" title="回到廠區 2F 大紅花會議室・經營決策看板">🌺 回決策看板</a></h1>
     <nav id="nav" aria-label="章節"></nav>
   </header>
   <div class="wrap" id="wrap"><div id="stage"></div>
@@ -652,6 +654,8 @@ new ResizeObserver(fit).observe(wrap);
 addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250));
 document.addEventListener('fullscreenchange',fit);
 window.__mes={show,S,get cur(){return cur}};
+/* 在廠區 2F 大紅花會議室投影時（iframe 內），外層已有「回看板」，隱藏本頁的回連結 */
+if(window.self!==window.top){ const b=document.getElementById('backMtg'); if(b) b.style.display='none'; }
 if(location.hash==='#og'){ /* 分享圖輸出模式：只留舞台、封面定格 */
   document.body.classList.add('og'); show(0); setPlay(false); fit();
   stage.getAnimations({subtree:true}).forEach(a=>{ a.currentTime=6000; });
