@@ -70,6 +70,12 @@ button.sm{padding:4px 8px;font-size:12px}
 .zl b{background:var(--acc);color:#04182b;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
 .zl.fac b{background:var(--warn)}
 .zl.bless{background:linear-gradient(#d8263f,#9e0c22);border-color:#e8c25a;padding:4px 12px;animation:bglow 2s ease-in-out infinite}
+.zl.cat{background:rgba(92,58,26,.88);border-color:rgba(255,214,150,.55);font-size:11px;padding:2px 8px;gap:4px}
+.zl.cat .cs{display:none;font-weight:400;opacity:.9}
+.zl.cat.on{background:rgba(150,82,20,.95);box-shadow:0 0 10px rgba(255,190,90,.8)}
+.zl.cat.on .cs{display:inline}
+.cath{font-size:15px;animation:cath 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes cath{50%{transform:translateY(-6px) scale(1.15)}}
 .zl.bless a{color:#fff;text-decoration:none;font-weight:700}
 @keyframes bglow{50%{box-shadow:0 0 14px rgba(232,194,90,.9)}}
 .il{background:rgba(0,0,0,.66);color:#fff;border-radius:6px;padding:2px 7px;font-size:11.5px;white-space:nowrap;font-family:"Microsoft JhengHei",sans-serif}
@@ -1359,6 +1365,141 @@ function watch(ei, si) {
   if (isMobile()) closeSheets();
 }
 
+/* ================= 廠貓（3 隻，不同花色，隨意走動陪伴工廠日常） ================= */
+const CAT_Z = {
+  A: { x1: -8, x2: 54, z1: 30, z2: 46 },          // 草地廣場
+  B: { ring: true, r1: 10.6, r2: 13.6 },          // 噴水池周邊
+  C: { x1: -44, x2: 88, z1: -14.5, z2: -4.2 },    // 工廠與大樓之間
+  D: { x1: 86, x2: 95, z1: -2, z2: 30 },          // 宿舍前
+  E: { x1: 68, x2: 80, z1: 36, z2: 52 },          // 拿督公旁草地
+};
+const CAT_NB = { A: ['E', 'B'], E: ['A', 'D'], D: ['E', 'C'], C: ['D', 'B'], B: ['C', 'A'] };
+const CAT_LINK = { AE: [62, 40], ED: [86, 33], DC: [90, -8], CB: [-38, -2], BA: [-22, 29] };
+const catLink = (a, b) => CAT_LINK[a + b] || CAT_LINK[b + a];
+const catIn = (zn, x, z, m = 0) => { const Z = CAT_Z[zn]; if (Z.ring) { const r = Math.hypot(x - FOUNT.x, z - FOUNT.z); return r > 8 - m && r < Z.r2 + 2 + m; } return x > Z.x1 - m && x < Z.x2 + m && z > Z.z1 - m && z < Z.z2 + m; };
+function catRand(zn) { const Z = CAT_Z[zn]; if (Z.ring) { const a = rnd(0, Math.PI * 2), r = rnd(Z.r1, Z.r2); return [FOUNT.x + Math.cos(a) * r, FOUNT.z + Math.sin(a) * r]; } return [rnd(Z.x1, Z.x2), rnd(Z.z1, Z.z2)]; }
+function catSeg(zn, from, to) { // 噴水池區沿圓弧走，不穿過水池
+  if (!CAT_Z[zn].ring) return [to];
+  const a0 = Math.atan2(from[1] - FOUNT.z, from[0] - FOUNT.x), r0 = Math.hypot(from[0] - FOUNT.x, from[1] - FOUNT.z);
+  const a1 = Math.atan2(to[1] - FOUNT.z, to[0] - FOUNT.x), r1 = Math.hypot(to[0] - FOUNT.x, to[1] - FOUNT.z);
+  let d = a1 - a0; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+  const n = Math.max(1, Math.ceil(Math.abs(d) / 0.35)), pts = [];
+  for (let k = 1; k <= n; k++) { const a = a0 + d * k / n, r = Math.max(10.4, r0 + (r1 - r0) * k / n); pts.push([FOUNT.x + Math.cos(a) * r, FOUNT.z + Math.sin(a) * r]); }
+  pts[pts.length - 1] = to; return pts;
+}
+function catRoute(a, b) { const prev = { [a]: null }, q = [a]; while (q.length) { const z = q.shift(); if (z === b) break; for (const n of CAT_NB[z]) if (!(n in prev)) { prev[n] = z; q.push(n); } } const r = []; for (let z = b; z; z = prev[z]) r.unshift(z); return r; }
+const CGEO = {
+  body: new THREE.SphereGeometry(0.22, 16, 12), head: new THREE.SphereGeometry(0.17, 16, 12), muz: new THREE.SphereGeometry(0.085, 10, 8),
+  eye: new THREE.SphereGeometry(0.03, 8, 6), nose: new THREE.SphereGeometry(0.022, 6, 5), ear: new THREE.ConeGeometry(0.065, 0.13, 4),
+  leg: new THREE.CylinderGeometry(0.055, 0.045, 0.34, 8), paw: new THREE.SphereGeometry(0.05, 8, 6), tail: new THREE.CylinderGeometry(0.032, 0.04, 0.19, 7),
+  patch: new THREE.SphereGeometry(0.13, 12, 8), stripe: new THREE.TorusGeometry(0.212, 0.022, 6, 16, Math.PI),
+};
+const C_NOSE = cMat(0xe58a9a);
+function mkCat(o) {
+  const g = new THREE.Group(), core = new THREE.Group(); core.position.set(0, 0.3, -0.3); g.add(core);
+  const P = (x, y, z) => [x, y - 0.3, z + 0.3], base = cMat(o.c), muz = cMat(o.mz), paw = cMat(o.paw);
+  const body = mesh(CGEO.body, base, ...P(0, 0.42, 0), core); body.scale.set(1, 0.95, 2);
+  const hg = new THREE.Group(); hg.position.set(...P(0, 0.55, 0.38)); core.add(hg);
+  mesh(CGEO.head, cMat(o.hc || o.c), 0, 0.07, 0.1, hg);
+  mesh(CGEO.muz, muz, 0, 0.02, 0.24, hg).scale.set(1.15, 0.72, 0.7);
+  mesh(CGEO.nose, C_NOSE, 0, 0.05, 0.3, hg, false);
+  const eye = cMat(o.eye, { emissive: o.eye, emissiveIntensity: 0.35, roughness: 0.3 });
+  for (const sx of [-1, 1]) { mesh(CGEO.eye, eye, sx * 0.068, 0.11, 0.235, hg, false); mesh(CGEO.ear, cMat(sx < 0 ? (o.earL || o.c) : (o.earR || o.c)), sx * 0.095, 0.215, 0.08, hg).rotation.z = -sx * 0.28; }
+  const legs = [[-0.1, 0.26], [0.1, 0.26], [-0.1, -0.26], [0.1, -0.26]].map(([x, z]) => { const lg = new THREE.Group(); lg.position.set(...P(x, 0.36, z)); core.add(lg); mesh(CGEO.leg, cMat(o.leg || o.c), 0, -0.17, 0, lg); mesh(CGEO.paw, paw, 0, -0.33, 0.03, lg).scale.set(1, 0.6, 1.3); return lg; });
+  const tg = new THREE.Group(); tg.position.set(...P(0, 0.5, -0.4)); core.add(tg);
+  const segs = []; let par = tg;
+  for (let k = 0; k < 4; k++) { const sg = new THREE.Group(); sg.position.y = k ? 0.17 : 0; par.add(sg); mesh(CGEO.tail, cMat(k === 3 ? (o.tip || o.tail || o.c) : (o.tail || o.c)), 0, 0.09, 0, sg); segs.push(sg); par = sg; }
+  if (o.extra) o.extra(core, P, hg);
+  g.scale.setScalar(1.35); scene.add(g);
+  return { ...o, g, core, hg, legs, tg, segs, ph: Math.random() * 6, st: 'sit', t: rnd(2, 6), path: null, pi: 0, spd: 2, zone: o.zone, yaw: 0, ate: -1, txt: '' };
+}
+const CATS = [
+  mkCat({ zh: '阿橘', ms: 'Oyen', kind: '橘虎斑', zone: 'A', c: 0xe08a3a, mz: 0xf6d2a2, paw: 0xf6d2a2, tip: 0xa9561c, eye: 0xd9a21b,
+    extra: (core, P) => { const st = cMat(0xa9561c); for (const z of [-0.3, -0.14, 0.02, 0.18]) { const m = mesh(CGEO.stripe, st, ...P(0, 0.42, z), core, false); m.scale.set(1, 0.95, 1.3); } const ch = mesh(CGEO.patch, cMat(0xf6d2a2), ...P(0, 0.36, 0.3), core, false); ch.scale.set(0.95, 0.9, 0.7); } }),
+  mkCat({ zh: '小花', ms: 'Tompok', kind: '三花', zone: 'E', c: 0xf3eee4, mz: 0xfbf8f2, paw: 0xfbf8f2, tail: 0xd9822b, tip: 0x2a2522, earL: 0xd9822b, earR: 0x2a2522, eye: 0x6fae3c,
+    extra: (core, P, hg) => { const or = cMat(0xd9822b), bk = cMat(0x2a2522);
+      [[or, 0.1, 0.56, 0.12, 1.1], [bk, -0.09, 0.57, -0.12, 1.0], [or, -0.05, 0.53, -0.32, 0.9], [bk, 0.12, 0.5, -0.2, 0.7]].forEach(([m, x, y, z, k]) => mesh(CGEO.patch, m, ...P(x, y, z), core, false).scale.set(k, 0.5, 1.25 * k));
+      mesh(CGEO.patch, or, 0.07, 0.15, 0.08, hg, false).scale.set(0.8, 0.6, 0.9); mesh(CGEO.patch, bk, -0.08, 0.16, 0.06, hg, false).scale.set(0.7, 0.5, 0.8); } }),
+  mkCat({ zh: '黑白', ms: 'Comot', kind: '賓士貓', zone: 'C', c: 0x1e1c1f, mz: 0xf7f5f0, paw: 0xf7f5f0, eye: 0xb9d33a,
+    extra: (core, P, hg) => { const wh = cMat(0xf7f5f0); mesh(CGEO.patch, wh, ...P(0, 0.34, 0.28), core, false).scale.set(1.1, 1.0, 0.8); mesh(CGEO.patch, wh, ...P(0, 0.27, 0), core, false).scale.set(1.0, 0.35, 1.9); mesh(CGEO.patch, wh, 0, -0.03, 0.17, hg, false).scale.set(0.75, 0.55, 0.6); } }),
+];
+const CAT_TXT = { walk: '散步中', sit: '坐著看大家', groom: '舔毛中', sleep: '打盹中 zzz', canteen: '在食堂門口等開飯', rub: '蹭蹭' };
+function catSay(c, k, extra = '') { const t = '・' + CAT_TXT[k] + extra; if (c.txt !== t) { c.txt = t; c.cs.textContent = t; } }
+const CAT_POS = { A: [20, 40], E: [74, 44], C: [30, -9] };
+CATS.forEach(c => { const [x, z] = CAT_POS[c.zone]; c.g.position.set(x, 0, z); c.yaw = rnd(0, 6); c.g.rotation.y = c.yaw;
+  const d = label(`🐈 ${c.zh} ${c.ms}<span class="cs"></span>`, 'zl cat', new V3(0, 1.05, 0), c.g, 'other'); c.el = d; c.cs = d.querySelector('.cs');
+  d.onclick = e => { e.stopPropagation(); followCat(c); };
+  const h = document.createElement('div'); h.className = 'cath'; h.textContent = '💕'; const ho = new CSS2DObject(h); ho.position.set(0, 1.55, 0); ho.visible = false; c.g.add(ho); c.heart = ho; catSay(c, 'sit'); });
+function catGoto(c, zn, pt, after) {
+  const route = catRoute(c.zone, zn), pts = []; let cur = [c.g.position.x, c.g.position.z];
+  for (let k = 0; k < route.length - 1; k++) { const l = catLink(route[k], route[k + 1]); pts.push(...catSeg(route[k], cur, l)); cur = l; }
+  pts.push(...catSeg(zn, cur, pt));
+  c.path = pts.map(([x, z]) => new V3(x, 0, z)); c.pi = 0; c.dest = zn; c.after = after; c.st = 'walk'; c.spd = route.length > 1 ? rnd(2.6, 3.4) : rnd(1.5, 2.3);
+  catSay(c, after === 'canteen' ? 'canteen' : 'walk');
+}
+function catNear(c) {
+  let best = null, bd = 16;
+  for (const w of walkers) { if (!w.g.visible || w.g.parent !== scene) continue; const p = w.g.position, d = Math.hypot(p.x - c.g.position.x, p.z - c.g.position.z); if (d < bd && catIn(c.zone, p.x, p.z, 1)) { bd = d; best = w; } }
+  return best;
+}
+function catNext(c) {
+  c.heart.visible = false; c.who = null;
+  const m = S.min, night = m < 360 || m >= 1170, day = S.date.getDate();
+  if (m >= 705 && m < 765 && c.ate !== day && Math.random() < 0.6) { c.ate = day; return catGoto(c, 'C', [rnd(31, 43), rnd(-5.6, -4.4)], 'canteen'); }
+  const r = Math.random(), pS = night ? 0.5 : (m > 780 && m < 900 ? 0.3 : 0.14);
+  if (r < pS) { c.st = 'sleep'; c.t = rnd(25, 60); return catSay(c, 'sleep'); }
+  if (r < pS + 0.16) { c.st = Math.random() < 0.5 ? 'sit' : 'groom'; c.t = rnd(6, 14); return catSay(c, c.st); }
+  if (r < pS + 0.36 && !night) { const w = catNear(c); if (w) { c.st = 'rub'; c.who = w; c.t = rnd(9, 16); c.rub0 = c.g.position.clone(); return catSay(c, 'rub', ' ' + w.st.name); } }
+  let zn = c.zone; if (Math.random() < 0.25) zn = CAT_NB[zn][Math.floor(Math.random() * 2)];
+  catGoto(c, zn, catRand(zn), 'walk');
+}
+const lerpA = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+function catMove(c, tx, tz, sp, dt) { const p = c.g.position, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), st = sp * dt; c.yaw = lerpA(c.yaw, Math.atan2(dx, dz), Math.min(1, dt * 8)); if (d <= st) { p.x = tx; p.z = tz; return true; } p.x += dx / d * st; p.z += dz / d * st; return false; }
+function catPose(c, pose, dt) {
+  const k = Math.min(1, dt * 6), L = (o, key, v) => o[key] += (v - o[key]) * k, sit = pose === 'sit' || pose === 'groom' || pose === 'canteen', sleep = pose === 'sleep';
+  L(c.core.rotation, 'x', sit ? -0.42 : 0); L(c.core.position, 'y', sleep ? 0.08 : sit ? 0.15 : 0.3); L(c.core.rotation, 'z', pose === 'rub' ? Math.sin(c.ph * 0.9) * 0.12 : 0);
+  c.legs.forEach((lg, i) => { lg.visible = !sleep; const front = i < 2;
+    if (pose === 'walk') { lg.scale.y = 1; lg.rotation.x = Math.sin(c.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.6; }
+    else { L(lg.scale, 'y', sit && front ? 1.3 : 1); L(lg.rotation, 'x', sit ? (front ? 0.42 : -0.9) : 0); } });
+  const hx = sleep ? 0.35 : sit ? (pose === 'groom' ? 0.75 + Math.sin(c.ph * 3) * 0.25 : 0.4) : pose === 'rub' ? -0.15 : 0;
+  L(c.hg.rotation, 'x', hx); L(c.hg.rotation, 'y', pose === 'groom' ? 0.7 : sleep ? 0.5 : Math.sin(c.ph * 0.13) * 0.4);
+  L(c.tg.rotation, 'x', sleep ? -1.57 : sit ? -1.35 : pose === 'rub' ? -0.15 : -0.45);
+  c.segs.forEach((sg, i) => { if (!i) { L(sg.rotation, 'z', sleep ? 0.9 : Math.sin(c.ph * 0.7) * (sit ? 0.5 : 0.25)); return; } L(sg.rotation, 'x', sleep ? 0 : pose === 'rub' ? -0.35 * i : -0.12); L(sg.rotation, 'z', sleep ? 0.75 : sit ? 0.35 : Math.sin(c.ph * 0.7 - i) * 0.18); });
+}
+function updCats(dt) {
+  for (const c of CATS) {
+    let pose = c.st;
+    if (c.st === 'walk') {
+      c.ph += dt * c.spd * 5; const t = c.path[c.pi];
+      if (catMove(c, t.x, t.z, c.spd, dt) && ++c.pi >= c.path.length) { c.zone = c.dest; c.path = null;
+        if (c.after === 'canteen') { c.st = 'canteen'; c.t = rnd(40, 75); c.yaw = 0; catSay(c, 'canteen'); } else catNext(c); }
+    } else if (c.st === 'rub') {
+      c.ph += dt * 4; const w = c.who, p = w && w.g.position;
+      if (!w || !w.g.visible || w.g.parent !== scene || !catIn(c.zone, p.x, p.z, 4) || (c.t -= dt) <= 0) catNext(c);
+      else { const cp = c.g.position, dx = cp.x - p.x, dz = cp.z - p.z, d = Math.hypot(dx, dz) || 1;
+        if (d > 1.3) { c.ph += dt * 6; catMove(c, p.x + dx / d * 0.9, p.z + dz / d * 0.9, 3.2, dt); pose = 'walk'; c.heart.visible = false; }
+        else { c.yaw = lerpA(c.yaw, Math.atan2(-dx, -dz) + 1.2, Math.min(1, dt * 3)); c.heart.visible = true; } }
+    } else { c.ph += dt * 3; if ((c.t -= dt) <= 0) catNext(c); }
+    c.g.rotation.y = c.yaw; catPose(c, pose, dt);
+  }
+}
+let catCam = null;
+function followCat(c) {
+  setTour(false); CATS.forEach(x => x.el.classList.toggle('on', x === c));
+  const p = c.g.position, a = c.yaw + Math.PI * 0.8; flyTo([p.x + Math.sin(a) * 7, 4.2, p.z + Math.cos(a) * 7], [p.x, 0.5, p.z], 1.4);
+  catCam = { c, fly, last: c.g.position.clone() };
+  if (isMobile()) closeSheets();
+}
+function catFollow() {
+  if (!catCam) return; const c = catCam.c;
+  if (fly && fly !== catCam.fly) { catCam = null; CATS.forEach(x => x.el.classList.remove('on')); return; }
+  if (fly) { catCam.last.copy(c.g.position); controls.target.set(c.g.position.x, 0.5, c.g.position.z); return; }
+  const d = c.g.position.clone().sub(catCam.last); camera.position.add(d); controls.target.add(d); catCam.last.copy(c.g.position);
+}
+controls.addEventListener('start', () => { if (catCam) { catCam = null; CATS.forEach(x => x.el.classList.remove('on')); } });
+$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🐈 廠貓三兄妹</div><div class="w">📍 全廠區自由走動</div><div class="d">${CATS.map(c => `${c.zh} ${c.ms}（${c.kind}）`).join('、')}，每天在廠區閒晃：散步、曬太陽、舔毛、打盹，看到員工會過去蹭一蹭；中午會跑到食堂門口等開飯，晚上多半在睡覺。點按鈕或 3D 圖上貓咪名牌可跟拍。</div><div class="row">${CATS.map((c, i) => `<button data-cat="${i}">🐾 跟拍${c.zh}</button>`).join('')}</div></div>`);
+document.querySelectorAll('#actList button[data-cat]').forEach(b => b.onclick = () => followCat(CATS[+b.dataset.cat]));
+
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
@@ -1367,7 +1508,7 @@ function stepLogic(dt) {
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
   walkers.forEach(w => updWalker(w, dt)); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }
+function step(dt) { stepLogic(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   S.date = midnight(date); S.min = 0; newDay(); flagLevel = 0; gateOpen = 0;
@@ -1386,13 +1527,13 @@ function animate() {
   if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
   if (tour.on) { tour.t += rdt; if (tour.t > 8) { tour.t = 0; tour.idx = (tour.idx + 1) % AREAS.length; focusArea(tour.idx); } }
   uiT -= rdt; if (uiT <= 0) { uiT = 0.25; updUI(); }
-  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+  catFollow(); controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); });
 $('loading').remove();
 if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.speed = 1; }
 animate();
-window.__site = { render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
+window.__site = { render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
 </script>
 </body>
 </html>
