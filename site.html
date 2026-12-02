@@ -493,7 +493,7 @@ const DECISIONS = [
   { type: 'project', icon: '🧲', name: '排列自動化導入', status: '規劃中', c: '#7f95a8' },
   { type: 'project', icon: '🦾', name: '機器手臂導入', status: '規劃中', c: '#7f95a8' },
   { type: 'review', icon: '📊', name: 'KPI 固定檢討', status: '規劃中', c: '#7f95a8', note: '週期與指標待定' },
-  { type: 'board', icon: '🏭', name: '生產戰情看板', status: '規劃中', c: '#7f95a8', note: '預定掛在 2F 行政部北牆大螢幕' },
+  { type: 'board', icon: '🏭', name: '生產戰情看板', url: 'warroom.html', status: '示意版', c: '#2f6fa8', note: '模擬數據即時更新；掛在 2F 行政部北牆大螢幕，MES 上線後改接實際報工' },
 ];
 // 2F（依手繪配置，北＝上）：西側樓梯｜經理室／大紅花會議室｜置物室＋行政部｜茶水間｜分隔門｜幹部宿舍＋專用樓梯
 {
@@ -560,7 +560,7 @@ const DECISIONS = [
     sign(bd ? `${bd.icon} ${bd.name}（${bd.status}）` : '生產戰情看板', 7, 0.6, 31, gw + 3.05, 0.32, 0, b2, '#16365a');
     const tex = canvasTex(1024, 512, (g, W, H) => { g.fillStyle = '#0b1622'; g.fillRect(0, 0, W, H); const cs = ['#3fa34d', '#f2c230', '#3fa34d', '#c63a3a', '#3fa34d', '#5cc2ff'];
       for (let i = 0; i < 6; i++) { const x = 24 + (i % 3) * 330, y = 24 + Math.floor(i / 3) * 236; g.fillStyle = '#142638'; g.fillRect(x, y, 310, 216); g.fillStyle = cs[i]; for (let k = 0; k < 8; k++) { const h = 30 + ((i * 37 + k * 53) % 120); g.fillRect(x + 20 + k * 35, y + 196 - h, 24, h); } }
-      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H / 2 - 40, W, 80); g.fillStyle = '#fff'; g.font = 'bold 46px "Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('示意畫面・建置中', W / 2, H / 2); });
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H / 2 - 40, W, 80); g.fillStyle = '#fff'; g.font = 'bold 46px "Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('▶ 點螢幕開啟戰情看板', W / 2, H / 2); });
     mesh(new THREE.PlaneGeometry(7, 3.5), new THREE.MeshBasicMaterial({ map: tex }), 31, gw + 1.7, 0.3, b2, false); box(7.3, 3.8, 0.12, MAT.dark, 31, gw + 1.7, 0.22, b2, false); }
   label('2F 行政部', 'il rm', new V3(13, Y + 3.4, 11), scene, 'r2');
 
@@ -1500,6 +1500,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
   const sh = visibleHit(ray.intersectObjects(staffPick, false)), hit = visibleHit(ray.intersectObjects(pickables, false));
   if (sh && (!hit || sh.distance <= hit.distance + 0.5)) { setTour(false); showStaff(sh.object.userData.staff); return; }
+  if (hit && S.view === 'in2' && hit.point.y > H1 && hit.point.z < 1.2 && hit.point.x > 27 && hit.point.x < 35) { const k = DECISIONS.findIndex(d => d.type === 'board' && d.url); if (k >= 0) { openMtg(); projMtg(k); return; } }
   if (hit) { setTour(false); let id = hit.object.userData.area; const p = hit.point; if (id === 'factory') { if (p.x < -26 && p.z > -32) id = 'store'; else if (p.x > 70 && p.z < -50) id = 'mold'; } if (id === 'bldg' && S.view !== 'ext') id = S.view === 'in1' ? 'r1' : (p.x > -16.5 && p.x < -3.8 && p.z > 10.8 && p.y > H1) ? 'mtg' : 'r2'; focusArea(AIDX[id]); }
 });
 renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera); renderer.domElement.style.cursor = visibleHit(ray.intersectObjects(pickables, false)) || visibleHit(ray.intersectObjects(staffPick, false)) ? 'pointer' : ''; });
@@ -1746,7 +1747,7 @@ function nextMtgTxt() { const sl = EVENTS.find(e => e.id === 'mtg').slots[0]; if
 function renderMtg() {
   $('mrSub').textContent = `${nextMtgTxt()}｜共 ${DECISIONS.length} 項，待拍板 ${DECISIONS.filter(d => d.status === '待拍板').length} 項`;
   $('mrList').innerHTML = Object.keys(DTYPE).filter(t => DECISIONS.some(d => d.type === t)).map(t => `<div class="mr-grp">${DTYPE[t]}</div><div class="mr-cards">` + DECISIONS.map((d, k) => d.type !== t ? '' : d.url
-    ? `<button class="mr-card ok" data-k="${k}"><div class="top"><span class="ic">${d.icon}</span><span class="cn">${d.name}</span><span class="st" style="background:${d.c}">${d.status}</span></div><div class="nt">${d.note || ''}</div><span class="go">▶ 投影簡報</span></button>`
+    ? `<button class="mr-card ok" data-k="${k}"><div class="top"><span class="ic">${d.icon}</span><span class="cn">${d.name}</span><span class="st" style="background:${d.c}">${d.status}</span></div><div class="nt">${d.note || ''}</div><span class="go">${d.type === 'board' ? '▶ 開啟看板' : '▶ 投影簡報'}</span></button>`
     : `<div class="mr-card off"><div class="top"><span class="ic">${d.icon}</span><span class="cn">${d.name}</span><span class="st" style="background:${d.c}">${d.status}</span></div><div class="nt">${d.note || ''}</div><span class="go">簡報尚未建立</span></div>`).join('') + '</div>').join('');
   $('mrList').querySelectorAll('.mr-card.ok').forEach(b => b.onclick = () => projMtg(+b.dataset.k));
 }

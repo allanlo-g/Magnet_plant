@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Factory @Nanyang-生產戰情看板</title>
+<meta name="description" content="磁鐵工廠生產戰情看板（模擬數據）：今日產出、一次良率、燒結爐稼動、搬運等待、各工段台車在製、每小時產出、不良柏拉圖、燒結爐溫曲線、異常事件與出貨進度，依真實時間即時更新。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Virtual Factory @Nanyang-生產戰情看板">
+<meta property="og:description" content="一個畫面看懂整座工廠：產出、良率、爐溫、台車在製、異常與出貨，依真實時間即時更新（模擬數據）。">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-warroom.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0b121b; --surface:#131d2a; --surface2:#182434; --line:rgba(255,255,255,.10);
+  --ink:#e8eef5; --ink2:#9fb0c3; --grid:#26323f; --axis:#3d4a59;
+  --s1:#338ced; --s2:#e76624;               /* 系列：實際／爐 1 = 藍，爐 2 = 橘 */
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d; --idle:#6b7a8c;
+  --up:#53c556;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+a{color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 16px 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+header .ttl{flex:1;min-width:240px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header h1 small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);margin-top:5px}
+.clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.shift{font-size:13px;color:var(--ink2);text-align:right}
+.nav a{display:inline-block;font-size:13px;font-weight:700;text-decoration:none;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);margin-left:6px}
+.nav a:hover{background:rgba(255,255,255,.12)}
+.nav a.mtg{border-color:#c4122f;color:#ff8da0}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.card h2{margin:0 0 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .sub{font-weight:400;color:var(--ink2);font-size:12px;margin-left:auto}
+.tile .k{font-size:12.5px;color:var(--ink2)}
+.tile .v{font-size:30px;font-weight:800;line-height:1.15;margin-top:4px}
+.tile .v small{font-size:14px;font-weight:600;color:var(--ink2);margin-left:3px}
+.tile .d{font-size:12px;color:var(--ink2);margin-top:4px}
+.bar{height:6px;border-radius:3px;background:var(--grid);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--s1)}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.st.good{background:var(--good)} .st.warn{background:var(--warn);color:#0b0b0b} .st.serious{background:var(--serious);color:#0b0b0b} .st.crit{background:var(--crit)} .st.idle{background:var(--idle)}
+/* 工段流程 */
+.flow{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.stn{position:relative;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.stn.bn{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.stn.dn{border-color:var(--crit);box-shadow:0 0 0 1px var(--crit) inset}
+.stn .n{font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;gap:4px;align-items:center}
+.stn .m{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;margin-top:7px;font-size:11.5px;color:var(--ink2)}
+.stn .m b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.carts{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px;min-height:12px}
+.carts i{width:10px;height:10px;border-radius:2px;background:var(--s1)}
+.carts i.w{background:transparent;border:2px solid var(--warn)}
+.stn:not(:last-child)::after{content:"›";position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:16px;z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.row2{grid-template-columns:2fr 1fr}
+.row3{grid-template-columns:1.25fr 1fr 1fr}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--ink2);font-size:11px;font-family:inherit}
+.chart{position:relative}
+.tip{position:absolute;pointer-events:none;background:#0b121b;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4);display:none;z-index:3}
+.tip b{font-variant-numeric:tabular-nums}
+details{margin-top:8px;font-size:12.5px;color:var(--ink2)}
+details summary{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+.log{list-style:none;margin:0;padding:0;font-size:12.5px}
+.log li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:start}
+.log li time{color:var(--ink2);font-variant-numeric:tabular-nums}
+.log li .st{margin-right:6px}
+.ai{font-size:10.5px;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:14px;font-size:12px;color:var(--ink2)}
+@media (max-width:1200px){.tiles{grid-template-columns:repeat(3,1fr)}.flow{grid-template-columns:repeat(4,1fr)}.stn:nth-child(4n)::after{display:none}.row3{grid-template-columns:1fr 1fr}.row3>:first-child{grid-column:1/-1}}
+@media (max-width:760px){
+  .wrap{padding:10px 10px 20px}
+  header h1{font-size:18px} header h1 small{display:block;margin:2px 0 0}
+  .clock{font-size:20px}
+  .tiles{grid-template-columns:repeat(2,1fr)} .tile .v{font-size:24px}
+  .flow{grid-template-columns:repeat(2,1fr)} .stn::after{display:none}
+  .row2,.row3{grid-template-columns:1fr}
+  .nav a{margin:4px 6px 0 0}
+}
+body.inframe .nav{display:none}
+body.og .wrap{max-width:none;width:1200px;padding:18px 22px}
+body.og .row2,body.og .row3,body.og footer,body.og details{display:none}
+body.og .tiles{grid-template-columns:repeat(6,1fr)} body.og .flow{grid-template-columns:repeat(8,1fr)}
+body.og .stn::after{display:block}
+body.og .nav{display:none} body.og .wrap{padding-top:40px} body.og header{margin-bottom:22px} body.og .flow{margin-top:4px} body.og section.card{margin-top:22px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="ttl">
+      <h1>📺 生產戰情看板<small>Virtual Factory @Nanyang・磁鐵生產線</small></h1>
+      <span class="badge">🧪 模擬數據・依真實時間即時更新（MES 上線後改接實際報工）</span>
+    </div>
+    <div><div class="clock" id="clock">--:--:--</div><div class="shift" id="shift"></div></div>
+    <div class="nav"><a class="mtg" href="site.html#mtg">🌺 決策看板</a><a href="site.html">🗺 廠區</a><a href="jobshop.html">🏭 工段</a></div>
+  </header>
+
+  <section class="grid tiles" id="tiles" aria-label="關鍵指標"></section>
+
+  <section class="card" style="margin-top:12px" aria-label="工段流程與台車在製">
+    <h2>🛒 工段流程・台車在製<span class="sub" id="flowSub"></span></h2>
+    <div class="flow" id="flow"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>加工中台車</span><span><i class="sw" style="border:2px solid var(--warn)"></i>等待搬運台車</span><span><span class="st good">● 運轉</span></span><span><span class="st warn">▲ 瓶頸</span></span><span><span class="st crit">■ 停機</span></span><span><span class="st idle">－ 停線</span></span></div>
+  </section>
+
+  <section class="grid row2" style="margin-top:12px">
+    <div class="card">
+      <h2>📈 每小時產出 vs 目標<span class="sub" id="hourSub"></span></h2>
+      <div class="chart" id="hourChart"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>實際產出 pcs</span><span><i class="sw" style="background:var(--s1);opacity:.45"></i>本小時（進行中）</span><span><svg width="22" height="10" style="display:inline;width:22px"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="4 3"/></svg>目標</span></div>
+      <details><summary>📋 表格檢視</summary><div id="hourTable"></div></details>
+    </div>
+    <div class="card">
+      <h2>🔍 今日不良柏拉圖<span class="sub" id="defSub"></span></h2>
+      <div class="chart" id="pareto"></div>
+      <details><summary>📋 表格檢視</summary><div id="defTable"></div></details>
+    </div>
+  </section>
+
+  <section class="grid row3" style="margin-top:12px">
+    <div class="card">
+      <h2>🔥 燒結爐溫・近 60 分鐘<span class="sub">設定 1300°C ±10°C</span></h2>
+      <div class="chart" id="furnace"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>1 號爐</span><span><i class="sw" style="background:var(--s2)"></i>2 號爐</span><span><i class="sw" style="background:rgba(10,172,35,.18);border:1px solid rgba(10,172,35,.5)"></i>允收帶</span></div>
+    </div>
+    <div class="card">
+      <h2>🚨 異常與事件<span class="sub">最新在上</span></h2>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="card">
+      <h2>🚚 今日出貨<span class="sub" id="shipSub"></span></h2>
+      <div id="ship"></div>
+      <h2 style="margin-top:14px">👥 出勤<span class="sub" id="attSub"></span></h2>
+      <div id="att"></div>
+    </div>
+  </section>
+
+  <footer><span>本頁為戰情看板示意，所有數據為模擬值；實際指標、資料來源與更新頻率以 MES 導入規劃為準。</span><span>Design by Allan Lo, 2026年12月</span></footer>
+</div>
+
+<script>
+/* ================= 模擬引擎：同一時間點一定算出同一組數字（以生產日為亂數種子） ================= */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = (n, d = 1) => (n * 100).toFixed(d) + '%';
+const p2 = n => String(n).padStart(2, '0');
+const hm = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+function rng(seed) { let s = seed >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = (...a) => a.reduce((h, x) => Math.imul(h ^ x, 2654435761) >>> 0, 2166136261);
+const dowMon = d => (d.getDay() + 6) % 7;            // 週一 = 0 … 週日 = 6
+const DOW = '一二三四五六日';
+const PER_HR = 12;                                     // 每位作業員每小時 pcs（示意）
+const BOX = 480;                                       // 每外箱 pcs
+const SAFE_SINCE = new Date(2026, 7, 20);              // 上次工安事故日（示意）
+
+/* 某一小時（日曆時間）的產線人數：正常班 100（08–17）＋日班 55（08–20）＋夜班 55（20–08），週日休息 */
+function crew(dt) {
+  const h = dt.getHours(), w = dowMon(dt);
+  if (w === 6) return h < 8 ? 55 : 0;                  // 週六夜班做到週日 08:00
+  if (w === 0 && h < 8) return 0;                      // 週日夜間停工
+  if (h >= 8 && h < 17) return 155;
+  return 55;
+}
+function hourTarget(dt) { const c = crew(dt); let t = c * PER_HR; if (dt.getHours() === 12 && c) t *= 0.8; return t; }
+
+const STATIONS = [
+  { id: 'raw', n: '原料投料' }, { id: 'mold', n: '成型' }, { id: 'sinter', n: '燒結' }, { id: 'grind', n: '研磨 4-1~4-3' },
+  { id: 'dim', n: '尺寸檢查' }, { id: 'mag', n: '充磁・磁性' }, { id: 'pack', n: '包裝' }, { id: 'store', n: '入庫・出貨' },
+];
+const DOWNS = [
+  { st: 'grind', txt: '研磨 4-1 更換砂輪', min: 25 },
+  { st: 'sinter', txt: '燒結 2 號爐溫度偏差調整', min: 30, furnace: true },
+  { st: 'mold', txt: '成型沖壓模具清模', min: 20 },
+  { st: 'mag', txt: '充磁機校正', min: 18 },
+];
+const DEFECTS = ['尺寸超差', '崩角・缺角', '裂紋', '磁性不足', '外觀髒污', '其他'];
+
+/* 一個生產日（08:00 起 24 小時）的完整劇本 */
+function buildDay(start) {
+  const seed = hash(start.getFullYear(), start.getMonth() + 1, start.getDate());
+  const r = rng(seed);
+  const hours = [];
+  for (let i = 0; i < 24; i++) {
+    const t = new Date(start.getTime() + i * 3600e3), tg = hourTarget(t);
+    hours.push({ t, tg, perf: 0.9 + r() * 0.12, rate: 0.016 + r() * 0.016 });
+  }
+  const work = hours.map((h, i) => i).filter(i => hours[i].tg > 0 && i > 0 && i < 20);
+  const down = work.length ? { ...DOWNS[Math.floor(r() * DOWNS.length)], i: work[Math.floor(r() * work.length)], off: Math.floor(r() * 30) } : null;
+  if (down) { const h = hours[down.i]; h.perf *= 1 - down.min / 60; }
+  const share = DEFECTS.map((_, k) => [32, 24, 16, 12, 10, 6][k] * (0.75 + r() * 0.5));
+  const spc = work.length ? work[Math.floor(r() * work.length)] : null;
+  const absent = 2 + Math.floor(r() * 5), open = 32 + Math.floor(r() * 12);   // 期初成品庫存（外箱，約前一日晚班＋夜班產出）
+  return { start, hours, down, share, spc, absent, open, seed };
+}
+let DAY = null;
+function prodStart(now) { const s = new Date(now); s.setMinutes(0, 0, 0); s.setHours(8); if (now.getHours() < 8) s.setDate(s.getDate() - 1); return s; }
+
+/* ================= 計算當下狀態 ================= */
+function snapshot(now) {
+  const st = prodStart(now); if (!DAY || +DAY.start !== +st) DAY = buildDay(st);
+  const el = (now - st) / 3600e3, cur = Math.floor(el), frac = el - cur;
+  let out = 0, tgtSoFar = 0, defects = 0, tgtDay = 0, downMin = 0, runMin = 0;
+  const rows = DAY.hours.map((h, i) => {
+    tgtDay += h.tg;
+    const f = i < cur ? 1 : i === cur ? frac : 0;
+    const act = h.tg * h.perf * f, df = Math.round(act * h.rate);
+    out += act; defects += df; tgtSoFar += h.tg * f;
+    if (h.tg > 0) runMin += 60 * f;
+    return { ...h, act, df, f, i };
+  });
+  const dn = DAY.down;
+  let downNow = false;
+  if (dn) { const a = dn.i * 60 + dn.off, b = a + dn.min, m = el * 60; if (m > a) downMin = Math.min(m, b) - a; downNow = m >= a && m < b; }
+  const producing = crew(now) > 0;
+  const good = out - defects;
+  const yieldFP = out > 0 ? good / out : 1;
+  const avail = runMin > 0 ? (runMin - downMin) / runMin : 1;
+  const perf = tgtSoFar > 0 ? Math.min(1, out / tgtSoFar / Math.max(avail, .01)) : 1;
+  const r = rng(hash(DAY.seed, Math.floor(now / 60e3)));          // 每分鐘變一次的小幅波動
+  // 各工段台車
+  const total = producing ? (crew(now) > 100 ? 42 : 24) : 6;
+  const weights = [0.08, 0.12, 0.2, 0.18, 0.1, 0.1, 0.12, 0.1].map(w => w * (0.8 + r() * 0.4));
+  if (dn && downNow) weights[STATIONS.findIndex(s => s.id === dn.st)] *= 1.8;
+  const ws = weights.reduce((a, b) => a + b, 0);
+  const hourAct = rows[cur] ? rows[cur].act / Math.max(rows[cur].f, 0.05) : 0;
+  const stations = STATIONS.map((s, k) => {
+    const carts = Math.max(producing ? 1 : 0, Math.round(total * weights[k] / ws));
+    const wait = producing ? Math.min(carts, Math.round(carts * (0.15 + r() * 0.3))) : 0;
+    const isDown = !!(dn && downNow && dn.st === s.id);
+    const util = producing ? (isDown ? 0.35 + r() * 0.2 : 0.72 + r() * 0.22) : 0;
+    const thr = producing ? hourAct * (1 - k * 0.004) * (isDown ? 0.4 : 1) : 0;
+    return { ...s, carts, wait, util, thr, isDown };
+  });
+  let bn = -1; if (producing) { let mx = -1; stations.forEach((s, k) => { if (!s.isDown && s.wait > mx) { mx = s.wait; bn = k; } }); if (mx < 2) bn = -1; }
+  const waitMin = producing ? 8 + r() * 5 + (now.getHours() === 8 || now.getHours() === 20 ? 5 : 0) + (bn >= 0 ? 2 : 0) : 0;
+  const furnaceUtil = runMin > 0 ? Math.min(0.95, 0.8 + (DAY.seed % 7) / 100 + (dn && dn.furnace ? -downMin / runMin : 0)) : 0;
+  // 出勤
+  const h = now.getHours(), w = dowMon(now), wk = w < 6;
+  const office = wk && h >= 8 && h < 17 ? 16 : 0, kitchen = (h > 6 || (h === 6 && now.getMinutes() >= 30)) && h < 20 ? 3 : 0;
+  const prod = crew(now), absent = prod ? Math.min(prod, DAY.absent - (prod < 100 ? 1 : 0)) : 0;
+  return { now, st, cur, frac, rows, out, good, defects, tgtSoFar, tgtDay, yieldFP, avail, perf, oee: avail * perf * yieldFP, stations, bn, waitMin, furnaceUtil, downNow, dn, producing,
+    att: { plan: prod + office + kitchen + 1, prod, office, kitchen, absent } };
+}
+
+/* ================= 畫面 ================= */
+function shiftText(now) {
+  const h = now.getHours(), w = dowMon(now), c = crew(now);
+  if (!c) return w === 6 ? '☀ 週日休息・停線' : '🌙 週日夜間停工';
+  if (h >= 8 && h < 17) return '🏭 正常班＋日班 生產中（產線 155 人）';
+  if (h >= 17 && h < 20) return '🏭 日班生產中（產線 55 人）';
+  return '🌙 夜班生產中（產線 55 人）';
+}
+function tile(k, v, unit, d, barPct, status) {
+  return `<div class="card tile"><div class="k">${k}</div><div class="v">${v}<small>${unit || ''}</small></div>${barPct != null ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, barPct))}%"></i></div>` : ''}${status ? `<div class="d">${status}</div>` : ''}<div class="d">${d}</div></div>`;
+}
+const stBadge = (cls, txt) => `<span class="st ${cls}">${txt}</span> `;
+function renderTiles(S) {
+  const ach = S.tgtSoFar > 0 ? S.out / S.tgtSoFar : 0;
+  const inStore = Math.floor(S.good / BOX), shipped = shipments(S).filter(x => x.done).reduce((a, x) => a + x.box, 0);
+  $('tiles').innerHTML = [
+    tile('今日產出 pcs', fmt(S.out), '', `目標至今 ${fmt(S.tgtSoFar)}・全日 ${fmt(S.tgtDay)}`, S.out / Math.max(S.tgtDay, 1) * 100,
+      S.tgtSoFar ? (ach >= 0.97 ? stBadge('good', '● 達標 ' + pct(ach, 0)) : ach >= 0.9 ? stBadge('warn', '▲ ' + pct(ach, 0)) : stBadge('crit', '■ ' + pct(ach, 0))) : stBadge('idle', '－ 停線')),
+    tile('一次良率', S.out ? pct(S.yieldFP) : '—', '', `不良 ${fmt(S.defects)} pcs`, null, S.yieldFP >= 0.975 ? stBadge('good', '● 正常') : stBadge('warn', '▲ 偏低')),
+    tile('燒結爐稼動', S.furnaceUtil ? pct(S.furnaceUtil, 0) : '—', '', '1・2 號爐平均', S.furnaceUtil * 100, S.dn && S.dn.furnace && S.downNow ? stBadge('crit', '■ 調整中') : ''),
+    tile('搬運平均等待', S.producing ? S.waitMin.toFixed(0) : '—', '分', S.bn >= 0 ? `瓶頸：${S.stations[S.bn].n}` : '台車流動順暢', null, S.waitMin > 14 ? stBadge('warn', '▲ 偏長') : S.producing ? stBadge('good', '● 正常') : ''),
+    tile('OEE', S.out ? pct(S.oee, 0) : '—', '', `稼動 ${pct(S.avail, 0)}・效率 ${pct(S.perf, 0)}・良率 ${pct(S.yieldFP, 0)}`, S.oee * 100),
+    tile('成品庫存（待出貨）', fmt(DAY.open + inStore - shipped), '箱', `期初 ${DAY.open}＋入庫 ${fmt(inStore)}－出貨 ${fmt(shipped)}`, null, ''),
+  ].join('');
+}
+function renderFlow(S) {
+  $('flowSub').textContent = S.producing ? `在製台車 ${S.stations.reduce((a, s) => a + s.carts, 0)} 台・等待搬運 ${S.stations.reduce((a, s) => a + s.wait, 0)} 台` : '停線中';
+  $('flow').innerHTML = S.stations.map((s, k) => {
+    const badge = !S.producing ? stBadge('idle', '－ 停線') : s.isDown ? stBadge('crit', '■ 停機') : k === S.bn ? stBadge('warn', '▲ 瓶頸') : stBadge('good', '● 運轉');
+    const carts = Array.from({ length: s.carts }, (_, i) => `<i class="${i < s.wait ? 'w' : ''}"></i>`).join('');
+    return `<div class="stn ${s.isDown ? 'dn' : k === S.bn ? 'bn' : ''}"><div class="n">${s.n}${badge}</div>
+      <div class="m"><span>台車<b>${s.carts}</b></span><span>稼動<b>${S.producing ? pct(s.util, 0) : '—'}</b></span><span style="grid-column:1/-1">本小時 pcs<b>${S.producing ? fmt(s.thr * S.frac) : '—'}</b></span></div>
+      <div class="carts" aria-label="台車 ${s.carts} 台，等待搬運 ${s.wait} 台">${carts}</div></div>`;
+  }).join('');
+}
+
+/* ---------- 共用：SVG 圖與滑鼠提示 ---------- */
+function tipOn(box, html, x, y) { let t = box.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); } t.innerHTML = html; t.style.display = 'block'; const bw = box.clientWidth, tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(bw - tw, x - tw / 2)) + 'px'; t.style.top = Math.max(-10, y - t.offsetHeight - 10) + 'px'; }
+function tipOff(box) { const t = box.querySelector('.tip'); if (t) t.style.display = 'none'; }
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+
+function renderHours(S) {
+  const box = $('hourChart'), W = box.clientWidth || 600, H = 230, L = 46, R = 8, T = 10, B = 26, iw = W - L - R, ih = H - T - B;
+  const rows = S.rows, max = niceMax(Math.max(...rows.map(r => Math.max(r.tg, r.act / Math.max(r.f, 1e-9) * (r.f ? 1 : 0)))) * 1.05), y = v => T + ih - v / max * ih, bw = iw / 24;
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : v}</text>`; }
+  rows.forEach((r, i) => {
+    const x = L + i * bw + 2, w = Math.max(2, bw - 4);
+    if (r.act > 0) { const yy = y(r.act), hh = T + ih - yy; g += `<path d="M${x},${T + ih} v${-(hh - 4)} q0,-4 4,-4 h${w - 8} q4,0 4,4 v${hh - 4} z" fill="var(--s1)" opacity="${i === S.cur ? .45 : 1}"/>`; }
+    if (i % 2 === 0) g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${p2(r.t.getHours())}</text>`;
+  });
+  let d = ''; rows.forEach((r, i) => { const x0 = L + i * bw, x1 = x0 + bw; d += `${i ? 'L' : 'M'}${x0},${y(r.tg)} L${x1},${y(r.tg)} `; });
+  g += `<path d="${d}" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}" stroke="var(--axis)"/>`;
+  const nx = L + (S.cur + S.frac) * bw; if (S.cur < 24) g += `<line x1="${nx}" x2="${nx}" y1="${T}" y2="${T + ih}" stroke="var(--warn)" stroke-width="1.5"/><text x="${nx + 4}" y="${T + 10}" style="fill:var(--warn)">現在</text>`;
+  g += `<rect id="hHit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="每小時產出與目標長條圖">${g}</svg>`;
+  const hit = box.querySelector('#hHit');
+  hit.onmousemove = e => { const rc = box.getBoundingClientRect(), i = Math.max(0, Math.min(23, Math.floor((e.clientX - rc.left - L) / bw))), r = rows[i];
+    tipOn(box, `<div>${p2(r.t.getHours())}:00–${p2((r.t.getHours() + 1) % 24)}:00${i === S.cur ? '（進行中）' : ''}</div>實際 <b>${r.f ? fmt(r.act) : '—'}</b> pcs<br>目標 <b>${fmt(r.tg)}</b> pcs${r.f ? `<br>不良 <b>${fmt(r.df)}</b>` : ''}`, L + i * bw + bw / 2, y(Math.max(r.tg, r.act))); };
+  hit.onmouseleave = () => tipOff(box);
+  const ach = S.tgtSoFar ? S.out / S.tgtSoFar : 0;
+  $('hourSub').textContent = `生產日 ${S.st.getMonth() + 1}/${S.st.getDate()} 08:00 起・達成率 ${S.tgtSoFar ? pct(ach, 0) : '—'}`;
+  $('hourTable').innerHTML = `<table><tr><th>時段</th><th>目標</th><th>實際</th><th>不良</th></tr>${rows.filter(r => r.f > 0).map(r => `<tr><td>${p2(r.t.getHours())}:00</td><td>${fmt(r.tg)}</td><td>${fmt(r.act)}</td><td>${fmt(r.df)}</td></tr>`).join('')}</table>`;
+}
+
+function renderPareto(S) {
+  const box = $('pareto'), sh = DAY.share, tot = sh.reduce((a, b) => a + b, 0);
+  const items = DEFECTS.map((n, k) => ({ n, v: Math.round(S.defects * sh[k] / tot) })).sort((a, b) => b.v - a.v);
+  const max = Math.max(1, items[0].v), W = box.clientWidth || 300, rowH = 30, L = 76, R = 70;
+  let g = '', cum = 0;
+  items.forEach((it, i) => {
+    cum += it.v; const y = i * rowH + 4, w = Math.max(it.v ? 4 : 0, (W - L - R) * it.v / max);
+    g += `<text x="${L - 8}" y="${y + 15}" text-anchor="end" style="fill:var(--ink)">${it.n}</text>`;
+    if (w) g += `<path d="M${L},${y + 4} h${w - 4} q4,0 4,4 v${rowH - 16} q0,4 -4,4 h${-(w - 4)} z" fill="var(--s1)"/>`;
+    g += `<text x="${L + w + 6}" y="${y + 15}">${fmt(it.v)}・累計 ${S.defects ? pct(cum / S.defects, 0) : '—'}</text>`;
+    g += `<rect class="ph" data-i="${i}" x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>`;
+  });
+  const H = items.length * rowH + 6;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="不良項目柏拉圖">${g}</svg>`;
+  box.querySelectorAll('.ph').forEach(r => { r.onmousemove = () => { const it = items[+r.dataset.i]; tipOn(box, `${it.n}<br><b>${fmt(it.v)}</b> pcs・占不良 ${S.defects ? pct(it.v / S.defects, 0) : '—'}`, L + 60, +r.getAttribute('y') + 6); }; r.onmouseleave = () => tipOff(box); });
+  $('defSub').textContent = `共 ${fmt(S.defects)} pcs`;
+  $('defTable').innerHTML = `<table><tr><th>不良項目</th><th>pcs</th><th>占比</th></tr>${items.map(it => `<tr><td>${it.n}</td><td>${fmt(it.v)}</td><td>${S.defects ? pct(it.v / S.defects, 0) : '—'}</td></tr>`).join('')}</table>`;
+}
+
+/* 爐溫：每分鐘一點，依時間決定；設定 1300°C。2 號爐偏差事件時會偏離並由 AI 預警 */
+function temp(fn, tMin, S) {
+  const n = hash(DAY.seed, fn, tMin) / 4294967296, slow = Math.sin(tMin / 9 + fn * 2) * 3.2 + Math.sin(tMin / 23 + fn) * 2.1;
+  let v = 1300 + slow + (n - 0.5) * 2.4;
+  const d = DAY.down; if (d && d.furnace && fn === 2) { const a = d.i * 60 + d.off, rel = tMin - Math.floor(S.st / 60e3) - a; if (rel > -14 && rel < d.min) v += rel < 0 ? (rel + 14) * 1.15 : 16 * (1 - rel / d.min); }
+  return v;                                            // 停線時爐子仍保溫（示意）
+}
+function renderFurnace(S) {
+  const box = $('furnace'), W = box.clientWidth || 400, H = 200, L = 44, R = 46, T = 10, B = 24, iw = W - L - R, ih = H - T - B;
+  const m1 = Math.floor(S.now / 60e3), pts = [];
+  for (let k = 59; k >= 0; k--) pts.push({ m: m1 - k, a: temp(1, m1 - k, S), b: temp(2, m1 - k, S) });
+  const lo = 1280, hi = 1320, y = v => T + ih - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * ih, x = i => L + i / 59 * iw;
+  let g = `<rect x="${L}" y="${y(1310)}" width="${iw}" height="${y(1290) - y(1310)}" fill="rgba(10,172,35,.12)"/>`;
+  for (const v of [1280, 1290, 1300, 1310, 1320]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (const i of [0, 20, 40, 59]) { const d = new Date(pts[i].m * 60e3); g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${hm(d)}</text>`; }
+  const line = key => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join('');
+  g += `<path d="${line('a')}" fill="none" stroke="var(--s1)" stroke-width="2"/><path d="${line('b')}" fill="none" stroke="var(--s2)" stroke-width="2"/>`;
+  const la = pts[59].a, lb = pts[59].b, ya = y(la), yb = y(lb), sep = Math.abs(ya - yb) < 13 ? (ya < yb ? -7 : 7) : 0;
+  g += `<circle cx="${x(59)}" cy="${ya}" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle cx="${x(59)}" cy="${yb}" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>`;
+  g += `<text x="${x(59) + 8}" y="${ya + 4 + sep}" style="fill:var(--ink)">1 號</text><text x="${x(59) + 8}" y="${yb + 4 - sep}" style="fill:var(--ink)">2 號</text>`;
+  g += `<line id="fx" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--ink2)" stroke-dasharray="3 3" style="display:none"/><rect id="fHit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="燒結爐 1 號與 2 號近 60 分鐘爐溫曲線">${g}</svg>`;
+  const hit = box.querySelector('#fHit'), fx = box.querySelector('#fx');
+  hit.onmousemove = e => { const rc = box.getBoundingClientRect(), i = Math.max(0, Math.min(59, Math.round((e.clientX - rc.left - L) / iw * 59))), p = pts[i];
+    fx.setAttribute('x1', x(i)); fx.setAttribute('x2', x(i)); fx.style.display = '';
+    const bad = v => Math.abs(v - 1300) > 10 ? ' ⚠' : '';
+    tipOn(box, `${hm(new Date(p.m * 60e3))}<br><span class="sw" style="background:var(--s1);width:9px;height:9px"></span> 1 號爐 <b>${p.a.toFixed(1)}°C</b>${bad(p.a)}<br><span class="sw" style="background:var(--s2);width:9px;height:9px"></span> 2 號爐 <b>${p.b.toFixed(1)}°C</b>${bad(p.b)}`, x(i), y(Math.max(p.a, p.b))); };
+  hit.onmouseleave = () => { tipOff(box); fx.style.display = 'none'; };
+}
+
+/* 事件：由當天劇本推出，只顯示已發生的 */
+function events(S) {
+  const st = S.st, at = (hh, mm, dayAdd = 0) => { const d = new Date(st); d.setDate(d.getDate() + dayAdd); d.setHours(hh, mm, 0, 0); return d; };
+  const E = [], wk = dowMon(st) < 6;
+  if (crew(at(8, 0))) E.push([at(8, 0), 'good', '● 交接', '早班交接完成，正常班＋日班開工']);
+  if (crew(at(8, 30))) E.push([at(8, 25), 'warn', '▲ 搬運', '開工尖峰：等待搬運台車 6 台，已加派搬運員 1 名']);
+  if (wk) E.push([at(9, 10), 'good', '● 進料', '原料車進廠卸貨，原料庫存回升']);
+  if (wk) E.push([at(10, 30), 'good', '● 出貨', '第 1 車出貨完成']);
+  if (wk) E.push([at(15, 30), 'good', '● 出貨', '第 2 車出貨完成']);
+  if (crew(at(20, 0))) E.push([at(20, 0), 'good', '● 交接', '日夜班交接完成，夜班開工']);
+  const d = S.dn; if (d) { const a = new Date(+st + (d.i * 60 + d.off) * 60e3);
+    if (d.furnace) E.push([new Date(+a - 10 * 60e3), 'serious', '◆ 預警', `2 號爐溫持續上升，預估 10 分鐘內超出允收帶<span class="ai">AI 預警・示意</span>`]);
+    E.push([a, 'crit', '■ 停機', `${d.txt}（預估 ${d.min} 分）`]); E.push([new Date(+a + d.min * 60e3), 'good', '● 復機', `${d.txt} 完成，恢復生產`]); }
+  if (S.rows && DAY.spc != null) E.push([new Date(+st + (DAY.spc * 60 + 40) * 60e3), 'warn', '▲ SPC', '尺寸檢查：厚度連續 6 點上升趨勢，已通知研磨 4-1 調整']);
+  return E.filter(e => e[0] <= S.now).sort((a, b) => b[0] - a[0]);
+}
+function renderLog(S) {
+  const E = events(S).slice(0, 8);
+  $('log').innerHTML = E.length ? E.map(([t, c, tag, txt]) => `<li><time>${hm(t)}</time><div>${stBadge(c, tag)}${txt}</div></li>`).join('') : '<li><time>—</time><div>今日尚無事件</div></li>';
+}
+function shipments(S) {
+  const st = S.st, wk = dowMon(st) < 6, plan = [];
+  if (wk) { const per = Math.floor((S.tgtDay * 0.97) / BOX / 2.4);
+    [[10, 30, '客戶 A・汽車馬達'], [15, 30, '客戶 B・家電馬達']].forEach(([h, m, c], k) => { const t = new Date(st); t.setHours(h, m, 0, 0); const load = new Date(+t - 45 * 60e3);
+      plan.push({ t, c, box: per + (k ? 4 : 0), done: S.now >= t, loading: S.now >= load && S.now < t }); }); }
+  return plan;
+}
+function renderShip(S) {
+  const P = shipments(S);
+  $('shipSub').textContent = P.length ? `${P.filter(p => p.done).length}／${P.length} 車完成` : '今日無出貨';
+  $('ship').innerHTML = P.length ? `<table><tr><th>車次</th><th>時間</th><th>箱數</th><th>狀態</th></tr>${P.map((p, k) => `<tr><td>第 ${k + 1} 車<br><small style="color:var(--ink2)">${p.c}</small></td><td>${hm(p.t)}</td><td>${p.box}</td><td>${p.done ? stBadge('good', '● 已出貨') : p.loading ? stBadge('warn', '▲ 裝車中') : stBadge('idle', '－ 待出車')}</td></tr>`).join('')}</table>` : '<div style="font-size:12.5px;color:var(--ink2)">週日不出貨</div>';
+  const a = S.att, act = a.plan - a.absent;
+  $('attSub').textContent = `實到 ${act}／應到 ${a.plan}`;
+  $('att').innerHTML = `<table><tr><th>單位</th><th>應到</th><th>實到</th></tr><tr><td>產線（當班）</td><td>${a.prod}</td><td>${a.prod - a.absent}</td></tr><tr><td>辦公室</td><td>${a.office}</td><td>${a.office}</td></tr><tr><td>廚房・警衛</td><td>${a.kitchen + 1}</td><td>${a.kitchen + 1}</td></tr></table><div style="font-size:12px;color:var(--ink2);margin-top:6px">🦺 工安無事故 <b style="color:var(--ink)">${Math.floor((S.now - SAFE_SINCE) / 864e5)}</b> 天</div>`;
+}
+
+/* ================= 主迴圈 ================= */
+let NOW_OFFSET = 0;                                    // 測試用：window.__war.at(Date) 跳到指定時間
+const nowT = () => new Date(Date.now() + NOW_OFFSET);
+let lastMin = -1;
+function tick(force) {
+  const now = nowT();
+  $('clock').textContent = `${now.getMonth() + 1}/${now.getDate()}（${DOW[dowMon(now)]}）${hm(now)}:${p2(now.getSeconds())}`;
+  $('shift').textContent = shiftText(now);
+  const m = Math.floor(now / 15e3);                    // 每 15 秒重算一次
+  if (!force && m === lastMin) return; lastMin = m;
+  const S = snapshot(now); window.__war.S = S;
+  renderTiles(S); renderFlow(S); renderHours(S); renderPareto(S); renderFurnace(S); renderLog(S); renderShip(S);
+}
+window.__war = { at: d => { NOW_OFFSET = +d - Date.now(); tick(true); }, now: () => { NOW_OFFSET = 0; tick(true); }, S: null };
+if (window.self !== window.top) document.body.classList.add('inframe');
+if (location.hash === '#og') document.body.classList.add('og');
+addEventListener('resize', () => tick(true));
+tick(true); setInterval(() => tick(false), 1000);
+</script>
+</body>
+</html>
