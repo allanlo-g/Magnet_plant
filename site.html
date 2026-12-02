@@ -1199,7 +1199,7 @@ const AIDX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
 const AREA_LBL_POS = { gate: [-114, 7.2, 57.6], guard: [-103, 6, 54], factory: [10, 15, -45], store: [-38, 12, -25], mold: [82, 12, -61], bldg: [22, 13, 10], dorm: [103, 14, 14], fountain: [-40, 6, 12], plaza: [5, 3, 37], flag: [22, 16.5, 52], shrine: [84, 5.2, 46] };
 AREAS.forEach((a, i) => { const p = AREA_LBL_POS[a.id]; if (!p) return; const d = label(`<b>${i + 1}</b>${a.name}`, 'zl', new V3(...p), scene, 'area'); d.onclick = () => { setTour(false); focusArea(i); }; });
 /* 拿督公上的祈福連結（直接開祈福卡） */
-{ const d = label('<a href="blessing.html" target="_blank" rel="noopener">🙏 祈福 ✍</a>', 'zl bless', new V3(DG.x, 6.7, DG.z), scene, 'area'); d.onclick = e => e.stopPropagation(); }
+{ const d = label('<a href="blessing.html" target="_blank" rel="noopener">🙏 祈福 Doa ✍</a>', 'zl bless', new V3(DG.x, 6.7, DG.z), scene, 'area'); d.onclick = e => e.stopPropagation(); }
 label('大馬路', 'il', new V3(-60, 1, ROAD.s)); label('進廠車道', 'il', new V3(ROAD.a, 1, 20)); label('往工廠（人員）', 'il', new V3(40, 1, -13));
 
 /* ================= UI ================= */
@@ -1230,7 +1230,7 @@ function showInfo(i) {
   if (a.link) acts.push('<a class="lnk" style="margin:0" href="jobshop.html">🏭 進入工廠區（工段動線）→</a>', '<button data-v="in2">👀 看廠房內部</button>');
   if (a.floors) acts.push('<button data-v="in1">⬇ 看 1F</button>', '<button data-v="in2">⬆ 看 2F</button>', '<button data-v="ext">🏢 外觀</button>');
   if (a.id === 'store' || a.id === 'mold') acts.push('<button data-v="in2">👀 看內部</button>');
-  if (a.id === 'shrine') acts.push('<a class="lnk" style="margin:0" href="blessing.html" target="_blank" rel="noopener">🙏 寫祈福卡・分享給對方 →</a>');
+  if (a.id === 'shrine') acts.push('<a class="lnk" style="margin:0" href="blessing.html" target="_blank" rel="noopener">🙏 寫祈福卡 Tulis Kad Doa →</a>');
   $('infoA').innerHTML = acts.join(''); $('infoA').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
   $('info').style.display = 'block'; $('infoL').textContent = areaLive(a.id) ? '▶ ' + areaLive(a.id) : '';
 }
