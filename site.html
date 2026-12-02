@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/site.html">
 <meta property="og:title" content="Allan's磁鐵工廠-廠區配置">
-<meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，含一天作息動畫，可切換 1F／2F 室內檢視。">
+<meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，52 位多元族群員工的即時作息，以及拜拿督公、升旗、全員集會、馬來式自助餐、員工談心、防災預演六項廠區活動。">
 <meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,6 +26,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;font-family:"M
 #hdr .sub{font-size:12px;color:var(--sub);margin-top:3px}
 #clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--acc);margin-top:6px}
 #evt{font-size:12px;color:#ffd58a;margin-top:2px;min-height:16px}
+.tabs{display:flex;gap:4px;margin-bottom:6px;position:sticky;top:-6px;background:rgba(13,21,33,.96);padding:2px 0;z-index:1}
+.tabs button{flex:1}
+.ai{padding:8px 9px;border-radius:9px;border:1px solid var(--line);margin-bottom:6px}
+.ai.on{border-color:var(--ok);background:rgba(61,220,132,.1)}
+.ai .t{font-weight:700;font-size:14px}.ai .w{font-size:12px;color:var(--sub);margin:2px 0}
+.ai .d{font-size:12px;color:#c9d6e3;line-height:1.55;margin:4px 0}.ai .stt{font-size:12px;color:var(--acc)}
+.ai .row button{font-size:12px;padding:4px 8px}
+.evl{background:rgba(16,44,30,.92);border:1px solid #ffd58a;font-size:13px;padding:3px 10px;border-radius:8px}
+.alarm{background:#c62828!important;animation:blink .7s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+#evBanner{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:rgba(16,60,34,.92);border-color:rgba(61,220,132,.6);font-size:14px;font-weight:600;z-index:6;white-space:nowrap}
+#evBanner button{font-size:12px;padding:4px 10px}
 .lnk{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
 .lnk:hover{background:rgba(255,176,32,.3)}
 .lnk .short{display:none}
@@ -83,6 +95,7 @@ body.nolbl .zl,body.nolbl .il{display:none}
  #views h3{display:none}#views .row{margin:0;flex:1}#views .row button{padding:5px 4px;font-size:12px}
  #areas{display:none;left:6px;right:6px;top:auto;bottom:100px;width:auto;max-height:46vh}
  #areas.mshow{display:block}
+ #evBanner{top:88px;left:6px;right:6px;transform:none;font-size:12px;white-space:normal}
  #crew{display:none;left:6px;right:6px;top:auto;bottom:100px;width:auto}
  #crew.mshow{display:block}
  .nm{font-size:9.5px;padding:0 5px 0 3px}
@@ -112,7 +125,8 @@ body.nolbl .zl,body.nolbl .il{display:none}
   <div id="evt"></div>
   <a class="lnk" href="jobshop.html" title="進入工廠區：工段動線模擬"><span class="full">🏭 進入工廠區（工段動線）→</span><span class="short">工廠區 →</span></a>
 </div>
-<div id="areas" class="panel"></div>
+<div id="areas" class="panel"><div class="tabs"><button class="tb act" data-t="areaList">📋 區域</button><button class="tb" data-t="actList">🎉 廠區活動</button></div><div id="areaList"></div><div id="actList" style="display:none"></div></div>
+<div id="evBanner" class="panel"><span id="evTxt"></span><button id="evGo">🎥 觀看</button></div>
 
 <div id="views" class="panel">
   <h3>建築檢視</h3>
@@ -129,7 +143,7 @@ body.nolbl .zl,body.nolbl .il{display:none}
   <div id="crewLeg"></div>
   <div class="note">本地員工（華人、馬來人、印度人）每天經大門通勤；外籍員工（越南、尼泊爾、印尼）住員工宿舍。點族群可只顯示該族群姓名，點人物看個人資料。</div>
 </div>
-<div id="mtabs" class="panel"><button data-p="areas">📋 區域</button><button data-p="crew">👥 員工</button><button id="mLbl">🏷 標籤</button></div>
+<div id="mtabs" class="panel"><button data-p="areas" data-t="areaList">📋 區域</button><button data-p="areas" data-t="actList">🎉 活動</button><button data-p="crew">👥 員工</button><button id="mLbl">🏷 標籤</button></div>
 <div id="ctrl" class="panel">
   <button id="bPause">⏸ 暫停</button>
   <div class="sep"></div>
@@ -140,6 +154,7 @@ body.nolbl .zl,body.nolbl .il{display:none}
   <div class="sep"></div>
   <button id="bTour">🎥 自動導覽</button>
   <button id="bOverview">🗺 全廠總覽</button>
+  <button id="bNow" title="回到現在的日期時間">⏱ 現在</button>
 </div>
 <div id="hint">滑鼠左鍵旋轉・右鍵平移・滾輪縮放・點建築物查看說明</div>
 <div id="info" class="panel"><div class="tt"><span id="infoT" style="color:var(--txt);cursor:default"></span><span id="infoX">✕</span></div><div class="bd" id="infoB"></div><div class="live" id="infoL"></div><div class="row" id="infoA"></div></div>
@@ -582,7 +597,7 @@ function drawCompany(g, W, H) {
 }
 let flagT = 0, flagLevel = 0, flagTarget = 0;
 function updFlags(dt) {
-  flagT += dt; flagLevel += clamp(flagTarget - flagLevel, -dt / 6, dt / 6);
+  flagT += dt;
   flags.forEach(f => {
     f.m.position.y = f.lo + (f.hi - f.lo) * flagLevel;
     const p = f.geo.attributes.position.array, b = f.base, amp = 0.12 + 0.18 * flagLevel;
@@ -597,7 +612,7 @@ const DG = { x: 84, z: 46 };
 const shrineG = G();
 const smoke = { n: 90 };
 {
-  const g = new THREE.Group(); g.position.set(DG.x, 0, DG.z); g.rotation.y = Math.PI / 2; shrineG.add(g); // 正面朝東（依使用者指示左轉 90°）
+  const g = new THREE.Group(); g.position.set(DG.x, 0, DG.z); g.rotation.y = -Math.PI / 2; shrineG.add(g); // 正面朝西（依使用者指示）
   const red = M(0xd8333a, { roughness: .85 }), redD = M(0xb52a30, { roughness: .9 }), tile = M(0xa03a34, { roughness: .9 }), tileD = M(0x6e2a28, { roughness: .9 }), floorT = M(0xd9a49a, { roughness: .8 });
   box(8, 0.15, 7, MAT.pave, 0, 0.08, 0.6, g, false);                       // 水泥地坪
   box(2.6, 0.55, 2.0, red, 0, 0.28, 0, g);                                 // 台座
@@ -644,7 +659,7 @@ const smoke = { n: 90 };
   smoke.geo.setAttribute('position', new THREE.BufferAttribute(smoke.p, 3));
   const sp = new THREE.Points(smoke.geo, new THREE.PointsMaterial({ color: 0xe8e8e8, size: 0.09, transparent: true, opacity: .45, depthWrite: false })); sp.frustumCulled = false; scene.add(sp);
 }
-function resetSmoke(i) { const k = i * 3, a = smoke.age[i]; smoke.p[k] = DG.x - 0.45 + Math.sin(a * 2.3 + i) * 0.05 * a; smoke.p[k + 1] = 1.25 + a * 0.35; smoke.p[k + 2] = DG.z + Math.cos(a * 1.7 + i) * 0.04 * a; }
+function resetSmoke(i) { const k = i * 3, a = smoke.age[i]; smoke.p[k] = DG.x + 0.45 + Math.sin(a * 2.3 + i) * 0.05 * a; smoke.p[k + 1] = 1.25 + a * 0.35; smoke.p[k + 2] = DG.z + Math.cos(a * 1.7 + i) * 0.04 * a; }
 function updSmoke(dt) { for (let i = 0; i < smoke.n; i++) { smoke.age[i] += dt; if (smoke.age[i] > 3) smoke.age[i] = 0; resetSmoke(i); } smoke.geo.attributes.position.needsUpdate = true; }
 pickable(shrineG, 'shrine');
 
@@ -738,11 +753,23 @@ function makeStaff([nat, name, sex, hair, role], i, kind, suit, hat) {
 }
 const DOOR = { dorm: [97, 14], fac: [40, -18.8], canN: [37, -0.6], lobby: [-5, 20.8] };
 const SW = SITE.z2 + 1.3, GW = -109.3; // 圍牆外人行道、大門內側人行路線
-const workers = PROD.map((d, i) => {
-  const st = makeStaff(d, i, 'prod', MAT.suit, null); st.g.visible = false;
-  const w = { i, g: st.g, st, local: st.local, path: null, pi: 0, plan: [], k: 0, where: st.local ? 'home' : 'dorm', ph: Math.random() * 6, speed: rnd(5.2, 6.4) };
-  st.w = w; return w;
-});
+const walkers = [];
+function mkWalker(st, kind, i, home, spd) {
+  const w = { i, st, g: st.g, kind, local: st.local, path: null, pi: 0, plan: [], k: 0, where: 'x', ph: Math.random() * 6, speed: spd || rnd(5.2, 6.4), mul: 1, home, evt: null, cur: null, area: null };
+  st.w = w; walkers.push(w); return w;
+}
+const HOME_WHERE = { office: 'desk', kitchen: 'kitchen', guard: 'guard' };
+function placeHome(w) {
+  w.path = null; w.evt = null; w.cur = null; w.area = null; w.g.userData.legs.forEach(l => l.rotation.x = 0);
+  if (w.kind === 'prod') { if (w.g.parent !== scene) scene.add(w.g); w.g.visible = false; w.where = w.local ? 'home' : 'dorm'; return; }
+  const h = w.home; h.parent.add(w.g); w.g.position.copy(h.pos); w.g.rotation.set(0, h.ry, 0); w.where = HOME_WHERE[w.kind]; w.g.visible = true;
+}
+const workers = PROD.map((d, i) => mkWalker(makeStaff(d, i, 'prod', MAT.suit, null), 'prod', i));
+const guardW = mkWalker(makeStaff(GUARDS[0], 0, 'guard', MAT.suitG, null), 'guard', 0, { parent: scene, pos: new V3(GUARD.x - 6.2, 0.05, GUARD.z - 0.5), ry: -Math.PI / 2 }, 5);
+const officeW = officeStaff.map((p, i) => mkWalker(makeStaff(OFFICE[i], i, 'office', i % 3 ? MAT.suitO : MAT.blanket, null), 'office', i, { parent: b2, pos: new V3(p.x, p.y - 0.25, p.z), ry: Math.PI }, rnd(4.6, 5.6)));
+const kitchenW = [[58, 6], [56, 11.5], [62, 13]].map(([x, z], i) => mkWalker(makeStaff(KITCHEN[i], i, 'kitchen', MAT.suitK, MAT.hatW), 'kitchen', i, { parent: b1, pos: new V3(x, 0.3, z), ry: 0 }, 5));
+walkers.forEach(placeHome);
+const officeP = officeW.map(w => w.g), kitchenP = kitchenW.map(w => w.g), guardP = guardW.g;
 const NW = workers.length;
 const plazaSpot = i => [FLAG.x + ((i % 8) - 3.5) * 2.6, 36 + Math.floor(i / 8) * 2.6];
 const seat = i => { const row = Math.floor(i / 12) % 4, side = (i % 12) < 6 ? -1 : 1, k = i % 6; return [28.5 + k * 3.4, [5, 9, 13, 17][row] + side * 1.05]; };
@@ -762,43 +789,62 @@ const ROUTES = {
   toRest: i => [DOOR.fac, [40 + jx(i), -10], [-24 + jx(i), -10], [-24 + jx(i), 12], restSpot(i)],
   restHome: i => [restSpot(i), [-24, 12 + jx(i)], [-24, 28 + jx(i) * .3], [84, 28 + jx(i) * .3], [84, 14], DOOR.dorm],
 };
-const HIDE_AT_END = { plazaToFac: 'fac', plazaToFacL: 'fac', toFac: 'fac', toFacL: 'fac', back: 'fac', home: 'dorm', homeL: 'home', restHome: 'dorm' };
-function planDay(dow) {
-  workers.forEach(w => {
-    const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, p = [], L = w.local;
-    if (dow === 0) p.push([(L ? 410 : 430) + j, L ? 'toPlazaL' : 'toPlaza'], [486 + (i % 8) * 0.5, L ? 'plazaToFacL' : 'plazaToFac']);
-    else p.push([(L ? 385 : 445) + j * 1.3, L ? 'toFacL' : 'toFac']);
-    p.push([720 + j * 0.6, 'lunch'], [770 + j * 0.8, 'back']);
-    if (L) p.push([1022 + j * 1.5, 'homeL']);
-    else if (i % 3 === 0) p.push([1022 + j, 'toRest'], [1150 + j * 2, 'restHome']); else p.push([1022 + j * 1.5, 'home']);
-    w.plan = p; w.k = 0; w.path = null; w.where = L ? 'home' : 'dorm'; w.g.visible = false;
-  });
+const R_END = { toPlaza: { stay: 'toPlaza', face: 0 }, toPlazaL: { stay: 'toPlaza', face: 0 }, toRest: { stay: 'toRest', look: [FOUNT.x, FOUNT.z] },
+  plazaToFac: { hide: 'fac' }, plazaToFacL: { hide: 'fac' }, toFac: { hide: 'fac' }, toFacL: { hide: 'fac' }, back: { hide: 'fac' }, home: { hide: 'dorm' }, homeL: { hide: 'home' }, restHome: { hide: 'dorm' } };
+const R = name => w => go(w, ROUTES[name](w.i), name === 'lunch' ? { stay: 'lunch', face: seat(w.i)[1] % 4 > 2 ? Math.PI : 0 } : R_END[name]);
+function go(w, pts, end, mul = 1) {
+  if (w.g.parent !== scene) scene.attach(w.g);
+  w.path = pts.map(([x, z]) => new V3(x, 0, z)); w.pi = 1; w.end = end; w.mul = mul;
+  w.g.position.copy(w.path[0]); w.g.visible = true; w.where = 'walk'; w.evt = end.evt || null;
+  w.cur = pts[pts.length - 1]; w.area = end.area || null;
 }
-function startRoute(w, name) {
-  const pts = ROUTES[name](w.i).map(([x, z]) => new V3(x, 0, z));
-  w.path = pts; w.pi = 1; w.route = name; w.g.position.copy(pts[0]); w.g.visible = true; w.where = 'walk';
-}
-function updWorker(w, dt) {
-  while (!w.path && w.k < w.plan.length && S.min >= w.plan[w.k][0]) { startRoute(w, w.plan[w.k][1]); w.k++; }
+function updWalker(w, dt) {
+  while (!w.path && w.k < w.plan.length && S.min >= w.plan[w.k][0]) { w.plan[w.k][1](w); w.k++; }
   const legs = w.g.userData.legs;
-  if (!w.path) { legs[0].rotation.x = legs[1].rotation.x = 0; return; }
-  const tgt = w.path[w.pi], pos = w.g.position, d = tgt.distanceTo(pos), stepL = w.speed * dt;
+  if (!w.path) return;
+  const tgt = w.path[w.pi], pos = w.g.position, d = tgt.distanceTo(pos), stepL = w.speed * w.mul * dt;
   if (d <= stepL) {
     pos.copy(tgt); w.pi++;
     if (w.pi >= w.path.length) {
-      const end = HIDE_AT_END[w.route]; w.path = null; legs[0].rotation.x = legs[1].rotation.x = 0;
-      if (end) { w.g.visible = false; w.where = end; }
-      else { w.where = w.route.replace(/L$/, ''); if (w.where === 'toPlaza') w.g.rotation.y = 0; if (w.route === 'lunch') w.g.rotation.y = seat(w.i)[1] % 4 > 2 ? Math.PI : 0; if (w.route === 'toRest') w.g.lookAt(FOUNT.x, 0, FOUNT.z); }
+      const e = w.end; w.path = null; legs[0].rotation.x = legs[1].rotation.x = 0;
+      if (e.hide) { w.g.visible = false; w.where = e.hide; }
+      else if (e.home) placeHome(w);
+      else { w.where = e.stay; if (e.face != null) w.g.rotation.y = e.face; if (e.look) w.g.lookAt(e.look[0], w.g.position.y, e.look[1]); }
       return;
     }
-  } else { pos.addScaledVector(tgt.clone().sub(pos).normalize(), stepL); }
+  } else pos.addScaledVector(tgt.clone().sub(pos).normalize(), stepL);
   const nt = w.path[Math.min(w.pi, w.path.length - 1)]; w.g.rotation.y = Math.atan2(nt.x - pos.x, nt.z - pos.z);
-  w.ph += dt * 9; legs[0].rotation.x = Math.sin(w.ph) * 0.6; legs[1].rotation.x = -Math.sin(w.ph) * 0.6;
+  w.ph += dt * 9 * w.mul; legs[0].rotation.x = Math.sin(w.ph) * 0.6; legs[1].rotation.x = -Math.sin(w.ph) * 0.6;
 }
-// 靜態人員：警衛、辦公室職員、廚房人員
-const guardP = makeStaff(GUARDS[0], 0, 'guard', MAT.suitG, null).g; guardP.position.set(GUARD.x - 6.2, 0.05, GUARD.z - 0.5); guardP.rotation.y = -Math.PI / 2;
-const officeP = officeStaff.map((p, i) => { const g = makeStaff(OFFICE[i], i, 'office', i % 3 ? MAT.suitO : MAT.blanket, null).g; g.position.set(p.x, p.y - 0.25, p.z); g.rotation.y = Math.PI; b2.add(g); return g; });
-const kitchenP = [[58, 6], [56, 11.5], [62, 13]].map(([x, z], i) => { const g = makeStaff(KITCHEN[i], i, 'kitchen', MAT.suitK, MAT.hatW).g; g.position.set(x, 0.3, z); b1.add(g); return g; });
+/* 由固定地點（宿舍／大門／工廠／大樓／警衛室）到活動區位置的路線 */
+function arcTo(from, spot) {
+  const a0 = Math.atan2(from[1] - FOUNT.z, from[0] - FOUNT.x), a1 = Math.atan2(spot[1] - FOUNT.z, spot[0] - FOUNT.x);
+  let d = a1 - a0; d = Math.atan2(Math.sin(d), Math.cos(d));
+  const n = Math.max(1, Math.ceil(Math.abs(d) / 0.35)), pts = [];
+  for (let k = 0; k <= n; k++) { const a = a0 + d * k / n; pts.push([FOUNT.x + Math.cos(a) * 12.4, FOUNT.z + Math.sin(a) * 12.4]); }
+  return pts;
+}
+function trunk(place, area, w) {
+  const i = w.i, j = jx(i) * (w.kind === 'prod' ? 1 : 0.5), F = area === 'fount';
+  switch (place) {
+    case 'dorm': return F ? [DOOR.dorm, [84 + j, 14], [84 + j, 28], [-24, 28 + j * .3], [-24, 12]] : [DOOR.dorm, [84 + j, 14], [84 + j, 30 + j * .3]];
+    case 'home': { const a = [[-135 - (i % 6) * 2.5, SW], [GW + j * .3, SW], [GW + j * .3, 33 + j * .3]]; return F ? a.concat([[-24, 33], [-24, 12]]) : a; }
+    case 'fac': return F ? [DOOR.fac, [40 + j, -10], [-24 + j, -10], [-24 + j, 12]] : [DOOR.fac, [40 + j, -10 + j * .3], [-24 + j, -10 + j * .3], [-24 + j, 30 + j * .3]];
+    case 'guard': return [[GUARD.x - 6.2, 53.5], [-90, 53.2], [8, 47.6]];
+    default: return F ? [DOOR.lobby, [-5, 25.5], [-24, 25.5], [-24, 12]] : [DOOR.lobby, [-5 + j, 25.5]]; // desk／kitchen：經 1F 大廳門
+  }
+}
+function pathPS(place, area, spot, w) {
+  const t = trunk(place, area, w), last = t[t.length - 1];
+  if (area === 'fount') return t.concat(arcTo(last, spot), [spot]);
+  return t.concat([[spot[0], last[1]], spot]);
+}
+const placeOf = w => ({ desk: 'desk', kitchen: 'kitchen', guard: 'guard', fac: 'fac', dorm: 'dorm', home: 'home' })[w.where] || (w.kind === 'prod' ? 'fac' : w.kind === 'office' ? 'desk' : w.kind);
+function goTo(w, area, spot, end, mul = 1, from) { go(w, pathPS(from || placeOf(w), area, spot, w), { ...end, area }, mul); }
+function goBack(w, place, end, mul = 1) {
+  const cur = w.cur || [w.g.position.x, w.g.position.z];
+  go(w, pathPS(place, w.area || 'south', cur, w).reverse(), end, mul);
+}
 
 /* ================= 貨車 ================= */
 function truckMesh(cargoMat, txt) {
@@ -811,7 +857,7 @@ function truckMesh(cargoMat, txt) {
 }
 const TRUCKS = [
   { name: '原料車', g: truckMesh('in', '磁粉原料'), at: 570, route: [[-320, ROAD.s + 2], [ROAD.a - 8, ROAD.s + 2], [ROAD.a, ROAD.s - 1, 3], [ROAD.a, -44], [ROAD.w, -44, 20, '卸原料'], [ROAD.w, ROAD.n], [ROAD.a, ROAD.n], [ROAD.a, SITE.z2 - 4, 2], [ROAD.a, ROAD.s - 1], [ROAD.a + 8, ROAD.s - 2], [320, ROAD.s - 2]] },
-  { name: '出貨車', g: truckMesh('out', '成品出貨'), at: 900, route: [[320, ROAD.s - 2], [ROAD.a + 8, ROAD.s - 2], [ROAD.a, ROAD.s - 1, 3], [ROAD.a, ROAD.n], [ROAD.e, ROAD.n], [ROAD.e, -30, 20, '裝成品'], [ROAD.e, -24], [ROAD.e, ROAD.n], [ROAD.a, ROAD.n], [ROAD.a, SITE.z2 - 4, 2], [ROAD.a, ROAD.s - 1], [ROAD.a - 8, ROAD.s + 2], [-320, ROAD.s + 2]] },
+  { name: '出貨車', g: truckMesh('out', '成品出貨'), at: 860, route: [[320, ROAD.s - 2], [ROAD.a + 8, ROAD.s - 2], [ROAD.a, ROAD.s - 1, 3], [ROAD.a, ROAD.n], [ROAD.e, ROAD.n], [ROAD.e, -30, 20, '裝成品'], [ROAD.e, -24], [ROAD.e, ROAD.n], [ROAD.a, ROAD.n], [ROAD.a, SITE.z2 - 4, 2], [ROAD.a, ROAD.s - 1], [ROAD.a - 8, ROAD.s + 2], [-320, ROAD.s + 2]] },
 ];
 TRUCKS.forEach(t => { t.st = 'away'; t.done = false; });
 function updTruck(t, dt) {
@@ -825,15 +871,20 @@ function updTruck(t, dt) {
 let gateOpen = 0;
 function updGate(dt) {
   const gx = (GATE.x1 + GATE.x2) / 2, nearP = o => Math.abs(o.x - gx) < 12 && Math.abs(o.z - GATE.z) < 14;
-  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || workers.some(w => w.g.visible && w.path && nearP(w.g.position));
+  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || walkers.some(w => w.g.visible && w.path && nearP(w.g.position));
   gateOpen = clamp(gateOpen + (near ? dt : -dt) * 0.5, 0, 1);
   gateLeaves.forEach(l => l.rotation.y = l.userData.dir * ease(gateOpen) * 1.45);
 }
 
-/* ================= 日夜 ================= */
-const S = { min: 415, day: 1, speed: 2, paused: false, view: 'ext', logs: [] };
-const CLOCK = 1.5; // 每秒 = 1.5 分鐘（1×）
+/* ================= 日期時間（抓現在） ================= */
+const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const S = { date: midnight(new Date()), min: 0, speed: 2, paused: false, view: 'ext', logs: [], slots: [] };
+const CLOCK = 1.5, CLOCK_SLOW = 0.25; // 每秒 1.5 分鐘；活動期間放慢為每秒 15 秒
 const DOW = ['一', '二', '三', '四', '五', '六', '日'];
+const dowOfDate = d => (d.getDay() + 6) % 7;
+const dowOf = () => dowOfDate(S.date);
+const fmtDate = d => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
 function log(t) { S.logs.unshift(t); S.logs.length = Math.min(S.logs.length, 3); }
 function updSky() {
   const h = S.min / 60, day = sstep(6, 7.2, h) * (1 - sstep(18.2, 19.4, h));
@@ -846,27 +897,282 @@ function updSky() {
   const night = 1 - day; MAT.win.emissiveIntensity = night * 0.9; MAT.winF.emissiveIntensity = night * 0.5; MAT.bulb.emissiveIntensity = night * 2.2;
   MAT.water.emissive.setHex(night > .5 ? 0x1a6aa8 : 0x0a3050);
 }
-function timeStr(m) { const h = Math.floor(m / 60), mm = Math.floor(m % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
-const dowOf = d => (d - 1) % 7;
+function timeStr(m) { const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
+/* 農曆日（瀏覽器內建中國曆；不支援時以國曆代替） */
+const lunarCache = {};
+function lunarDay(d) {
+  const k = fmtDate(d); if (k in lunarCache) return lunarCache[k];
+  let v; try { v = +new Intl.DateTimeFormat('en-u-ca-chinese', { day: 'numeric' }).formatToParts(d).find(x => x.type === 'day').value; } catch (e) { v = d.getDate(); }
+  return lunarCache[k] = v;
+}
+const ALLD = [0, 1, 2, 3, 4, 5, 6];
+const onDow = (...a) => d => a.includes(dowOfDate(d));
+const onLunar = d => { const l = lunarDay(d); return l === 1 || l === 15; };
+/* 拜拿督公：想拜就拜（時間以 SH.t0＝出發時刻為基準；農曆初一、十五 08:49 例行出發） */
+const SH = { date: null, t0: 529 };
+const shOn = d => !!SH.date && +SH.date === +midnight(d);
+const shT = n => () => SH.t0 + n;
+
+/* ================= 廠區活動 ================= */
+// slot: on(日期) 是否舉行、s/e 活動起訖、lead 觀看時跳到的時間、win 時間放慢區間（分鐘）
+const EVENTS = [
+  { id: 'shrine', icon: '🙏', name: '拜拿督公祈求平安', place: '拿督公神龕前', desc: '想拜就拜：任何時候按「現在就去拜」，在場的主管與同仁就會到拿督公前點燭上香、獻上鮮花水果與糕點（不含豬肉），祈求廠區平安、工作順利。另農曆初一、十五早上 09:00 例行參拜，由總經理主祭。', cam: [66, 10, 60], tgt: [80, 1.5, 45],
+    slots: [{ lab: '🙏 現在就去拜', shrine: true, on: d => shOn(d), s: 540, e: 560, lead: 528, win: [526, 568] }] },
+  { id: 'flag', icon: '🇲🇾', name: '升旗／降旗', place: '升旗台・草地廣場', desc: '每週一 07:40 全體員工在草地廣場舉行升旗典禮（唱國歌 Negaraku、三旗齊升、廠長週報）；其他日子 07:30 由警衛升旗，每天 18:00 降旗。', cam: [22, 18, 84], tgt: [22, 5, 40],
+    slots: [{ lab: '週一 07:40 升旗典禮', on: onDow(0), s: 460, e: 478, lead: 436, win: [442, 484] },
+            { lab: '每日 07:30 升旗', on: onDow(1, 2, 3, 4, 5, 6), s: 452, e: 456, lead: 441, win: [440, 460] },
+            { lab: '每日 18:00 降旗', on: onDow(...ALLD), s: 1080, e: 1085, lead: 1066, win: [1065, 1092] }] },
+  { id: 'assembly', icon: '📢', name: '全體員工集會・工廠宣導', place: '辦公大樓 1F 大門前', desc: '每週三 08:15 全體員工（產線、辦公室、廚房）在 1F 大門前集合：總經理致詞，工安、品質、5S 宣導，表揚優秀員工，並以多語宣達新規定。', cam: [-5, 12, 52], tgt: [-5, 2, 28],
+    slots: [{ lab: '週三 08:15', on: onDow(2), s: 495, e: 525, lead: 486, win: [484, 535] }] },
+  { id: 'buffet', icon: '🍛', name: '馬來式自助餐會', place: '草地廣場（搭棚）', desc: '每週五中午在草地廣場搭起馬來式棚子（khemah），廚房準備 Nasi Lemak、Rendang、沙爹等清真（Halal）餐點，全體員工排隊取餐、各國同事同桌交流。', cam: [30, 34, 80], tgt: [36, 0, 39],
+    slots: [{ lab: '週五 12:00', on: onDow(4), s: 720, e: 780, lead: 719, win: [712, 792] }] },
+  { id: 'talk', icon: '💬', name: '員工談心', place: '噴水池・員工休息區', desc: '每週二下班後在噴水池旁分 4 組圍坐，由人資、廠長、品保、工安各帶一組，聊宿舍生活、工作安全、家鄉節慶與薪資福利，意見由人資彙整追蹤。', cam: [-40, 22, 40], tgt: [-40, 1, 12],
+    slots: [{ lab: '週二 17:20', on: onDow(1), s: 1040, e: 1095, lead: 1022, win: [1018, 1106] }] },
+  { id: 'drill', icon: '🚨', name: '防災預演', place: '草地廣場（緊急集合點）', desc: '每週四 15:00 警報響起，全員依疏散路線到草地廣場緊急集合點，工安點名回報人數，並示範滅火器「拉、瞄、壓、掃」，最後檢討疏散時間。', cam: [40, 26, 84], tgt: [36, 0, 41],
+    slots: [{ lab: '週四 15:00', on: onDow(3), s: 900, e: 942, lead: 897, win: [896, 952] }] },
+];
+EVENTS.forEach(e => e.slots.forEach(sl => sl.ev = e));
+function setShrineT(t0) { const sl = EVENTS[0].slots[0]; SH.t0 = t0; sl.s = t0 + 11; sl.e = t0 + 31; sl.lead = t0 - 1; sl.win = [t0 - 3, t0 + 39]; }
+function clockRate() { const m = S.min; for (const sl of S.slots) if (m >= sl.win[0] && m < sl.win[1]) return CLOCK_SLOW; return CLOCK; }
+function activeSlot() { const m = S.min; for (const sl of S.slots) if (m >= sl.lead && m < sl.e + 6) return sl; return null; }
+
+/* 活動站位 */
+const cerRow = k => [FLAG.x + (k - 8.5) * 2.2, 33.2];
+const frontSpot = r => [-5 + ((r % 12) - 5.5) * 2.4, 27.2 + Math.floor(r / 12) * 2.5];
+const BUF_TABLES = []; for (const z of [34, 39.5, 45]) for (const x of [29.5, 34, 38.5, 43.5, 48, 52]) BUF_TABLES.push([x, z]);
+const bufTable = r => BUF_TABLES[Math.floor(r / 4) % BUF_TABLES.length];
+const bufSeat = r => { const t = bufTable(r), a = (r % 4) * Math.PI / 2 + Math.PI / 4; return [t[0] + Math.cos(a) * 1.3, t[1] + Math.sin(a) * 1.3]; };
+const SERVE = [[1.5, 29.7], [7.5, 29.7], [13.5, 29.7]];
+const TALK_A = [0.55, 2.1, 3.75, 5.25], talkC = k => [FOUNT.x + Math.cos(TALK_A[k]) * 9.6, FOUNT.z + Math.sin(TALK_A[k]) * 9.6];
+const talkSpot = (k, m) => { const c = talkC(k), a = m / 6 * Math.PI * 2 + TALK_A[k] + Math.PI; return [c[0] + Math.cos(a) * 1.6, c[1] + Math.sin(a) * 1.6]; };
+const FIRE = [48, 40];
+const DG_FRONT = [DG.x - 4.4, DG.z];
+const shrineSpot = k => k === 0 ? DG_FRONT : [DG.x - 6.6 - Math.floor((k - 1) / 6) * 1.9, DG.z - 3.5 + ((k - 1) % 6) * 1.4 + (Math.floor((k - 1) / 6) % 2) * 0.35];
+const BUF_ORDER = []; for (let k = 0; k < 32; k++) { BUF_ORDER.push(workers[k]); if (k % 2 === 0) BUF_ORDER.push(officeW[k / 2]); }
+const TALK_MEM = [...workers.filter(w => !w.local), workers[0], workers[5], workers[11]];
+const TALK_FAC = [officeW[3], officeW[2], officeW[4], officeW[9]];
+const SHRINE_P = [officeW[0], ...[1, 5, 8, 10, 13, 15, 4, 12].map(i => officeW[i]), ...[0, 1, 2, 3, 4, 15, 16, 17, 18, 19].map(i => workers[i])];
+const OFF_RANK = (excl, i) => officeW.filter(w => !excl.includes(w.i)).findIndex(w => w.i === i);
+const isEvDay = (id, d) => EVENTS.find(e => e.id === id).slots.some(sl => sl.on(d));
+
+function goBuffet(w, r) {
+  const t = bufTable(r), st = bufSeat(r), q = 33.4 + (r % 2) * 0.6, aisle = st[1] < t[1] ? t[1] - 2.75 : t[1] + 2.75;
+  const tr = trunk(placeOf(w), 'south', w);
+  go(w, tr.concat([[-7.5, q], [19.5, q], [24, aisle], [st[0], aisle], st]), { stay: 'evt', evt: 'buffet', look: t, area: 'south' });
+}
+/* 每日排程（含活動） */
+function planDay(date) {
+  const dow = dowOfDate(date), shrineDay = onLunar(date);
+  SH.date = shrineDay ? midnight(date) : null; setShrineT(529);
+  S.slots = []; EVENTS.forEach(e => e.slots.forEach(sl => { if (sl.on(date)) S.slots.push(sl); }));
+  walkers.forEach(w => { w.plan = []; w.k = 0; placeHome(w); });
+  const P = (w, t, f) => w.plan.push([t, f]);
+  const shrineGo = (w, back) => { const k = SHRINE_P.indexOf(w); if (k < 0) return; P(w, 529 + k * 0.3, w => goTo(w, 'south', shrineSpot(k), { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 561 + k * 0.2, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
+  // 產線
+  workers.forEach(w => {
+    const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, L = w.local;
+    if (dow === 0) { P(w, (L ? 410 : 430) + j, R(L ? 'toPlazaL' : 'toPlaza')); P(w, 486 + (i % 8) * 0.5, R(L ? 'plazaToFacL' : 'plazaToFac')); }
+    else P(w, (L ? 385 : 445) + j * 1.3, R(L ? 'toFacL' : 'toFac'));
+    if (dow === 2) { P(w, 487 + i * 0.1, w => goTo(w, 'south', frontSpot(17 + i), { stay: 'evt', evt: 'assembly', face: Math.PI })); P(w, 527 + i * 0.08, w => goBack(w, 'fac', { hide: 'fac' })); }
+    if (shrineDay) shrineGo(w, 'fac');
+    if (dow === 4) { const r = BUF_ORDER.indexOf(w); P(w, 720.5 + r * 0.3, w => goBuffet(w, r)); P(w, 777 + (i % 10) * 0.25, w => goBack(w, 'fac', { hide: 'fac' })); }
+    else { P(w, 720 + j * 0.6, R('lunch')); P(w, 770 + j * 0.8, R('back')); }
+    if (dow === 3) {
+      P(w, 900.2 + (i % 8) * 0.08, w => goTo(w, 'south', plazaSpot(i), { stay: 'evt', evt: 'drill', face: 0 }, 1.5));
+      if (i === 2 || i === 22) { const fp = i === 2 ? [45.6, 40] : [48, 37.6]; P(w, 913, w => go(w, [w.cur, fp], { stay: 'evt', evt: 'drill', look: FIRE, area: 'south' })); P(w, 930, w => go(w, [w.cur, plazaSpot(w.i)], { stay: 'evt', evt: 'drill', face: 0, area: 'south' })); }
+      P(w, 941 + (i % 8) * 0.2, w => goBack(w, 'fac', { hide: 'fac' }));
+    }
+    const tk = dow === 1 ? TALK_MEM.indexOf(w) : -1;
+    if (tk >= 0) { P(w, 1023 + tk * 0.3, w => goTo(w, 'fount', talkSpot(tk % 4, 1 + Math.floor(tk / 4)), { stay: 'evt', evt: 'talk', look: talkC(tk % 4) })); P(w, 1097 + tk * 0.2, w => goBack(w, L ? 'home' : 'dorm', { hide: L ? 'home' : 'dorm' })); }
+    else if (L) P(w, 1022 + j * 1.5, R('homeL'));
+    else if (i % 3 === 0) { P(w, 1022 + j, R('toRest')); P(w, 1150 + j * 2, R('restHome')); }
+    else P(w, 1022 + j * 1.5, R('home'));
+  });
+  // 辦公室
+  officeW.forEach(w => {
+    const i = w.i;
+    if (dow === 0) { const sp = i === 9 ? [17.5, 48.2] : i === 11 ? [26.5, 48.2] : cerRow(OFF_RANK([9, 11], i)); P(w, 433 + i * 0.4, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'flag', face: 0 }, 1, 'home')); P(w, 480 + i * 0.15, w => goBack(w, 'desk', { home: true })); }
+    if (dow === 2) { const sp = i === 0 ? [-5, 22.6] : i === 3 ? [-1.6, 22.6] : frontSpot(OFF_RANK([0, 3], i)); P(w, 488 + i * 0.15, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'assembly', face: i === 0 || i === 3 ? 0 : Math.PI })); P(w, 526.5 + i * 0.1, w => goBack(w, 'desk', { home: true })); }
+    if (shrineDay) shrineGo(w, 'desk');
+    if (dow === 4) { const r = BUF_ORDER.indexOf(w); if (r >= 0) { P(w, 720.5 + r * 0.3, w => goBuffet(w, r)); P(w, 778 + i * 0.12, w => goBack(w, 'desk', { home: true })); } }
+    if (dow === 3) { const sp = i === 9 ? [22, 47.6] : cerRow(OFF_RANK([9], i)); P(w, 900.1 + i * 0.05, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'drill', face: i === 9 ? Math.PI : 0 }, 1.5)); P(w, 942.5 + i * 0.1, w => goBack(w, 'desk', { home: true })); }
+    const k = dow === 1 ? TALK_FAC.indexOf(w) : -1;
+    if (k >= 0) { P(w, 1028 + k * 0.3, w => goTo(w, 'fount', talkSpot(k, 0), { stay: 'evt', evt: 'talk', look: talkC(k) })); P(w, 1097 + k * 0.2, w => goBack(w, 'home', { home: true })); }
+  });
+  // 廚房
+  kitchenW.forEach(w => {
+    const i = w.i;
+    if (dow === 0) { P(w, 434 + i * 0.4, w => goTo(w, 'south', cerRow(14 + i), { stay: 'evt', evt: 'flag', face: 0 })); P(w, 480 + i * 0.3, w => goBack(w, 'kitchen', { home: true })); }
+    if (dow === 2) { P(w, 489 + i * 0.3, w => goTo(w, 'south', frontSpot(14 + i), { stay: 'evt', evt: 'assembly', face: Math.PI })); P(w, 527 + i * 0.3, w => goBack(w, 'kitchen', { home: true })); }
+    if (dow === 4) { P(w, 706 + i, w => goTo(w, 'south', SERVE[i], { stay: 'evt', evt: 'buffet', face: 0 })); P(w, 786 + i, w => goBack(w, 'kitchen', { home: true })); }
+    if (dow === 3) { P(w, 900.6 + i * 0.1, w => goTo(w, 'south', cerRow(15 + i), { stay: 'evt', evt: 'drill', face: 0 }, 1.5)); P(w, 943 + i * 0.3, w => goBack(w, 'kitchen', { home: true })); }
+  });
+  // 警衛：升旗／降旗
+  if (dow === 0) { P(guardW, 446, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 480, w => goBack(w, 'guard', { home: true })); }
+  else { P(guardW, 441, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 457, w => goBack(w, 'guard', { home: true })); }
+  P(guardW, 1066, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 1086, w => goBack(w, 'guard', { home: true }));
+  walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0]));
+}
+/* 想拜就拜：現在就出發（在廠內、宿舍或辦公室且有空的人參加） */
+function startShrine(t0) {
+  setShrineT(t0); SH.date = midnight(S.date);
+  const sl = EVENTS[0].slots[0]; if (!S.slots.includes(sl)) S.slots.push(sl);
+  const free = w => !w.path && (w.where === 'fac' || w.where === 'dorm' || (w.where === 'desk' && w.g.visible));
+  let ppl = SHRINE_P.filter(free);
+  if (ppl.length < 6) ppl = ppl.concat(walkers.filter(w => free(w) && !ppl.includes(w)).slice(0, 12 - ppl.length));
+  ppl.forEach((w, k) => {
+    const place = w.where, end = place === 'desk' ? { home: true } : { hide: place }, tb = t0 + 32 + k * 0.2;
+    const rest = w.plan.slice(w.k).map(([t, f]) => [t >= t0 && t < tb + 2 ? tb + 2 + (t - t0) * 0.01 : t, f]);
+    rest.push([t0 + k * 0.3, w => goTo(w, 'south', shrineSpot(k), { stay: 'evt', evt: 'shrine', face: Math.PI / 2 }, 1, place)]);
+    rest.push([tb, w => goBack(w, place, end)]);
+    w.plan = w.plan.slice(0, w.k).concat(rest.sort((a, b) => a[0] - b[0]));
+  });
+  return ppl.length;
+}
+function updSchedule() {
+  const m = S.min, dow = dowOf();
+  flagTarget = (dow === 0 ? m >= 466 : m >= 452) && m < 1080 ? 1 : 0;
+  const work = m >= 480 && m < 1050 && dow < 6;
+  officeW.forEach(w => { if (w.where === 'desk') w.g.visible = work && !(m >= 720 && m < 780 && w.i % 2); });
+  kitchenW.forEach(w => { if (w.where === 'kitchen') w.g.visible = m >= 390 && m < 1200; });
+}
 function scheduleText() {
-  const m = S.min, dow = dowOf(S.day);
-  if (m < 430) return '🌅 清晨，員工在宿舍準備上班';
-  if (dow === 0 && m < 488) return m < 465 ? '🇲🇾 週一升旗：員工到草地廣場集合' : '🇲🇾 升旗典禮進行中（三旗齊升）';
-  if (m < 480) return '🚶 員工從宿舍步行到工廠上班';
+  const sl = activeSlot(); if (sl) return `${sl.ev.icon} ${sl.ev.name}（${sl.ev.place}）`;
+  const m = S.min;
+  if (m < 360 || m >= 1320) return '🌙 夜間：員工在宿舍休息';
+  if (m < 430) return '🌅 清晨，員工準備上班';
+  if (m < 480) return '🚶 員工步行到工廠上班';
   if (m < 720) return '🏭 上午班生產中';
   if (m < 790) return '🍱 午餐時間：員工到食堂用餐';
   if (m < 1020) return '🏭 下午班生產中';
   if (m < 1080) return '🏠 下班：部分員工到噴水池休息區';
-  if (m < 1200) return '🌇 傍晚：降旗、休息區散步';
-  return '🌙 夜間：員工回宿舍休息';
+  return '🌇 傍晚：休息區散步、回宿舍';
 }
-function updSchedule() {
-  const m = S.min, dow = dowOf(S.day);
-  const up = dow === 0 ? (m >= 466 && m < 1080) : (m >= 450 && m < 1080);
-  flagTarget = up ? 1 : 0;
-  const work = m >= 480 && m < 1050 && dow < 6;
-  officeP.forEach((g, i) => g.visible = work && !(m >= 720 && m < 780 && i % 2));
-  kitchenP.forEach(g => g.visible = m >= 390 && m < 1200);
+
+/* ---------- 活動道具 ---------- */
+const PROPS = [];
+function prop(g, on, from, to) { g.visible = false; PROPS.push({ g, on, from, to }); return g; }
+function standee(lines, x, z, ry, parent, bg = '#9b1c1c') {
+  const tex = canvasTex(256, 560, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.textAlign = 'center'; lines.forEach(([t, sz, y]) => { c.font = `bold ${sz}px "Microsoft JhengHei",sans-serif`; c.fillText(t, W / 2, y); }); });
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
+  mesh(new THREE.PlaneGeometry(1, 2.2), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .7 }), 0, 1.3, 0, g, false);
+  box(0.9, 0.08, 0.4, MAT.dark, 0, 0.1, 0, g); return g;
+}
+function tent(x1, x2, z1, z2, parent, h = 3.2) {
+  const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const white = M(0xf7f5ef, { roughness: .9, side: THREE.DoubleSide, transparent: true, opacity: .42, depthWrite: false }), gold = M(0xe0b23a, { roughness: .6 });
+  const nx = Math.max(1, Math.round(w / 5)), nz = Math.max(1, Math.round(d / 5));
+  for (let a = 0; a <= nx; a++) for (const z of [z1, z2]) cyl(0.07, 0.07, h, MAT.steel, x1 + w * a / nx, h / 2, z, parent, 8);
+  for (let b = 1; b < nz; b++) for (const x of [x1, x2]) cyl(0.07, 0.07, h, MAT.steel, x, h / 2, z1 + d * b / nz, parent, 8);
+  const geo = new THREE.ConeGeometry(1, 1, 4, 1, true); geo.rotateY(Math.PI / 4);
+  const roof = mesh(geo, white, cx, h + 0.75, cz, parent); roof.scale.set(w / Math.SQRT2 * 1.02, 1.5, d / Math.SQRT2 * 1.02);
+  box(w, 0.4, 0.05, gold, cx, h - 0.1, z1, parent, false); box(w, 0.4, 0.05, gold, cx, h - 0.1, z2, parent, false);
+  box(0.05, 0.4, d, gold, x1, h - 0.1, cz, parent, false); box(0.05, 0.4, d, gold, x2, h - 0.1, cz, parent, false);
+}
+// 拜拿督公：供桌
+const shrineProp = prop(new THREE.Group(), shOn, shT(-9), shT(46)); scene.add(shrineProp);
+{
+  const g = shrineProp, tx = DG.x - 2.9, tz = DG.z;
+  box(0.9, 0.08, 2.0, M(0xc0392b), tx, 0.8, tz, g); for (const dz of [-0.85, 0.85]) for (const dx of [-0.35, 0.35]) box(0.05, 0.78, 0.05, MAT.steel, tx + dx, 0.4, tz + dz, g, false);
+  box(0.92, 0.5, 0.02, M(0xd4a017), tx - 0.46, 0.55, tz, g, false).rotation.y = Math.PI / 2;
+  [[0xff8c1a, -0.6], [0xff8c1a, -0.45], [0xe8c547, 0.5], [0xd23b3b, 0.65]].forEach(([c, dz]) => mesh(new THREE.SphereGeometry(0.08, 8, 6), M(c), tx, 0.92, tz + dz, g));
+  cyl(0.2, 0.14, 0.06, MAT.white, tx + 0.15, 0.86, tz - 0.1, g, 12); for (let k = 0; k < 4; k++) box(0.12, 0.08, 0.12, [M(0x3fa34d), M(0xf2c230), M(0xc75b7a), M(0x8a5a2b)][k], tx + 0.1 + (k % 2) * 0.1, 0.92, tz - 0.15 + Math.floor(k / 2) * 0.1, g, false);
+  cyl(0.07, 0.05, 0.3, MAT.white, tx - 0.2, 0.99, tz + 0.15, g, 8); for (let k = 0; k < 5; k++) mesh(new THREE.SphereGeometry(0.06, 6, 5), [M(0xffd23a), M(0xff6fa0), M(0xffffff)][k % 3], tx - 0.2 + Math.cos(k) * 0.07, 1.18, tz + 0.15 + Math.sin(k) * 0.07, g, false);
+  for (const dz of [-0.8, 0.8]) { cyl(0.05, 0.05, 0.35, MAT.red, tx + 0.25, 1.0, tz + dz, g, 8); mesh(new THREE.SphereGeometry(0.03, 6, 4), M(0xff6a2a, { emissive: 0xff4400, emissiveIntensity: 1.5 }), tx + 0.25, 1.2, tz + dz, g, false); }
+}
+// 全體員工集會：講台、布條、立牌
+const asmProp = prop(new THREE.Group(), onDow(2), 470, 545); scene.add(asmProp);
+{
+  const g = asmProp;
+  box(1.2, 1.1, 0.7, MAT.wood, -5, 0.55, 23.5, g); cyl(0.02, 0.02, 0.5, MAT.dark, -5, 1.35, 23.4, g, 6);
+  sign('全體員工集會・工廠宣導  安全・品質・5S', 9.4, 0.85, -5, 3.2, 24.08, 0, g, '#0f4c81', '#ffffff');
+  standee([['安全第一', 46, 90], ['Safety First', 28, 150], ['Keselamatan', 26, 200], ['Diutamakan', 26, 235], ['🦺 PPE・LOTO', 30, 320], ['零災害', 44, 420]], -12.5, 25.6, 0, g, '#c0392b');
+  standee([['品質・5S', 46, 90], ['Quality & 5S', 26, 150], ['首件檢查', 30, 230], ['不良不流出', 30, 280], ['整理整頓', 30, 350], ['🏅 本月之星', 32, 440]], 3.5, 25.6, 0, g, '#0f6a3a');
+}
+// 馬來式自助餐：棚子、餐台、圓桌
+const bufProp = prop(new THREE.Group(), onDow(4), 540, 960); scene.add(bufProp);
+{
+  const g = bufProp;
+  tent(-6, 22, 28, 35.2, g); tent(26, 40.5, 30.5, 47.6, g); tent(40.5, 54.5, 30.5, 47.6, g);
+  box(22, 0.9, 1.1, MAT.white, 8, 0.45, 31, g); box(22, 0.5, 0.04, M(0xe0b23a), 8, 0.5, 31.57, g, false);
+  for (let k = 0; k < 8; k++) { const x = -1.5 + k * 2.6; box(1.1, 0.22, 0.6, MAT.steel, x, 1.0, 31, g); const lid = mesh(new THREE.SphereGeometry(0.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), MAT.steel, x, 1.1, 31, g); lid.scale.set(1.3, 0.5, 0.75); }
+  cyl(0.45, 0.4, 0.6, M(0x8a5a2b), -3.2, 1.2, 31, g, 14);
+  box(1.4, 0.9, 0.6, MAT.dark, 20.8, 0.45, 31, g); box(1.2, 0.06, 0.4, M(0xff6a2a, { emissive: 0xff4400, emissiveIntensity: 1 }), 20.8, 0.93, 31, g, false);
+  for (let k = 0; k < 6; k++) box(0.9, 0.04, 0.05, MAT.wood, 20.8, 1.0, 30.85 + k * 0.06, g, false);
+  cyl(0.25, 0.25, 0.6, M(0xc8823a, { transparent: true, opacity: .85 }), 18.2, 1.2, 31, g, 12); cyl(0.25, 0.25, 0.6, M(0xe87aa8, { transparent: true, opacity: .85 }), 17.4, 1.2, 31, g, 12);
+  sign('Majlis Makan Bersama ・ 員工馬來式自助餐會', 15, 1.0, 8, 3.85, 35.6, 0, g, '#0f6a3a', '#ffe9a8');
+  const cloth = M(0xffffff), gold = M(0xe0b23a);
+  BUF_TABLES.forEach(([x, z]) => {
+    cyl(0.85, 0.85, 0.06, cloth, x, 0.78, z, g, 20); cyl(0.86, 0.86, 0.3, gold, x, 0.6, z, g, 20, false); cyl(0.06, 0.06, 0.75, MAT.steel, x, 0.38, z, g, 8, false);
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; box(0.45, 0.45, 0.45, M(0x7a2a3a), x + Math.cos(a) * 1.65, 0.22, z + Math.sin(a) * 1.65, g); }
+    mesh(new THREE.SphereGeometry(0.12, 8, 6), M(0xff8ab0), x, 0.9, z, g, false);
+  });
+}
+// 防災預演：火盆、滅火器、三角錐
+const drillProp = prop(new THREE.Group(), onDow(3), 893, 950); scene.add(drillProp);
+{
+  const g = drillProp, [fx, fz] = FIRE;
+  box(1.6, 0.25, 1.6, MAT.dark, fx, 0.13, fz, g); box(1.7, 0.05, 1.7, MAT.red, fx, 0.27, fz, g, false);
+  for (const [dx, dz] of [[-2.2, 2.2], [2.4, 2], [2.2, -2.4]]) { cyl(0.14, 0.14, 0.55, MAT.red, fx + dx, 0.3, fz + dz, g, 10); cyl(0.05, 0.05, 0.12, MAT.black, fx + dx, 0.63, fz + dz, g, 6); }
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; cyl(0.02, 0.18, 0.5, MAT.orange, fx + Math.cos(a) * 3.3, 0.25, fz + Math.sin(a) * 3.3, g, 8); }
+}
+// 緊急集合點標示牌（常設）
+{
+  const tex = canvasTex(512, 280, (c, W, H) => { c.fillStyle = '#0a8a3a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#fff'; c.lineWidth = 8; c.strokeRect(10, 10, W - 20, H - 20); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 64px "Microsoft JhengHei",sans-serif'; c.fillText('緊急集合點', W / 2, 105); c.font = 'bold 40px sans-serif'; c.fillText('ASSEMBLY POINT', W / 2, 170); c.font = '30px sans-serif'; c.fillText('TEMPAT BERKUMPUL', W / 2, 225); });
+  const mt = new THREE.MeshStandardMaterial({ map: tex, roughness: .6 });
+  for (const ry of [0, Math.PI]) { const m = mesh(new THREE.PlaneGeometry(2.6, 1.42), mt, 0, 2.3, 47.4 + (ry ? -0.03 : 0.03), scene, false); m.rotation.y = ry; }
+  for (const dx of [-1.2, 1.2]) cyl(0.05, 0.05, 3, MAT.steel, dx, 1.5, 47.4, scene, 8);
+}
+/* ---------- 活動字幕 ---------- */
+const EVL = [];
+function evLabel(pos, on, from, to, lines, cls = 'il evl') {
+  const d = label('', cls, new V3(...pos), scene, 'other'); const o = LBL.other.pop(); o.visible = false; EVL.push({ o, d, on, from, to, lines });
+}
+const nEvt = id => walkers.filter(w => w.where === 'evt' && w.evt === id).length;
+evLabel([DG.x - 3, 4.6, DG.z], shOn, shT(-3), shT(39), [[shT(-3), '🙏 拜拿督公：大家前往神龕祈求廠區平安'], [shT(11), '🕯 點燭、上香'], [shT(16), '🍊 獻上鮮花、水果、糕點（不含豬肉）'], [shT(21), '🙇 全體三鞠躬：祈求工作平安、生意興隆'], [shT(27), '🧧 禮成，收拾供品']]);
+evLabel([22, 17.4, 52], onDow(0), 440, 484, [[440, '🇲🇾 週一升旗典禮：全員至草地廣場集合'], [460, '🎙 司儀：全體肅立，升旗典禮開始'], [466, '🎵 唱國歌 Negaraku・三旗齊升'], [471, '📣 廠長週報：本週安全與品質重點'], [477, '✅ 典禮結束，各單位回工作崗位']]);
+evLabel([22, 17.4, 52], onDow(1, 2, 3, 4, 5, 6), 441, 460, [[441, '🌅 警衛前往升旗台'], [452, '⬆ 升旗中（三旗）'], [456, '✅ 升旗完成']]);
+evLabel([22, 17.4, 52], onDow(...ALLD), 1066, 1092, [[1066, '🌇 警衛前往升旗台'], [1080, '⬇ 降旗中（三旗）'], [1085, '🧺 收旗、摺旗後送回警衛室']]);
+evLabel([-5, 5.4, 22.6], onDow(2), 484, 534, [[484, '📢 全體員工集會：至 1F 大門前集合'], [495, '🎤 總經理致詞：本月營運與生產目標'], [501, '🦺 工安宣導：PPE 穿戴、機台上鎖掛牌（LOTO）'], [507, '✅ 品質宣導：首件檢查、不良品不流出'], [513, '🧹 5S 與環境：整理整頓、垃圾分類'], [518, '🏅 表揚本月優秀員工與零災害班組'], [522, '🌐 新規定以中、英、馬來、越南、尼泊爾語宣達'], [525, '✅ 集會結束，回到工作崗位']]);
+evLabel([22, 6.8, 38], onDow(4), 712, 792, [[712, '⛺ 棚子已搭好，廚房準備餐點中'], [720, '🍛 開放取餐！Jemput makan～'], [735, '🗣 用餐交流：各國同事同桌'], [760, '🍰 甜點 Kuih 與 Teh Tarik 時間'], [776, '🧹 收拾桌面，準備回到工作崗位']]);
+evLabel([8, 2.6, 31], onDow(4), 600, 900, [[600, '🍛 Nasi Lemak・Rendang・Ayam Goreng・Sayur Lodeh・Satay・Kuih・Teh Tarik（Halal 清真）']], 'il');
+const TOPICS = [['🏠 宿舍生活', ['熱水供應時段想延長', '週末想辦廚藝交流', '洗衣機排隊時間長']], ['🦺 工作安全', ['研磨區耳塞需要補貨', '夜班走道照明可再加強', '新人訓練想多一次實作']], ['🎉 家鄉與節慶', ['開齋節、屠妖節、春節、Dashain 一起慶祝', '想念家鄉的味道', '想辦一場各國料理日']], ['💰 薪資福利 Q&A', ['加班費怎麼計算？', '匯款回家的手續', '年假如何申請？']]];
+TOPICS.forEach(([tp, ls], k) => { const c = talkC(k), lines = [[1028, `${tp}｜主持：${TALK_FAC[k].st.name}`]]; ls.forEach((l, n) => lines.push([1040 + n * 16, `${tp}｜💬 ${l}`])); lines.push([1090, `${tp}｜📝 人資彙整，下週回覆`]); evLabel([c[0], 3.4, c[1]], onDow(1), 1028, 1100, lines); });
+evLabel([FOUNT.x, 6.8, FOUNT.z], onDow(1), 1018, 1106, [[1018, '💬 員工談心：4 組圍坐，人資、廠長、品保、工安各帶一組'], [1092, '🙏 謝謝大家分享！意見列入改善追蹤']]);
+evLabel([22, 15, -18], onDow(3), 900, 907, [[900, '🚨 火警警報！全員依疏散路線撤離']], 'il evl alarm');
+evLabel([22, 12, 20], onDow(3), 900, 907, [[900, '🚨 前往草地廣場緊急集合點']], 'il evl alarm');
+const DRILL_TOTAL = workers.length + officeW.length + kitchenW.length;
+evLabel([22, 5.2, 47.6], onDow(3), 897, 950, [[897, '🚨 15:00 防災預演：警報響起'], [902, () => `📋 點名中：${nEvt('drill')}／${DRILL_TOTAL} 人`], [911, '🔥 示範：滅火器「拉、瞄、壓、掃」'], [929, '✅ 火源已撲滅'], [933, () => `📊 檢討：${DRILL_TOTAL} 人全員到齊，疏散約 6 分鐘`], [940, '👋 解散，依序返回工作崗位']]);
+evLabel([FIRE[0], 3, FIRE[1]], onDow(3), 911, 929, [[911, '🔥 模擬火源'], [918, '🧯 噴灑中…']]);
+function updEvents() {
+  const m = S.min, d = S.date;
+  const v = x => typeof x === 'function' ? x() : x;
+  PROPS.forEach(p => p.g.visible = p.on(d) && m >= v(p.from) && m < v(p.to));
+  EVL.forEach(e => {
+    const on = e.on(d) && m >= v(e.from) && m < v(e.to); e.o.visible = on; if (!on) return;
+    let t = ''; for (const [tm, x] of e.lines) if (m >= v(tm)) t = v(x);
+    if (e.d.textContent !== t) e.d.textContent = t;
+  });
+}
+/* ---------- 火焰／滅火粒子 ---------- */
+const FX = {};
+function pts(n, color, size) { const geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); const o = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending })); o.frustumCulled = false; o.visible = false; scene.add(o); return { o, p, v: new Float32Array(n * 3), age: new Float32Array(n).map(() => Math.random()), n }; }
+FX.fire = pts(180, 0xff7a1a, 0.4); FX.spray = pts(160, 0xffffff, 0.16); FX.spray.o.material.blending = THREE.NormalBlending;
+function updFX(dt) {
+  const m = S.min, thu = dowOf() === 3;
+  const lv = thu ? (m < 911 || m >= 929 ? 0 : m < 918 ? 1 : 1 - (m - 918) / 11) : 0;
+  const F = FX.fire; F.o.visible = lv > 0.02;
+  if (F.o.visible) {
+    F.o.material.size = 0.25 + 0.3 * lv; F.o.material.opacity = 0.5 + 0.4 * lv;
+    for (let i = 0; i < F.n; i++) { const k = i * 3; F.age[i] += dt * 1.6; if (F.age[i] > 1) { F.age[i] = 0; F.p[k] = FIRE[0] + rnd(-.6, .6) * lv; F.p[k + 1] = 0.3; F.p[k + 2] = FIRE[1] + rnd(-.6, .6) * lv; F.v[k] = rnd(-.2, .2); F.v[k + 1] = rnd(1.5, 3) * (0.4 + lv); F.v[k + 2] = rnd(-.2, .2); } F.p[k] += F.v[k] * dt; F.p[k + 1] += F.v[k + 1] * dt; F.p[k + 2] += F.v[k + 2] * dt; }
+    F.o.geometry.attributes.position.needsUpdate = true;
+  }
+  const sp = FX.spray, ops = [workers[2], workers[22]].filter(w => w.where === 'evt' && w.evt === 'drill' && !w.path && w.g.position.distanceTo(new V3(FIRE[0], 0, FIRE[1])) < 4);
+  sp.o.visible = thu && m >= 918 && m < 929 && ops.length > 0;
+  if (sp.o.visible) {
+    for (let i = 0; i < sp.n; i++) { const k = i * 3, w = ops[i % ops.length]; sp.age[i] += dt * 2; if (sp.age[i] > 1) { sp.age[i] = 0; const o = w.g.position, dx = FIRE[0] - o.x, dz = FIRE[1] - o.z, L = Math.hypot(dx, dz) || 1; sp.p[k] = o.x + dx / L * 0.5; sp.p[k + 1] = 1.3; sp.p[k + 2] = o.z + dz / L * 0.5; sp.v[k] = dx / L * 4 + rnd(-.5, .5); sp.v[k + 1] = rnd(-1.6, -.4); sp.v[k + 2] = dz / L * 4 + rnd(-.5, .5); } sp.p[k] += sp.v[k] * dt; sp.p[k + 1] = Math.max(0.1, sp.p[k + 1] + sp.v[k + 1] * dt); sp.p[k + 2] += sp.v[k + 2] * dt; }
+    sp.o.geometry.attributes.position.needsUpdate = true;
+  }
 }
 
 /* ================= 區域資料 ================= */
@@ -883,7 +1189,7 @@ const AREAS = [
   { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
   { id: 'plaza', name: '草地廣場', tgt: [22, 0, 37], cam: [22, 30, 85], desc: '辦公大樓前的草地廣場，每週一早上員工在此集合舉行升旗典禮。' },
   { id: 'flag', name: '升旗台（三旗）', tgt: [22, 7, 52], cam: [22, 12, 28], desc: '三支旗桿：中間最高為馬來西亞國旗（Jalur Gemilang），國旗右側（面向旗台的左手邊）為霹靂州州旗（白黃黑），另一側為廠旗。早上升旗、傍晚 18:00 降旗。' },
-  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [90, 4.5, 48.5], desc: '廠區東南角的拿督公（Datuk Gong）神龕：正面朝東，紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。' },
+  { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [77.5, 4.5, 49], desc: '廠區東南角的拿督公（Datuk Gong）神龕：正面朝西，紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。' },
 ];
 const AIDX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
 const AREA_LBL_POS = { gate: [-114, 7.2, 57.6], guard: [-103, 6, 54], factory: [10, 15, -45], store: [-38, 12, -25], mold: [82, 12, -61], bldg: [22, 13, 10], dorm: [103, 14, 14], fountain: [-40, 6, 12], plaza: [5, 3, 37], flag: [22, 16.5, 52], shrine: [84, 5.2, 46] };
@@ -891,7 +1197,7 @@ AREAS.forEach((a, i) => { const p = AREA_LBL_POS[a.id]; if (!p) return; const d 
 label('大馬路', 'il', new V3(-60, 1, ROAD.s)); label('進廠車道', 'il', new V3(ROAD.a, 1, 20)); label('往工廠（人員）', 'il', new V3(40, 1, -13));
 
 /* ================= UI ================= */
-$('areas').innerHTML = AREAS.map((a, i) => `<div class="ar" id="ar${i}" data-i="${i}"><div class="no">${i + 1}</div><div><div class="nm">${a.name}</div><div class="st" id="as${i}"></div></div></div>`).join('');
+$('areaList').innerHTML = AREAS.map((a, i) => `<div class="ar" id="ar${i}" data-i="${i}"><div class="no">${i + 1}</div><div><div class="nm">${a.name}</div><div class="st" id="as${i}"></div></div></div>`).join('');
 document.querySelectorAll('.ar').forEach(e => e.onclick = () => { setTour(false); focusArea(+e.dataset.i); if (isMobile()) closeSheets(); });
 let selArea = -1;
 function areaLive(id) {
@@ -903,8 +1209,9 @@ function areaLive(id) {
     case 'bldg': case 'r1': return `食堂 ${cnt('lunch')} 人｜辦公室 ${officeP.filter(g => g.visible).length} 人`;
     case 'r2': return `辦公室 ${officeP.filter(g => g.visible).length} 人`;
     case 'dorm': return `宿舍內 ${cnt('dorm')} 人（外籍員工）｜步行中 ${walking} 人`;
-    case 'fountain': return `休息區 ${cnt('toRest')} 人`;
-    case 'plaza': return cnt('toPlaza') ? `集合 ${cnt('toPlaza')} 人` : '';
+    case 'fountain': return `休息區 ${cnt('toRest') + nEvt('talk')} 人`;
+    case 'plaza': { const n = cnt('toPlaza') + nEvt('flag') + nEvt('buffet') + nEvt('drill'); return n ? `廣場上 ${n} 人` : ''; }
+    case 'shrine': return nEvt('shrine') ? `🙏 參拜中 ${nEvt('shrine')} 人` : '';
     case 'flag': return flagLevel > 0.98 ? '旗幟已升至頂' : flagLevel < 0.02 ? '已降旗' : (flagTarget ? '升旗中…' : '降旗中…');
     default: return '';
   }
@@ -944,7 +1251,7 @@ const tour = { on: false, t: 0, idx: 0 };
 function setTour(on) { tour.on = on; tour.t = 0; $('bTour').classList.toggle('act', on); if (on) { tour.idx = 0; focusArea(0); } }
 $('bTour').onclick = () => setTour(!tour.on);
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } if (e.key === '0') $('bOverview').click(); });
-document.querySelectorAll('#mtabs button[data-p]').forEach(b => b.onclick = () => { const el = $(b.dataset.p), show = !el.classList.contains('mshow'); closeSheets(); if (show) { el.classList.add('mshow'); b.classList.add('act'); closeInfo(); } });
+document.querySelectorAll('#mtabs button[data-p]').forEach(b => b.onclick = () => { const el = $(b.dataset.p), show = !b.classList.contains('act'); closeSheets(); if (show) { el.classList.add('mshow'); b.classList.add('act'); closeInfo(); if (b.dataset.t) setTab(b.dataset.t); } });
 $('mLbl').onclick = () => { document.body.classList.toggle('nolbl'); $('mLbl').classList.toggle('act', document.body.classList.contains('nolbl')); };
 function closeSheets() { $('areas').classList.remove('mshow'); $('crew').classList.remove('mshow'); document.querySelectorAll('#mtabs button[data-p]').forEach(x => x.classList.remove('act')); }
 const isMobile = () => innerWidth <= 760;
@@ -984,14 +1291,17 @@ const crew = { names: false, nat: null, pick: null };
   $('bNames').onclick = () => { crew.names = !crew.names; $('bNames').classList.toggle('act', crew.names); updNames(); };
 }
 function stVisible(st) {
-  if (st.kind === 'office') return st.g.visible && S.view === 'in2';
-  if (st.kind === 'kitchen') return st.g.visible && S.view === 'in1';
-  return st.g.visible;
+  const w = st.w; if (!st.g.visible) return false;
+  if (w.where === 'desk') return S.view === 'in2';
+  if (w.where === 'kitchen') return S.view === 'in1';
+  return true;
 }
 function updNames() { STAFF.forEach(st => { const want = st === crew.pick || (crew.nat ? st.nat === crew.nat : crew.names); st.lbl.visible = want && stVisible(st); }); }
 function staffWhere(st) {
-  if (st.kind !== 'prod') return { office: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室' }[st.kind];
-  const w = st.w; return { home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
+  const w = st.w;
+  if (w.where === 'evt') { const e = EVENTS.find(e => e.id === w.evt); return `參加活動：${e ? e.icon + ' ' + e.name : ''}`; }
+  if (w.where === 'desk' && !st.g.visible) return '下班（自宅）';
+  return { desk: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室', home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
 }
 function showStaff(st) {
   crew.pick = st; selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel'));
@@ -1004,22 +1314,63 @@ function showStaff(st) {
 function updUI() {
   updNames();
   if (crew.pick && $('info').style.display === 'block' && selArea < 0) $('infoL').textContent = '▶ ' + staffWhere(crew.pick);
-  $('clock').textContent = `第 ${S.day} 天（週${DOW[dowOf(S.day)]}）${timeStr(S.min)}` + (S.paused ? '（暫停）' : `（${S.speed}×）`);
+  $('clock').textContent = `${fmtDate(S.date)}（週${DOW[dowOf()]}）${timeStr(S.min)}` + (S.paused ? '（暫停）' : `（${S.speed}×${clockRate() < 1 ? '・活動慢速' : ''}）`);
+  updEvents(); updActs();
   const tk = TRUCKS.find(t => t.st !== 'away');
   $('evt').textContent = scheduleText() + (tk ? `｜🚚 ${tk.name}${tk.task ? tk.task + '中' : '行駛中'}` : '');
   AREAS.forEach((a, i) => { $('as' + i).textContent = areaLive(a.id); });
   if ($('info').style.display === 'block' && selArea >= 0) { const l = areaLive(AREAS[selArea].id); $('infoL').textContent = l ? '▶ ' + l : ''; }
 }
 
-/* ================= 主迴圈 ================= */
-function newDay() { planDay(dowOf(S.day)); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
-function step(dt) {
-  S.min += dt * CLOCK;
-  if (S.min >= 22 * 60) { S.min = 6 * 60; S.day++; newDay(); }
-  updSchedule(); workers.forEach(w => updWorker(w, dt)); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
-  updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt);
+/* ================= 廠區活動面板 ================= */
+function setTab(t) { document.querySelectorAll('.tb').forEach(b => b.classList.toggle('act', b.dataset.t === t)); $('areaList').style.display = t === 'areaList' ? '' : 'none'; $('actList').style.display = t === 'actList' ? '' : 'none'; }
+document.querySelectorAll('.tb').forEach(b => b.onclick = () => setTab(b.dataset.t));
+function nextOcc(sl) {
+  const on = sl.shrine ? onLunar : sl.on, lead = sl.shrine ? 528 : sl.lead;
+  for (let d = 0; d < 40; d++) { const day = addDays(S.date, d); if (on(day) && (d > 0 || S.min < lead)) return { date: day, min: lead }; }
+  return null;
 }
-newDay(); updSchedule(); flagLevel = flagTarget; updSky(); setView('ext');
+const occTxt = o => o ? `${o.date.getMonth() + 1}/${o.date.getDate()}（週${DOW[dowOfDate(o.date)]}）` : '—';
+$('actList').innerHTML = EVENTS.map((e, ei) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${ei + 1}. ${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}</div></div>`).join('');
+document.querySelectorAll('#actList button[data-e]').forEach(b => b.onclick = () => watch(+b.dataset.e, +b.dataset.s));
+function updActs() {
+  const cur = activeSlot();
+  EVENTS.forEach((e, ei) => {
+    const on = cur && cur.ev === e; $('ai' + ei).classList.toggle('on', !!on);
+    if (on) { $('ais' + ei).textContent = `● 進行中：${cur.lab}`; return; }
+    const nx = e.slots.map(sl => ({ sl, o: nextOcc(sl) })).filter(x => x.o).sort((a, b) => a.o.date - b.o.date || a.sl.s - b.sl.s)[0];
+    $('ais' + ei).textContent = e.id === 'shrine' ? `想拜就拜；下次例行：${occTxt(nx && nx.o)} 09:00（農曆${nx ? lunarDay(nx.o.date) : ''}）` : nx ? `下一次：${occTxt(nx.o)} ${timeStr(nx.sl.s)}・${nx.sl.lab}` : '';
+  });
+  const b = $('evBanner');
+  if (cur && location.hash !== '#og') { b.style.display = 'flex'; $('evTxt').textContent = `${cur.ev.icon} 進行中：${cur.ev.name}｜${cur.ev.place}`; $('evGo').onclick = () => { setTour(false); setView('ext'); flyTo(cur.ev.cam, cur.ev.tgt); }; }
+  else b.style.display = 'none';
+}
+function watch(ei, si) {
+  const e = EVENTS[ei], sl = e.slots[si]; setTour(false); closeInfo(); setView('ext');
+  if (activeSlot() !== sl) { if (sl.shrine) startShrine(Math.ceil(S.min) + 1); else { const o = nextOcc(sl); if (o) warp(o.date, o.min); } }
+  flyTo(sl.lab.includes('每日') ? [22, 9, 70] : e.cam, sl.lab.includes('每日') ? [22, 6, 50] : e.tgt);
+  if (isMobile()) closeSheets();
+}
+
+/* ================= 主迴圈 ================= */
+function newDay() { planDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
+function stepLogic(dt) {
+  const dmin = dt * clockRate(); S.min += dmin;
+  if (S.min >= 1440) { S.min -= 1440; S.date = addDays(S.date, 1); newDay(); }
+  updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
+  walkers.forEach(w => updWalker(w, dt)); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
+}
+function step(dt) { stepLogic(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }
+/* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
+function warp(date, min) {
+  S.date = midnight(date); S.min = 0; newDay(); flagLevel = 0; gateOpen = 0;
+  let n = 0; while (S.min < min && n++ < 300000) stepLogic(0.2);
+  updSchedule(); updEvents(); updSky(); updNames(); updUI();
+}
+function toNow() { const n = new Date(); warp(n, n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60); }
+$('bNow').onclick = () => { setTour(false); toNow(); };
+setView('ext');
+if (location.hash === '#og') warp(addDays(S.date, -dowOf()), 472); else toNow();
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -1032,9 +1383,9 @@ function animate() {
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); });
 $('loading').remove();
-if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.min = 470; S.speed = 1; }
+if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.speed = 1; }
 animate();
-window.__site = { render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
+window.__site = { render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
 </script>
 </body>
 </html>
