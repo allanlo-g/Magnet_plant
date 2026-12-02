@@ -909,15 +909,15 @@ const ALLD = [0, 1, 2, 3, 4, 5, 6];
 const onDow = (...a) => d => a.includes(dowOfDate(d));
 const onLunar = d => { const l = lunarDay(d); return l === 1 || l === 15; };
 /* 拜拿督公：想拜就拜（時間以 SH.t0＝出發時刻為基準；農曆初一、十五 08:49 例行出發） */
-const SH = { date: null, t0: 529 };
+const SH = { date: null, t0: 529, who: '', n: 0 };
 const shOn = d => !!SH.date && +SH.date === +midnight(d);
 const shT = n => () => SH.t0 + n;
 
 /* ================= 廠區活動 ================= */
 // slot: on(日期) 是否舉行、s/e 活動起訖、lead 觀看時跳到的時間、win 時間放慢區間（分鐘）
 const EVENTS = [
-  { id: 'shrine', icon: '🙏', name: '拜拿督公祈求平安', place: '拿督公神龕前', desc: '想拜就拜：任何時候按「現在就去拜」，在場的主管與同仁就會到拿督公前點燭上香、獻上鮮花水果與糕點（不含豬肉），祈求廠區平安、工作順利。另農曆初一、十五早上 09:00 例行參拜，由總經理主祭。', cam: [66, 10, 60], tgt: [80, 1.5, 45],
-    slots: [{ lab: '🙏 現在就去拜', shrine: true, on: d => shOn(d), s: 540, e: 560, lead: 528, win: [526, 568] }] },
+  { id: 'shrine', icon: '🙏', name: '拜拿督公祈求平安', place: '拿督公神龕前', desc: '尊重個人宗教自由：不集體參拜、不強制參加。有信仰的同仁想拜就拜，按「現在就去拜」會由一位有空的同仁獨自到拿督公前點香、獻上鮮花水果（不含豬肉），祈求平安；農曆初一、十五早上也常有同仁自行參拜。', cam: [66, 10, 60], tgt: [80, 1.5, 45],
+    slots: [{ lab: '🙏 現在就去拜', shrine: true, on: d => shOn(d), s: 540, e: 554, lead: 528, win: [526, 561] }] },
   { id: 'flag', icon: '🇲🇾', name: '升旗／降旗', place: '升旗台・草地廣場', desc: '每週一 07:40 全體員工在草地廣場舉行升旗典禮（唱國歌 Negaraku、三旗齊升、廠長週報）；其他日子 07:30 由警衛升旗，每天 18:00 降旗。', cam: [22, 18, 84], tgt: [22, 5, 40],
     slots: [{ lab: '週一 07:40 升旗典禮', on: onDow(0), s: 460, e: 478, lead: 436, win: [442, 484] },
             { lab: '每日 07:30 升旗', on: onDow(1, 2, 3, 4, 5, 6), s: 452, e: 456, lead: 441, win: [440, 460] },
@@ -932,7 +932,7 @@ const EVENTS = [
     slots: [{ lab: '週四 15:00', on: onDow(3), s: 900, e: 942, lead: 897, win: [896, 952] }] },
 ];
 EVENTS.forEach(e => e.slots.forEach(sl => sl.ev = e));
-function setShrineT(t0) { const sl = EVENTS[0].slots[0]; SH.t0 = t0; sl.s = t0 + 11; sl.e = t0 + 31; sl.lead = t0 - 1; sl.win = [t0 - 3, t0 + 39]; }
+function setShrineT(t0) { const sl = EVENTS[0].slots[0]; SH.t0 = t0; sl.s = t0 + 11; sl.e = t0 + 25; sl.lead = t0 - 1; sl.win = [t0 - 3, t0 + 32]; }
 function clockRate() { const m = S.min; for (const sl of S.slots) if (m >= sl.win[0] && m < sl.win[1]) return CLOCK_SLOW; return CLOCK; }
 function activeSlot() { const m = S.min; for (const sl of S.slots) if (m >= sl.lead && m < sl.e + 6) return sl; return null; }
 
@@ -967,7 +967,8 @@ function planDay(date) {
   S.slots = []; EVENTS.forEach(e => e.slots.forEach(sl => { if (sl.on(date)) S.slots.push(sl); }));
   walkers.forEach(w => { w.plan = []; w.k = 0; placeHome(w); });
   const P = (w, t, f) => w.plan.push([t, f]);
-  const shrineGo = (w, back) => { const k = SHRINE_P.indexOf(w); if (k < 0) return; P(w, 529 + k * 0.3, w => goTo(w, 'south', shrineSpot(k), { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 561 + k * 0.2, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
+  const shrineWho = SHRINE_P[date.getDate() % SHRINE_P.length]; if (shrineDay) SH.who = shrineWho.st.name;
+  const shrineGo = (w, back) => { if (w !== shrineWho) return; P(w, 529, w => goTo(w, 'south', DG_FRONT, { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 555, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
   // 產線
   workers.forEach(w => {
     const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, L = w.local;
@@ -1018,12 +1019,12 @@ function startShrine(t0) {
   setShrineT(t0); SH.date = midnight(S.date);
   const sl = EVENTS[0].slots[0]; if (!S.slots.includes(sl)) S.slots.push(sl);
   const free = w => !w.path && (w.where === 'fac' || w.where === 'dorm' || (w.where === 'desk' && w.g.visible));
-  let ppl = SHRINE_P.filter(free);
-  if (ppl.length < 6) ppl = ppl.concat(walkers.filter(w => free(w) && !ppl.includes(w)).slice(0, 12 - ppl.length));
+  const cand = SHRINE_P.filter(free), pool = cand.length ? cand : walkers.filter(free);
+  const ppl = pool.length ? [pool[SH.n++ % pool.length]] : []; SH.who = ppl.length ? ppl[0].st.name : '';
   ppl.forEach((w, k) => {
-    const place = w.where, end = place === 'desk' ? { home: true } : { hide: place }, tb = t0 + 32 + k * 0.2;
+    const place = w.where, end = place === 'desk' ? { home: true } : { hide: place }, tb = t0 + 26;
     const rest = w.plan.slice(w.k).map(([t, f]) => [t >= t0 && t < tb + 2 ? tb + 2 + (t - t0) * 0.01 : t, f]);
-    rest.push([t0 + k * 0.3, w => goTo(w, 'south', shrineSpot(k), { stay: 'evt', evt: 'shrine', face: Math.PI / 2 }, 1, place)]);
+    rest.push([t0, w => goTo(w, 'south', DG_FRONT, { stay: 'evt', evt: 'shrine', face: Math.PI / 2 }, 1, place)]);
     rest.push([tb, w => goBack(w, place, end)]);
     w.plan = w.plan.slice(0, w.k).concat(rest.sort((a, b) => a[0] - b[0]));
   });
@@ -1070,7 +1071,7 @@ function tent(x1, x2, z1, z2, parent, h = 3.2) {
   box(0.05, 0.4, d, gold, x1, h - 0.1, cz, parent, false); box(0.05, 0.4, d, gold, x2, h - 0.1, cz, parent, false);
 }
 // 拜拿督公：供桌
-const shrineProp = prop(new THREE.Group(), shOn, shT(-9), shT(46)); scene.add(shrineProp);
+const shrineProp = prop(new THREE.Group(), shOn, shT(-9), shT(38)); scene.add(shrineProp);
 {
   const g = shrineProp, tx = DG.x - 2.9, tz = DG.z;
   box(0.9, 0.08, 2.0, M(0xc0392b), tx, 0.8, tz, g); for (const dz of [-0.85, 0.85]) for (const dx of [-0.35, 0.35]) box(0.05, 0.78, 0.05, MAT.steel, tx + dx, 0.4, tz + dz, g, false);
@@ -1129,7 +1130,7 @@ function evLabel(pos, on, from, to, lines, cls = 'il evl') {
   const d = label('', cls, new V3(...pos), scene, 'other'); const o = LBL.other.pop(); o.visible = false; EVL.push({ o, d, on, from, to, lines });
 }
 const nEvt = id => walkers.filter(w => w.where === 'evt' && w.evt === id).length;
-evLabel([DG.x - 3, 4.6, DG.z], shOn, shT(-3), shT(39), [[shT(-3), '🙏 拜拿督公：大家前往神龕祈求廠區平安'], [shT(11), '🕯 點燭、上香'], [shT(16), '🍊 獻上鮮花、水果、糕點（不含豬肉）'], [shT(21), '🙇 全體三鞠躬：祈求工作平安、生意興隆'], [shT(27), '🧧 禮成，收拾供品']]);
+evLabel([DG.x - 3, 4.6, DG.z], shOn, shT(-3), shT(32), [[shT(-3), () => SH.who ? `🙏 ${SH.who} 前往拿督公祈求平安（個人參拜）` : '🙏 目前沒有同仁有空前往參拜'], [shT(11), '🕯 點香、上香'], [shT(15), '🍊 獻上鮮花、水果（不含豬肉）'], [shT(19), '🙇 三鞠躬：祈求平安、工作順利'], [shT(23), '🧧 參拜完畢，回到崗位']]);
 evLabel([22, 17.4, 52], onDow(0), 440, 484, [[440, '🇲🇾 週一升旗典禮：全員至草地廣場集合'], [460, '🎙 司儀：全體肅立，升旗典禮開始'], [466, '🎵 唱國歌 Negaraku・三旗齊升'], [471, '📣 廠長週報：本週安全與品質重點'], [477, '✅ 典禮結束，各單位回工作崗位']]);
 evLabel([22, 17.4, 52], onDow(1, 2, 3, 4, 5, 6), 441, 460, [[441, '🌅 警衛前往升旗台'], [452, '⬆ 升旗中（三旗）'], [456, '✅ 升旗完成']]);
 evLabel([22, 17.4, 52], onDow(...ALLD), 1066, 1092, [[1066, '🌇 警衛前往升旗台'], [1080, '⬇ 降旗中（三旗）'], [1085, '🧺 收旗、摺旗後送回警衛室']]);
@@ -1211,7 +1212,7 @@ function areaLive(id) {
     case 'dorm': return `宿舍內 ${cnt('dorm')} 人（外籍員工）｜步行中 ${walking} 人`;
     case 'fountain': return `休息區 ${cnt('toRest') + nEvt('talk')} 人`;
     case 'plaza': { const n = cnt('toPlaza') + nEvt('flag') + nEvt('buffet') + nEvt('drill'); return n ? `廣場上 ${n} 人` : ''; }
-    case 'shrine': return nEvt('shrine') ? `🙏 參拜中 ${nEvt('shrine')} 人` : '';
+    case 'shrine': return nEvt('shrine') ? `🙏 ${SH.who} 參拜中` : '';
     case 'flag': return flagLevel > 0.98 ? '旗幟已升至頂' : flagLevel < 0.02 ? '已降旗' : (flagTarget ? '升旗中…' : '降旗中…');
     default: return '';
   }
@@ -1339,7 +1340,7 @@ function updActs() {
     const on = cur && cur.ev === e; $('ai' + ei).classList.toggle('on', !!on);
     if (on) { $('ais' + ei).textContent = `● 進行中：${cur.lab}`; return; }
     const nx = e.slots.map(sl => ({ sl, o: nextOcc(sl) })).filter(x => x.o).sort((a, b) => a.o.date - b.o.date || a.sl.s - b.sl.s)[0];
-    $('ais' + ei).textContent = e.id === 'shrine' ? `想拜就拜；下次例行：${occTxt(nx && nx.o)} 09:00（農曆${nx ? lunarDay(nx.o.date) : ''}）` : nx ? `下一次：${occTxt(nx.o)} ${timeStr(nx.sl.s)}・${nx.sl.lab}` : '';
+    $('ais' + ei).textContent = e.id === 'shrine' ? `個人參拜・想拜就拜（下個農曆初一／十五：${occTxt(nx && nx.o)}）` : nx ? `下一次：${occTxt(nx.o)} ${timeStr(nx.sl.s)}・${nx.sl.lab}` : '';
   });
   const b = $('evBanner');
   if (cur && location.hash !== '#og') { b.style.display = 'flex'; $('evTxt').textContent = `${cur.ev.icon} 進行中：${cur.ev.name}｜${cur.ev.place}`; $('evGo').onclick = () => { setTour(false); setView('ext'); flyTo(cur.ev.cam, cur.ev.tgt); }; }
