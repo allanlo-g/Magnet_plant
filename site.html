@@ -77,6 +77,9 @@ button.sm{padding:4px 8px;font-size:12px}
 .cath{font-size:15px;animation:cath 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes cath{50%{transform:translateY(-6px) scale(1.15)}}
 .zl.bless a{color:#fff;text-decoration:none;font-weight:700}
+.zl.coffee{background:linear-gradient(#7a4a26,#4e2c14);border-color:#e8c25a;color:#fff;font-weight:700;padding:4px 12px;cursor:pointer;animation:bglow 2s ease-in-out infinite}
+.cfbub{background:#fff;color:#2b1a0e;border:2px solid #6b3d1e;border-radius:12px;padding:2px 9px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#cfToast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9;display:none;padding:8px 16px;font-size:14px;font-weight:600;background:rgba(78,44,20,.95);border:1px solid #e8c25a;border-radius:10px;color:#fff;max-width:calc(100% - 32px)}
 .zl.dboard{background:linear-gradient(#c4122f,#8a0c20);border-color:#e8c25a;color:#fff;font-weight:700;padding:4px 12px;cursor:pointer}
 #infoA .dgrp{width:100%;font-size:12px;color:#9fc3e6;margin:6px 0 0}
 #infoA .lnk.dec{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin:0;box-sizing:border-box}
@@ -214,6 +217,7 @@ body.nolbl .zl,body.nolbl .il{display:none}
   <button id="bNow" title="回到現在的日期時間">⏱ 現在</button>
 </div>
 <div id="hint">滑鼠左鍵旋轉・右鍵平移・滾輪縮放・點建築物查看說明</div>
+<div id="cfToast" role="status"></div>
 <div id="mtgRoom" role="dialog" aria-modal="true" aria-label="大紅花會議室・經營決策看板"><div class="mr-box">
   <div class="mr-hd"><div class="ttl"><b>🌺 大紅花會議室</b><span>經營決策看板・點卡片就在會議室投影簡報</span></div><button id="mrX">← 回到廠區</button></div>
   <div class="mr-sub" id="mrSub"></div>
@@ -492,7 +496,7 @@ const DECISIONS = [
   { type: 'project', icon: '🧭', name: 'MES 導入構想', url: 'mes_plan.html', status: '待拍板', c: '#e8792b', note: '2027/01–09 分階段；待經營層拍板 4 件事' },
   { type: 'project', icon: '🧲', name: '排列自動化導入', status: '規劃中', c: '#7f95a8' },
   { type: 'project', icon: '🦾', name: '機器手臂導入', status: '規劃中', c: '#7f95a8' },
-  { type: 'review', icon: '📊', name: 'KPI 固定檢討', status: '規劃中', c: '#7f95a8', note: '週期與指標待定' },
+  { type: 'review', icon: '📊', name: 'KPI 固定檢討', url: 'kpi_review.html', status: '待拍板', c: '#e8792b', note: '12 項 KPI・日週月節奏・紅黃綠燈；待經營層拍板 4 件事' },
   { type: 'board', icon: '🏭', name: '生產戰情看板', url: 'warroom.html', status: '示意版', c: '#2f6fa8', note: '模擬數據即時更新；掛在 2F 行政部北牆大螢幕，MES 上線後改接實際報工' },
 ];
 // 2F（依手繪配置，北＝上）：西側樓梯｜經理室／大紅花會議室｜置物室＋行政部｜茶水間｜分隔門｜幹部宿舍＋專用樓梯
@@ -979,7 +983,7 @@ function go(w, pts, end, mul = 1) {
   w.cur = pts[pts.length - 1]; w.area = end.area || null;
 }
 function updWalker(w, dt) {
-  while (!w.path && w.k < w.plan.length && S.min >= w.plan[w.k][0]) { w.plan[w.k][1](w); w.k++; }
+  while (!w.path && !w.coffee && w.k < w.plan.length && S.min >= w.plan[w.k][0]) { w.plan[w.k][1](w); w.k++; }
   const legs = w.g.userData.legs;
   if (!w.path) return;
   const tgt = w.path[w.pi], pos = w.g.position, d = tgt.distanceTo(pos), stepL = w.speed * w.mul * dt;
@@ -1115,7 +1119,7 @@ const EVENTS = [
 ];
 EVENTS.forEach(e => e.slots.forEach(sl => sl.ev = e));
 function setShrineT(t0) { const sl = EVENTS[0].slots[0]; SH.t0 = t0; sl.s = t0 + 11; sl.e = t0 + 25; sl.lead = t0 - 1; sl.win = [t0 - 3, t0 + 32]; }
-function clockRate() { const m = S.min; for (const sl of S.slots) if (m >= sl.win[0] && m < sl.win[1]) return CLOCK_SLOW; return CLOCK; }
+function clockRate() { const m = S.min; if (CF.jobs.length) return CLOCK_SLOW; for (const sl of S.slots) if (m >= sl.win[0] && m < sl.win[1]) return CLOCK_SLOW; return CLOCK; }
 function activeSlot() { const m = S.min; for (const sl of S.slots) if (m >= sl.lead && m < sl.e + 6) return sl; return null; }
 
 /* 活動站位 */
@@ -1221,7 +1225,7 @@ function planDay(date) {
 function startShrine(t0) {
   setShrineT(t0); SH.date = midnight(S.date);
   const sl = EVENTS[0].slots[0]; if (!S.slots.includes(sl)) S.slots.push(sl);
-  const free = w => !w.path && (w.where === 'fac' || w.where === 'dorm' || (w.where === 'desk' && w.g.visible));
+  const free = w => !w.path && !w.coffee && (w.where === 'fac' || w.where === 'dorm' || (w.where === 'desk' && w.g.visible));
   const cand = SHRINE_P.filter(free), pool = cand.length ? cand : walkers.filter(free);
   const ppl = pool.length ? [pool[SH.n++ % pool.length]] : []; SH.who = ppl.length ? ppl[0].st.name : '';
   ppl.forEach((w, k) => {
@@ -1233,6 +1237,133 @@ function startShrine(t0) {
   });
   return ppl.length;
 }
+/* ================= 2F 茶水間：喝咖啡（投幣 RM1 → 沖煮 → 拿杯 → 免費餅乾 → 小口喝 → 回座位） ================= */
+const CF = { jobs: [], cups: 0, day: '', auto: '', machine: null, cam: null, had: new Set() };
+const CGW = H1 + 0.3, CY = CGW - 0.25;                         // 2F 地板高度、人物腳底高度（b2 座標＝世界座標）
+const CF_Q = [40, 8.4], CF_MACH = [39.4, 2.3], CF_COOKIE = [43.2, 2.3];
+const CF_SPOTS = [[40.3, 5.6, Math.PI / 2], [42.7, 5.6, -Math.PI / 2], [41.5, 6.8, Math.PI]];
+const cfLed = box(0.14, 0.08, 0.03, M(0x222222, { emissive: 0x19ff6a, emissiveIntensity: 0 }), 39.72, CGW + 1.9, 1.17, b2, false);
+const cfStream = cyl(0.022, 0.022, 0.3, M(0x4a2a12), 39.4, CGW + 1.37, 1.32, b2, 6, false); cfStream.visible = false;
+const cfCoin = cyl(0.06, 0.06, 0.015, M(0xf2c230, { metalness: .7, roughness: .3 }), 0, 0, 0, b2, 12, false); cfCoin.visible = false; cfCoin.rotation.x = Math.PI / 2;
+const STEAM = Array.from({ length: 14 }, () => { const m = mesh(new THREE.SphereGeometry(0.05, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), 0, -9, 0, b2, false); return { m, life: 0 }; });
+const CF_BROWN = M(0x4a2a12), CF_COOK = M(0xc9934d);
+function cupMesh() {
+  const g = new THREE.Group();
+  cyl(0.09, 0.072, 0.16, MAT.white, 0, 0.08, 0, g, 12, false);
+  const lv = cyl(0.082, 0.082, 0.012, CF_BROWN, 0, 0.02, 0, g, 12, false); lv.visible = false;
+  box(0.025, 0.08, 0.05, MAT.white, 0.1, 0.09, 0, g, false);
+  g.userData.lv = lv; return g;
+}
+function cupLevel(cup, f) { const lv = cup.userData.lv; lv.visible = f > 0.02; lv.position.y = 0.02 + 0.125 * Math.max(0, Math.min(1, f)); }
+function steamAt(p, rate, dt) {
+  if (Math.random() < rate * dt) { const s = STEAM.find(s => s.life <= 0); if (s) { s.life = 1; s.m.position.set(p.x + (Math.random() - .5) * .06, p.y + .12, p.z + (Math.random() - .5) * .06); } }
+}
+function updSteam(dt) { for (const s of STEAM) { if (s.life <= 0) continue; s.life -= dt * 0.55; s.m.position.y += dt * 0.35; s.m.position.x += Math.sin(s.life * 9) * dt * 0.05; s.m.scale.setScalar(0.7 + (1 - s.life) * 1.4); s.m.material.opacity = Math.max(0, s.life) * 0.55; if (s.life <= 0) s.m.position.y = -9; } }
+function cfBubble(j, txt) {
+  if (!j.bub) { const d = document.createElement('div'); d.className = 'cfbub'; const o = new CSS2DObject(d); o.position.set(0, 2.55, 0); j.w.g.add(o); j.bub = o; }
+  j.bub.element.textContent = txt; j.bub.visible = !!txt;
+}
+const CF_HAND = new V3(0.22, 1.02, 0.3), CF_MOUTH = new V3(0.04, 1.74, 0.27);
+/* 2F 行走路線：座位 → 走道 → 茶水間門口 */
+function cfRoute(w) {
+  const h = w.home.pos; let aisle = h.z < 12 ? 11.3 : 16.6, pts = [[h.x, h.z], [h.x, aisle]];
+  if (h.x < -3) { aisle = 16.6; pts = [[h.x, h.z], [-6.1, h.z], [-6.1, 2.2], [-1, 2.2], [-1, aisle]]; }   // 經理室：北門出到走廊，再沿行政部西側走道
+  pts.push([35, aisle], [35, 11.3], [40, 11.3], CF_Q);
+  return pts;
+}
+function cfGo(j, pts) { j.path = pts.map(p => new V3(p[0], CY, p[1])); j.pi = 0; }
+function cfWalk(j, dt) {
+  const g = j.w.g, legs = g.userData.legs; if (!j.path) return true;
+  const tgt = j.path[j.pi], d = tgt.distanceTo(g.position), st = 2.4 * dt;
+  if (d <= st) { g.position.copy(tgt); if (++j.pi >= j.path.length) { j.path = null; legs[0].rotation.x = legs[1].rotation.x = 0; return true; } return false; }
+  const v = tgt.clone().sub(g.position).normalize(); g.position.addScaledVector(v, st); g.rotation.y = Math.atan2(v.x, v.z);
+  j.ph += dt * 9; legs[0].rotation.x = Math.sin(j.ph) * 0.55; legs[1].rotation.x = -Math.sin(j.ph) * 0.55;
+  return false;
+}
+function coffeeJob(w, delay = 0, follow = false) {
+  const j = { w, ph: 0, t: -delay, st: 'wait', path: null, pi: 0, cup: null, cookie: null, spot: null, bub: null, sips: 0 };
+  w.coffee = j; CF.jobs.push(j); CF.had.add(w.i);
+  if (follow) CF.cam = { j, fly: null, last: null };
+  return j;
+}
+function cfToast(t) { const e = $('cfToast'); e.textContent = t; e.style.display = 'block'; clearTimeout(cfToast.h); cfToast.h = setTimeout(() => e.style.display = 'none', 3200); }
+/* 「☕ 喝咖啡」：請一位在座位上的同事去喝一杯 */
+function startCoffee() {
+  const mtg = MTG_ON(dowOf(), S.min);
+  const free = officeW.filter(w => w.where === 'desk' && w.g.visible && !w.path && !w.coffee && !(mtg && MTG.includes(w.i)));
+  if (!free.length) { cfToast('☕ 現在辦公室沒有人（上班時間 08:00–17:00、週一至週六），按「⏱ 現在」或快轉到上班時間再試'); return; }
+  const fresh = free.filter(w => !CF.had.has(w.i)), pool = fresh.length ? fresh : free, w = pool[Math.floor(Math.random() * pool.length)];
+  setTour(false); closeInfo(); if (isMobile()) closeSheets(); setView('in2');
+  coffeeJob(w, 0, true);
+  const p = w.g.getWorldPosition(new V3()); flyTo([p.x + 5, p.y + 7, p.z + 9], [p.x, p.y + 1.2, p.z], 1.2); CF.cam.fly = fly; CF.cam.last = p;
+  cfToast(`☕ ${w.st.name}（${w.st.role}）去茶水間喝咖啡`);
+}
+function coffeeReset() {
+  for (const j of CF.jobs) { if (j.cup) j.cup.removeFromParent(); if (j.cookie) j.cookie.removeFromParent(); if (j.bub) j.bub.removeFromParent(); j.w.coffee = null; placeHome(j.w); }
+  CF.jobs = []; CF.machine = null; CF.cam = null; cfStream.visible = false; cfCoin.visible = false; cfLed.material.emissiveIntensity = 0;
+}
+function cfDone(j) {
+  if (j.cup) j.cup.removeFromParent(); if (j.cookie) j.cookie.removeFromParent(); if (j.bub) j.bub.removeFromParent();
+  j.w.coffee = null; placeHome(j.w); CF.jobs = CF.jobs.filter(x => x !== j); if (CF.cam && CF.cam.j === j) CF.cam = null;
+}
+function updCoffee(dt) {
+  const key = String(+S.date); if (CF.day !== key) { CF.day = key; CF.cups = 0; CF.had.clear(); CF.jobs.forEach(j => CF.had.add(j.w.i)); }
+  updSteam(dt);
+  for (const j of [...CF.jobs]) {
+    const g = j.w.g; j.t += dt;
+    switch (j.st) {
+      case 'wait': if (j.t >= 0) { cfGo(j, cfRoute(j.w)); j.st = 'toQ'; cfBubble(j, '☕ 去喝杯咖啡'); } break;
+      case 'toQ': if (cfWalk(j, dt)) { j.st = 'queue'; g.rotation.y = Math.PI; } break;
+      case 'queue': if (!CF.machine) { CF.machine = j; cfGo(j, [CF_Q, [CF_MACH[0], CF_MACH[1] + 1.6], CF_MACH]); j.st = 'toM'; cfBubble(j, '☕'); } else cfBubble(j, '⏳ 排隊中'); break;
+      case 'toM': if (cfWalk(j, dt)) { j.st = 'coin'; j.t = 0; g.rotation.y = Math.PI; cfBubble(j, '🪙 投幣 RM1'); cfCoin.visible = true; } break;
+      case 'coin': {
+        const k = Math.min(1, j.t / 1.4), a = g.localToWorld(CF_HAND.clone()), b = new V3(40.4, CGW + 1.3, 1.08);
+        cfCoin.position.lerpVectors(a, b, k); cfCoin.position.y += Math.sin(k * Math.PI) * 0.25;
+        if (j.t >= 1.6) { cfCoin.visible = false; CF.cups++; j.st = 'brew'; j.t = 0; j.cup = cupMesh(); j.cup.position.set(39.4, CGW + 1.04, 1.32); b2.add(j.cup); cfBubble(j, '☕ 沖煮中…'); }
+        break; }
+      case 'brew': {
+        const on = j.t > 0.5 && j.t < 5.2; cfStream.visible = on; cfLed.material.emissiveIntensity = Math.sin(j.t * 8) > 0 ? 1.4 : 0.3;
+        cupLevel(j.cup, (j.t - 0.5) / 4.7); steamAt(j.cup.getWorldPosition(new V3()), 7, dt);
+        if (j.t >= 5.8) { cfStream.visible = false; cfLed.material.emissiveIntensity = 0; j.st = 'take'; j.t = 0; cfBubble(j, '☕ 好香！'); }
+        break; }
+      case 'take': {
+        if (j.t > 0.5 && j.cup.parent !== g) { g.add(j.cup); j.cup.position.copy(CF_HAND); j.cup.rotation.set(0, 0, 0); j.cup.scale.setScalar(0.8); CF.machine = null; }
+        if (j.t >= 1.1) { cfGo(j, [CF_MACH, [CF_COOKIE[0], CF_COOKIE[1] + 0.2]]); j.st = 'toCk'; }
+        break; }
+      case 'toCk': if (cfWalk(j, dt)) { j.st = 'cookie'; j.t = 0; g.rotation.y = Math.PI; cfBubble(j, '🍪 餅乾免費，拿一片'); } break;
+      case 'cookie': if (j.t > 0.7 && !j.cookie) { j.cookie = cyl(0.075, 0.075, 0.025, CF_COOK, -0.2, 1.02, 0.3, g, 12, false); j.cookie.scale.setScalar(0.8); }
+        if (j.t >= 1.5) { const used = CF.jobs.filter(x => x !== j && x.spot).map(x => x.spot); j.spot = CF_SPOTS.find(s => !used.includes(s)) || CF_SPOTS[0]; cfGo(j, [[CF_COOKIE[0], 4.2], [j.spot[0], j.spot[1]]]); j.st = 'toSpot'; cfBubble(j, ''); }
+        break;
+      case 'toSpot': steamAt(j.cup.getWorldPosition(new V3()), 1.5, dt); if (cfWalk(j, dt)) { j.st = 'drink'; j.t = 0; g.rotation.y = j.spot[2]; } break;
+      case 'drink': {
+        const c = j.t % 3.2, n = Math.floor(j.t / 3.2); let k = 0;
+        if (c < 0.8) k = c / 0.8; else if (c < 1.7) k = 1; else if (c < 2.5) k = 1 - (c - 1.7) / 0.8;
+        k = k * k * (3 - 2 * k);
+        j.cup.position.lerpVectors(CF_HAND, CF_MOUTH, k); j.cup.rotation.x = -1.05 * (c >= 0.8 && c < 1.7 ? 1 : k * .6);
+        if (n !== j.sips && n < 3) { j.sips = n; }
+        cupLevel(j.cup, 1 - (n + (c >= 1.7 ? 1 : c >= 0.8 ? (c - 0.8) / 0.9 : 0)) / 3.3);
+        if (j.cookie) { if (n >= 1) j.cookie.scale.setScalar(Math.max(0.01, 0.8 - (j.t - 3.2) / 4)); if (j.cookie.scale.x <= 0.02) { j.cookie.removeFromParent(); j.cookie = null; } }
+        cfBubble(j, c >= 0.8 && c < 1.7 ? '☕ 啜一口…' : n === 0 ? '😊' : n === 1 ? '🍪 配餅乾' : '😌 Ahh～');
+        if (c < 0.8 || c > 2.5) steamAt(j.cup.getWorldPosition(new V3()), 2, dt);
+        if (j.t >= 3.2 * 3) { j.st = 'back'; const r = cfRoute(j.w).reverse(); cfGo(j, [[j.spot[0], j.spot[1]], CF_Q, ...r.slice(1)]); cfBubble(j, '💪 回去上班'); j.cup.rotation.x = 0; j.cup.position.copy(CF_HAND); }
+        break; }
+      case 'back': if (cfWalk(j, dt)) cfDone(j); else if (j.pi > 3 && j.bub) cfBubble(j, ''); break;
+    }
+  }
+  const e1 = $('cfCnt'); if (e1) { e1.textContent = CF.cups; $('cfRm').textContent = CF.cups; }
+}
+/* 跟拍喝咖啡的人（拖曳畫面即停止） */
+function coffeeFollow() {
+  const c = CF.cam; if (!c) return;
+  const p = c.j.w.g.getWorldPosition(new V3());
+  if (fly && fly !== c.fly) { CF.cam = null; return; }
+  if (fly) { c.last.copy(p); return; }
+  const d = p.clone().sub(c.last); camera.position.add(d); controls.target.add(d); c.last.copy(p);
+}
+controls.addEventListener('start', () => { CF.cam = null; });
+label('<span>☕ 今日 <b id="cfCnt">0</b> 杯・收入 RM <b id="cfRm">0</b></span>', 'il', new V3(41.2, CGW + 3.0, 0.8), scene, 'r2');
+{ const d = label('☕ 喝咖啡 RM1', 'zl coffee', new V3(41.5, H1 + 5.0, 5), scene, 'r2'); d.onclick = e => { e.stopPropagation(); startCoffee(); }; }
+
 /* 幹部會議座位：總經理坐主位，簡報者（IT）站在決策看板螢幕旁 */
 const MTG = [0, 2, 4, 5, 1, 3, 9, 10];  // 總經理、廠長、品保、生管、財務、人資、工安、IT
 const MSEAT = [[-14.6, 15.5, Math.PI / 2], [-12.5, 13.9, 0], [-10.5, 13.9, 0], [-8.5, 13.9, 0], [-12.5, 17.1, Math.PI], [-10.5, 17.1, Math.PI], [-8.5, 17.1, Math.PI], [-5.4, 13.6, -Math.PI / 2]];
@@ -1242,12 +1373,15 @@ function updSchedule() {
   const m = S.min, dow = dowOf();
   flagTarget = (dow === 0 ? m >= 466 : m >= 452) && m < 1080 ? 1 : 0;
   const work = m >= 480 && m < 1050 && dow < 6;
-  officeW.forEach(w => { if (w.where === 'desk') w.g.visible = work && !(m >= 720 && m < 780 && w.i % 2); });
-  // 幹部會議（週一 10:00–11:00，大紅花）與茶水間咖啡時間（10:15、15:00）：在 2F 內就地換位置
+  officeW.forEach(w => { if (w.where === 'desk' && !w.coffee) w.g.visible = work && !(m >= 720 && m < 780 && w.i % 2); });
+  // 茶水間咖啡時間（10:15、15:00）：TEA 名單的同事依序走去喝咖啡
+  const teaKey = work && ((m >= 615 && m < 618) || (m >= 900 && m < 903)) ? `${+S.date}-${m < 700 ? 'a' : 'p'}` : null;
+  if (teaKey && CF.auto !== teaKey) { CF.auto = teaKey; TEA.forEach((t, k) => { const w = officeW[t[0]]; if (w && w.where === 'desk' && w.g.visible && !w.path && !w.coffee) coffeeJob(w, k * 5); }); }
+  // 幹部會議（週一 10:00–11:00，大紅花）：在 2F 內就地換到會議室座位
   const mtg = MTG_ON(dow, m), tea = work && ((m >= 615 && m < 630) || (m >= 900 && m < 915));
   officeW.forEach(w => {
-    if (w.where !== 'desk' || w.path) return;
-    const k = MTG.indexOf(w.i), t = TEA.find(t => t[0] === w.i), s = mtg && k >= 0 ? MSEAT[k] : tea && t ? t[1] : null;
+    if (w.where !== 'desk' || w.path || w.coffee) return;
+    const k = MTG.indexOf(w.i), s = mtg && k >= 0 ? MSEAT[k] : null;
     if (s) { w.g.position.set(s[0], w.home.pos.y, s[1]); w.g.rotation.y = s[2]; } else { w.g.position.copy(w.home.pos); w.g.rotation.y = w.home.ry; }
   });
   kitchenW.forEach(w => { if (w.where === 'kitchen') w.g.visible = m >= 390 && m < 1200; });
@@ -1408,6 +1542,7 @@ const AREAS = [
   { id: 'r1', name: '1F 大廳・會議室・食堂・廚房', tgt: [22, 1, 10], cam: [22, 48, 52], view: 'in1', desc: '1F 由西到東：大廳（接待櫃台、沙發區、上 2F 樓梯）→ 會議室 → 食堂（4 排長桌）→ 廚房。午餐時員工由工廠走北側門進食堂。' },
   { id: 'r2', name: '2F 辦公區｜幹部宿舍', tgt: [22, 5, 10], cam: [22, 52, 55], view: 'in2', desc: '2F 由西到東：大廳上來的樓梯 → 經理室與「大紅花」會議室（幹部開會）→ 行政部開放式座位（北側置物室、北牆生產戰情看板）→ 茶水間（咖啡機自助投幣 RM1／杯，旁邊餅乾免費）→ 分隔門（橘色門框）→ 幹部宿舍（5 間房，西南角專用樓梯直通 1F）。' },
   { id: 'mtg', name: '大紅花會議室・經營決策', tgt: [-6, 5.5, 15.5], cam: [-14, 13, 25], view: 'in2', desc: '「大紅花」（Bunga Raya，馬來西亞國花）是幹部開會的地方。牆上的「經營決策看板」列出要經營層追蹤、拍板的事項，分三類：導入專案、例行檢討、戰情看板。已有簡報的可直接點開；標示「規劃中」的尚未製作。每週一 10:00 幹部會議。' },
+  { id: 'tea', name: '2F 茶水間・咖啡機', tgt: [41, 5, 4], cam: [47, 12, 17], view: 'in2', desc: '咖啡機員工自助，投幣 RM1 一杯；旁邊的餅乾免費取用。每天 10:15、15:00 是咖啡時間，同事會走過來投幣、等咖啡、拿塊餅乾，在小圓桌邊喝完再回座位。按「☕ 喝咖啡」可隨時請一位同事去喝一杯（上班時間）。' },
   { id: 'dorm', name: '員工宿舍', tgt: [103, 4, 14], cam: [70, 40, 60], desc: '位於廠區東側（示意為 3 層樓），每層 8 間房、每間 2 張上下鋪，西側外走廊、北端外梯。員工每天步行到工廠上班。' },
   { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
   { id: 'plaza', name: '草地廣場', tgt: [22, 0, 37], cam: [22, 30, 85], desc: '辦公大樓前的草地廣場，每週一早上員工在此集合舉行升旗典禮。' },
@@ -1435,6 +1570,7 @@ function areaLive(id) {
     case 'factory': return `廠內員工 ${cnt('fac')} 人${TRUCKS.some(t => t.task) ? '｜' + TRUCKS.filter(t => t.task).map(t => t.name + t.task).join('、') : ''}`;
     case 'bldg': case 'r1': return `食堂 ${cnt('lunch')} 人｜辦公室 ${officeP.filter(g => g.visible).length} 人`;
     case 'r2': return `辦公室 ${officeP.filter(g => g.visible).length} 人`;
+    case 'tea': { const n = CF.jobs.length; return (n ? `☕ 正在喝咖啡 ${n} 人｜` : '') + `今日 ${CF.cups} 杯・收入 RM ${CF.cups}`; }
     case 'mtg': return MTG_ON(dowOf(), m) ? '🌺 幹部會議進行中（8 人）' : `決策看板 ${DECISIONS.length} 項｜待拍板 ${DECISIONS.filter(d => d.status === '待拍板').length} 項`;
     case 'dorm': return `宿舍內 ${cnt('dorm')} 人（外籍員工）｜步行中 ${walking} 人`;
     case 'fountain': return `休息區 ${cnt('toRest') + nEvt('talk')} 人`;
@@ -1452,11 +1588,12 @@ function showInfo(i) {
   if (a.link) acts.push('<a class="lnk" style="margin:0" href="jobshop.html">🏭 進入工廠區（工段動線）→</a>', '<button data-v="in2">👀 看廠房內部</button>');
   if (a.floors) acts.push('<button data-v="in1">⬇ 看 1F</button>', '<button data-v="in2">⬆ 看 2F</button>', '<button data-v="ext">🏢 外觀</button>');
   if (a.id === 'store' || a.id === 'mold') acts.push('<button data-v="in2">👀 看內部</button>');
+  if (a.id === 'tea') acts.push('<button data-cf="1">☕ 喝咖啡（RM1）</button>');
   if (a.id === 'shrine') acts.push('<a class="lnk" style="margin:0" href="blessing.html" target="_blank" rel="noopener">🙏 寫祈福卡 Tulis Kad Doa →</a>');
   if (a.id === 'mtg') acts.push(Object.keys(DTYPE).filter(t => DECISIONS.some(d => d.type === t)).map(t => `<div class="dgrp">${DTYPE[t]}</div>` + DECISIONS.filter(d => d.type === t).map(d => d.url
     ? `<a class="lnk dec" href="${d.url}"><span>${d.icon} ${d.name} →</span><em style="background:${d.c}">${d.status}</em>${d.note ? `<small>${d.note}</small>` : ''}</a>`
     : `<div class="lnk dec off"><span>${d.icon} ${d.name}</span><em style="background:${d.c}">${d.status}</em>${d.note ? `<small>${d.note}</small>` : ''}</div>`).join('')).join(''));
-  $('infoA').innerHTML = acts.join(''); $('infoA').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+  $('infoA').innerHTML = acts.join(''); $('infoA').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v)); $('infoA').querySelectorAll('button[data-cf]').forEach(b => b.onclick = () => startCoffee());
   $('info').style.display = 'block'; $('infoL').textContent = areaLive(a.id) ? '▶ ' + areaLive(a.id) : '';
 }
 function closeInfo() { $('info').style.display = 'none'; crew.pick = null; }
@@ -1730,9 +1867,10 @@ function stepLogic(dt) {
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
   walkers.forEach(w => updWalker(w, dt)); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }
+function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
+  coffeeReset();
   S.date = midnight(date); S.min = 0; newDay(); flagLevel = 0; gateOpen = 0;
   let n = 0; while (S.min < min && n++ < 300000) stepLogic(0.2);
   updSchedule(); updEvents(); updSky(); updNames(); updUI();
@@ -1775,13 +1913,13 @@ function animate() {
   if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
   if (tour.on) { tour.t += rdt; if (tour.t > 8) { tour.t = 0; tour.idx = (tour.idx + 1) % AREAS.length; focusArea(tour.idx); } }
   uiT -= rdt; if (uiT <= 0) { uiT = 0.25; updUI(); }
-  catFollow(); controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+  catFollow(); coffeeFollow(); controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); });
 $('loading').remove();
 if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.speed = 1; }
 animate();
-window.__site = { render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
+window.__site = { CF, startCoffee, coffeeJob, render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
 </script>
 </body>
 </html>

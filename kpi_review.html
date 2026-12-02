@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtual Factory @Nanyang KPI 固定檢討機制</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/kpi_review.html">
+<meta property="og:title" content="Virtual Factory @Nanyang KPI 固定檢討機制">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-kpi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KPI 固定檢討機制：數字會說話，但要有人固定聽">
+<meta property="og:description" content="磁鐵工廠 KPI 固定檢討機制簡報：六構面 12 項 KPI、指標字典、日週月三層節奏、紅黃綠燈號、週會 60 分鐘議程與行動追蹤。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 版面：上方章節列 → 16:9 動畫舞台（1280×720 等比縮放）→ 控制列 → 旁白。
+   色票取自磁鐵本身：S 極藍＝Tiptop ERP、燒結爐火橘＝MES、N 極紅＝異常／痛點、AI 青＝AI 引擎；中性色帶鋼材冷灰。 */
+:root{
+  --bg:#E7EBEE; --panel:#FFFFFF; --stage:#F5F7F8; --ink:#16202A; --mute:#5A6773; --line:#C2CBD3;
+  --erp:#2D5DA8; --mes:#C2551C; --ai:#0D8273; --north:#B5332A; --ok:#2C7A4B; --fog:#222C36; --onfog:#EEF2F5;
+  --f-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+    --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+  --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+  color-scheme:dark;
+}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1280px;margin:0 auto;padding-block:18px 28px;display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
+header h1 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px;letter-spacing:.04em}
+#backMtg{display:inline-block;margin-left:12px;padding:2px 10px;border-radius:8px;border:1px solid #c4122f;color:#e8566b;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;letter-spacing:0}
+#backMtg:hover{background:rgba(196,18,47,.15)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:500 13px var(--f-body);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}
+nav button.on{background:var(--mes);border-color:var(--mes);color:#fff}
+nav button:hover{border-color:var(--mes)}
+button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.wrap{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/9;max-width:100%;touch-action:pan-y;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wrap:fullscreen{border-radius:0;border:none;background:var(--stage)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;color:var(--ink);font-size:16px;line-height:1.45}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl button{font:700 14px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+.ctrl button.pri{background:var(--mes);border-color:var(--mes);color:#fff;min-width:96px}
+.track{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--mes)}
+.ctr{font:500 13px var(--f-mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.narr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.narr h2{margin:0 0 6px;font-size:19px;font-weight:900;text-wrap:balance}
+.narr p{margin:0;max-width:68ch;color:var(--ink)}
+.narr ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.narr .lbl{font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--mes);text-transform:uppercase;margin-bottom:4px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:12.5px}
+button{touch-action:manipulation}
+/* 劇場模式：手機點畫面進入，直拿時自動轉橫；左右點按／滑動換幕，中間點按暫停 */
+.tz,.tclose,.tbar,.thint,.pbadge{display:none}
+.wrap.theater{position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:50;border:none;border-radius:0;aspect-ratio:auto;max-width:none;touch-action:none}
+.wrap.theater.rot{width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:0 0}
+.wrap.theater .tz{display:block;position:absolute;top:0;bottom:0;z-index:20;-webkit-tap-highlight-color:transparent}
+.tz.l{left:0;width:28%}.tz.m{left:28%;width:44%}.tz.r{right:0;width:28%}
+.wrap.theater .tclose{display:grid;place-items:center;position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:30;width:44px;height:44px;border-radius:50%;border:none;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:20px;cursor:pointer}
+.wrap.theater .tbar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;z-index:30;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.tbar i{display:block;height:100%;width:0;background:var(--mes)}
+.wrap.theater.ispaused .pbadge{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:30px;z-index:25;pointer-events:none}
+@media (max-width:760px){
+  .narr{grid-template-columns:1fr;padding:16px}
+  header h1 small{display:block;margin:0}
+  .app>*,header>*{min-width:0}
+  header{display:grid}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:16px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;min-height:38px;padding:4px 14px;font-size:14px}
+  .ctrl{display:grid;grid-template-columns:60px 1fr 60px;gap:8px}
+  .ctrl .ctr{white-space:nowrap;align-self:center}
+  .ctrl button{min-height:46px;font-size:16px}
+  .ctrl .track{grid-column:1 / -1;order:4;min-width:0}
+  .ctrl .ctr{order:5}
+  .ctrl #bFs{grid-column:2 / -1;order:6}
+  .wrap:not(.theater) .thint{display:block;position:absolute;right:8px;bottom:8px;z-index:20;background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--panel);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+}
+
+/* ===== 舞台元件 ===== */
+.ab{position:absolute}
+.bx{position:absolute;box-sizing:border-box;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);padding:12px 16px}
+.erp{border-color:var(--erp);background:color-mix(in srgb,var(--erp) 8%,var(--panel))}
+.mes{border-color:var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel))}
+.ai{border-color:var(--ai);background:color-mix(in srgb,var(--ai) 9%,var(--panel))}
+.pain{border-color:var(--north);background:color-mix(in srgb,var(--north) 7%,var(--panel))}
+.core{border:none;background:var(--ink);color:var(--panel)}
+.ov{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+.sh{position:absolute;left:56px;top:30px;display:flex;gap:14px;align-items:baseline}
+.sh .no{font:700 18px var(--f-mono);color:var(--mes)}
+.sh b{font-size:32px;font-weight:900;letter-spacing:.01em}
+.mono{font-family:var(--f-mono)}
+.chip{display:inline-block;font-size:14px;font-weight:500;padding:3px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.tag{font:700 12px var(--f-mono);letter-spacing:.08em}
+.ttl{font-size:22px;font-weight:900}
+.mute{color:var(--mute)}
+.c-erp{color:var(--erp)} .c-mes{color:var(--mes)} .c-ai{color:var(--ai)} .c-n{color:var(--north)} .c-ok{color:var(--ok)}
+
+.dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--c,var(--mes));offset-rotate:0deg;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c,var(--mes)) 22%,transparent);animation:mv var(--t,3s) linear var(--d,0s) infinite both;z-index:5}
+@keyframes mv{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.ring{position:absolute;border:2.5px solid var(--c,var(--ai));border-radius:50%;animation:ring 1.6s ease-out var(--d,0s) infinite both}
+@keyframes ring{0%{transform:scale(.3);opacity:0}10%{opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1s) ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.a-up{animation:up .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.a-fade{animation:fade .8s ease var(--d,0s) both}
+@keyframes fade{from{opacity:0}}
+.a-pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.a-left{animation:lft .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes lft{from{opacity:0;transform:translateX(-30px)}}
+.a-none{}
+
+/* 封面 */
+.kick{font:700 15px var(--f-mono);letter-spacing:.14em;color:var(--mes)}
+.hero{font-size:74px;font-weight:900;line-height:1.12;letter-spacing:.01em}
+.hero .hl{color:var(--mes)}
+.lead{font-size:20px;color:var(--mute);width:660px;line-height:1.6}
+.mag{position:absolute;display:flex;border-radius:6px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.mag span{flex:1;display:grid;place-items:center;color:#fff;font:900 30px var(--f-mono)}
+.qr{display:grid;gap:1px}
+.qr i{width:7px;height:7px;background:transparent}
+.qr i.k{background:var(--ink)}
+
+/* 台車 */
+.cart{position:absolute;width:64px;height:30px;background:var(--mes);border-radius:5px;color:#fff;font:700 13px var(--f-mono);display:grid;place-items:center;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cart::before,.cart::after{content:"";position:absolute;bottom:-7px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.cart::before{left:8px}.cart::after{right:8px}
+
+/* 現況 */
+.fog{background:var(--fog);color:var(--onfog);border:none;display:grid;place-items:center;text-align:center;animation:fog 4s ease-in-out .6s infinite alternate both}
+@keyframes fog{from{opacity:.82}to{opacity:.96}}
+.st{border-radius:8px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;padding:6px}
+.st small{display:block;font:500 11px var(--f-mono);color:var(--mute)}
+.pain b{font:700 12px var(--f-mono);letter-spacing:.1em;color:var(--north)}
+.pain p{margin:4px 0 0;font-size:17px;font-weight:700;line-height:1.4}
+
+/* 架構 */
+.layer{display:flex;gap:18px;align-items:flex-start}
+.layer .lab{flex:0 0 150px}
+.layer .lab b{display:block;font-size:19px;font-weight:900}
+.layer .lab small{font-size:12px;color:var(--mute)}
+.ftag{position:absolute;font:700 12px var(--f-mono);padding:2px 7px;border-radius:4px;color:#fff;z-index:6}
+
+/* 工單拆批 */
+.lot{position:absolute;width:62px;height:50px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;text-align:center;font:700 12px var(--f-mono);line-height:1.15}
+.lot small{font-weight:500;color:var(--mute);font-size:10px}
+.lot.hot{animation:up .5s var(--d) both, hot .5s ease calc(var(--d) + 3s) forwards}
+@keyframes hot{to{background:var(--mes);border-color:var(--mes);color:#fff;transform:scale(1.18);box-shadow:0 6px 18px rgba(0,0,0,.25)}}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:15px;margin-top:10px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-family:var(--f-mono);font-weight:700}
+
+/* 報工 */
+.zone{border:2px dashed var(--line);background:transparent}
+.zl{position:absolute;left:14px;top:8px;font-weight:900;font-size:18px}
+.gate{position:absolute;width:10px;height:150px;background:var(--ai);border-radius:4px}
+.gl{position:absolute;font:700 12px var(--f-mono);color:var(--ai)}
+.cnt{font:700 40px var(--f-mono);color:var(--mes);line-height:1.1;font-variant-numeric:tabular-nums}
+.op{position:absolute;width:40px;height:70px}
+.op::before{content:"";position:absolute;left:10px;top:0;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.op::after{content:"";position:absolute;left:4px;top:24px;width:32px;height:44px;border-radius:12px 12px 4px 4px;background:var(--erp)}
+.bub{position:absolute;background:var(--panel);border:1.5px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:17px;white-space:nowrap}
+.log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.log li{font-size:13.5px;line-height:1.35;border-left:3px solid var(--ai);padding-left:9px}
+.log li span{display:block;font:500 11.5px var(--f-mono);color:var(--mute)}
+.log li.ai{border-color:var(--mes)}
+.tier b{display:block;font-size:19px;font-weight:900;margin:4px 0}
+.tier p{margin:0;font-size:15px;color:var(--mute)}
+.tier em{font-style:normal;font:700 13px var(--f-mono)}
+
+/* 履歷 */
+.node{position:absolute;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font:700 14px var(--f-mono);animation:lit .4s ease var(--d) forwards;z-index:3}
+@keyframes lit{to{background:var(--mes);border-color:var(--mes);color:#fff}}
+.nl{position:absolute;width:140px;text-align:center;font-weight:700;font-size:15px}
+.rec{padding:10px 12px;border-top:4px solid var(--mes)}
+.rec div{font:500 12.5px var(--f-mono);line-height:1.65;white-space:nowrap}
+.rec div b{font-family:var(--f-body);font-size:13px;color:var(--mute);font-weight:500}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chain span{font:700 14px var(--f-mono);padding:5px 10px;border-radius:6px;background:color-mix(in srgb,var(--panel) 14%,transparent);border:1px solid color-mix(in srgb,var(--panel) 40%,transparent)}
+.chain i{font-style:normal;color:var(--mes);font-weight:900}
+.big{font-size:42px;font-weight:900;color:var(--mes);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* 追溯 */
+.tn{display:flex;flex-direction:column;justify-content:center}
+.tn small{font-size:12px;color:var(--mute)}
+.tn b{font:700 15px var(--f-mono)}
+.timer{font:700 46px var(--f-mono);color:var(--north);font-variant-numeric:tabular-nums}
+
+/* AI 卡片 */
+.aic{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.aic .tag{color:var(--ai)}
+.aic b{font-size:19px;font-weight:900;line-height:1.3}
+.aic p{margin:0;font-size:14px;color:var(--mute);line-height:1.55}
+.mini{margin-top:auto;height:62px;position:relative;border-radius:8px;background:color-mix(in srgb,var(--ai) 10%,transparent);overflow:hidden}
+.m-code i{position:absolute;left:12px;height:6px;border-radius:3px;background:var(--ai);transform-origin:left;animation:grow 2.4s ease infinite}
+@keyframes grow{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.m-voice{display:flex;align-items:center;justify-content:center;gap:4px}
+.m-voice i{width:6px;height:40px;border-radius:3px;background:var(--ai);animation:vb .9s ease-in-out infinite alternate}
+@keyframes vb{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.m-vis .mg{position:absolute;top:14px;width:46px;height:34px;border-radius:4px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.m-vis .scan{position:absolute;top:6px;bottom:6px;width:3px;background:var(--ai);box-shadow:0 0 10px var(--ai);animation:scan 2.4s linear infinite}
+@keyframes scan{from{left:8px}to{left:calc(100% - 10px)}}
+.m-vis .bad{position:absolute;top:10px;width:54px;height:42px;border:2px solid var(--north);border-radius:5px;animation:blink 2.4s steps(1) infinite}
+@keyframes blink{0%,55%{opacity:0}56%,100%{opacity:1}}
+.m-run i{position:absolute;top:26px;width:12px;height:12px;border-radius:3px;background:var(--mes);animation:run 3s ease-in-out infinite}
+@keyframes run{0%{left:8px}45%,55%{left:calc(50% - 6px)}100%{left:calc(100% - 20px)}}
+.m-chat span{position:absolute;font-size:12px;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.m-chat .q{left:8px;top:6px;background:var(--panel);border:1px solid var(--line)}
+.m-chat .a{right:8px;top:32px;background:var(--ai);color:#fff;animation:pop .5s ease 1s both infinite alternate}
+.m-doc i{position:absolute;top:10px;width:30px;height:40px;border-radius:3px;background:var(--panel);border:1.5px solid var(--ai);animation:up .6s ease both}
+
+/* 戰情 */
+.mon{padding:0;border:2px solid var(--ink);background:var(--panel)}
+.zn{position:absolute;border-radius:8px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--stage) 60%,var(--panel));font-weight:700;font-size:14px;padding:6px 10px}
+.zn em{position:absolute;right:8px;bottom:6px;font:700 20px var(--f-mono);font-style:normal;color:var(--mes)}
+.zn.warn{border-color:var(--north);animation:wz 1.2s ease-in-out infinite alternate}
+@keyframes wz{to{box-shadow:0 0 0 5px color-mix(in srgb,var(--north) 30%,transparent)}}
+.kpi small{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.bar{position:absolute;bottom:0;width:34px;background:var(--mes);border-radius:4px 4px 0 0;transform-origin:bottom;animation:gy 1s cubic-bezier(.2,.7,.2,1) var(--d) both}
+@keyframes gy{from{transform:scaleY(0)}}
+.tick{white-space:nowrap;overflow:hidden}
+.tick span{display:inline-block;animation:tk 16s linear infinite;font-size:14px}
+@keyframes tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+
+/* 時程 */
+.gbar{position:absolute;height:40px;border-radius:7px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;transform-origin:left;animation:gx .9s cubic-bezier(.2,.7,.2,1) var(--d) both;white-space:nowrap;overflow:hidden}
+@keyframes gx{from{transform:scaleX(0)}}
+.mile{position:absolute;width:14px;height:14px;background:var(--north);transform:rotate(45deg)}
+.dec{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
+.dec div{font-size:14.5px;line-height:1.5}
+.dec b{display:block;font-size:16px;color:var(--mes)}
+
+/* 效益 */
+.ben{display:grid;grid-template-columns:200px 1fr 50px 1fr;align-items:center;gap:12px;padding:10px 22px}
+.ben .k{font-weight:900;font-size:19px}
+.ben .was{font-size:19px;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--north)}
+.ben .arr{color:var(--mes);font-weight:900;font-size:24px;text-align:center}
+.ben .now{font-size:26px;font-weight:900;color:var(--mes)}
+
+
+/* ===== KPI 簡報元件 ===== */
+:root{--amber:#B07A06}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--amber:#E7B341}}
+:root[data-theme="dark"]{--amber:#E7B341}
+.lt{display:inline-flex;align-items:center;gap:4px;font:700 13px var(--f-body);padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap;vertical-align:middle}
+.lt-g{background:var(--ok)} .lt-y{background:var(--amber);color:#16202A} .lt-r{background:var(--north)}
+.kpic{display:flex;flex-direction:column;gap:2px}
+.kpic small{font-size:13px;color:var(--mute)} .kpic b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.kpic .lt{align-self:flex-start}
+.dim{display:flex;align-items:center;gap:12px;border-width:2px}
+.dim b{font-size:24px;font-weight:900}
+.dl{width:46px;height:46px;border-radius:10px;color:#fff;display:grid;place-items:center;font:700 22px var(--f-mono)}
+:root[data-theme="dark"] .dl,.dl{color:var(--panel)}
+.kchip{display:flex;align-items:center;font-size:16px;font-weight:700;padding:8px 14px}
+table.dict{width:100%;border-collapse:collapse;font-size:15.5px}
+table.dict th{text-align:left;font:700 12.5px var(--f-mono);letter-spacing:.06em;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px}
+table.dict td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.dict tr.a-left{animation-fill-mode:both}
+.cad{display:flex;flex-direction:column;border-width:2px;padding:18px 22px}
+.cb{width:64px;height:64px;border-radius:14px;color:var(--panel);display:grid;place-items:center;font-size:34px;font-weight:900;margin-bottom:10px}
+.ct{font-size:26px;font-weight:900}
+.cw{font:700 16px var(--f-mono);color:var(--mes);margin:4px 0 2px}
+.ci{font-size:17px;padding:7px 0;border-top:1px solid var(--line)}
+.lamp{display:flex;flex-direction:column;align-items:flex-start;border-width:2px;padding:18px 22px}
+.lamp b{font-size:24px;font-weight:900;margin-top:10px}
+.bulb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 0%,transparent)}
+.wkrow{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.wk{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 4px}
+.wk small{font:700 12px var(--f-mono);color:var(--mute)} .wk b{font:700 20px var(--f-mono)}
+.seg{display:grid;place-items:center;color:#fff;font:700 16px var(--f-mono);border-radius:6px;transform-origin:left;animation:gx .7s cubic-bezier(.2,.7,.2,1) var(--d) both}
+.agi{display:flex;align-items:center;gap:18px;padding:10px 22px}
+.step{position:absolute;width:162px;height:80px;border-radius:12px;border:2px solid var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center}
+.step b{font-size:21px;font-weight:900} .step small{font-size:13px;color:var(--mute)}
+.trend{padding:14px 20px}
+.role{display:flex;align-items:center;gap:18px;padding:0 22px 0 0;overflow:hidden}
+.role .rb{align-self:stretch;width:10px}
+.role b{font-size:20px;font-weight:900;width:290px;flex:none}
+.role span{font-size:16.5px;color:var(--mute)}
+.ms{position:absolute;width:270px;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.ms::before{content:"";position:absolute;left:0;top:-17px;width:14px;height:14px;background:var(--mes);transform:rotate(45deg)}
+.ms span{font-size:15px;font-weight:700} .ms b{font-size:20px;font-weight:900} .ms small{font-size:14px;color:var(--mute)}
+body.og{padding:0;overflow:hidden;background:var(--stage)}
+body.og .app{padding:0;max-width:none;display:block}
+body.og header,body.og .ctrl,body.og .narr,body.og footer{display:none}
+body.og .wrap{width:100vw;height:100vh;aspect-ratio:auto;border:none;border-radius:0}
+.paused,.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #stage *{animation:none!important}
+  #stage .draw{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Virtual Factory @Nanyang KPI 固定檢討機制<small>指標字典 × 日週月節奏 × 紅黃綠燈 × 行動追蹤</small><a id="backMtg" href="site.html#mtg" title="回到廠區 2F 大紅花會議室・經營決策看板">🌺 回決策看板</a></h1>
+    <nav id="nav" aria-label="章節"></nav>
+  </header>
+  <div class="wrap" id="wrap"><div id="stage"></div>
+    <div class="tz l" id="tzL" aria-hidden="true"></div><div class="tz m" id="tzM" aria-hidden="true"></div><div class="tz r" id="tzR" aria-hidden="true"></div>
+    <button class="tclose" id="tClose" aria-label="離開全螢幕">✕</button>
+    <div class="tbar"><i id="tprog"></i></div><div class="pbadge">▶</div>
+    <div class="thint">點畫面放大觀看</div></div>
+  <div class="ctrl">
+    <button id="bPrev" aria-label="上一幕">◀</button>
+    <button id="bPlay" class="pri">⏸ 暫停</button>
+    <button id="bNext" aria-label="下一幕">▶</button>
+    <div class="track"><i id="prog"></i></div>
+    <span class="ctr" id="ctr">01 / 12</span>
+    <button id="bFs">⛶ 全螢幕</button>
+  </div>
+  <section class="narr">
+    <div><div class="lbl" id="nLbl">旁白</div><h2 id="nT"></h2><p id="nP"></p></div>
+    <div><div class="lbl">這一幕的重點</div><ul id="nL"></ul></div>
+  </section>
+  <footer><span>本頁為 KPI 檢討機制提案，指標目標值為建議、畫面數據為示意；實際內容以經營層拍板與試行結果為準。</span><span>Design by Allan Lo, 2026年12月</span></footer>
+</div>
+
+<script>
+/* ========== 小工具 ========== */
+const $ = id => document.getElementById(id);
+const B = (x,y,w,h,cls,inner,d=0,a='up',ex='') => `<div class="bx ${cls} a-${a}" style="left:${x}px;top:${y}px;width:${w}px;${h?`height:${h}px;`:''}--d:${d}s;${ex}">${inner}</div>`;
+const T = (x,y,inner,cls='',d=0,a='fade',ex='') => `<div class="ab ${cls} a-${a}" style="left:${x}px;top:${y}px;--d:${d}s;${ex}">${inner}</div>`;
+const D = (p,c='var(--mes)',t=3,d=0,s=12) => `<i class="dot" style="offset-path:path('${p}');--c:${c};--t:${t}s;--d:${d}s;width:${s}px;height:${s}px"></i>`;
+const H = (n,t) => `<div class="sh a-fade"><span class="no">${String(n).padStart(2,'0')}</span><b>${t}</b></div>`;
+const SVG = c => `<svg class="ov" viewBox="0 0 1280 720"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs>${c}</svg>`;
+const L = (d,st='var(--line)',w=2,dl=0,t=1,mk=false) => `<path class="draw" d="${d}" pathLength="1" style="stroke:${st};stroke-width:${w}px;fill:none;--d:${dl}s;--t:${t}s" ${mk?'marker-end="url(#ah)"':''}/>`;
+const R = (x,y,s,c,d,n='infinite') => `<i class="ring" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;--c:${c};--d:${d}s;animation-iteration-count:${n}"></i>`;
+const pct = (t,d) => (t/d*100).toFixed(2);
+
+/* ========== 各幕 ========== */
+/* 燈號：一律「色塊＋文字」，不只靠顏色 */
+const LT = (c, t) => `<span class="lt lt-${c}">${{ g: '●', y: '▲', r: '■' }[c]} ${t}</span>`;
+const DIMS = [
+  ['品質', 'Q', 'var(--erp)', ['一次良率', '客訴件數']],
+  ['交期', 'D', 'var(--mes)', ['產出達成率', '準時交貨率']],
+  ['效率', 'E', 'var(--ai)', ['OEE', '搬運平均等待']],
+  ['成本', 'C', 'var(--ink)', ['報廢率', '單位加工成本']],
+  ['安全', 'S', 'var(--north)', ['工安無事故天數', '虛驚事件回報']],
+  ['人員', 'M', 'var(--ok)', ['出勤率', '新進人員留任率']],
+];
+/* 近 8 週趨勢（示意數據）：第 4 週良率掉到紅燈 → 對策 → 第 6 週回綠 */
+const WK = ['W45', 'W46', 'W47', 'W48', 'W49', 'W50', 'W51', 'W52'];
+const TREND = [
+  { k: '一次良率', u: '%', tg: 97.5, lo: 97.0, hiGood: true, v: [97.9, 97.7, 97.6, 96.6, 97.2, 97.8, 98.0, 97.9] },
+  { k: '產出達成率', u: '%', tg: 97, lo: 94, hiGood: true, v: [96.2, 97.4, 98.1, 95.3, 96.8, 97.9, 98.4, 97.6] },
+  { k: 'OEE', u: '%', tg: 85, lo: 82, hiGood: true, v: [83.1, 84.0, 85.2, 81.4, 83.9, 85.6, 86.1, 85.8] },
+  { k: '搬運平均等待', u: '分', tg: 12, lo: 15, hiGood: false, v: [13.4, 12.6, 12.1, 14.2, 12.8, 11.6, 11.2, 11.0] },
+];
+const light = (t, v) => t.hiGood ? (v >= t.tg ? 'g' : v >= t.lo ? 'y' : 'r') : (v <= t.tg ? 'g' : v <= t.lo ? 'y' : 'r');
+function spark(t, x, y, w, h, d) {
+  const all = [...t.v, t.tg, t.lo], mn = Math.min(...all) - (t.hiGood ? .6 : .8), mx = Math.max(...all) + .6;
+  const X = i => x + 14 + i * (w - 28) / 7, Y = v => y + h - 12 - (v - mn) / (mx - mn) * (h - 24);
+  const path = t.v.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  const col = { g: 'var(--ok)', y: 'var(--amber)', r: 'var(--north)' };
+  return `<path d="M${x + 6} ${Y(t.tg)} L${x + w - 6} ${Y(t.tg)}" style="stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 5;fill:none"/>`
+    + L(path, 'var(--erp)', 2.5, d, 1.6)
+    + t.v.map((v, i) => { const c = light(t, v), x0 = X(i), y0 = Y(v), r = i === 3 ? 7 : 5.5, st = `style="fill:${col[c]};stroke:var(--panel);stroke-width:2;--d:${(d + .2 * i).toFixed(1)}s;transform-box:fill-box;transform-origin:center"`;
+      return c === 'g' ? `<circle class="a-pop" cx="${x0}" cy="${y0}" r="${r}" ${st}/>` : c === 'y' ? `<path class="a-pop" d="M${x0} ${y0 - r * 1.2} L${x0 + r * 1.1} ${y0 + r * .8} L${x0 - r * 1.1} ${y0 + r * .8} Z" ${st}/>` : `<rect class="a-pop" x="${x0 - r}" y="${y0 - r}" width="${r * 2}" height="${r * 2}" ${st}/>`; }).join('');
+}
+
+const S = [
+/* 1 封面 */
+{ k: '封面', d: 14, t: '數字會說話，但要有人固定聽',
+  n: 'KPI 不是月底交差的報表，而是每天、每週、每月固定拿出來看、看完就決定下一步的管理工具。這份簡報提出 Virtual Factory 的 KPI 固定檢討機制：看哪些指標、多久看一次、誰來看、看到紅燈怎麼辦。',
+  p: ['六個構面、12 項核心 KPI', '日・週・月三層檢討節奏', '紅黃綠燈號：只花時間在紅黃燈', '每個紅燈都要有負責人、對策與期限'],
+  html: () => `
+  ${T(64, 96, 'KPI 固定檢討機制｜給總經理與幹部', 'kick', .1)}
+  ${T(60, 140, '數字會說話，<br><span class="hl">但要有人固定聽</span>', 'hero', .3, 'up')}
+  ${T(64, 345, '把產出、良率、交期、成本、安全與人員，收斂成一張共同的成績單；用固定的節奏檢討，用燈號決定要談什麼，用行動追蹤確保改善真的發生。', 'lead', 1)}
+  ${T(64, 480, `<div class="chips"><span class="chip c-erp" style="border-color:var(--erp)">KPI 指標字典</span><span class="chip c-mes" style="border-color:var(--mes)">日・週・月節奏</span><span class="chip c-n" style="border-color:var(--north)">紅黃綠燈號</span><span class="chip c-ok" style="border-color:var(--ok)">行動追蹤</span></div>`, '', 1.6, 'up')}
+  ${[['一次良率', '97.9%', 'g', '達標'], ['產出達成率', '97.6%', 'g', '達標'], ['OEE', '85.8%', 'g', '達標'], ['搬運等待', '11.0 分', 'g', '達標'], ['準時交貨', '96.4%', 'y', '注意'], ['報廢率', '1.9%', 'r', '改善']].map((k, i) => B(800 + (i % 2) * 215, 120 + Math.floor(i / 2) * 120, 200, 104, 'kpic', `<small>${k[0]}</small><b>${k[1]}</b>${LT(k[2], k[3])}`, .6 + i * .25, 'pop')).join('')}
+  ${T(800, 490, '畫面數據為示意', '', 2.4, 'fade', 'font-size:12px;color:var(--mute)')}
+  ${R(1205, 382, 60, 'var(--north)', 2.8)}
+`},
+
+/* 2 為什麼 */
+{ k: '現況', d: 16, t: '為什麼要「固定」檢討',
+  n: '多數工廠都有 KPI，問題在於定義各說各話、數字月底才出來、會議花時間念數字卻沒有結論，異常提出來之後也沒有人追。固定檢討要解決的，是這五個斷點。',
+  p: ['同一個指標，各單位算法不同', '月底才看，發現問題時已經過了一個月', '會議念數字，沒有決議與指派', '對策沒有期限，下次會議又重講一次'],
+  html: () => `
+  ${H(2, '為什麼要「固定」檢討')}
+  ${['定義不一<br><small>良率是「入庫÷投入」還是「良品÷檢驗數」？</small>', '數字太慢<br><small>月底人工彙整 Excel，問題已過一個月</small>', '會而不議<br><small>會議 2 小時都在念數字，沒有結論</small>', '議而不決<br><small>有討論，但沒有指派負責人與期限</small>', '決而不行<br><small>對策沒人追，下個月同樣的紅燈再出現</small>'].map((t, i) => B(70 + i * 232, 120, 214, 230, 'pain', `<b>斷點 ${i + 1}</b><p>${t}</p>`, .4 + i * 1.2, 'pop')).join('')}
+  ${SVG(L('M120 400 L1180 400', 'var(--line)', 2, 6.4, 1.2, true))}
+  ${B(70, 440, 1140, 190, 'core', `<div style="font-size:15px;opacity:.7">固定檢討要做到的事</div><div style="font-size:34px;font-weight:900;margin:4px 0 10px">同一套定義 ・ 固定的時間 ・ 只談紅黃燈 ・ 每個紅燈有人負責</div><div style="font-size:17px;opacity:.85">讓 KPI 從「報告用的數字」變成「做決定用的數字」。</div>`, 7.2)}
+`},
+
+/* 3 KPI 樹 */
+{ k: '指標', d: 18, t: 'KPI 樹：六個構面、12 項核心指標',
+  n: '從經營目標往下拆成品質、交期、效率、成本、安全、人員六個構面，每個構面先挑兩項最關鍵的指標，總共 12 項。指標寧少勿多：先把這 12 項看穩，再視需要增減。',
+  p: ['QDECSM 六構面，涵蓋經營與現場', '每構面 2 項，總數控制在 12 項', '每項指標都要能從現有資料算出來', '指標清單每季檢視一次，可增可減'],
+  html: () => `
+  ${H(3, 'KPI 樹：六個構面、12 項核心指標')}
+  ${B(470, 96, 340, 70, 'core', `<div style="text-align:center;font-size:22px;font-weight:900">經營目標・準時交出好磁鐵</div>`, .2, 'pop')}
+  ${SVG(DIMS.map((d, i) => L(`M640 166 C 640 200, ${120 + i * 208} 196, ${120 + i * 208} 236`, d[2], 2, .6 + i * .15, .8)).join(''))}
+  ${DIMS.map((d, i) => B(30 + i * 208, 240, 190, 96, 'dim', `<div class="dl" style="background:${d[2]}">${d[1]}</div><b>${d[0]}</b>`, 1.2 + i * .25, 'up', `border-color:${d[2]}`)).join('')}
+  ${DIMS.map((d, i) => d[3].map((k, j) => B(30 + i * 208, 356 + j * 74, 190, 62, 'kchip', k, 2.8 + i * .25 + j * .4, 'up')).join('')).join('')}
+  ${B(30, 530, 1220, 110, '', `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-size:15.5px"><div><b class="c-mes">寧少勿多</b><br>先看穩 12 項，再視需要增減</div><div><b class="c-mes">算得出來</b><br>每項指標都要有固定的資料來源</div><div><b class="c-mes">有人負責</b><br>每項指標指定一位 KPI Owner</div></div>`, 6.5)}
+`},
+
+/* 4 指標字典 */
+{ k: '字典', d: 20, t: 'KPI 指標字典：同一個指標只有一種算法',
+  n: '每一項 KPI 都寫成一張定義卡：公式、目標值、資料來源、更新頻率與負責人。目標值目前為建議，需在本次會議拍板。字典定案後，全廠只用這一套算法。',
+  p: ['公式寫死，避免各單位各算各的', '目標值為建議，待經營層拍板', '資料來源先用戰情看板（模擬），MES 上線後自動計算', '每項都有 KPI Owner'],
+  html: () => {
+    const rows = [
+      ['一次良率', '良品數 ÷ 首次檢驗數', '≥ 97.5%', '尺寸檢查・充磁檢查', '日', '品保'],
+      ['產出達成率', '實際產出 ÷ 計畫產出', '≥ 97%', '戰情看板・報工', '日', '生管'],
+      ['準時交貨率', '準時出貨批數 ÷ 應出貨批數', '≥ 98%', 'Tiptop 出貨', '週', '業務'],
+      ['OEE', '稼動率 × 效率 × 良率', '≥ 85%', '設備計數・停機紀錄', '日', '廠長'],
+      ['搬運平均等待', '台車等待搬運總分鐘 ÷ 台車數', '≤ 12 分', '台車進出站紀錄', '日', '生管'],
+      ['報廢率', '報廢數 ÷ 投入數', '≤ 1.5%', '不良與報廢紀錄', '週', '品保'],
+      ['工安無事故天數', '自上次失能事故起算', '持續累積', '工安紀錄', '日', '工安'],
+      ['出勤率', '實到人數 ÷ 應到人數', '≥ 97%', '門禁・刷卡', '日', '人資'],
+    ];
+    return `${H(4, 'KPI 指標字典：同一個指標只有一種算法')}
+    <div class="ab a-fade" style="left:60px;top:100px;width:1160px;--d:.2s"><table class="dict"><thead><tr><th>指標</th><th>公式</th><th>建議目標</th><th>資料來源</th><th>頻率</th><th>Owner</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr class="a-left" style="--d:${(.6 + i * .5).toFixed(1)}s"><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="c-mes"><b>${r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${T(60, 600, '＊ 表列 8 項為示範，其餘 4 項（客訴件數、單位加工成本、虛驚事件回報、新進人員留任率）比照建立。目標值為建議，待拍板。', '', 5, 'fade', 'font-size:14px;color:var(--mute);width:1160px')}
+    ${R(735, 152, 50, 'var(--mes)', 6, 2)}`;
+  }},
+
+/* 5 三層節奏 */
+{ k: '節奏', d: 20, t: '日・週・月：三層固定檢討節奏',
+  n: '日看現場、週看趨勢、月看經營。每天早上 15 分鐘站立早會看昨天；每週一 10:00 在 2F 大紅花會議室開幹部會議，只談紅黃燈與專案；每月第一個週一開月度經營檢討，加上財務數字與目標調整。',
+  p: ['日：產線早會 15 分鐘，組長主持，看昨天', '週：週一 10:00 大紅花幹部會議 60 分鐘，廠長主持', '月：每月第一個週一，總經理主持 2 小時', '時間固定，不因忙碌取消'],
+  html: () => `
+  ${H(5, '日・週・月：三層固定檢討節奏')}
+  ${[
+    ['日', '產線早會', '每天 08:05・15 分鐘', '產線看板前・組長主持', ['昨日產出 vs 目標', '不良與停機', '今日注意事項'], 'var(--ai)'],
+    ['週', '幹部會議', '每週一 10:00・60 分鐘', '2F 大紅花會議室・廠長主持', ['12 項 KPI 燈號（只談紅黃）', '上週行動追蹤', '導入專案進度'], 'var(--mes)'],
+    ['月', '月度經營檢討', '每月第一個週一・2 小時', '2F 大紅花會議室・總經理主持', ['月 KPI 與財務數字', '目標與資源調整', '跨部門議題決議'], 'var(--erp)'],
+  ].map((c, i) => B(60 + i * 395, 110, 370, 400, 'cad', `<div class="cb" style="background:${c[5]}">${c[0]}</div><b class="ct">${c[1]}</b><div class="cw">${c[2]}</div><div class="mute" style="font-size:14px;margin-bottom:12px">${c[3]}</div>${c[4].map((x, j) => `<div class="ci a-up" style="--d:${(1.4 + i * 1.6 + j * .35).toFixed(2)}s">✓ ${x}</div>`).join('')}`, .4 + i * 1.6, 'up', `border-color:${c[5]}`)).join('')}
+  ${B(60, 540, 1160, 110, 'core', `<div style="display:flex;align-items:center;justify-content:space-between;gap:24px"><div><div style="font-size:15px;opacity:.7">原則</div><div style="font-size:26px;font-weight:900">時間固定、議程固定、紀錄固定 —— 不因忙碌取消</div></div><div style="font-size:15px;opacity:.8;text-align:right">週會與月會的紀錄<br>作為管理審查的輸入</div></div>`, 6.5)}
+`},
+
+/* 6 燈號 */
+{ k: '燈號', d: 18, t: '紅黃綠燈號：會議只花時間在紅黃燈',
+  n: '每項 KPI 依目標與下限判定燈號。綠燈代表達標，會議上不討論；黃燈要說明原因；紅燈或連續兩週黃燈，就必須提出對策、指定負責人與完成期限。這樣一次會議可以聚焦在三、四件真正需要處理的事。',
+  p: ['綠：達標，會議跳過', '黃：介於目標與下限，說明原因', '紅：低於下限，或連續 2 週黃燈', '紅燈必須產出：負責人＋對策＋期限'],
+  html: () => `
+  ${H(6, '紅黃綠燈號：會議只花時間在紅黃燈')}
+  ${[['g', '綠燈・達標', '≥ 目標', '會議跳過，不花時間', 'var(--ok)'], ['y', '黃燈・注意', '目標 ～ 下限之間', 'Owner 一句話說明原因', 'var(--amber)'], ['r', '紅燈・改善', '低於下限，或連續 2 週黃燈', '必須提出對策、負責人與期限', 'var(--north)']].map((r, i) => B(60 + i * 395, 108, 370, 210, 'lamp', `<div class="bulb" style="background:${r[4]}">${{ g: '●', y: '▲', r: '■' }[r[0]]}</div><b>${r[1]}</b><div class="mono" style="font-size:15px;margin:4px 0 8px">${r[2]}</div><div class="mute" style="font-size:15px">${r[3]}</div>`, .4 + i * .9, 'pop', `border-color:${r[4]}`)).join('')}
+  ${T(60, 344, '以「一次良率」為例：目標 97.5%、下限 97.0%', 'tag', 3.4, 'fade', 'color:var(--mute);font-size:14px')}
+  <div class="ab a-fade" style="left:60px;top:376px;width:1160px;--d:3.6s"><div class="wkrow">${TREND[0].v.map((v, i) => `<div class="wk a-up" style="--d:${(3.8 + i * .45).toFixed(2)}s"><small>${WK[i]}</small><b>${v.toFixed(1)}%</b>${LT(light(TREND[0], v), { g: '達標', y: '注意', r: '改善' }[light(TREND[0], v)])}</div>`).join('')}</div></div>
+  ${B(60, 520, 1160, 120, 'pain', `<b>W48 紅燈 → 本週必須產出</b><p style="font-size:19px">負責人：品保 ・ 對策：研磨 4-1 砂輪更換週期由 10 天改 7 天，尺寸檢查加抽樣 ・ 期限：W49 週會確認效果</p>`, 8.2, 'pop')}
+  ${R(668, 430, 70, 'var(--north)', 7.4, 3)}
+`},
+
+/* 7 週會議程 */
+{ k: '議程', d: 18, t: '週一幹部會議：60 分鐘固定議程',
+  n: '週會議程固定五段，主持人控時。先追上週的行動，再看本週燈號，只討論紅黃燈；接著看導入專案進度，最後當場做決議與指派，會議紀錄在會後 24 小時內發出。',
+  p: ['先追行動，再看數字', '燈號只談紅黃，綠燈跳過', '專案進度：MES、排列自動化、機器手臂', '決議當場指派負責人與期限，24 小時內發紀錄'],
+  tick: t => { const e = $('tm7'); if (e) { const m = Math.min(60, Math.floor(t / 14 * 60)); e.textContent = `${String(m).padStart(2, '0')}:00`; } },
+  html: () => {
+    const ag = [['上週行動追蹤', 10, 'var(--ai)', '逐項確認：完成／延遲／需協助'], ['KPI 燈號檢討', 20, 'var(--north)', '只談紅黃燈：原因 → 對策 → 期限'], ['導入專案進度', 15, 'var(--mes)', 'MES・排列自動化・機器手臂・戰情看板'], ['決議與指派', 10, 'var(--erp)', '每項決議：誰、做什麼、何時完成'], ['下週重點', 5, 'var(--ok)', '交期、客戶來訪、設備保養']];
+    let acc = 0;
+    return `${H(7, '週一幹部會議：60 分鐘固定議程')}
+    ${T(60, 100, '週一 10:00–11:00 ・ 2F 大紅花會議室 ・ 廠長主持', 'tag', .2, 'fade', 'color:var(--mute);font-size:14px')}
+    <div class="ab" style="left:60px;top:136px;width:1160px;height:58px;display:flex;gap:4px">${ag.map((a, i) => `<div class="seg" style="flex:${a[1]};background:${a[2]};--d:${(.4 + i * .3).toFixed(1)}s">${a[1]}′</div>`).join('')}</div>
+    ${ag.map((a, i) => { const s = acc; acc += a[1]; return B(60, 216 + i * 82, 1160, 72, 'agi', `<span class="mono c-mes" style="font-size:15px;width:110px">${String(s).padStart(2, '0')}–${String(acc).padStart(2, '0')} 分</span><b style="font-size:20px;width:230px">${i + 1}. ${a[0]}</b><span class="mute" style="font-size:16px">${a[3]}</span>`, 1.6 + i * 1.6, 'left'); }).join('')}
+    ${B(1000, 92, 220, 38, '', `<span class="mono" style="font-size:15px">⏱ <b id="tm7">00:00</b> / 60:00</span>`, .3, 'fade', 'padding:6px 14px')}`;
+  }},
+
+/* 8 行動追蹤 */
+{ k: '追蹤', d: 18, t: '從紅燈到結案：每個對策都要追到底',
+  n: '紅燈不是罵人，是啟動改善。每個紅燈都開一張行動項目，依 PDCA 走完：找出原因、提出對策、執行、確認效果、最後寫進標準。行動清單每週會議第一段就拿出來追，直到結案。',
+  p: ['紅燈 → 開行動項目（負責人、期限）', '原因分析：5 Why 或魚骨圖', '效果確認：下一期 KPI 回到綠燈', '有效的對策寫進 SOP，避免再發生'],
+  html: () => {
+    const st = [['發現', '紅燈'], ['原因', '5 Why'], ['對策', '負責人＋期限'], ['執行', '現場落實'], ['確認', 'KPI 回綠'], ['標準化', '寫進 SOP']];
+    const items = [['A-48-01', '研磨 4-1 砂輪更換週期 10→7 天', '品保', 'W49', 'g', '已結案'], ['A-48-02', '開工尖峰加派搬運員 1 名', '生管', 'W49', 'g', '已結案'], ['A-50-01', '準時交貨率：急單插單規則', '業務', 'W52', 'y', '執行中'], ['A-51-01', '報廢率：成型模具清模頻率', '工程', 'W02', 'r', '延遲・需協助']];
+    return `${H(8, '從紅燈到結案：每個對策都要追到底')}
+    ${st.map((s, i) => `<div class="step a-pop" style="left:${70 + i * 194}px;top:110px;--d:${(.3 + i * .5).toFixed(1)}s"><b>${s[0]}</b><small>${s[1]}</small></div>`).join('')}
+    ${SVG(st.slice(0, -1).map((_, i) => L(`M${232 + i * 194} 150 L${258 + i * 194} 150`, 'var(--mute)', 2.5, .5 + i * .5, .4, true)).join(''))}
+    ${B(60, 230, 1160, 410, '', `<span class="tag c-mes">行動項目清單（示意）</span><table class="dict" style="margin-top:8px"><thead><tr><th>編號</th><th>行動</th><th>負責人</th><th>期限</th><th>狀態</th></tr></thead><tbody>${items.map((r, i) => `<tr class="a-left" style="--d:${(3.6 + i * .7).toFixed(1)}s"><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="mono">${r[3]}</td><td>${LT(r[4], r[5])}</td></tr>`).join('')}</tbody></table><div class="mute" style="font-size:14px;margin-top:12px">行動清單與矯正預防紀錄共用同一套編號，可直接作為稽核證據。</div>`, 3)}`;
+  }},
+
+/* 9 趨勢示範 */
+{ k: '趨勢', d: 18, t: '週會上看到的畫面：近 8 週趨勢',
+  n: '週會不只看本週數字，而是看近 8 週的趨勢與燈號。示範中 W48 一次良率、產出達成率與 OEE 同時掉燈，追到原因是研磨 4-1 砂輪磨耗；對策執行後，W50 起三項指標都回到綠燈。',
+  p: ['看趨勢，不只看單點', '多項指標同時掉燈，往往是同一個原因', '對策的效果要在後續幾週的數字上看得到', '畫面數據為示意'],
+  html: () => `
+  ${H(9, '週會上看到的畫面：近 8 週趨勢')}
+  ${TREND.map((t, i) => { const x = 60 + (i % 2) * 590, y = 100 + Math.floor(i / 2) * 270, last = t.v[7]; return B(x, y, 570, 250, 'trend', `<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">${t.k}</b><span>${LT(light(t, last), { g: '達標', y: '注意', r: '改善' }[light(t, last)])} <span class="mono" style="font-size:22px;font-weight:700">${last}${t.u}</span></span></div><div class="mute mono" style="font-size:12.5px">目標 ${t.hiGood ? '≥' : '≤'} ${t.tg}${t.u}・下限 ${t.lo}${t.u}</div>`, .3 + i * .4); }).join('')}
+  ${SVG(TREND.map((t, i) => { const x = 60 + (i % 2) * 590, y = 100 + Math.floor(i / 2) * 270; return spark(t, x + 10, y + 70, 550, 150, 1 + i * .4) + WK.map((w, j) => `<text x="${x + 24 + j * 522 / 7}" y="${y + 238}" text-anchor="middle" style="fill:var(--mute);font:500 12px var(--f-mono)">${w}</text>`).join(''); }).join(''))}
+  ${T(330, 70, '— — 目標線', '', .5, 'fade', 'font-size:12.5px;color:var(--mute)')}
+  ${T(470, 70, '● 達標　▲ 注意　■ 改善', '', .5, 'fade', 'font-size:12.5px;color:var(--mute)')}
+  ${T(1010, 70, '畫面數據為示意', '', .5, 'fade', 'font-size:12px;color:var(--mute)')}
+  ${R(301, 278, 64, 'var(--north)', 5, 2)}
+`},
+
+/* 10 資料來源 */
+{ k: '資料', d: 16, t: '數字從哪裡來：從人工彙整到自動計算',
+  n: '現在 KPI 靠各單位填 Excel 再人工彙整；過渡期先用生產戰情看板統一口徑；MES 上線後，報工、檢驗、停機與搬運資料自動進來，KPI 自動計算，週會資料與會議紀錄草稿也能自動產生。',
+  p: ['現在：各單位 Excel，人工彙整', '過渡：戰情看板統一口徑（目前為模擬數據）', 'MES 上線：自動計算、自動出週報', '週會紀錄可作為 ISO 9001 9.1、9.3 的證據'],
+  html: () => `
+  ${H(10, '數字從哪裡來：從人工彙整到自動計算')}
+  ${[['現在', '人工彙整', ['各單位填 Excel', '行政每週彙整', '定義不一、常延遲'], 'pain'], ['過渡期', '戰情看板', ['同一套指標字典', '產出・良率・爐稼動・搬運等待', '目前為模擬數據'], 'erp'], ['MES 上線後', '自動計算', ['報工・檢驗・停機自動進來', 'KPI 每 15 分鐘更新', '週報與紀錄草稿自動產生'], 'mes']].map((c, i) => B(60 + i * 400, 110, 360, 300, c[3], `<span class="tag">${c[0]}</span><div class="ttl" style="margin:4px 0 12px">${c[1]}</div>${c[2].map(x => `<div style="font-size:16px;margin:6px 0">・${x}</div>`).join('')}`, .4 + i * 1.4)).join('')}
+  ${SVG(L('M424 260 L456 260', 'var(--mute)', 2.5, 1.6, .5, true) + L('M824 260 L856 260', 'var(--mute)', 2.5, 3, .5, true))}
+  ${B(60, 440, 1160, 200, 'core', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px"><div><div style="font-size:15px;opacity:.7">與 MES 導入的關係</div><div style="font-size:22px;font-weight:900;margin-top:4px">KPI 機制先上路，不等 MES</div><div style="font-size:15px;opacity:.85;margin-top:6px">先用現有資料把節奏與燈號跑起來；MES 上線後，只是把資料來源換成自動。</div></div><div><div style="font-size:15px;opacity:.7">稽核證據</div><div style="font-size:22px;font-weight:900;margin-top:4px">週會、月會紀錄即管理審查輸入</div><div style="font-size:15px;opacity:.85;margin-top:6px">指標字典、燈號、行動清單與會議紀錄，可對應 ISO 9001 9.1 監視量測與 9.3 管理審查。</div></div></div>`, 5.2)}
+`},
+
+/* 11 角色 */
+{ k: '角色', d: 16, t: '誰負責什麼：角色與分工',
+  n: '總經理核定目標並主持月會；廠長主持週會；每項 KPI 指定一位 Owner，負責數字正確與紅燈對策；行政擔任彙整窗口，負責會前資料與會後紀錄；IT 確保資料來源穩定。',
+  p: ['總經理：核定目標、主持月會、資源決策', '廠長：主持週會、追行動', 'KPI Owner：數字正確、紅燈對策', '彙整窗口：會前資料、會後 24 小時紀錄'],
+  html: () => {
+    const R5 = [['總經理', '核定 KPI 與目標・主持月會・資源決策', 'var(--north)'], ['廠長', '主持週會・追蹤行動項目・跨部門協調', 'var(--mes)'], ['KPI Owner（各部門主管）', '品保・生管・業務・工安・人資・工程：數字正確、說明燈號、提出對策', 'var(--erp)'], ['彙整窗口（行政）', '會前一天整理資料・會議計時・會後 24 小時發紀錄', 'var(--ai)'], ['IT', '資料來源與戰情看板維護・MES 上線後自動化', 'var(--ok)']];
+    return `${H(11, '誰負責什麼：角色與分工')}
+    ${R5.map((r, i) => B(60, 104 + i * 104, 1160, 90, 'role', `<div class="rb" style="background:${r[2]}"></div><b>${r[0]}</b><span>${r[1]}</span>`, .4 + i * .9, 'left')).join('')}
+    ${T(60, 640, '會議地點：2F 大紅花會議室（週會、月會）・產線看板前（日早會）', '', 5.4, 'fade', 'font-size:15px;color:var(--mute)')}`;
+  }},
+
+/* 12 拍板 */
+{ k: '拍板', d: 18, t: '需要經營層拍板的 4 件事與下一步',
+  n: '機制要上路，需要經營層先拍板四件事：KPI 清單與目標值、檢討節奏、燈號規則，以及彙整窗口。拍板後建議 2027 年 1 月起試行一季，每週會議照新議程跑，季末檢視指標與目標是否需要調整。',
+  p: ['① KPI 清單與目標值', '② 日・週・月節奏與主持人', '③ 燈號規則與下限', '④ 指定彙整窗口；2027/01 起試行一季'],
+  html: () => `
+  ${H(12, '需要經營層拍板的 4 件事與下一步')}
+  ${[['① KPI 清單與目標值', '12 項核心 KPI 與建議目標，是否照案或調整？'], ['② 檢討節奏', '日早會 08:05、週一 10:00 週會、每月第一個週一月會'], ['③ 燈號規則', '目標／下限的設定，與「連續 2 週黃燈＝紅燈」'], ['④ 彙整窗口', '指定行政 1 名負責會前資料與會後紀錄']].map((d, i) => B(60 + (i % 2) * 590, 104 + Math.floor(i / 2) * 150, 570, 132, 'mes', `<b style="font-size:21px;display:block">${d[0]}</b><div style="font-size:16px;margin-top:6px">${d[1]}</div>`, .4 + i * .8, 'pop')).join('')}
+  ${[['2027/01', '試行開始', '新議程、燈號上路'], ['2027/02', '第一次月會', '檢視目標合理性'], ['2027/03', '季末檢討', '指標增減、目標調整'], ['2027/Q2', '接上 MES', '資料來源自動化']].map((m, i) => `<div class="ms a-up" style="left:${60 + i * 295}px;top:430px;--d:${(4 + i * .6).toFixed(1)}s"><span class="mono c-mes">${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small></div>`).join('')}
+  ${SVG(L('M60 420 L1220 420', 'var(--line)', 2, 3.8, 1.6))}
+  ${B(60, 560, 1160, 120, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;gap:20px"><div><div style="font-size:15px;opacity:.7">下一步</div><div style="font-size:26px;font-weight:900">本週會議拍板 → 下週一起照新議程試行</div></div><div class="mono" style="font-size:13px;opacity:.7;text-align:right;white-space:nowrap">Design by Allan Lo<br>2026年12月</div></div>`, 7)}
+`},
+];
+
+/* ========== 播放器 ========== */
+const stage=$('stage'), wrap=$('wrap'), nav=$('nav');
+let cur=0, el=0, playing=true, last=performance.now();
+S.forEach((s,i)=>{ const b=document.createElement('button'); b.id='nv'+i; b.textContent=s.k; b.onclick=()=>{ show(i); }; nav.appendChild(b); });
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i)); el=0;
+  const s=S[cur];
+  stage.innerHTML = s.html();
+  $('nT').textContent=s.t; $('nP').textContent=s.n;
+  $('nL').innerHTML=s.p.map(x=>`<li>${x}</li>`).join('');
+  $('nLbl').textContent=`旁白・第 ${cur+1} 幕`;
+  $('ctr').textContent=`${String(cur+1).padStart(2,'0')} / ${S.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===cur));
+  s.tick && s.tick(0);
+  if(!playing) setPlay(true);   /* 換幕就從頭播放，避免暫停狀態下新畫面停在空白起點 */
+}
+function setPlay(v){ playing=v; stage.classList.toggle('paused',!v); wrap.classList.toggle('ispaused',!v); $('bPlay').textContent = v ? '⏸ 暫停' : (cur===S.length-1 && el>=S[cur].d ? '↻ 重播' : '▶ 播放'); }
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(playing){
+    el+=dt; const s=S[cur];
+    s.tick && s.tick(el);
+    if(el>=s.d){ if(cur<S.length-1) show(cur+1); else { el=s.d; setPlay(false); } }
+  }
+  const pw=Math.min(100,el/S[cur].d*100)+'%'; $('prog').style.width=pw; $('tprog').style.width=pw;
+  requestAnimationFrame(frame);
+}
+$('bPrev').onclick=()=>show(cur-1);
+$('bNext').onclick=()=>show(cur+1);
+$('bPlay').onclick=()=>{ if(!playing && cur===S.length-1 && el>=S[cur].d){ show(0); setPlay(true); } else setPlay(!playing); };
+/* 全螢幕：桌機用 Fullscreen API；手機用劇場模式（iPhone 不支援元素全螢幕），能鎖橫向就鎖，不能就把畫面轉 90° */
+const isPhone=()=>matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)').matches;
+function enterTheater(){
+  wrap.classList.add('theater'); document.documentElement.style.overflow='hidden';
+  try{ const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'}); p&&p.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{}); }catch(e){}
+  fit();
+}
+function exitTheater(){
+  wrap.classList.remove('theater','rot'); document.documentElement.style.overflow='';
+  try{ screen.orientation?.unlock?.(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  fit();
+}
+$('bFs').onclick=()=>{
+  if(isPhone()){ enterTheater(); return; }
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(()=>enterTheater()); }catch(e){ enterTheater(); }
+};
+$('tClose').onclick=e=>{ e.stopPropagation(); exitTheater(); };
+$('tzL').onclick=()=>show(cur-1);
+$('tzR').onclick=()=>show(cur+1);
+$('tzM').onclick=()=>$('bPlay').click();
+wrap.addEventListener('click',e=>{ if(!wrap.classList.contains('theater') && isPhone()) enterTheater(); });
+let tx=null, ty=null;
+wrap.addEventListener('touchstart',e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+wrap.addEventListener('touchend',e=>{
+  if(tx===null||!wrap.classList.contains('theater')) return;
+  const t=e.changedTouches[0]; let dx=t.clientX-tx, dy=t.clientY-ty; tx=null;
+  if(wrap.classList.contains('rot')){ const k=dx; dx=dy; dy=-k; }   /* 轉 90° 時換算成畫面座標 */
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ e.preventDefault(); show(cur+(dx<0?1:-1)); }
+},{passive:false});
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && wrap.classList.contains('theater') && !isPhone()) exitTheater(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && wrap.classList.contains('theater')){ exitTheater(); return; }
+  if(e.key==='ArrowRight'){ show(cur+1); } else if(e.key==='ArrowLeft'){ show(cur-1); }
+  else if(e.key===' '){ e.preventDefault(); $('bPlay').click(); }
+});
+function fit(){
+  if(wrap.classList.contains('theater')) wrap.classList.toggle('rot', innerHeight>innerWidth);
+  const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const s=Math.min(W/1280,Hh/720);
+  stage.style.transform=`scale(${s})`;
+  stage.style.left=((W-1280*s)/2)+'px'; stage.style.top=((Hh-720*s)/2)+'px';
+}
+new ResizeObserver(fit).observe(wrap);
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250));
+document.addEventListener('fullscreenchange',fit);
+window.__kpi={show,S,get cur(){return cur}};
+/* 在廠區 2F 大紅花會議室投影時（iframe 內），外層已有「回看板」，隱藏本頁的回連結 */
+if(window.self!==window.top){ const b=document.getElementById('backMtg'); if(b) b.style.display='none'; }
+if(location.hash==='#og'){ /* 分享圖輸出模式：只留舞台、封面定格 */
+  document.body.classList.add('og'); show(0); setPlay(false); fit();
+  stage.getAnimations({subtree:true}).forEach(a=>{ a.currentTime=6000; });
+} else { show(0); fit(); requestAnimationFrame(frame); }
+</script>
+</body>
+</html>
