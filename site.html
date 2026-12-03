@@ -362,7 +362,7 @@ body.vis #visCard.on{display:block}
 <div id="visIntro" class="vmodal" role="dialog" aria-modal="true"><div class="vm-box">
   <h2>🚶 訪客體驗：走進 1F 大廳</h2>
   <p>你是今天的訪客，正站在辦公大樓門口。走進大廳逛逛擺設，再到<b>接待櫃台</b>向 Nur Syafiqah 說明來意：</p>
-  <div class="vm-p"><span>🤝 供應商找採購</span><span>💼 面試</span><span>🆕 新人報到</span><span>🔍 第三方稽核</span><span>🌏 集團出差人員</span><span>💬 其他</span></div>
+  <div class="vm-p"><span>🤝 供應商找採購</span><span>💼 面試</span><span>🆕 新人報到</span><span>🔍 第三方稽核</span><span>📝 客戶稽核</span><span>🌏 集團出差人員</span><span>💬 其他</span></div>
   <p>受訪同仁會從 2F 下樓接你，帶到 1F 會議室；也可以到食堂點餐用餐。<b>集團出差人員</b>由主管陪同上 2F、進生產區、入住幹部宿舍。</p>
   <label>你的稱呼（選填，只顯示在畫面上，不會傳送到任何地方）<input id="viName" maxlength="12" placeholder="例：陳先生" autocomplete="off"></label>
   <div class="vm-k">操作：拖曳看四周・點地面走過去・WASD／方向鍵走動・點黃框標籤看說明</div>
@@ -2402,7 +2402,7 @@ function showSummary(extra = []) {
 }
 
 /* ---------- 櫃台：說明來意 ---------- */
-const PURPOSES = ['🤝 供應商・找採購', '💼 面試', '🆕 新人報到', '🔍 第三方稽核', '🌏 集團出差人員', '💬 其他'];
+const PURPOSES = ['🤝 供應商・找採購', '💼 面試', '🆕 新人報到', '🔍 第三方稽核', '📝 客戶稽核', '🌏 集團出差人員', '💬 其他'];
 async function reception() {
   VIS.track = null; await vwalk(0, 8.4); VIS.track = VREC;
   if (VIS.badge && VIS.badge.t !== '新人') {
@@ -2412,7 +2412,7 @@ async function reception() {
   }
   const k = await say(VREC, `${greet()}，歡迎光臨 Virtual Factory @Nanyang！我是櫃台 Nur Syafiqah。<br>請問今天來訪的目的是？`, PURPOSES);
   VIS.log = VIS.log.filter(l => l.e === '進入 1F 大廳'); vlog(`抵達櫃台・說明來意：${PURPOSES[k].slice(2).trim()}`);
-  await [scSupplier, scInterview, scNewbie, scAudit, scGroup, scOther][k]();
+  await [scSupplier, scInterview, scNewbie, scAudit, scCustomer, scGroup, scOther][k]();
 }
 async function askTopics(h, first, topics, doneTxt = '✅ 差不多了', again = '還有其他要談的嗎？') {
   const done = new Set();
@@ -2714,7 +2714,7 @@ document.querySelectorAll('#visHud button[data-vg]').forEach(b => b.onclick = ()
   if (v === 'mtg') return vrun(async () => { const h = HOTI.mscreen; await gotoHot(h); showCard(h); });
   if (v === 'eat') return vrun(() => meal(null));
 });
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🛎 1F 訪客接待</div><div class="w">📍 辦公大樓 1F 大廳・會議室・食堂</div><div class="d">以訪客身分第一人稱走進大廳：看產品展示櫃、證書牆、公司沿革、廠區模型，再到櫃台說明來意——供應商找採購、面試、新人報到、第三方稽核或其他。受訪同仁會從 2F 下樓接待、帶到 1F 會議室，也可以到食堂點餐用餐。<b>集團出差人員</b>（台北總公司、越南、美國、墨西哥、斯洛伐克…）會由主管陪同上 2F 大紅花會議室、辦公室、經理室，進生產區參觀，並入住幹部宿舍。</div><div class="row"><button data-visgo="1">🚶 開始訪客體驗</button></div></div>`);
+$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🛎 1F 訪客接待</div><div class="w">📍 辦公大樓 1F 大廳・會議室・食堂</div><div class="d">以訪客身分第一人稱走進大廳：看產品展示櫃、證書牆、公司沿革、廠區模型，再到櫃台說明來意——供應商找採購、面試、新人報到、第三方稽核、<b>客戶稽核</b>（最大客戶日本 M 公司每年 1～2 次：訪客扮演客戶稽核員，自己判定符合／觀察／不符合）或其他。受訪同仁會從 2F 下樓接待、帶到 1F 會議室，也可以到食堂點餐用餐。<b>集團出差人員</b>（台北總公司、越南、美國、墨西哥、斯洛伐克…）會由主管陪同上 2F 大紅花會議室、辦公室、經理室，進生產區參觀，並入住幹部宿舍。</div><div class="row"><button data-visgo="1">🚶 開始訪客體驗</button></div></div>`);
 document.querySelector('#actList button[data-visgo]').onclick = visEnter;
 if (location.hash === '#visit') setTimeout(visEnter, 300);
 
@@ -3599,6 +3599,114 @@ function jeffReport(T) {
   o.innerHTML = `<div class="open jrep"><div style="font-size:40px">📋</div><h3>副總督導紀錄</h3><div class="jsum">裁示事項 <b>${ds.length}</b> 項・員工心聲 <b>${T.voices}</b> 則・現場發現 <b>${T.finds}</b> 項</div>${ds.map((d, i) => `<div class="it"><b>${i + 1}</b><span>${d.t}<br><small>負責：${d.o}｜期限：${d.d}</small></span></div>`).join('') || '<div class="it"><span>（今天沒有裁示事項）</span></div>'}<p class="jnote">🔒 噴水池談心的個別內容保密，只記錄改善事項。<br>本紀錄列入<b>下週一幹部會議</b>逐項追蹤，並作為<b>管理審查輸入</b>。</p><div class="row"><button class="vip-go" id="vgOk">✅ 列入追蹤</button></div></div>`;
   document.body.appendChild(o); vlog(`📋 副總督導紀錄：裁示 ${ds.length} 項（列入幹部會議追蹤・管理審查輸入）`);
   return new Promise(res => { $('vgOk').onclick = () => { o.remove(); res(); }; });
+}
+/* ---------- 客戶稽核（第二方稽核）：最大客戶日本 M 公司每年至少 1～2 次，其他客戶不定期 ----------
+   訪客扮演「客戶的稽核員」：每個查核點看完證據後自己判定 ✅ 符合／👀 觀察事項／❌ 不符合，最後算分、開結束會議。
+   流程：櫃台（客戶機密遮蔽規定）→ 名片交換 → 1F 會議室起始會議＋文件審查 → 生產區現地現物（燒結、充磁、尺寸、包裝＋追溯挑戰）
+         → 食堂（可略）→ 結束會議（分數、矯正期限）→ M 公司：交換伴手禮 → 離場 */
+const CUST = [
+  { t: '🗾 日本 M 公司（最大客戶）', n: 'M 公司', jp: true, col: '#b0102a' },
+  { t: '🚗 歐洲車用馬達客戶', n: '歐洲車用馬達客戶', col: '#1f5fa8' },
+  { t: '🔊 美國音響客戶', n: '美國音響客戶', col: '#1f5fa8' },
+  { t: '🏭 其他客戶', n: '客戶', col: '#1f5fa8' },
+];
+const CTYPE_M = ['📅 年度定期稽核（每年 1～2 次）', '⚠ 客訴後特別稽核（8D 追蹤）', '🆕 新品量產前稽核'];
+const CTYPE_O = ['📋 新供應商評鑑（第一次來廠）', '📅 不定期稽核'];
+const JG = ['✅ 符合', '👀 觀察事項', '❌ 不符合'];
+// 一個查核點：陪同說明證據 → 稽核員（訪客）判定；有問題卻判「符合」時，廠方主動說明
+async function caCheck(T, item, evid, exp, miss, at = false) {
+  await (at ? sayAt : say)(T.h, evid, ['📝 記下來']);
+  const k = await say(ME, `<b>【${item}】</b>稽核判定？`, JG);
+  let j = k, note = '';
+  if (k === 0 && exp > 0) { await say(T.h, miss, ['🙏 謝謝主動說明']); j = exp; note = '廠方主動揭露'; }
+  else if (k > 0 && exp === 0) await say(T.h, k === 2 ? '了解，我們會在期限內提出矯正計畫。' : '收到，我們會持續改善，下次請您再確認。', ['好']);
+  else if (k > 0) await say(T.h, '是的，我們確認這一點，會提出矯正。', ['好']);
+  T.f.push({ item, j, note }); vlog(`客戶稽核・${item}：${JG[j].slice(2)}${note ? '（' + note + '）' : ''}`);
+}
+// 包裝區「其他客戶產品遮蔽」黑布架（客戶稽核期間才出現）
+function caCover(C) {
+  vipG.visible = true; const G = new THREE.Group(); vipG.add(G);
+  box(2.2, 2.0, 1.2, M(0x111111, { roughness: 1 }), 51.4, 1.15, -42.4, G); box(2.3, 0.08, 1.3, M(0x2a2a2a), 51.4, 2.17, -42.4, G, false);
+  board(2.0, 0.5, 512, 51.4, 1.5, -43.02, Math.PI, (g, W, H) => { g.fillStyle = '#ffd23a'; g.fillRect(0, 0, W, H); g.fillStyle = '#111'; g.font = `bold ${H * .44}px ${VF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`🙈 遮蔽中：${C.jp ? '其他客戶' : '其他客戶（含 M 公司）'}產品`, W / 2, H * .52, W * .94); }, 0.4, G);
+}
+
+async function scCustomer() {
+  VIS.purpose = '客戶稽核'; const h = VH.qa;
+  const C = CUST[await say(VREC, '您好，請問是哪一家客戶？', CUST.map(c => c.t))];
+  const types = C.jp ? CTYPE_M : CTYPE_O, ty = await say(VREC, C.jp ? 'いらっしゃいませ！M 公司の皆様、お待ちしておりました 🙇<br>請問這次是哪一種稽核？' : '歡迎！請問這次是哪一種稽核？', types);
+  const T = VIS.trip = { done: new Set(), h, C, ty: types[ty].replace(/^\S+\s/, ''), kind: C.jp ? ['annual', 'claim', 'npi'][ty] : ['new', 'annual'][ty], f: [] };
+  T.wtv = C.jp ? 'ようこそ M 公司 品質稽核團 様' : `歡迎 ${C.n} 稽核團`; drawWelcome();
+  VIS.purpose = `客戶稽核（${C.n}・${T.ty}）`; vlog(`客戶稽核：${C.n}・${T.ty}`);
+  await say(VREC, `${C.jp ? 'M 公司是我們<b>最大的客戶</b>，每年至少來稽核 1～2 次，<b>駐地GM</b> 也特別交代過 😊' : '有收到貴公司的稽核通知。'}<br>今天由<b>品保 Ganesh</b> 全程陪同，業務 Anita 也會參加會議。`, ['好的']);
+  await register('客戶稽核', C.col, `<li><b>拍照</b>僅限貴公司的產品，且須經陪同人員同意</li><li>稽核期間，<b>其他客戶的產品與圖面已遮蔽</b>，請勿翻閱（客戶機密保護）</li><li>調閱的文件在會議室閱覽，不攜出</li>`);
+  vlog('說明客戶機密保護：其他客戶產品與圖面遮蔽・拍照限自家產品');
+  await waitHost(h);
+  // 名片交換
+  const nc = await say(h, C.jp ? '初めまして！我是品保 <b>Ganesh Pillai</b>，這次稽核的窗口。' : '您好！我是品保 <b>Ganesh Pillai</b>，這次稽核的窗口。', ['🙇 雙手遞上名片、鞠躬', '🤝 握手問好']);
+  await say(h, nc === 0 ? '（Ganesh 也雙手接過名片，低頭看一眼、鞠躬回禮）よろしくお願いします！' : '（握手）歡迎歡迎，今天請多指教！', ['😊']); vlog(nc === 0 ? '名片交換（雙手遞接、鞠躬）' : '見面握手問候');
+  caCover(C);
+  // 起始會議＋文件審查
+  const agenda = ['① 人員介紹・名片交換', '② 稽核範圍與行程', '③ 文件審查（圖面、變更、追蹤）', '④ 現場：燒結・充磁・尺寸・包裝', '⑤ 結束會議（16:30）'];
+  await toMeeting(h, `${C.n}・${T.ty}｜起始會議`, agenda, C.col);
+  await say(SALES, `我是業務 Anita。${C.jp ? 'M 公司的訂單占我們營收約四成，今天請多指教 🙇' : '感謝貴公司給我們機會，今天請多指教！'}`, ['よろしく 😊']);
+  vlog('1F 會議室：起始會議');
+  const D3 = {
+    annual: ['🔁 上次稽核追蹤', '上次有 1 項觀察事項：<b>包裝標籤字體太小</b>，作業員不好核對。已改版，這是新標籤樣本，字體放大到 10pt。', 0],
+    claim: ['⚠ 客訴 8D 追蹤', '客訴：一批產品<b>磁通量偏低</b>。8D：D4 根因＝充磁機電容老化；D5 對策＝更換電容＋每班點檢標準件；D7 水平展開到 3 台充磁機。<br>這是 3 台機的點檢表……', 1, '……其實要主動說明：<b>2 號充磁機有 2 天點檢表沒簽名</b>（當班組長休假）。我們列入矯正，改成系統簽核。'],
+    npi: ['🆕 新品控制計畫（Control Plan）', 'PFMEA、Control Plan 都已更新；<b>特殊特性</b> 2 項：磁通量、外徑，量產前試作 300 件，Cpk 都在 1.67 以上。', 0],
+    new: ['🏢 公司與體系介紹', '公司簡介、組織圖、ISO 9001／IATF 16949 證書、產能表都準備好了；主要設備清單在這份資料。', 0],
+  }[T.kind];
+  await askTopics(h, '文件審查，想先看哪一項？', [
+    ['📐 圖面與規格管理（客戶機密）', () => caCheck(T, '圖面與規格管理', `${C.n}的圖面只放在文件系統的<b>專案資料夾</b>，權限限專案組 8 人；開啟有浮水印、不能下載列印。紙本圖面編號管制，舊版回收銷毀。`, 0)],
+    ['🔧 變更管理（4M 變化點）', () => caCheck(T, '變更管理（4M）', '上個月研磨砂輪換供應商：提出<b>變更申請</b>、試磨 30 件、尺寸 Cpk 1.71，' + (C.jp ? 'M 公司 SQE 書面核准後' : '通知客戶後') + '才量產。', 0)],
+    [D3[0], () => caCheck(T, D3[0].replace(/^\S+\s/, ''), D3[1], D3[2], D3[3])],
+  ], '✅ 文件看完了，去現場', '還有哪一項？');
+  standUp(); await say(h, '接下來到<b>生產現場</b>——現地現物，請跟我來。', ['🏭 走吧']);
+  // 現場
+  await escort(h, 'FD');
+  const pm = await say(h, '進生產區：安全鞋、耳塞、護目鏡。另外<b>充磁區是強磁場</b>，有沒有配戴心律調整器？手錶、手機、門禁卡也請遠離。', ['🦺 穿戴好了，沒有心律調整器', '有配戴心律調整器']);
+  vlog('進生產區：穿戴防護具' + (pm ? '・告知配戴心律調整器（充磁區遠觀）' : ''));
+  await askTopics(h, '現場想先看哪一段？', [
+    ['🔥 燒結爐（特殊特性）', async () => { await escort(h, 'A12', { aside: [9.4, -46.4] }); lookAtP(12, 2.2, -60);
+      await caCheck(T, '燒結爐特殊特性管制', '爐溫曲線每批都有紀錄，SPC 管制圖 Cpk 1.67；異常停爐規則貼在現場看板，作業員都會背。', 0, '', true); }],
+    ['🧲 充磁・磁通量全檢', async () => { if (pm) await sayAt(h, '我們在走道這邊遠遠看就好。', ['好']); else { await escort(h, 'A22', { aside: [19.4, -46.4] }); lookAtP(22, 1.4, -36); }
+      await caCheck(T, '磁通量全檢與量測', '磁通量 <b>100% 全檢</b>；每班開機前用標準件點檢，量測儀校正有效期到 2027/03。', 0, '', true); }],
+    ['📏 尺寸・外觀檢查', async () => { await escort(h, 'A0', { aside: [2.6, -46.6] }); lookAtP(0, 1.2, -36);
+      await caCheck(T, '外觀限度樣本', `外觀檢查用<b>限度樣本</b>判定，樣本在檢查台上方的盒子裡……<br><small>（標籤：${C.n} 限度樣本 2025 版）</small>`, 2,
+        `……不好意思，我們要主動說明：${C.jp ? 'M 公司 2026/09 已經發行<b>新版限度樣本</b>' : '客戶今年已更新限度樣本'}，現場還在用<b>舊版</b>。我們馬上換版、清查這段期間的判定紀錄。`, true); }],
+    ['📦 包裝・防混料・追溯', async () => { await escort(h, 'A46', { aside: [43.4, -46.4] }); lookAtP(50.4, 1.4, -42.4);
+      await sayAt(h, `旁邊黑布蓋著的是<b>其他客戶的產品</b> 🙈，稽核期間遮蔽，保護客戶機密。<br>${C.jp ? 'M 公司' : '貴公司'}專用<b>藍色標籤</b>，外觀相似的品號用顏色區分，防止混料。`, ['了解']);
+      const tr = await say(h, '要不要現場抽一箱，做<b>追溯測試</b>？', ['📦 抽一箱：BX-1205-0142', '不用了']);
+      if (tr === 0) { await say(h, '掃描箱號……<ol class="vlist"><li>📦 箱 BX-1205-0142</li><li>🛒 台車 C-07（工單 MOA-26120018）</li><li>🔥 爐次 S2-1203-02（爐溫曲線正常）</li><li>🧲 原料批 PR-2611-A35（IQC 合格）</li></ol>⏱ 追溯完成：<b>2 分 15 秒</b>', ['👏 很快！']); vlog('現場追溯測試：箱→台車→爐次→原料批（2 分 15 秒）'); }
+      await caCheck(T, '包裝防混料與追溯', '箱號連到生產批，客訴時可以一路追溯回原料批；出貨前再掃描核對品號與客戶。', 0, '', true); }],
+  ], '🚪 現場看完了', '還想看哪一段？');
+  await escort(h, 'FD'); vlog('離開生產區・歸還防護具');
+  // 午餐（可略）
+  const lu = await say(h, '中午了，要不要先到食堂用餐？', ['🍱 好，先用餐', '不用，直接開結束會議']);
+  if (lu === 0) { await escort(h, { x: 44, z: 10.5 }); await meal(h, C.jp ? ['今日の昼ご飯はナシレマです！辣椒醬可以自己加。', 'M 公司去年來的時候，也很喜歡這裡的拉茶（Teh Tarik）。', '下午結束會議前，我們先整理好不符合事項的對策方向。', ''] : ['食堂全部是清真料理，素食另外備餐。', '下午結束會議前，我們先整理好稽核發現。', '有需要補的文件，會議室都準備好了。', '']); }
+  else await escort(h, { x: 6, z: 12.4 });
+  // 結束會議
+  const nC = T.f.filter(f => f.j === 2).length, nO = T.f.filter(f => f.j === 1).length, score = Math.max(0, 100 - nC * 12 - nO * 4), grade = score >= 90 ? 'A' : score >= 75 ? 'B' : 'C';
+  const bad = T.f.filter(f => f.j > 0);
+  await toMeeting(h, `${C.n}・${T.ty}｜結束會議`, [
+    ...bad.slice(0, 3).map(f => `${f.j === 2 ? '❌ 不符合' : '👀 觀察'}：${f.item}${f.note ? '（' + f.note + '）' : ''}`),
+    ...(bad.length ? [] : ['✅ 全部查核點符合']),
+    `查核點 ${T.f.length} 項：符合 ${T.f.length - nC - nO}・觀察 ${nO}・不符合 ${nC}`,
+    `評分 ${score} 分（${grade} 級）`, nC ? '不符合事項：30 天內提出 8D 矯正報告' : '觀察事項：下次稽核確認',
+  ], C.col);
+  VIS.track = null; VIS.hideLbl = true; lookAtP(10.42, 2.2, 9); await vwait(1.0);   // 看會議室螢幕上的稽核結果
+  await say(ME, `稽核結果：<b>${score} 分（${grade} 級）</b>。${nC ? `有 <b>${nC}</b> 項不符合，請在 <b>30 天內</b>提出 8D 矯正報告。` : nO ? `觀察事項 ${nO} 項，下次稽核確認。` : '全部符合，做得很好！'}`, ['📝 簽署稽核報告']);
+  await say(h, nC ? '收到！不符合事項我們 30 天內回覆 8D，並<b>水平展開</b>到其他客戶的產品。' : '謝謝您的肯定，我們會繼續保持！', ['👍']);
+  VIS.hideLbl = false;
+  vlog(`結束會議：${score} 分（${grade} 級）・不符合 ${nC}・觀察 ${nO}${nC ? '・30 天內提出 8D' : ''}`);
+  if (C.jp) {
+    await say(ME, '（從包包拿出一盒）這是從東京帶來的<b>和菓子</b>，請大家吃。', ['🎁 遞上伴手禮']);
+    await say(SALES, 'ありがとうございます！這是我們準備的<b>怡保白咖啡禮盒</b>，請帶回日本 🙇', ['🙇 ありがとうございました']);
+    vlog('交換伴手禮：和菓子 ⇄ 怡保白咖啡'); cfToast('🎁 交換伴手禮：和菓子 ⇄ 怡保白咖啡');
+  }
+  standUp();
+  await checkout(h, C.jp ? '本日はありがとうございました！我送您到櫃台，下次稽核再請多指教 🙇' : '今天謝謝您的指導！我送您到櫃台。');
+  $('vsA').insertAdjacentHTML('afterbegin', '<a class="lnk" href="jobshop.html">🏭 現地現物：工段動線模擬 →</a><a class="lnk" href="mes_plan.html">🧭 追溯怎麼做到：MES 導入構想 →</a>');
 }
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
