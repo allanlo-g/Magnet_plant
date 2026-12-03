@@ -247,7 +247,31 @@ body.vis #visCard.on{display:block}
 .vip-go{margin-top:14px;font-size:16px;font-weight:800;padding:10px 26px;border-radius:24px;border:0;background:linear-gradient(#ffe39a,#d9a43a);color:#3a2604;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:vipGo 1.4s ease-in-out 1.6s infinite}
 @keyframes vipGo{50%{box-shadow:0 0 0 6px rgba(245,210,122,.35),0 4px 14px rgba(0,0,0,.4)}}
 #vhBadge span.vip{background:linear-gradient(90deg,#c8902a,#f5d27a,#c8902a)!important;color:#3a2604;box-shadow:0 0 10px rgba(245,210,122,.8)}
+/* VIP 驚喜：夾道歡迎、集章卡、蓋章、禮物 */
+.vclap span{display:inline-block;font-size:26px;animation:vclap .45s ease-in-out infinite alternate}
+@keyframes vclap{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-10px) rotate(12deg) scale(1.15)}}
+#vipStamps{position:fixed;left:12px;top:150px;z-index:6;width:212px;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,rgba(42,26,5,.94),rgba(90,60,12,.94));border:1.5px solid #f5d27a;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.4);font-size:13px}
+#vipStamps h4{margin:0 0 6px;font-size:13.5px;color:#f5d27a;letter-spacing:.08em}
+#vipStamps .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#vipStamps .s{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(245,210,122,.5);display:flex;align-items:center;justify-content:center;font-size:10.5px;line-height:1.1;text-align:center;color:rgba(255,255,255,.45)}
+#vipStamps .s.on{border:2px solid #e23b3b;color:#ff5a5a;font-weight:800;transform:rotate(-12deg);background:rgba(226,59,59,.1);animation:vstampIn .35s ease-out}
+@keyframes vstampIn{from{transform:scale(1.8) rotate(-30deg);opacity:0}}
+#vipStamps .n{margin-top:6px;font-size:12px;color:#ffe7b0;text-align:center}
+#vipSlam{position:fixed;inset:0;z-index:28;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#vipSlam div{width:190px;height:190px;border-radius:50%;border:7px solid #e23b3b;color:#e23b3b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:30px;background:rgba(255,248,235,.9);box-shadow:0 0 0 6px rgba(255,248,235,.6),0 10px 40px rgba(0,0,0,.5);animation:vslam 1.5s cubic-bezier(.2,1.3,.4,1) both}
+#vipSlam div small{font-size:14px;letter-spacing:.15em;margin-top:4px}
+@keyframes vslam{0%{transform:scale(3) rotate(-35deg);opacity:0}25%{transform:scale(.92) rotate(-12deg);opacity:1}35%{transform:scale(1) rotate(-12deg)}80%{transform:scale(1) rotate(-12deg);opacity:1}100%{transform:translate(-40vw,-30vh) scale(.2) rotate(-12deg);opacity:0}}
+#vipGift{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(60,36,4,.6),rgba(0,0,0,.85));animation:vipBg .4s both}
+#vipGift .box{font-size:120px;cursor:pointer;animation:vgShake 1s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(245,210,122,.8))}
+@keyframes vgShake{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-10deg) scale(1.05)}80%{transform:rotate(10deg) scale(1.08)}90%{transform:rotate(-6deg)}}
+#vipGift .tip{position:absolute;bottom:18%;width:100%;text-align:center;color:#f5d27a;font-size:18px;font-weight:700;animation:vipGo 1.4s infinite}
+#vipGift .open{width:min(520px,90vw);text-align:center;padding:22px 24px;border-radius:20px;border:2px solid #f5d27a;background:linear-gradient(150deg,#2a1a05,#5a3c0c 50%,#2a1a05);color:#fff;box-shadow:0 0 60px rgba(245,210,122,.5);animation:vipPop .7s cubic-bezier(.2,1.5,.4,1) both}
+#vipGift .open h3{margin:4px 0 10px;font-size:22px;color:#f5d27a}
+#vipGift .open .it{display:flex;gap:10px;align-items:center;text-align:left;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:14.5px;line-height:1.5}
+#vipGift .open .it b{font-size:28px}
+#vipGift .open .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 @media (max-width:760px){
+ #vipStamps{top:118px;left:6px;width:170px;padding:6px 8px}#vipStamps h4{font-size:12px;margin-bottom:4px}#vipStamps .g{gap:4px}#vipStamps .s{font-size:9px}#vipStamps .n{display:none}
  #bVisit{flex-basis:auto}
  #visHud{top:6px;width:calc(100% - 12px);padding:6px}.vh-t{font-size:12px;gap:6px}.vh-t b{font-size:13px}.vh-b{gap:4px}.vh-b button{padding:5px 2px;font-size:12px}.vh-b button b{font-size:12px}.vh-b button small{display:none}#vhNext{font-size:12px}
  body.vis #cfToast{top:206px}
@@ -2320,6 +2344,7 @@ async function meal(h, talk = []) {
   VIS.track = null; await vwalk(48.2, 8); lookAtP(49.8, 2.9, 8);
   const k = await say(COOK, 'Selamat tengah hari！今天的菜色在上面的菜單板，想吃哪一種？', DISH.map(d => d.n));
   VIS.tray = trayMesh(k); camera.add(VIS.tray); VIS.tray.position.set(0.05, -0.62, -1.15); VIS.tray.rotation.set(0.55, 0, 0);
+  if (VIS.trip && VIS.trip.egg) vipDessert(VIS.tray);
   vlog(`食堂取餐：${DISH[k].s}`);
   await say(COOK, '食堂全部使用<b>清真（Halal）</b>食材，素食另外備餐。員工用餐免費，訪客由受訪部門招待。慢用！', ['Terima kasih！謝謝']);
   let hs = null; if (h) { hs = npcTo(h, 27.4, 4.1); bg(hs); }
@@ -2929,6 +2954,7 @@ async function scGroup() {
   if (T.dorm) { await say(VREC, '行政 許雅婷 已經幫您安排 <b>幹部宿舍 5 號房</b>，等一下由陪同同仁帶您上去放行李。宿舍樓梯在食堂東南角。', ['謝謝']); vlog('安排幹部宿舍 5 號房'); }
   // 陪同主管下樓迎接
   await waitHost(h);
+  if (T.egg) await vipCheer(T);
   await say(h, T.egg === 'xh' ? '小黑！總算等到你了，Allan 交代我一定要好好招待 😄' : T.egg === 'sally' ? 'Sally！終於盼到你了 😄 ERP 那幾張待辦單我都整理好了，不過今天先帶你熟悉環境。' : `${VIS.name}您好，我是${h.r} ${h.n}，歡迎從${o.n}過來！${o.tz ? o.tz + '。' : ''}`, ['您好，這幾天麻煩了']);
   await groupDay(T);
 }
@@ -2940,6 +2966,7 @@ async function groupDay(T) {
     ['🏭 生產區參觀', stFactory], ['📋 1F 會議室・和' + T.o.n.replace('集團', '') + '視訊', stVideo], ['🍱 食堂用餐', stMeal],
   ];
   if (T.dorm) all.push(['🛏 幹部宿舍・放行李入住', stDorm]);
+  if (T.egg) { T.stamps = new Set(); T.stampAll = all.map(a => STN[a[1].name]); vipStampsDom(T); await say(h, `這是你的<b>貴賓集章卡</b>（畫面左上）👑<br>每走完一站就蓋一個章，最後有${T.egg === 'xh' ? ' Allan 準備的' : ''}<b>神秘禮物</b> 🎁`, ['😆 好期待！']); }
   const first = T.egg === 'xh' ? '行程都照 Allan 的安排，想先去哪裡？' : T.egg === 'sally' ? 'ERP 的事在會議室談，其他地方我也帶你逛逛。想先去哪裡？' : '今天想怎麼安排？我帶您去。';
   for (;;) {
     const left = all.filter(a => !T.done.has(a[0]));
@@ -2947,6 +2974,7 @@ async function groupDay(T) {
     const k = await say(h, T.done.size ? '接下來想去哪裡？' : first, [...left.map(a => a[0]), ...(T.done.size ? ['✅ 今天的行程結束'] : [])]);
     if (k >= left.length) break;
     T.done.add(left[k][0]); await left[k][1](T);
+    if (T.egg) await vipStamp(T, STN[left[k][1].name]);
   }
   await endDay(T);
 }
@@ -2959,6 +2987,7 @@ async function stMeeting(T) {
   await vwait(0.8); lookAtP(-4.25, Y2F + 1.9, 16.6);
   await sayAt(h, '牆上是<b>經營決策看板</b>：MES 導入、排列自動化、機器手臂、KPI 檢討、生產戰情看板。我們開始吧。', ['開始']);
   const tps = T.egg === 'sally' ? [['🧾 ERP（Tiptop）日常待辦', '這幾張 ERP 待辦單要麻煩你：月結報表跑太久、新進人員權限、和 MES 中介表的欄位對應。我們這幾天一張一張處理。', '討論 ERP 日常待辦（月結報表・權限・MES 中介表）'], ...T.role.topics] : T.role.topics;
+  if (T.egg && VIPS.mr) { VIPS.mr.visible = true; vipStampsDom(T); await sayAt(h, '對了——螢幕切到你的<b>貴賓集章卡</b>了！🎉 已經集了 ' + T.stamps.size + ' 個章。', ['😆 太可愛了']); }
   await askTopics(h, '今天先談哪一項？', tps.map(([q, a, l]) => [q, async () => { await say(h, a, ['了解']); vlog(l); }]), '✅ 會議結束');
   if (T.role.links) T.links = [...(T.links || []), ...T.role.links];
   standUp(); vlog('2F 大紅花會議結束');
@@ -3027,10 +3056,12 @@ async function stDorm(T) {
   await say(h, '這裡是 <b>2F 幹部宿舍</b>，從食堂東南角的專用樓梯上來，也可以穿過分隔門到辦公區。5 號房是您的房間。', ['好']);
   await escort(h, 'D5i', { aside: [61.6, 16.4] }); lookAtP(58.7, Y2F + 0.5, 17.6);
   await say(h, '宿舍規範麻煩看一下：<ol class="vlist"><li>門禁卡就是房卡，離開房間<b>關門上鎖</b></li><li>22:00 後保持安靜（同層是幹部）</li><li><b>不可帶外人</b>進宿舍，有訪客請在 1F 大廳會面</li><li>筆電、護照等貴重物品鎖在衣櫃</li><li>逃生：走廊兩端各一條路——往食堂的樓梯、或穿過分隔門到辦公區樓梯</li></ol>', ['🧳 放下行李']);
+  if (T.egg) { lookAtP(59.4, Y2F + 1.15, 18.8); await sayAt(h, T.egg === 'xh' ? '還有……Allan 交代我們把房間布置了一下：氣球、水果籃，床上還有一張歡迎卡片 🖤' : '我們幫你把房間布置了一下：氣球、水果籃，床上還有歡迎卡片 🎉 週末出遊的行程表也放在桌上！', ['🥹 好感動']); vlog('👑 房間已布置：氣球・水果籃・歡迎卡'); }
   T.checkin = true; vlog('入住幹部宿舍 5 號房・說明宿舍規範'); cfToast(T.egg === 'xh' ? '🧳 Allan 幫你整理好的房間，入住囉！' : '🧳 入住 5 號房');
 }
 async function endDay(T) {
   const h = T.h;
+  if (T.egg) { await say(h, T.egg === 'xh' ? '對了小黑，Allan 還準備了一份禮物要我交給你……' : 'Sally，大家幫你準備了一份禮物……', ['🎁 是什麼？']); await vipGift(T); }
   if (T.dorm) {
     if (!T.checkin) await stDorm(T); else { await escort(h, 'D5i'); }
     await say(h, `今天辛苦了！晚餐 17:30 在食堂，明天 08:00 我在 1F 大廳等您。<br>門禁卡請保留，<b>出差最後一天離廠時再歸還</b>櫃台。`, ['晚安，明天見']);
@@ -3057,7 +3088,7 @@ const VIPX = {
 };
 VIS.fxs = [];
 const vipG = new THREE.Group(); scene.add(vipG); vipG.visible = false;
-function vipClear() { VIS.fxs = []; VIS.hideLbl = false; vipG.visible = false; while (vipG.children.length) vipG.remove(vipG.children[0]); const o = $('vipFx'); if (o) o.remove(); }
+function vipClear() { VIS.fxs = []; VIS.hideLbl = false; VIPS.mr = null; ['vipStamps', 'vipSlam', 'vipGift'].forEach(id => { const e = $(id); if (e) e.remove(); }); vipG.visible = false; while (vipG.children.length) vipG.remove(vipG.children[0]); const o = $('vipFx'); if (o) o.remove(); }
 // 短短的號角聲（WebAudio 合成，不需音檔）
 function vipFanfare() {
   try {
@@ -3090,7 +3121,7 @@ function vipOverlay(k) {
 }
 // 大廳布置：紅毯從門口滾到櫃台、櫃台上方歡迎橫幅、兩串氣球、天上飄彩帶
 function vip3D(k) {
-  vipClear(); const X = VIPX[k]; vipG.visible = true;
+  vipClear(); const X = VIPX[k]; vipG.visible = true; vipRooms(k);
   const cg = new THREE.Group(), dx = 0 - (-5), dz = 7.4 - 19.6, L = Math.hypot(dx, dz); cg.position.set(-5, VY + 0.015, 19.6); cg.rotation.y = Math.atan2(dx, dz); vipG.add(cg);
   const cgeo = new THREE.PlaneGeometry(1.7, L); cgeo.rotateX(-Math.PI / 2); cgeo.translate(0, 0, L / 2);
   mesh(cgeo, M(0xb0102a, { roughness: .9 }), 0, 0, 0, cg, false);
@@ -3128,6 +3159,85 @@ async function vipWelcome(k) {
   // 往後退一步看整個布置（滑動不轉頭）→ 回頭看紅毯
   VIS.hideLbl = true; VIS.track = null; VIS.slide = { a: VIS.p.clone(), b: new V3(0, 0, 11.6), t: 0 }; lookAtP(0, 3.2, 1.2); await vwait(2.2);
   lookAtP(-5, 0.6, 21); await vwait(1.9); lookAtP(0, 2.4, 4.3); await vwait(0.8); VIS.hideLbl = false;
+}
+
+/* ---------- VIP 行程驚喜：夾道歡迎、貴賓集章卡、VIP 甜點、布置好的房間、集章禮物 ---------- */
+const VIPS = { mr: null };
+const STN = { stMeeting: '大紅花', stOffice: '辦公室', stGM: '經理室', stFactory: '生產區', stVideo: '視訊', stMeal: '食堂', stDorm: '宿舍' };
+function vipSnd(type) {
+  try {
+    const ac = vipFanfare.ac || (vipFanfare.ac = new (window.AudioContext || window.webkitAudioContext)()), t0 = ac.currentTime + 0.02;
+    const noise = (t, d, v) => { const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / a.length, 3); const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; s.buffer = b; g.gain.value = v; s.connect(f).connect(g).connect(ac.destination); s.start(t0 + t); };
+    if (type === 'clap') for (let i = 0; i < 26; i++) noise(i * 0.09 + Math.random() * 0.05, 0.07, 0.25);
+    if (type === 'stamp') { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t0 + 0.35); o.frequency.exponentialRampToValueAtTime(50, t0 + 0.55); g.gain.setValueAtTime(0.25, t0 + 0.35); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6); o.connect(g).connect(ac.destination); o.start(t0 + 0.35); o.stop(t0 + 0.65); noise(0.35, 0.08, 0.3); }
+    if (type === 'gift') { [784, 988, 1175, 1568].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + i * 0.08); g.gain.linearRampToValueAtTime(0.06, t0 + i * 0.08 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.08 + 0.9); o.connect(g).connect(ac.destination); o.start(t0 + i * 0.08); o.stop(t0 + i * 0.08 + 1); }); }
+  } catch (e) { }
+}
+// 夾道歡迎：辦公室同仁在大廳排開、跳著拍手
+async function vipCheer(T) {
+  const team = [VH.fm, VH.hr, VH.buy, VH.qa, VH.adm, VH.fin].filter(n => n !== T.h).slice(0, 4), spots = [[-10.2, 18.6], [-8.3, 17.7], [-6.6, 15.9], [-6.3, 13.7]], tags = [];
+  team.forEach((n, i) => { n.g.visible = true; n.sitting = false; n.path = null; n.g.position.set(spots[i][0], VY, spots[i][1]); n.g.rotation.y = Math.atan2(VIS.p.x - spots[i][0], VIS.p.z - spots[i][1]);
+    const d = document.createElement('div'); d.className = 'vclap'; d.innerHTML = '<span>👏</span>'; const o = new CSS2DObject(d); o.position.set(0, 3.3, 0); n.g.add(o); tags.push(o); });
+  VIS.track = null; lookAtP(-8, 2.4, 16); vipSnd('clap'); vlog('🎉 辦公室同仁夾道歡迎');
+  let t = 0; VIS.fxs.push(dt => { t += dt; team.forEach((n, i) => { if (!n.path) n.g.position.y = VY + (t < 4 ? Math.abs(Math.sin(t * 7 + i)) * 0.18 : 0); }); if (t >= 4) { tags.forEach(o => o.removeFromParent()); return false; } return true; });
+  const W = { ic: '👏', n: '辦公室同仁', r: '夾道歡迎' };
+  await say(W, T.egg === 'xh' ? '<b>歡迎小黑！！</b>👏👏👏<br>Allan 交代過，這幾天一定要讓你玩得開心！' : '<b>歡迎 Sally！！</b>👏👏👏<br>ERP 救星終於來了～我們都等好久了！', ['🙌 謝謝大家！']);
+  team.forEach((n, i) => setTimeout(() => { if (n.g.visible) hostLeave(n); }, i * 300));
+}
+// 集章卡：畫面左上小卡＋大紅花會議室螢幕大卡
+function vipStampsDom(T) {
+  let el = $('vipStamps'); if (!el) { el = document.createElement('div'); el.id = 'vipStamps'; document.body.appendChild(el); }
+  el.innerHTML = `<h4>👑 貴賓集章卡</h4><div class="g">${T.stampAll.map(n => `<div class="s${T.stamps.has(n) ? ' on' : ''}">${T.stamps.has(n) ? n + '<br>✓' : n}</div>`).join('')}</div><div class="n">${T.stamps.size}／${T.stampAll.length}　集滿有神秘禮物 🎁</div>`;
+  if (VIPS.mr) VIPS.mr.userData.redraw((g, W, H) => vipBoardDraw(g, W, H, T));
+}
+function vipBoardDraw(g, W, H, T) {
+  const X = VIPX[T.egg]; const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, X.ban[0]); gr.addColorStop(1, X.ban[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#f5d27a'; g.lineWidth = 8; g.strokeRect(6, 6, W - 12, H - 12); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#f5d27a'; g.font = `bold ${H * .09}px ${VF}`; g.fillText(`👑 ${X.name} 的貴賓集章卡`, W / 2, H * .13);
+  const n = T.stampAll.length, cols = Math.min(4, n), rows = Math.ceil(n / cols), r = Math.min(W / cols, H * .7 / rows) * .36;
+  T.stampAll.forEach((s, i) => { const cx = W * (i % cols + .5) / cols, cy = H * .3 + (Math.floor(i / cols) + .5) * H * .6 / rows, on = T.stamps.has(s);
+    g.save(); g.translate(cx, cy); if (on) g.rotate(-0.2); g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.lineWidth = on ? 9 : 4; g.setLineDash(on ? [] : [12, 10]); g.strokeStyle = on ? '#ff4b4b' : 'rgba(245,210,122,.5)'; g.stroke(); if (on) { g.fillStyle = 'rgba(255,75,75,.15)'; g.fill(); }
+    g.fillStyle = on ? '#ff6b6b' : 'rgba(255,255,255,.5)'; g.font = `bold ${r * .42}px ${VF}`; g.fillText(s, 0, on ? -r * .15 : 0); if (on) { g.font = `bold ${r * .4}px ${VF}`; g.fillText('✓', 0, r * .35); } g.restore(); });
+  g.fillStyle = '#ffe7b0'; g.font = `${H * .055}px ${VF}`; g.fillText(`已集 ${T.stamps.size}／${n}　集滿有神秘禮物 🎁`, W / 2, H * .92);
+}
+// 蓋章動畫
+function vipStamp(T, name) {
+  if (T.stamps.has(name)) return Promise.resolve(); T.stamps.add(name);
+  const o = document.createElement('div'); o.id = 'vipSlam'; o.innerHTML = `<div>${name}<small>VIP ✓</small></div>`; document.body.appendChild(o); vipSnd('stamp');
+  vlog(`👑 集章：${name}（${T.stamps.size}／${T.stampAll.length}）`);
+  return new Promise(res => setTimeout(() => { o.remove(); vipStampsDom(T); if (T.stamps.size === T.stampAll.length) cfToast('🎉 集章全滿！神秘禮物升級了'); res(); }, 1500));
+}
+// VIP 甜點：班蘭蛋糕放上餐盤
+function vipDessert(tray) {
+  const c = new THREE.Group(); c.position.set(0.2, 0.03, 0.17); tray.add(c);
+  box(0.2, 0.09, 0.15, M(0x6fbf4a), 0, 0.045, 0, c, false); box(0.2, 0.025, 0.15, M(0xfffbe8), 0, 0.1, 0, c, false); mesh(new THREE.SphereGeometry(0.028, 10, 8), M(0xd0102a), 0, 0.135, 0, c, false);
+  tray.userData.food.push(c); cfToast('🍰 VIP 甜點：班蘭蛋糕（廚房特製）'); vlog('🍰 廚房加送 VIP 甜點：班蘭蛋糕');
+}
+// 2F 會議室集章大螢幕＋5 號房布置（vip3D 時一起建立；平常看不到，到了才出現）
+function vipRooms(k) {
+  const X = VIPX[k];
+  VIPS.mr = board(5.2, 2.92, 1024, -4.32, Y2F + 1.9, 16.6, -Math.PI / 2, (g, W, H) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }, 0.5, vipG); VIPS.mr.visible = false;
+  board(1.1, 0.68, 512, 58.7, Y2F + 1.12, 19.0, Math.PI, (g, W, H) => { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, H); g.strokeStyle = '#d9a43a'; g.lineWidth = 10; g.strokeRect(8, 8, W - 16, H - 16); g.textAlign = 'center'; g.fillStyle = '#7a4a10'; g.font = `bold ${H * .2}px ${VF}`; g.fillText('Welcome', W / 2, H * .3); g.font = `bold ${H * .22}px ${VF}`; g.fillStyle = '#c4122f'; g.fillText(`${X.name}${k === 'xh' ? ' 🖤' : ' 🎉'}`, W / 2, H * .6); g.font = `${H * .1}px ${VF}`; g.fillStyle = '#7a4a10'; g.fillText(k === 'xh' ? '— Allan & 馬來西亞廠全體同仁' : '— 馬來西亞廠全體同仁', W / 2, H * .84); }, 0.35, vipG);
+  for (let i = 0; i < 3; i++) { const b = mesh(new THREE.SphereGeometry(0.24, 14, 10), M(X.bal[i], { roughness: .25 }), 59.6 + i * 0.32, Y2F + 2.0 + (i % 2) * 0.3, 19.1 + (i % 2) * 0.15, vipG, false); b.scale.y = 1.15; }
+  cyl(0.01, 0.01, 1.5, M(0xffffff), 59.9, Y2F + 1.2, 19.15, vipG, 4, false);
+  cyl(0.22, 0.17, 0.16, M(0x9a6a3a), 61.8, Y2F + 0.87, 14.3, vipG, 14, false);
+  [[0xff8c1a, 0, 0], [0xd0102a, .1, .05], [0xf2d02b, -.08, .07], [0x6fbf4a, .04, -.09], [0x7a3fb0, -.06, -.06]].forEach(([c, x, z]) => mesh(new THREE.SphereGeometry(0.075, 10, 8), M(c), 61.8 + x, Y2F + 1.0, 14.3 + z, vipG, false));
+}
+// 集章禮物
+function vipGift(T) {
+  const full = T.stamps.size === T.stampAll.length, xh = T.egg === 'xh';
+  const items = xh ? [['🧲', '<b>客製名字磁鐵「小黑」</b><br>從這座工廠成型、燒結、充磁一路做出來，Allan 親手挑的'], ['☕', '<b>馬來西亞伴手禮</b><br>怡保白咖啡＋榴槤糖'], ['💌', '<b>Allan 的手寫卡片</b><br>「小黑，下次換我去台北找你！」']]
+    : [['☕', '<b>怡保白咖啡禮盒</b><br>週末去舊街場前先試喝'], ['🗺', '<b>檳城・怡保・吉隆坡 手繪旅遊地圖</b><br>景點和美食都幫你圈好了'], ['🧲', '<b>VF 限定磁鐵</b><br>刻著「ERP 救星 Sally」']];
+  if (full) items.push(['🏆', xh ? '<b>集章全滿加碼</b><br>紀念版金色 VIP 門禁卡，可以帶回台北' : '<b>集章全滿加碼</b><br>週末出遊司機＋導遊全程陪同']);
+  const o = document.createElement('div'); o.id = 'vipGift'; o.innerHTML = `<div class="box">🎁</div><div class="tip">點禮物打開（集章 ${T.stamps.size}／${T.stampAll.length}）</div>`; document.body.appendChild(o);
+  return new Promise(res => {
+    o.querySelector('.box').onclick = () => {
+      vipSnd('gift'); vlog(`🎁 收到貴賓禮物（集章 ${T.stamps.size}／${T.stampAll.length}${full ? '・全滿加碼' : ''}）`);
+      o.innerHTML = `<div class="open"><div style="font-size:46px">🎉</div><h3>${full ? '集章全滿！' : ''}${VIPX[T.egg].name}的貴賓禮物</h3>${items.map(([e, t]) => `<div class="it"><b>${e}</b><span>${t}</span></div>`).join('')}<div class="row">${xh ? '<button class="lnk" id="vgBl">✍ 寫一張祈福卡給 Allan</button>' : ''}<button class="vip-go" id="vgOk">收下禮物 ❤</button></div></div>`;
+      if (xh) $('vgBl').onclick = () => window.open('blessing.html', '_blank');
+      $('vgOk').onclick = () => { o.remove(); res(); };
+    };
+  });
 }
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
