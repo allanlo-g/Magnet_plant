@@ -3176,7 +3176,7 @@ function vip3D(k) {
 }
 // 認出貴賓的那一刻：全螢幕動畫 → 鏡頭看橫幅、回頭看紅毯
 async function vipWelcome(k) {
-  VIS.trip.wtv = k === 'xh' ? '👑 VIP 小黑・Allan 好想念你' : k === 'jeff' ? '⭐ 熱烈歡迎 集團副總 Jeff（光光）蒞廠督導' : '👑 VIP Sally・終於盼到你了'; drawWelcome();
+  VIS.trip.wtv = k === 'xh' ? '👑 VIP 小黑・Allan 好想念你' : k === 'jeff' ? `⭐ 熱烈歡迎 集團副總 ${jName()} 蒞廠督導` : '👑 VIP Sally・終於盼到你了'; drawWelcome();
   vip3D(k); vlog(`👑 VIP 貴賓 ${VIPX[k].name}：大廳鋪紅毯、掛歡迎橫幅`);
   await vipOverlay(k);
   // 往後退一步看整個布置（滑動不轉頭）→ 回頭看紅毯
@@ -3250,7 +3250,7 @@ function vipRooms(k) {
 // 集章禮物
 function vipGift(T) {
   const full = T.stamps.size === T.stampAll.length, xh = T.egg === 'xh';
-  const items = T.egg === 'jeff' ? [['🧲', '<b>紀念磁鐵牌「2026 督導紀念・光光副總」</b><br>產線同仁自己成型、燒結、充磁做出來的'], ['📸', '<b>晚宴全體合照（裱框）</b><br>剛剛拍的，回台北放辦公室'], ['💌', '<b>員工手寫感謝卡</b><br>午餐會報的同仁一人寫一句']] : xh ? [['🧲', '<b>客製名字磁鐵「小黑」</b><br>從這座工廠成型、燒結、充磁一路做出來，Allan 親手挑的'], ['☕', '<b>馬來西亞伴手禮</b><br>怡保白咖啡＋榴槤糖'], ['💌', '<b>Allan 的手寫卡片</b><br>「小黑，下次換我去台北找你！」']]
+  const items = T.egg === 'jeff' ? [['🧲', `<b>紀念磁鐵牌「2026 督導紀念・${jName()} 副總」</b><br>產線同仁自己成型、燒結、充磁做出來的`], ['📸', '<b>晚宴全體合照（裱框）</b><br>剛剛拍的，回台北放辦公室'], ['💌', '<b>員工手寫感謝卡</b><br>午餐會報的同仁一人寫一句']] : xh ? [['🧲', '<b>客製名字磁鐵「小黑」</b><br>從這座工廠成型、燒結、充磁一路做出來，Allan 親手挑的'], ['☕', '<b>馬來西亞伴手禮</b><br>怡保白咖啡＋榴槤糖'], ['💌', '<b>Allan 的手寫卡片</b><br>「小黑，下次換我去台北找你！」']]
     : [['☕', '<b>怡保白咖啡禮盒</b><br>週末去舊街場前先試喝'], ['🗺', '<b>檳城・怡保・吉隆坡 手繪旅遊地圖</b><br>景點和美食都幫你圈好了'], ['🧲', '<b>VF 限定磁鐵</b><br>刻著「ERP 救星 Sally」']];
   if (full) items.push(['🏆', T.egg === 'jeff' ? '<b>行程全數完成加碼</b><br>全廠票選「最接地氣副總」獎盃 🏆' : xh ? '<b>集章全滿加碼</b><br>紀念版金色 VIP 門禁卡，可以帶回台北' : '<b>集章全滿加碼</b><br>週末出遊司機＋導遊全程陪同']);
   const o = document.createElement('div'); o.id = 'vipGift'; o.innerHTML = `<div class="box">🎁</div><div class="tip">點禮物打開（集章 ${T.stamps.size}／${T.stampAll.length}）</div>`; document.body.appendChild(o);
@@ -3269,10 +3269,12 @@ function vipGift(T) {
          與駐地GM閉門會談、視訊回報台北；傍晚涼亭沙爹晚宴（致詞、飲勝、煙火、合照、禮物）→ 督導紀錄 */
 VH.gm = vNpc(OFFICE[0], 0, MAT.suitO, '👨‍💼'); VH.gm.oi = 0;
 VIPX.jeff = {
-  name: '光光 Jeff', hi: '熱烈歡迎 集團副總 蒞廠督導', sub: '台北總公司 副總經理 Jeff（光光）<br>馬來西亞廠全體同仁 敬迎 🙇',
+  // 顯示名稱跟著輸入：輸入「光光」就叫光光，輸入「Jeff」就叫 Jeff（不合併顯示）
+  get name() { return jName(); }, hi: '熱烈歡迎 集團副總 蒞廠督導', get sub() { return `台北總公司 副總經理 ${jName()}<br>馬來西亞廠全體同仁 敬迎 🙇`; },
   fly: ['⭐', '👏', '🏆', '✨'], col: [0xf5d27a, 0x1d3f8a, 0xffffff, 0xc8902a, 0xd0102a], ban: ['#0b1f4a', '#1d3f8a'], bal: [0xf5d27a, 0x1d3f8a, 0xd0102a, 0xffffff],
-  bt: '⭐ 熱烈歡迎 集團副總 光光 Jeff 蒞廠督導 ⭐', card: '督導行程卡',
+  get bt() { return `⭐ 熱烈歡迎 集團副總 ${jName()} 蒞廠督導 ⭐`; }, card: '督導行程卡',
 };
+function jName() { return (VIS.name || '').includes('光光') ? '光光' : 'Jeff'; }
 Object.assign(STN, { stBrief: '簡報', stGemba: '走動', stLunch: '午餐會', stFountain: '談心', stGMJ: '閉門會' });
 const SALES = { ic: '👩🏽‍💼', n: 'Anita Nair', r: '業務' }, FIN = { ic: '👩‍💼', n: '劉淑芬', r: '財務' }, HRW = { ic: '🧕', n: 'Farah Nadia', r: '人資' };
 // 行程裡會遇到的現場同仁（平常不出現）
