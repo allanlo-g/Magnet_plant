@@ -2089,6 +2089,7 @@ function annivBuild(date) {
   const Y = date.getFullYear(), R = anRng(Y * 7919 + 13);
   AN.cues = []; AN.anims = []; AN.k = 0; AN.pts = [0, 0, 0, 0]; AN.txt = {}; AN.face = Math.PI; AN.sp = 'idle'; AN.bm = 'open';
   const C = (t, f) => AN.cues.push([t, f]), A = (a, b, f) => AN.anims.push({ a, b, f });
+  const SX = (t, ...a) => C(t, () => anSfx(...a));   // 音效（48_anniv_audio.js）
   const H = AN_STG.h, PI = Math.PI, GM = officeW[0], MC = officeW[3], SAFE = officeW[9], IT = officeW[10];
   const wk = workers.filter(w => !AN.nt.has(w));
   const byT = [0, 1, 2, 3].map(t => wk.filter(w => AN.team.get(w) === t)), ptr = [0, 0, 0, 0];
@@ -2107,6 +2108,8 @@ function annivBuild(date) {
   A(488, 494, m => { const r = tkR(3), p = tkPos((m - 488) / 6 * tkLen(r), r); anPose(STAR, p[0], p[1], p[2], 0, Math.sin(m * 70) * 0.8); });
   C(494, () => anGo(STAR, [[30, 32.2], [AN_CAUL[0], AN_CAUL[1] + 1.4]], PI));
   C(495.4, () => { AN.fire = true; anDetach(STAR, 'torch'); anFlash(); });
+  SX(470.4, 'clap', 2.5, 0.8); SX(481.3, 'clap', 3, 1); SX(485.5, 'clap', 2.5, 0.9); SX(485.8, 'cheer', 2.5, 0.8);
+  SX(495.4, 'fire'); SX(495.5, 'fan', 1); SX(495.6, 'cheer', 3.5, 1.2); SX(495.7, 'clap', 3.5, 1.1); SX(504, 'clap', 2, 0.7);
   // ── 熱身操 Senamrobik ──
   C(496.2, () => { anBack(STAR); AN.face = PI; anFaceAll(); AN.sp = 'aero'; AN.busy.add(SAFE); anGo(SAFE, [ST(0.6, 41.6), ST(0.6, 43.8)], 0); });
   A(497, 504, m => [SAFE, MC].forEach(w => { if (w.path) return; w.g.position.y = H + Math.abs(Math.sin(m * 60)) * 0.22; w.g.rotation.y = Math.sin(m * 30) * 0.5; }));
@@ -2120,6 +2123,7 @@ function annivBuild(date) {
   A(507, 521.8, m => { let lead = null, best = -1; RUN.forEach(r => { if (m >= r.T) return; const s = r.s0 + r.v * (m - 507), p = tkPos(s, r.r); anPose(r.w, p[0], p[1], p[2], 0, Math.sin(m * 65 + r.j) * 0.8); const f = (s - r.s0) / (r.D - r.s0); if (f > best) { best = f; lead = r; } }); if (lead) AN.txt.field = `🏃 慢跑（2 圈）：領先 ${lead.w.st.name}（${AN_TEAM[lead.t][0]}）`; });
   RUN.forEach(r => C(r.T, () => anGo(r.w, [[34 + (r.place % 12) * 0.75, 41.8 - Math.floor(r.place / 12) * 0.9]], PI / 2)));
   C(RO[RO.length - 1].T + 0.1, () => { anAddPts([...new Set(RO.map(r => r.t))], [4, 3, 2, 1], '慢跑'); AN.txt.field = `🏁 慢跑冠軍：${RO[0].w.st.name}（${AN_TEAM[RO[0].t][0]}）`; });
+  SX(507, 'gun'); SX(RO[0].T, 'cheer', 2, 0.8); SX(RO[RO.length - 1].T + 0.15, 'clap', 2.5, 0.8);
   C(522, () => RUN.forEach(r => anBack(r.w)));
 
   // ── 場內直線賽：兩人三腳、布袋跳、湯匙運彈珠（每項 2 組，每組四隊各一）──
@@ -2128,6 +2132,7 @@ function annivBuild(date) {
     const lanes = [0, 1, 2, 3].map(t => ({ t, ws: pick(t, n), v: RL / (dur[0] + R() * dur[1]), pz: 0 }));
     const oops = lanes[Math.floor(R() * 4)]; oops.pz = pz; lanes.forEach(L => L.fin = t0 + RL / L.v + L.pz);
     const zOf = (L, q) => FZ[L.t] + (n > 1 ? (q ? 0.33 : -0.33) : 0), end = Math.max(...lanes.map(L => L.fin));
+    SX(t0 - 0.05, 'whistle'); SX(t0 + RL / 2 / oops.v + 0.05, 'ooh'); SX(end + 0.1, 'cheer', 2, 0.8); SX(end + 0.15, 'clap', 2, 0.7);
     const oopsTxt = { pair: '😂 跌倒了！兩個人爬起來繼續跳', sack: '😂 跳太猛，整個人連袋子摔倒！', spoon: '😱 彈珠掉了！撿起來放回湯匙再走' }[style];
     C(t0 - 1.3, () => { AN.txt.field = `${name} 第 ${heat} 組：四隊各派${n > 1 ? '一組' : '一人'}`; lanes.forEach(L => L.ws.forEach((w, q) => { AN.busy.add(w); if (style === 'sack') anAttach(w, 'sack', mkSack()); if (style === 'spoon') anAttach(w, 'spoon', mkSpoon()); anGo(w, [[FX0 - 0.6, zOf(L, q)]], PI / 2); })); });
     A(t0, t0 + 5.2, m => {
@@ -2162,6 +2167,7 @@ function annivBuild(date) {
       const c = cOf(m), won = m >= t0 + 4.2; AN.rope.position.x = TK.cx + c;
       [[a, -1], [b, 1]].forEach(([t, s]) => TUG[t].forEach((w, j) => { const p = tugPos(s, j, c); anPose(w, p[0], p[1], s < 0 ? PI / 2 : -PI / 2, won && t === win ? Math.abs(Math.sin(m * 70 + j)) * 0.3 : 0, won ? 0 : Math.sin(m * 40 + j) * 0.2); w.g.rotation.x = won ? 0 : -0.32; }));
     });
+    SX(t0 - 0.05, 'whistle'); SX(t0 + 4.2, 'cheer', 2.5, label === '決賽' ? 1.2 : 0.9); SX(t0 + 4.3, 'clap', 2.5, 0.8);
     C(t0 + 4.2, () => { AN.txt.field = `🏆 拔河${label}：${AN_TEAM[win][0]} 勝！`; });
     C(t0 + 5.1, () => { AN.rope.position.x = TK.cx; [a, b].forEach(t => TUG[t].forEach(w => anBack(w))); });
   }
@@ -2181,6 +2187,7 @@ function annivBuild(date) {
     const sp = Math.floor((h + 1) / 3), sa = Math.ceil(sp / 2), sb = Math.floor(sp / 2);
     AN.txt.field = `🏐 藤球表演賽（倒勾殺球！）馬來同仁 ${sa} : ${sb} 印尼・越南同仁`;
   });
+  SX(T0K, 'whistle'); for (let h = 2; T0K + (h + 1) * HD < 592.4; h += 6) SX(T0K + (h + 0.85) * HD, 'cheer', 0.9, 0.5); SX(592.4, 'cheer', 2, 0.8); SX(592.5, 'clap', 2.5, 0.8);
   C(592.6, () => TW.forEach(w => anBack(w)));
 
   // ── 大隊接力（每隊 6 棒，每棒半圈）──
@@ -2204,17 +2211,20 @@ function annivBuild(date) {
   REL.forEach(r => r.ws.forEach((w, n) => C(r.T[n], () => anGo(w, [[34.5 + n * 0.8, TK.cz - 2.4 + r.t * 1.6]], PI / 2))));
   const RF = order(REL.map(r => r.fin));
   C(Math.max(...REL.map(r => r.fin)) + 0.1, () => { anAddPts(RF, [8, 6, 4, 2], '大隊接力'); AN.txt.field = `🏁 大隊接力冠軍：${AN_TEAM[RF[0]][0]}！`; });
+  SX(597, 'gun'); [1, 3, 5].forEach(j => SX(REL[RF[0]].T[j], 'cheer', 1.2, 0.5)); SX(Math.min(...REL.map(r => r.fin)), 'cheer', 3, 1.1); SX(Math.max(...REL.map(r => r.fin)) + 0.15, 'clap', 3, 1);
   C(613.6, () => REL.forEach(r => { anDetach(r.ws[7], 'baton'); r.ws.forEach(w => anBack(w)); }));
 
   // ── 成績公布＋頒獎 ──
   C(614, () => { AN.face = PI; anFaceAll(); AN.sp = 'cheer'; const o = order(AN.pts.map(p => -p)); AN.txt.champ = `${AN_TEAM[o[0]][0]}（${AN.pts[o[0]]} 分）`; AN.txt.last = `總冠軍 ${AN_TEAM[o[0]][0]}・亞軍 ${AN_TEAM[o[1]][0]}`; AN.champ = o[0]; });
   A(614.5, 619, m => AN.all.forEach(w => { if (AN.team.get(w) === AN.champ && anIn(w) && !w.path && !AN.busy.has(w)) w.g.position.y = Math.abs(Math.sin(m * 90 + w.i)) * 0.4; }));
+  SX(614, 'fan', 2); SX(614.1, 'cheer', 4, 1.4); SX(614.2, 'clap', 4, 1.2);
   C(619, () => { AN.sp = 'clap'; AN.bm = 'award'; });
   function awards(list, t0, head) {
     const xs = k => -2.2 + k * 1.5;
     C(t0 - 1.5, () => { AN.txt.aw = `🏅 ${head}：請得獎同仁上台`; list.forEach(([w], k) => { AN.busy.add(w); anGo(w, [ST(xs(k), 41.6), ST(xs(k), 43.5)], 0); }); AN.busy.add(GM); anGo(GM, [ST(-4.6, 41.6), ST(-4.6, 43.5)], SF(PI / 2)); });
     list.forEach(([w, title], k) => { const t = t0 + 0.4 + k * 1.6; C(t, () => anGo(GM, [ST(xs(k) + 0.62, 43.5)], SF(-PI / 2))); C(t + 0.9, () => { anAttach(w, 'plaque', mkPlaque()); anFlash(); AN.aws.push([title, w]); AN.txt.aw = `🏅 ${title}：${w.st.name}（${anRole(w)}）`; }); });
-    const te = t0 + 0.4 + list.length * 1.6;
+    SX(t0 - 1.4, 'fan', 1); list.forEach((_w, k) => { const t = t0 + 0.4 + k * 1.6; SX(t + 0.9, 'ding'); SX(t + 0.95, 'clap', 2.2, 0.9); });
+    const te = t0 + 0.4 + list.length * 1.6; SX(te + 0.6, 'shutter');
     C(te, () => { anGo(GM, [ST(-3.6, 44.6)], 0); list.forEach(([w]) => { w.g.rotation.y = 0; }); AN.txt.aw = `📸 ${head}得獎者與駐地GM合影`; });
     C(te + 0.6, anFlash);
     C(te + 1.2, () => { list.forEach(([w]) => anBack(w)); anBack(GM); });
@@ -2270,6 +2280,7 @@ function annivBuild(date) {
         AN.txt.perf = te > 4.6 ? '🥬 舞獅采青成功！大吉大利、生意興隆！' : `🎭 1/6 ${name}`;
       }
     });
+    SX(t0 - 1.35, 'clap', 1.8, 0.7); SX(t0 + 5.2, 'clap', 3, 1); SX(t0 + 5.25, 'cheer', 2, st === 'lion' ? 1 : 0.7); if (st === 'lion') SX(t0 + 4.6, 'cheer', 1.5, 0.9);
     C(t0 + 5.25, () => ws.forEach(w => { anDetach(w, 'hat'); anBack(w); }));
   });
   C(755, () => { AN.sp = 'idle'; AN.act = -1; });
@@ -2283,10 +2294,12 @@ function annivBuild(date) {
     const ws = pool.splice(0, n), nm = w => pi === 7 ? `${w.st.name}（${HOME[w.st.nat] ? '回' + HOME[w.st.nat] + '探親' : '家族旅遊'}）` : w.st.name;
     C(t, () => { AN.drawP = `${name} ×${n}`; AN.drawW = ws; AN.txt.draw = `🎁 ${name}：${ws.map(nm).join('、')}`; anFlash(); AN.sp = 'cheer'; });
     C(t + 1, () => { AN.sp = 'clap'; });
+    SX(t - 0.6, 'roll', 0.6); SX(t + 0.02, 'cheer', pi >= 5 ? 3 : 2, pi >= 5 ? 1.3 : 0.8); SX(t + 0.05, 'clap', 2.5, pi >= 3 ? 1 : 0.7); if (walk) SX(t + 2.7, 'shutter');
     if (walk) { C(t + 0.5, () => ws.forEach((w, j) => { AN.busy.add(w); anGo(w, [ST(2.2 + j * 1.1, 41.6), ST(2.2 + j * 1.1, 43.4)], 0); })); C(t + 2.7, anFlash); C(t + 3.3, () => ws.forEach(w => anBack(w))); }
   });
   A(756.5, 796, m => { if (GM.path) return; const k = PRZ.findIndex(p => m >= p[0] - 0.5 && m < p[0] + 0.3); GM.g.position.y = H + (k >= 0 ? Math.abs(Math.sin(m * 60)) * 0.12 : 0); GM.g.rotation.y = SF(k >= 0 ? -PI / 2 : PI); });
-  C(796, () => anBack(GM));
+  C(796, () => anBack(GM)); SX(754.4, 'clap', 2, 0.7);
+  SX(796.6, 'clap', 3, 0.9); SX(800.6, 'clap', 4, 1.1); SX(804.2, 'cheer', 4, 1.4); SX(804.3, 'clap', 4, 1.2);
 
   // ── 感謝：幹部上台鞠躬、紅包＋T恤＋放假半天 ──
   const MGR = officeW.filter(w => w !== MC && w !== IT);
@@ -2300,7 +2313,7 @@ function annivBuild(date) {
     AN.busy.add(MC); anGo(MC, [ST(6.0, 45.2)], 0); AN.busy.add(IT); anAttach(IT, 'cam', mkCamera()); anGo(IT, [[22, 45.6]], PI);
   });
   A(811, 824, m => AN.all.forEach(w => { if (w.anRow >= 8 && !w.path && anIn(w)) w.g.position.y = -0.38; }));
-  C(816.5, anFlash); C(818, anFlash);
+  C(816.5, anFlash); C(818, anFlash); SX(816.5, 'shutter'); SX(818, 'shutter'); SX(818.2, 'cheer', 3, 1.2); SX(818.3, 'clap', 3, 1); SX(820, 'clap', 2, 0.6);
   C(824, () => { AN.all.forEach(w => { w.g.rotation.x = w.g.rotation.z = 0; w.anRow = -1; }); AN.busy.clear(); AN.sp = 'idle'; AN.fire = false; });
   AN.cues.sort((a, b) => a[0] - b[0]);
 }
@@ -2351,6 +2364,159 @@ evLabel([22, 7.8, 27.4], isAnniv, 440, 828, [
   [804.2, '🧧 每人一個感謝紅包＋廠慶紀念 T 恤，下午放假半天！'], [805, '📸 大合照：大家到司令台前排好，前排蹲下'], [816, '📸 1、2、3…Terima kasih！感謝有你！'], [820, '👋 散會：人資在大門口發紅包和 T 恤，週末愉快！']]);
 evLabel([TK.cx, 5.2, TK.cz], isAnniv, 485, 614, [[485, anT('field')], [485.6, '🔥 聖火傳遞繞場一圈'], [496, '💃 熱身操 Senamrobik'], [505, anT('field')]]);
 EVENTS.find(e => e.id === 'anniv').slots.forEach(sl => sl.next = () => annivNext(sl.lead));
+/* ================= 年度廠慶音效：歡呼聲、掌聲、背景音樂（WebAudio 即時合成，不需音檔） =================
+   - 只在廠慶當天、時間正在走（非暫停、非快轉跳時間）時發聲；鏡頭離草地廣場越遠越小聲，進大樓內也會變小聲
+   - 活動橫幅上有「🔊 音效／🔇 靜音」切換鈕（記在瀏覽器 localStorage）
+   - 瀏覽器規定：使用者點過畫面一次之後才能出聲
+   - 音效時間點寫在 47_anniversary.js 的 annivBuild()（SX(時間, 種類, …)）；背景音樂的時段在本檔 anBgm() */
+const ANS = { en: localStorage.getItem('vf_anSnd') !== '0', ac: null, out: null, mus: null, sfx: null, ambG: null, noise: null, seq: null, nextT: 0, step: 0, live: false };
+const AN_EAR = new THREE.Vector3(26, 0, 36);   // 聲音中心（司令台前＋跑道之間）
+function anAC() {
+  if (ANS.ac) return ANS.ac;
+  try {
+    const ac = ANS.ac = (typeof vipFanfare === 'function' && vipFanfare.ac) || new (window.AudioContext || window.webkitAudioContext)();
+    if (typeof vipFanfare === 'function') vipFanfare.ac = ac;
+    ANS.out = ac.createGain(); ANS.out.gain.value = 0;
+    const comp = ac.createDynamicsCompressor(); ANS.out.connect(comp).connect(ac.destination);
+    ANS.mus = ac.createGain(); ANS.mus.gain.value = 0; ANS.mus.connect(ANS.out);
+    ANS.sfx = ac.createGain(); ANS.sfx.gain.value = 1.3; ANS.sfx.connect(ANS.out);
+    const nb = ANS.noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // 人群的嘈雜聲（環境音）：兩段帶通雜訊，音量慢慢起伏
+    ANS.ambG = ac.createGain(); ANS.ambG.gain.value = 0; ANS.ambG.connect(ANS.out);
+    [[480, 0.9, 1], [1150, 1.4, 0.45]].forEach(([f, q, v], i) => { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const g = ac.createGain(); g.gain.value = v; const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.23 + i * 0.17; lg.gain.value = v * 0.35; lfo.connect(lg).connect(g.gain); s.connect(bp).connect(g).connect(ANS.ambG); s.start(0, i * 0.7); lfo.start(); });
+    return ac;
+  } catch (e) { return null; }
+}
+function anUnlock() { if (location.hash === '#og') return; const ac = anAC(); if (ac && ac.state === 'suspended' && !document.hidden) ac.resume(); }
+['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, anUnlock, { passive: true }));
+document.addEventListener('visibilitychange', () => { const ac = ANS.ac; if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+
+/* ---------- 合成小工具 ---------- */
+function anNz(ac, t, dur, type, freq, q, vol, o) { const s = ac.createBufferSource(); s.buffer = ANS.noise; s.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); s.connect(f).connect(g).connect(o); s.start(t, Math.random() * 1.8); s.stop(t + dur + 0.05); return f; }
+function anTone(ac, t, f, dur, vol, type, o, f2, att = 0.005) { const os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t); if (f2) os.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); os.connect(g).connect(o); os.start(t); os.stop(t + dur + 0.05); return os; }
+const AN_INST = {
+  lead: (ac, t, f, d, v, o) => { const a = ac.createOscillator(), b = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'sawtooth'; b.type = 'square'; a.frequency.value = f; b.frequency.value = f * 1.004; lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(1100, t + d + 0.01); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.015); g.gain.setTargetAtTime(v * 0.6, t + 0.05, 0.08); g.gain.setTargetAtTime(0.0001, t + d * 0.9, 0.04); a.connect(lp); b.connect(lp); lp.connect(g).connect(o); a.start(t); b.start(t); a.stop(t + d + 0.3); b.stop(t + d + 0.3); },
+  pluck: (ac, t, f, d, v, o) => { const a = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'sawtooth'; a.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.25); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(0.35, d)); a.connect(lp).connect(g).connect(o); a.start(t); a.stop(t + d + 0.4); },
+  flute: (ac, t, f, d, v, o) => { const a = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(); a.type = 'sine'; a.frequency.value = f; lfo.frequency.value = 5.5; lg.gain.value = f * 0.012; lfo.connect(lg).connect(a.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.06); g.gain.setTargetAtTime(0.0001, t + d * 0.92, 0.05); a.connect(g).connect(o); a.start(t); lfo.start(t); a.stop(t + d + 0.3); lfo.stop(t + d + 0.3); anNz(ac, t, 0.08, 'bandpass', f * 2, 2, v * 0.25, o); },
+  bell: (ac, t, f, d, v, o) => { anTone(ac, t, f, 1.2, v, 'sine', o); anTone(ac, t, f * 2.76, 0.5, v * 0.3, 'sine', o); },
+  pad: (ac, t, f, d, v, o) => [1, 1.26, 1.5].forEach(k => { const a = ac.createOscillator(), g = ac.createGain(); a.type = 'triangle'; a.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.3); g.gain.setTargetAtTime(0.0001, t + d * 0.85, 0.25); a.connect(g).connect(o); a.start(t); a.stop(t + d + 1.2); }),
+  bass: (ac, t, f, d, v, o) => anTone(ac, t, f, Math.max(0.25, d * 0.9), v, 'triangle', o),
+  drone: (ac, t, f, d, v, o) => [1, 1.5, 2].forEach(k => { const a = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'sawtooth'; a.frequency.value = f * k; lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * (k === 1 ? 1 : 0.6), t + 0.4); g.gain.setTargetAtTime(0.0001, t + d * 0.9, 0.3); a.connect(lp).connect(g).connect(o); a.start(t); a.stop(t + d + 1.5); }),
+};
+const AN_DRUM = {
+  k: (ac, t, o) => anTone(ac, t, 150, 0.32, 0.9, 'sine', o, 42, 0.002),                                                           // 大鼓
+  s: (ac, t, o) => { anNz(ac, t, 0.16, 'highpass', 1400, 0.7, 0.45, o); anTone(ac, t, 210, 0.1, 0.25, 'triangle', o, 150); },    // 小鼓
+  h: (ac, t, o) => anNz(ac, t, 0.045, 'highpass', 7000, 0.7, 0.2, o),                                                             // 鈸（短）
+  c: (ac, t, o) => [0, 0.011, 0.022].forEach(d => anNz(ac, t + d, 0.06, 'bandpass', 1500, 0.8, 0.45, o)),                          // 拍手
+  B: (ac, t, o) => { anTone(ac, t, 95, 0.55, 1.0, 'sine', o, 48, 0.003); anNz(ac, t, 0.12, 'lowpass', 600, 0.7, 0.5, o); },       // 獅鼓
+  y: (ac, t, o) => anNz(ac, t, 0.9, 'highpass', 4500, 0.5, 0.32, o),                                                              // 鈸
+  g: (ac, t, o) => [110, 151, 207, 263].forEach((f, i) => anTone(ac, t, f, 2.6 - i * 0.4, 0.25 / (i + 1), 'sine', o, f * 0.985, 0.05)), // 鑼
+  t: (ac, t, o) => { anTone(ac, t, 340, 0.18, 0.5, 'sine', o, 240, 0.002); anNz(ac, t, 0.03, 'bandpass', 2500, 1, 0.3, o); },   // 手鼓高音
+  d: (ac, t, o) => anTone(ac, t, 120, 0.35, 0.6, 'sine', o, 85, 0.003),                                                           // 手鼓低音
+  m: (ac, t, o) => { anTone(ac, t, 210, 0.2, 0.45, 'sine', o, 150, 0.002); anNz(ac, t, 0.04, 'bandpass', 1800, 1, 0.25, o); },   // Madal 鼓
+};
+/* ---------- 背景音樂（原創小曲；mel 以半音計、每格一個八分音符，null＝休止） ---------- */
+const z_ = null;
+const AN_STY = {
+  march: { bpm: 126, root: 392, inst: 'lead', v: 0.12, mel: [0, z_, 0, 2, 4, z_, 2, 0, -3, z_, -3, 0, 2, z_, z_, z_, 0, z_, 0, 2, 4, z_, 7, 5, 4, 2, 0, -3, 0, z_, z_, z_], bass: [0, 7, 0, 7, 5, 0, 7, 2, 0, 7, 0, 7, 5, 7, 0, 0], bv: 0.3, drum: ['k...k...', '..s...s.', 'h.h.h.hh'] },
+  aero: { bpm: 138, root: 523, inst: 'pluck', v: 0.1, mel: [0, 4, 7, 12, 7, 4, 0, 4, 2, 5, 9, 14, 9, 5, 2, 5, -1, 2, 7, 11, 7, 2, -1, 2, 0, 4, 7, 12, 16, 12, 7, 4], bass: [0, 0, 5, 5, 7, 7, 0, 0], bv: 0.3, drum: ['k.k.k.k.', '..c...c.', '.h.h.h.h'] },
+  lunch: { bpm: 84, root: 330, inst: 'flute', v: 0.08, mel: [0, z_, z_, 2, 4, z_, 7, z_, 9, z_, 7, z_, 4, z_, z_, z_, 2, z_, z_, 4, 7, z_, 4, z_, 2, z_, 0, z_, z_, z_, z_, z_], pad: [0, -3, 5, 7], pv: 0.03, bass: [0, z_, 0, z_, -3, z_, -3, z_, 5, z_, 5, z_, 7, z_, 7, z_], bv: 0.18, drum: ['.......h'] },
+  lion: { bpm: 152, drum: ['B.B.BBB.B.BB.B.B', '....y.......y.y.', 'g...............................'] },
+  zapin: { bpm: 116, root: 294, inst: 'pluck', v: 0.12, mel: [7, z_, 8, 7, 5, 3, 2, z_, 0, 2, 3, 5, 7, z_, z_, z_, 8, 7, 5, 3, 2, z_, 3, 2, 0, z_, -1, z_, 0, z_, z_, z_], bass: [0, 7, 0, 7, -4, 3, -5, 0], bv: 0.26, drum: ['d..t.d.t', 't.tt.t..'] },
+  india: { bpm: 104, root: 277, inst: 'flute', v: 0.1, mel: [0, 1, 4, 5, 7, z_, 5, 4, 1, z_, 0, z_, z_, z_, z_, z_, 7, 8, 11, 12, 11, 8, 7, z_, 5, 4, 1, 0, z_, z_, z_, z_], drone: 1, drum: ['d.t.tdt.', '..t...t.'] },
+  saman: { bpm: 150, root: 220, inst: 'flute', v: 0.06, mel: [0, z_, z_, z_, 3, z_, z_, z_, 5, z_, 3, z_, 0, z_, z_, z_], drum: ['c.c.c.cc', 'd...d...'] },
+  nonla: { bpm: 96, root: 523, inst: 'bell', v: 0.07, mel: [0, z_, 2, z_, 4, 7, 4, z_, 9, z_, 7, z_, 4, z_, 2, z_, 4, z_, 7, z_, 9, 12, 9, z_, 7, 4, 2, z_, 0, z_, z_, z_], pad: [0, 5, -3, 7], pv: 0.025, drum: ['d.......', '....t...'] },
+  maruni: { bpm: 120, root: 440, inst: 'flute', v: 0.09, mel: [0, 3, 5, 7, 5, 3, 0, z_, 3, 5, 7, 10, 7, z_, z_, z_, 12, 10, 7, 5, 7, 5, 3, z_, 0, z_, 3, z_, 0, z_, z_, z_], drum: ['m.mm.m.m', 'd...d...'] },
+};
+const AN_ACTS = ['lion', 'zapin', 'india', 'saman', 'nonla', 'maruni'];   // 與 47 的 ACT 順序相同
+function anBgm(m) {
+  if (m >= 466 && m < 481) return ['march', 0.6];          // 入場
+  if (m >= 485.6 && m < 495.4) return ['march', 0.9];      // 聖火傳遞
+  if (m >= 496.2 && m < 504) return ['aero', 1];           // 熱身操
+  if (m >= 505 && m < 613.6) return ['march', 0.5];        // 運動會
+  if (m >= 649.5 && m < 714) return ['lunch', 0.7];        // 午宴
+  for (let i = 0; i < 6; i++) { const t0 = 718 + i * 6; if (m >= t0 && m < t0 + 5.2) return [AN_ACTS[i], 1]; }   // 六族群表演
+  if (m >= 820 && m < 828) return ['march', 0.6];          // 散會
+  return null;
+}
+function anSeq(style) {
+  const ac = ANS.ac; if (!style) { ANS.seq = null; return; }
+  if (ANS.seq !== style) { ANS.seq = style; ANS.step = 0; ANS.nextT = ac.currentTime + 0.08; }
+  const st = AN_STY[style], dt = 60 / st.bpm / 2, o = ANS.mus;
+  if (ANS.nextT < ac.currentTime - 0.2) ANS.nextT = ac.currentTime + 0.05;
+  while (ANS.nextT < ac.currentTime + 0.25) {
+    const t = ANS.nextT, s = ANS.step;
+    if (st.mel) { const L = st.mel.length, n = st.mel[s % L]; if (n != null) { let len = 1; while (len < 4 && st.mel[(s + len) % L] == null) len++; AN_INST[st.inst](ac, t, st.root * 2 ** (n / 12), len * dt, st.v, o); } }
+    if (st.bass && s % 2 === 0) { const n = st.bass[(s / 2) % st.bass.length]; if (n != null) AN_INST.bass(ac, t, st.root / 4 * 2 ** (n / 12), dt * 2, st.bv || 0.25, o); }
+    if (st.pad && s % 8 === 0) AN_INST.pad(ac, t, st.root / 2 * 2 ** (st.pad[(s / 8) % st.pad.length] / 12), dt * 8, st.pv || 0.03, o);
+    if (st.drone && s % 16 === 0) AN_INST.drone(ac, t, st.root / 2, dt * 16, 0.03, o);
+    (st.drum || []).forEach(L => { const c = L[s % L.length]; if (c !== '.') AN_DRUM[c](ac, t, o); });
+    ANS.step++; ANS.nextT += dt;
+  }
+}
+/* ---------- 掌聲、歡呼聲與各種效果音 ---------- */
+function anClap(dur = 3, amt = 1) {   // 掌聲：一堆隨機的拍手聲，左右聲道分散
+  const ac = ANS.ac, sr = ac.sampleRate, len = Math.floor(sr * (dur + 1.6)), b = ac.createBuffer(2, len, sr), L = b.getChannelData(0), R = b.getChannelData(1), nn = Math.floor(sr * 0.03);
+  const n = Math.floor((dur + 1.2) * 55 * amt);
+  for (let i = 0; i < n; i++) {
+    const t0 = Math.random() * (dur + 1.2), env = Math.min(1, t0 / 0.25) * (t0 > dur ? Math.max(0, 1 - (t0 - dur) / 1.2) : 1); if (env <= 0) continue;
+    const s0 = Math.floor(t0 * sr), pan = Math.random(), a = env * (0.4 + Math.random() * 0.6), dec = (0.0025 + Math.random() * 0.003) * sr;
+    for (let k = 0; k < nn && s0 + k < len; k++) { const v = (Math.random() * 2 - 1) * a * Math.exp(-k / dec); L[s0 + k] += v * (1 - pan); R[s0 + k] += v * pan; }
+  }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1600; f.Q.value = 0.5; g.gain.value = 0.35; s.connect(f).connect(g).connect(ANS.sfx); s.start();
+}
+function anCheer(dur = 2.5, amt = 1, vowel = 'ah') {   // 歡呼「耶～」：人群雜訊＋十幾個人聲（鋸齒波過母音共振峰）＋口哨
+  const ac = ANS.ac, t = ac.currentTime + 0.02, o = ANS.sfx, F = vowel === 'oo' ? [380, 850] : [760, 1250];
+  [[F[0], 0.7, 0.3], [F[1] * 1.6, 1.2, 0.11]].forEach(([fq, q, v]) => { const s = ac.createBufferSource(); s.buffer = ANS.noise; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q; const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * amt, t + 0.25); g.gain.setTargetAtTime(v * amt * 0.7, t + 0.4, 0.5); g.gain.setTargetAtTime(0.0001, t + dur, 0.5); s.connect(f).connect(g).connect(o); s.start(t, Math.random()); s.stop(t + dur + 3); });
+  const n = Math.round(16 * amt);
+  for (let i = 0; i < n; i++) {
+    const t0 = t + Math.random() * 0.5, len = 0.5 + Math.random() * dur * 0.8, f0 = 160 + Math.random() * 300, up = vowel === 'oo' ? 0.75 : 1.25 + Math.random() * 0.3;
+    const os = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), mix = ac.createGain(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
+    os.type = 'sawtooth'; os.frequency.setValueAtTime(f0, t0); os.frequency.exponentialRampToValueAtTime(f0 * up, t0 + 0.25); os.frequency.exponentialRampToValueAtTime(f0 * up * 0.85, t0 + 0.25 + len);
+    lfo.frequency.value = 5 + Math.random() * 2; lg.gain.value = f0 * 0.025; lfo.connect(lg).connect(os.frequency);
+    f1.type = f2.type = 'bandpass'; f1.frequency.value = F[0] * (0.85 + Math.random() * 0.3); f2.frequency.value = F[1] * (0.85 + Math.random() * 0.3); f1.Q.value = f2.Q.value = 6;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.12, t0 + 0.08); g.gain.setTargetAtTime(0.0001, t0 + len, 0.12);
+    os.connect(f1); os.connect(f2); f1.connect(mix); f2.connect(mix); mix.connect(g);
+    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.random() * 1.6 - 0.8; g.connect(p).connect(o); } else g.connect(o);
+    os.start(t0); lfo.start(t0); os.stop(t0 + len + 0.9); lfo.stop(t0 + len + 0.9);
+  }
+  if (vowel !== 'oo') for (let i = 0; i < Math.round(2 * amt); i++) anTone(ac, t + 0.2 + Math.random() * dur * 0.6, 2100 + Math.random() * 400, 0.55, 0.05, 'sine', o, 2900 + Math.random() * 300, 0.03);
+}
+function anFan(big = 1) { const ac = ANS.ac, t = ac.currentTime + 0.03, o = ANS.sfx, r = 392; [[0, 0], [4, 0.14], [7, 0.28]].forEach(([n, d]) => AN_INST.lead(ac, t + d, r * 2 ** (n / 12), 0.16, 0.16, o)); [0, 4, 7, 12].forEach(n => AN_INST.lead(ac, t + 0.42, r * 2 ** (n / 12), big > 1 ? 1.6 : 1.0, 0.11, o)); AN_DRUM.k(ac, t + 0.42, o); if (big > 1) AN_DRUM.y(ac, t + 0.42, o); }
+function anDing() { const ac = ANS.ac, t = ac.currentTime + 0.02; [0, 4, 7, 12].forEach((n, i) => AN_INST.bell(ac, t + i * 0.07, 1046 * 2 ** (n / 12), 1, 0.06, ANS.sfx)); }
+function anRoll(sec) { const ac = ANS.ac, t = ac.currentTime + 0.02, o = ANS.sfx; for (let x = 0; x < sec; x += 0.045) anNz(ac, t + x, 0.05, 'highpass', 1500, 0.7, 0.1 + 0.3 * x / sec, o); AN_DRUM.y(ac, t + sec, o); AN_DRUM.k(ac, t + sec, o); }
+function anGun() { const ac = ANS.ac, t = ac.currentTime + 0.02; anNz(ac, t, 0.35, 'lowpass', 2500, 0.5, 1.0, ANS.sfx); anTone(ac, t, 90, 0.25, 0.6, 'sine', ANS.sfx, 40); }
+function anWhistle() { const ac = ANS.ac, t = ac.currentTime + 0.02, a = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(); a.type = 'sine'; a.frequency.value = 2900; lfo.frequency.value = 28; lg.gain.value = 130; lfo.connect(lg).connect(a.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.setValueAtTime(0.07, t + 0.42); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.5); a.connect(g).connect(ANS.sfx); a.start(t); lfo.start(t); a.stop(t + 0.55); lfo.stop(t + 0.55); }
+function anShutter() { const ac = ANS.ac, t = ac.currentTime + 0.02; anNz(ac, t, 0.03, 'highpass', 3000, 0.7, 0.5, ANS.sfx); anNz(ac, t + 0.09, 0.04, 'highpass', 2500, 0.7, 0.4, ANS.sfx); }
+function anFire() { const ac = ANS.ac, t = ac.currentTime + 0.02, f = anNz(ac, t, 2.2, 'lowpass', 250, 0.8, 0.9, ANS.sfx); f.frequency.exponentialRampToValueAtTime(2600, t + 0.7); f.frequency.exponentialRampToValueAtTime(700, t + 2.2); anTone(ac, t, 70, 1.5, 0.4, 'sine', ANS.sfx, 45, 0.2); }
+const anRS = dm => dm / Math.max(0.05, clockRate() * S.speed);   // 模擬分鐘 → 真實秒數
+// 47 的 cue 呼叫這裡；快轉（warp）、暫停、靜音時不發聲
+function anSfx(k, a, b) {
+  if (!ANS.live || S.warping) return;
+  try {
+    ({ clap: () => anClap(a, b), cheer: () => anCheer(a, b), ooh: () => anCheer(1.4, 0.8, 'oo'), fan: () => anFan(a), ding: anDing, roll: () => anRoll(clamp(anRS(a), 0.6, 2.5)),
+      gun: anGun, whistle: anWhistle, shutter: anShutter, fire: anFire })[k]();
+  } catch (e) { }
+}
+/* ---------- 活動橫幅上的音效開關 ---------- */
+const evSndB = document.createElement('button'); evSndB.id = 'evSnd'; evSndB.style.display = 'none'; $('evBanner').appendChild(evSndB);
+const anSndTxt = () => { evSndB.textContent = ANS.en ? '🔊 音效' : '🔇 靜音'; evSndB.title = ANS.en ? '廠慶音效：歡呼聲、掌聲、音樂（點一下靜音）' : '點一下開啟廠慶音效'; };
+anSndTxt();
+evSndB.onclick = () => { ANS.en = !ANS.en; localStorage.setItem('vf_anSnd', ANS.en ? '1' : '0'); anSndTxt(); anUnlock(); };
+/* ---------- 每幀（暫停時也跑，才能把聲音關小） ---------- */
+function updAnnivAudio() {
+  const m = S.min, day = AN.on && isAnniv(S.date) && m > 436 && m < 832 && location.hash !== '#og';
+  evSndB.style.display = day ? '' : 'none';
+  const ac = ANS.ac; if (!ac) return;
+  const live = day && ANS.en && !S.paused, now = ac.currentTime;
+  let tgt = 0;
+  if (live) tgt = clamp((110 - camera.position.distanceTo(AN_EAR)) / 70, 0.12, 1) * (S.view === 'ext' ? 1 : 0.35);
+  ANS.out.gain.setTargetAtTime(tgt, now, 0.15);
+  ANS.live = live && ac.state === 'running';
+  const b = ANS.live ? anBgm(m) : null;
+  anSeq(b && b[0]); ANS.mus.gain.setTargetAtTime(b ? 0.55 * b[1] : 0, now, 0.3);
+  ANS.ambG.gain.setTargetAtTime(ANS.live ? (m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
+}
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
@@ -4392,8 +4558,8 @@ function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   coffeeReset();
-  S.date = midnight(date); S.min = 0; newDay(); flagLevel = 0; gateOpen = 0;
-  let n = 0; while (S.min < min && n++ < 300000) stepLogic(0.2);
+  S.date = midnight(date); S.min = 0; S.warping = true; newDay(); flagLevel = 0; gateOpen = 0;
+  let n = 0; try { while (S.min < min && n++ < 300000) stepLogic(0.2); } finally { S.warping = false; }
   updSchedule(); updEvents(); updSky(); updNames(); updUI();
 }
 function toNow() { const n = new Date(); warp(n, n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60); }
@@ -4431,6 +4597,7 @@ function animate() {
   requestAnimationFrame(animate);
   const rdt = Math.min(clock.getDelta(), 0.1);
   if (!S.paused) { let dt = rdt * S.speed; while (dt > 0) { const d = Math.min(dt, 0.05); step(d); dt -= d; } updSky(); }
+  updAnnivAudio();
   if (VIS.on) visUpdate(rdt);
   else if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
   if (tour.on && !VIS.on) { tour.t += rdt; if (tour.t > 8) { tour.t = 0; tour.idx = (tour.idx + 1) % AREAS.length; focusArea(tour.idx); } }
@@ -4441,7 +4608,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 $('loading').remove();
 if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.speed = 1; }
 animate();
-window.__site = { VIS, visUpdate, visEnter, visExit, visStart, vrun, reception, meal, findPath, vfree, HOTS, VNPC, CF, startCoffee, coffeeJob, render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, get flagLevel() { return flagLevel; } };
+window.__site = { VIS, visUpdate, visEnter, visExit, visStart, vrun, reception, meal, findPath, vfree, HOTS, VNPC, CF, startCoffee, coffeeJob, render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, ANS, anSfx, get flagLevel() { return flagLevel; } };
 </script>
 </body>
 </html>
