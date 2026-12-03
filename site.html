@@ -1352,11 +1352,12 @@ function planDay(date) {
   SH.date = shrineDay ? midnight(date) : null; setShrineT(529);
   S.slots = []; EVENTS.forEach(e => e.slots.forEach(sl => { if (sl.on(date)) S.slots.push(sl); }));
   walkers.forEach(w => { w.plan = []; w.k = 0; w.slot = w.seat = w.rest = null; placeHome(w); });
-  drinkReset(); annivReset(); festReset(); officeW[3].dqGuard = true; // 公司請喝飲料：人資順便送一袋到警衛室
+  drinkReset(); annivReset(); festReset(); famReset(); officeW[3].dqGuard = true; // 公司請喝飲料：人資順便送一袋到警衛室
   const P = (w, t, f) => w.plan.push([t, f]);
   if (isTripD1(date) || isTripD2(date)) { tripPlan(date, P, isTripD1(date) ? 1 : 2); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 員工旅遊：全廠出遊兩天（49_staff_trip_vote.js）
   if (isAnniv(date)) { annivPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 年度廠慶：全廠停工一天（47_anniversary.js）
   if (festOff(date)) { festOffPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 節慶國定假日：停工（49b_festivals.js）
+  if (isFamDay(date)) { famPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 員工家庭日：半年一次的週日（49c_family_day.js）
   const shrineWho = SHRINE_P[date.getDate() % SHRINE_P.length]; if (shrineDay) SH.who = shrineWho.st.name;
   const shrineGo = (w, back) => { if (w !== shrineWho) return; P(w, 529, w => goTo(w, 'south', DG_FRONT, { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 555, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
   // 產線：正常班／日班／夜班
@@ -1595,6 +1596,7 @@ function updSchedule() {
 function scheduleText() {
   const sl = activeSlot(); if (sl) return `${sl.ev.icon} ${sl.ev.name}（${sl.ev.place}）`;
   if (festOff(S.date)) return feOffTxt(S.date);
+  if (isFamDay(S.date) && S.min < 840) return '👨‍👩‍👧 員工家庭日（週日）：同仁帶家人來工廠同樂';
   const m = S.min, sun = dowOf() === 6, mon = dowOf() === 0;
   if (sun) return m >= 480 || mon ? '☀ 週日休息：外籍員工在宿舍、休息區散步' : '🌙 夜班生產中（約 55 人），08:00 交班後週日休息';
   if (m < 30 || m >= 1215) return mon && m < 480 ? '🌙 週日夜間停工，員工休息' : '🌙 夜班生產中（約 55 人）・其他員工休息';
@@ -2558,7 +2560,7 @@ anSndTxt();
 evSndB.onclick = () => { ANS.en = !ANS.en; localStorage.setItem('vf_anSnd', ANS.en ? '1' : '0'); anSndTxt(); anUnlock(); };
 /* ---------- 每幀（暫停時也跑，才能把聲音關小） ---------- */
 function updAnnivAudio() {
-  const m = S.min, tr = TR.on, fe = FS.on && m > 702 && m < 810, day = ((AN.on && isAnniv(S.date) && m > 436 && m < 832) || fe) && location.hash !== '#og';   // 節慶慶祝也有音效（49b）
+  const m = S.min, tr = TR.on, fe = FS.on && m > 702 && m < 810, fd = FD.on && m > 440 && m < 815, day = ((AN.on && isAnniv(S.date) && m > 436 && m < 832) || fe || fd) && location.hash !== '#og';   // 節慶慶祝也有音效（49b）
   evSndB.style.display = day && !tr ? '' : 'none';
   const ac = ANS.ac; if (!ac) return;
   const live = ANS.en && (tr ? TR.play : day && !S.paused), now = ac.currentTime, st = tr ? TR.D.stops[TR.si] : null;
@@ -2566,9 +2568,9 @@ function updAnnivAudio() {
   if (live && tr) tgt = 1; else if (live) tgt = clamp((110 - camera.position.distanceTo(AN_EAR)) / 70, 0.12, 1) * (S.view === 'ext' ? 1 : 0.35);
   ANS.out.gain.setTargetAtTime(tgt, now, 0.15);
   ANS.live = live && ac.state === 'running';
-  const b = ANS.live ? (tr ? trBgm() : fe ? festBgm(m) : anBgm(m)) : null;
+  const b = ANS.live ? (tr ? trBgm() : fe ? festBgm(m) : fd ? famBgm(m) : anBgm(m)) : null;
   anSeq(b && b[0]); ANS.mus.gain.setTargetAtTime(b ? 0.55 * b[1] : 0, now, 0.3);
-  ANS.ambG.gain.setTargetAtTime(ANS.live ? (tr ? (st.crowd || 0) * 0.08 : fe ? 0.08 : m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
+  ANS.ambG.gain.setTargetAtTime(ANS.live ? (tr ? (st.crowd || 0) * 0.08 : fe || fd ? 0.08 : m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
   ANS.waveG.gain.setTargetAtTime(ANS.live && tr && st.wave ? 0.2 : 0, now, 0.6);
 }
 /* ================= 員工旅遊（一）行政：調查投票、公布結果、出遊日廠區（集合上車／平安回廠） =================
@@ -3290,6 +3292,404 @@ const FE_EVS = [
 ];
 FE_EVS.forEach(e => { e.slots.forEach(sl => sl.ev = e); e.desc += `（下一次：${e.id === 'f_cny' ? '農曆新年 ' + feUp('cny') : e.id === 'f_raya' ? '開齋節 ' + feUp('raya') : '屠妖節 ' + feUp('dv')}）`; });
 EVENTS.splice(EVENTS.findIndex(e => e.id === 'trip') + 1, 0, ...FE_EVS);
+/* ================= 員工家庭日（半年一次，週日） =================
+   2026-12-04 使用者需求：設計「員工家庭日」的相關活動，半年一次，安排在星期天。設計：
+   - 日期：每年 5 月、11 月的第 2 個週日；若碰到節慶假期（前後 3 天）、齋戒月、員工旅遊、廠慶，順延一週。
+   - 自由參加（約 9 成員工出席），40 個家庭登記帶家人來（配偶＋1～3 個小孩）；全員穿家庭日 T 恤。
+   - 流程：07:30 全家入場、園遊會（磁鐵釣魚、充氣城堡、臉部彩繪、冰淇淋）→ 09:00 開幕、發氣球 →
+     09:16 工廠開放參觀（4 梯，工安帶隊；戴安全帽、穿反光背心，兒童不進充磁區）→ 10:12 親子競賽（兩人三腳、磁鐵釣魚）→
+     11:10 野餐（廚房現烤 BBQ＋家人帶拿手菜 Potluck）、外籍同仁到視訊站和家鄉家人視訊 → 12:36 兒童畫畫「我爸媽的工廠」頒獎、摸彩 →
+     13:10 全家福大合照、散會。
+   - 個資：字幕只寫職務／族群，不寫姓名；照片僅供內部使用，經家長同意才張貼。
+   做法同 47／49b：famPlan() 排人員進出，famScript() 產生「提示點 cues＋動畫 anims」，全部以 S.min 推算，warp 快轉照樣模擬。
+   家人不是員工（不進 STAFF／walkers），每幀跟著「帶家人來的員工」走（相對位置跟著員工轉向）。 */
+const FAM_M = [4, 10];   /* 5 月、11 月 */
+function famBad(d) {
+  for (let i = -3; i <= 3; i++) { const o = feInfo(addDays(d, i)); if (o.offs.length || o.cel) return true; }
+  return feRamadan(d) || isTripD1(d) || isTripD2(d) || isAnniv(d) || isAnniv(addDays(d, -1));
+}
+const FAM_Y = new Map();
+function famDays(y) {
+  if (FAM_Y.has(y)) return FAM_Y.get(y);
+  const o = FAM_M.map(m => { const f = new Date(y, m, 1); let d = addDays(f, (6 - dowOfDate(f) + 7) % 7 + 7), n = 0; while (famBad(d) && n++ < 6) d = addDays(d, 7); return feK(d); });
+  FAM_Y.set(y, o); return o;
+}
+const isFamDay = d => famDays(d.getFullYear()).includes(feK(d));
+
+/* ---------- 家人（配偶＋小孩）：person() 直接建，不算員工 ---------- */
+const FAM_TEEM = M(0x18a0b8, { roughness: .8 });
+const FAM_OWN = [...workers.filter(w => w.local && w.grp === 'N').filter((w, k) => k % 2 === 0).slice(0, 33), ...[1, 2, 4, 5, 6, 8, 11].map(i => officeW[i])];
+const FAM_KOFF = [[-0.75, 0.15], [0.35, 0.85], [-0.35, 0.95]];
+const FAM = [], FAM_MEM = [];
+FAM_OWN.forEach((w, fi) => {
+  const R = anRng(fi * 131 + 7), nat = w.st.nat, N = NAT[nat], wf = w.st.sex === 'F', f = { fi, own: w, mem: [], att: false };
+  const add = (g, off, kid, sc) => { g.visible = false; const mm = { g, off, kid, sc, fam: f, j: f.mem.length, gi: kid ? FAM_MEM.filter(x => x.kid).length : -1, ph: R() * 6, ph0: R() * 6, vis: false, att: {} }; f.mem.push(mm); FAM_MEM.push(mm); };
+  add(person({ suit: FAM_TEEM, skin: N.skin[(fi + 1) % N.skin.length], hair: wf ? 's' : nat === 'my' ? 't' : nat === 'in' ? 'l' : ['p', 'b', 's'][fi % 3], female: !wf }), [0.8, 0], false, 1);
+  const nk = 1 + (fi * 7 + 3) % 3;
+  for (let k = 0; k < nk; k++) {
+    const girl = R() < 0.5, sc = 0.62 + R() * 0.18, g = person({ suit: FAM_TEEM, skin: N.skin[(fi + k) % N.skin.length], hair: girl ? (nat === 'my' && R() < 0.4 ? 't' : 'p') : 's', female: girl });
+    g.scale.setScalar(1.25 * sc); add(g, FAM_KOFF[k], true, sc);
+  }
+  FAM.push(f);
+});
+const fdAdd = (mm, k, o) => { fdDel(mm, k); mm.g.add(o); mm.att[k] = o; };
+const fdDel = (mm, k) => { const o = mm.att[k]; if (o) { mm.g.remove(o); delete mm.att[k]; } };
+const fdTee = w => anG(g => cyl(0.255, w.st.sex === 'F' ? 0.31 : 0.295, 0.97, FAM_TEEM, 0, 1.25, 0, g, 10, false));
+const FD_BALC = [0xff4d6d, 0xffd23a, 0x3ddc84, 0x5cc2ff, 0xb99cff, 0xff9f1a].map(c => M(c, { roughness: .35 }));
+const mkBalloon = i => anG(g => { box(0.012, 1.9, 0.012, M(0xffffff), 0.3, 2.05, 0.1, g, false); const b = mesh(new THREE.SphereGeometry(0.28, 12, 10), FD_BALC[i % FD_BALC.length], 0.3, 3.2, 0.1, g, false); b.scale.y = 1.18; });
+const mkRod = () => anG(g => { const r = cyl(0.018, 0.018, 1.4, MAT.wood, 0.25, 1.45, 0.55, g, 6, false); r.rotation.x = 1.0; box(0.008, 0.9, 0.008, M(0xffffff), 0.25, 1.35, 1.12, g, false); mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xd62828, { metalness: .6 }), 0.25, 0.9, 1.12, g, false); });
+const mkFdGift = () => anG(g => { box(0.4, 0.3, 0.3, M(0xe63946), 0, 1.1, 0.35, g, false); box(0.42, 0.06, 0.32, AN_GOLD, 0, 1.18, 0.35, g, false); box(0.06, 0.32, 0.32, AN_GOLD, 0, 1.1, 0.35, g, false); });
+
+/* ---------- 場地：草地廣場野餐墊（16×4）、看板、拱門、BBQ、畫作、拍照框；東側園遊會；西側視訊站 ---------- */
+const FAM_MATS = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 16; c++) FAM_MATS.push([-14 + c * 3.2, 32.5 + r * 3.6]);
+const FD_FSEAT = [[0.85, 0.45], [-0.85, 0.45], [-0.6, -0.6], [0.6, -0.6]];   /* 坐在墊子上：配偶、小孩 1～3（相對墊子中心） */
+const FD_POOL = [41, 40], FD_CAS = [49.5, 41.5], FD_LZ = [29.6, 30.9, 32.2, 33.5], FD_ST = [22, 29.6];
+const fdP = (from, to) => { const g = new THREE.Group(); scene.add(g); return prop(g, isFamDay, from, to); };
+const fdDay = fdP(440, 830), fdFood = fdP(670, 800);
+{
+  const g = fdDay;
+  const ging = (a, b) => new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (c, W) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, W); c.fillStyle = a; for (let i = 0; i < 8; i++) { c.globalAlpha = .55; c.fillRect(i * 16, 0, 8, W); c.fillRect(0, i * 16, W, 8); } c.globalAlpha = 1; c.strokeStyle = b; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, W - 6); }), roughness: .95 });
+  const MM = [ging('#e63946', '#a4161a'), ging('#2a6fdb', '#123f8c'), ging('#2ec27e', '#16784a'), ging('#f4a261', '#b5651d')];
+  FAM_MATS.forEach(([x, z], i) => { const m = mesh(new THREE.PlaneGeometry(2.6, 2.6), MM[(i * 3 + Math.floor(i / 16)) % 4], x, 0.1, z, g, false); m.rotation.x = -Math.PI / 2; });
+  // 看板（和節慶看板同位置）
+  for (const x of [15.6, 28.4]) cyl(0.08, 0.08, 4.9, MAT.steel, x, 2.45, 28.5, g, 8);
+  const tex = canvasTex(1400, 420, (c, W, H) => {
+    const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0e7c8c'); gr.addColorStop(1, '#5cc2ff'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#ffd23a'; c.lineWidth = 12; c.strokeRect(10, 10, W - 20, H - 20);
+    c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(175, 210, 125, 0, Math.PI * 2); c.fill();
+    c.font = feF(150); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏡', 175, 218);
+    c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = feF(104); c.fillText('Family Day', 340, 120);
+    c.fillStyle = '#ffe9a8'; c.font = feF(72); c.fillText('員工家庭日・Hari Keluarga', 344, 230);
+    c.fillStyle = '#fff'; c.font = feF(40); c.fillText('謝謝家人的支持・Terima kasih keluarga', 344, 306); c.fillText('Virtual Factory @Nanyang', 344, 362);
+  });
+  mesh(new THREE.PlaneGeometry(12.6, 3.8), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .25, roughness: .7, side: THREE.DoubleSide }), 22, 2.95, 28.6, g, false);
+  // 氣球拱門（西側入口）
+  for (let k = 0; k <= 26; k++) { const a = k / 26 * Math.PI, z = 33 - Math.cos(a) * 3.5, y = Math.sin(a) * 3.6; for (const dx of [-0.18, 0.18]) mesh(new THREE.SphereGeometry(0.26, 10, 8), FD_BALC[(k + (dx > 0 ? 3 : 0)) % 6], -18.5 + dx, y + 0.2, z, g, false); }
+  sign('👨‍👩‍👧 歡迎光臨 Family Day・Selamat Datang', 5.6, 0.7, -18.6, 3.0, 33, -Math.PI / 2, g, '#0e7c8c', '#ffffff');
+  // BBQ 爐＋Potluck 長桌
+  for (const x of [-13, -10.5]) { box(1.9, 0.8, 0.8, MAT.dark, x, 0.4, 28.2, g); box(1.7, 0.06, 0.6, FE_COAL, x, 0.83, 28.2, g, false); for (let k = 0; k < 7; k++) box(1.6, 0.03, 0.03, MAT.steel, x, 0.9, 27.95 + k * 0.08, g, false); for (let k = 0; k < 6; k++) box(0.22, 0.06, 0.07, M(0x8a3a1a), x - 0.6 + k * 0.24, 0.94, 28.2 + (k % 2) * 0.12, g, false); }
+  sign('🔥 BBQ（Halal 清真）', 3.6, 0.55, -11.75, 2.2, 28.75, 0, g, '#a4161a', '#ffe9a8');
+  box(5.6, 0.85, 1.0, MAT.white, -5, 0.43, 28.4, g); box(5.6, 0.4, 0.03, M(0x2ec27e), -5, 0.55, 28.92, g, false);
+  for (let k = 0; k < 7; k++) cyl(0.26, 0.2, 0.12, [M(0xc0392b), M(0xf2c230), M(0x7fb069), M(0x8a5a2b), M(0xf4a261), M(0xffffff), M(0xe94f64)][k], -7.4 + k * 0.8, 0.92, 28.4, g, 12, false);
+  sign('🍲 Potluck：家人的拿手菜', 4.6, 0.55, -5, 2.0, 28.95, 0, g, '#16784a', '#ffffff');
+  // 兒童畫作「我爸媽的工廠」
+  sign('🎨 兒童畫畫比賽「我爸媽的工廠」', 9.5, 0.65, 7, 2.75, 28.2, 0, g, '#7a3fd0', '#ffffff');
+  for (let k = 0; k < 6; k++) {
+    const x = 1.6 + k * 2.2, t = canvasTex(256, 200, (c, W, H) => {
+      c.fillStyle = '#fffdf5'; c.fillRect(0, 0, W, H); c.fillStyle = ['#7fc8ff', '#ffe08a', '#c8f0c0'][k % 3]; c.fillRect(0, 0, W, 90);
+      c.fillStyle = '#ffb703'; c.beginPath(); c.arc(210, 40, 22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = ['#8d99ae', '#5c80bc', '#e07a5f'][k % 3]; c.fillRect(30, 80, 130, 80); c.fillStyle = '#555'; c.fillRect(120, 40, 18, 42);
+      c.fillStyle = '#ccc'; c.beginPath(); c.arc(130, 30 - k * 2, 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#2ec27e'; c.fillRect(0, 160, W, 40); c.fillStyle = '#e63946'; c.font = 'bold 30px sans-serif'; c.fillText('N', 60, 130); c.fillText('S', 95, 130);
+      for (let p = 0; p < 3; p++) { const px = 175 + p * 22; c.fillStyle = '#1c1714'; c.beginPath(); c.arc(px, 140 - (p === 2 ? -8 : 0), 7, 0, Math.PI * 2); c.fill(); c.fillRect(px - 3, 146 + (p === 2 ? 8 : 0), 6, 18 - (p === 2 ? 8 : 0)); }
+    });
+    for (const dx of [-0.45, 0.45]) { const l = box(0.05, 1.7, 0.05, MAT.wood, x + dx, 0.85, 28.5, g, false); l.rotation.x = -0.12; }
+    mesh(new THREE.PlaneGeometry(1.25, 0.98), new THREE.MeshStandardMaterial({ map: t, roughness: .8 }), x, 1.45, 28.6, g, false).rotation.x = -0.12;
+  }
+  // 拍照框
+  const fr = M(0xffd23a); for (const dx of [-1.3, 1.3]) box(0.15, 2.6, 0.12, fr, 33 + dx, 1.3, 29, g); box(2.75, 0.15, 0.12, fr, 33, 2.6, 29, g); box(2.75, 0.15, 0.12, fr, 33, 0.08, 29, g, false);
+  sign('📸 Family Day 拍照框', 2.8, 0.5, 33, 3.0, 29, 0, g, '#0e7c8c', '#ffffff');
+  // ── 東側園遊會 ──
+  for (const z of [29.0, 30.25, 31.55, 32.85, 34.1]) box(14.4, 0.02, 0.06, MAT.white, 44.5, 0.1, z, g, false);
+  for (const x of [37.5, 51.5]) box(0.12, 0.02, 5.2, x < 40 ? MAT.white : M(0xe63946), x, 0.105, 31.55, g, false);
+  sign('🏃 親子兩人三腳 →', 4.2, 0.55, 37.3, 2.0, 28.4, 0, g, '#e63946', '#ffffff'); for (const x of [36, 38.6]) box(0.06, 1.8, 0.06, MAT.steel, x, 0.9, 28.4, g, false);
+  cyl(1.85, 1.85, 0.42, M(0x3a8fe8, { roughness: .4 }), FD_POOL[0], 0.21, FD_POOL[1], g, 28); const tor = mesh(new THREE.TorusGeometry(1.85, 0.22, 10, 32), M(0xffd23a), FD_POOL[0], 0.42, FD_POOL[1], g); tor.rotation.x = Math.PI / 2;
+  const water = mesh(new THREE.CircleGeometry(1.7, 28), M(0x7fd3ff, { roughness: .15, metalness: .1 }), FD_POOL[0], 0.36, FD_POOL[1], g, false); water.rotation.x = -Math.PI / 2;
+  for (let k = 0; k < 12; k++) { const a = k * 2.4, r = 0.4 + (k % 4) * 0.33; box(0.3, 0.08, 0.12, M([0xff4d6d, 0xffd23a, 0x3ddc84, 0xff9f1a][k % 4]), FD_POOL[0] + Math.cos(a) * r, 0.4, FD_POOL[1] + Math.sin(a) * r, g, false).rotation.y = a; }
+  sign('🧲 磁鐵釣魚', 2.6, 0.5, FD_POOL[0], 1.7, FD_POOL[1] - 2.3, 0, g, '#3a8fe8', '#ffffff');
+  const cs = [M(0xff4d6d, { roughness: .5 }), M(0x5cc2ff, { roughness: .5 }), M(0xffd23a, { roughness: .5 })];
+  box(5.5, 0.35, 4.5, cs[1], FD_CAS[0], 0.18, FD_CAS[1], g);
+  for (const [dx, dz, w, d] of [[0, -2.15, 5.5, 0.3], [-2.65, 0, 0.3, 4.5], [2.65, 0, 0.3, 4.5]]) box(w, 1.3, d, cs[0], FD_CAS[0] + dx, 0.95, FD_CAS[1] + dz, g);
+  for (const [dx, dz] of [[-2.6, -2.1], [2.6, -2.1], [-2.6, 2.1], [2.6, 2.1]]) { cyl(0.42, 0.45, 2.4, cs[2], FD_CAS[0] + dx, 1.2, FD_CAS[1] + dz, g, 14); mesh(new THREE.ConeGeometry(0.55, 0.8, 14), cs[0], FD_CAS[0] + dx, 2.8, FD_CAS[1] + dz, g); }
+  sign('🏰 充氣城堡', 2.6, 0.5, FD_CAS[0], 2.2, FD_CAS[1] - 2.35, Math.PI, g, '#ff4d6d', '#ffffff');
+  box(1.0, 0.75, 0.6, MAT.white, 54.9, 0.38, 35.3, g); box(0.45, 0.45, 0.45, M(0x7a3fd0), 54.9, 0.23, 36.6, g);
+  sign('🎨 臉部彩繪', 2.2, 0.45, 54.9, 2.0, 34.9, 0, g, '#7a3fd0', '#ffffff');
+  box(1.6, 0.95, 0.8, M(0xfff1f5), 54.5, 0.6, 45.5, g); for (const dz of [-0.45, 0.45]) cyl(0.18, 0.18, 0.06, MAT.dark, 54.5, 0.18, 45.5 + dz, g, 12).rotation.x = Math.PI / 2;
+  const umb = mesh(new THREE.ConeGeometry(1.3, 0.5, 12), M(0xff8fab), 54.5, 2.6, 45.5, g); cyl(0.03, 0.03, 2.4, MAT.steel, 54.5, 1.3, 45.5, g, 6, false); umb.castShadow = true;
+  sign('🍦 Ais Krim 冰淇淋', 2.6, 0.45, 54.5, 1.5, 45.05, Math.PI, g, '#ff8fab', '#ffffff');
+  // 彩繪老師、冰淇淋小販（固定站位）
+  const painter = person({ suit: M(0xf4a261), skin: NAT.my.skin[1], hair: 't', female: true }); g.add(painter); painter.position.set(54.9, 0, 34.7); painter.rotation.y = 0;
+  const seller = person({ suit: MAT.white, skin: NAT.in.skin[0], hair: 's', female: false }); g.add(seller); seller.position.set(55.6, 0, 45.5); seller.rotation.y = -Math.PI / 2;
+  // ── 西側視訊站（外籍同仁和家鄉家人視訊） ──
+  tent(-24.5, -19.5, 33.5, 40.5, g, 3.0);
+  box(0.15, 1.8, 3.2, MAT.dark, -24.15, 2.0, 37, g);
+  for (let k = 0; k < 12; k++) box(0.45, 0.45, 0.45, M(0x2a6fdb), -22.8 + Math.floor(k / 4) * 1.1, 0.23, 35.3 + (k % 4) * 1.2, g, false);
+}
+const FD_SCR = (() => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, x: c.getContext('2d'), t, k: '' }; })();
+mesh(new THREE.PlaneGeometry(3.0, 1.7), new THREE.MeshBasicMaterial({ map: FD_SCR.t }), -24.06, 2.0, 37, fdDay, false).rotation.y = Math.PI / 2;
+const FD_HOME = { np: '尼泊爾・加德滿都 Kathmandu', vn: '越南・河內 Hà Nội', id: '印尼・泗水 Surabaya' };
+function fdScreen(G) {
+  const key = G ? G.map(w => w.i).join(',') : '-'; if (FD_SCR.k === key) return; FD_SCR.k = key;
+  const c = FD_SCR.x, W = 640, H = 360; c.fillStyle = '#0b1e2d'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (!G) { c.fillStyle = '#5cc2ff'; c.font = feF(46); c.fillText('📹 視訊回家站', W / 2, 120); c.fillStyle = '#fff'; c.font = feF(30); c.fillText('11:40・11:55・12:10 三梯', W / 2, 200); c.fillText('讓家鄉的家人看看工廠的家庭日', W / 2, 250); }
+  else {
+    const nats = [...new Set(G.map(w => w.st.nat))];
+    c.fillStyle = '#5cc2ff'; c.font = feF(34); c.fillText('📹 視訊中 Video Call', W / 2, 40);
+    nats.slice(0, 3).forEach((n, i) => { const x = (i + 0.5) * W / Math.min(3, nats.length); c.fillStyle = ['#2a6fdb', '#7a3fd0', '#16784a'][i]; c.fillRect(x - 95, 75, 190, 170); c.fillStyle = '#f1caa6'; for (let p = 0; p < 3; p++) { c.beginPath(); c.arc(x - 50 + p * 50, 150, 22, 0, Math.PI * 2); c.fill(); c.fillRect(x - 68 + p * 50, 175, 36, 50); } c.fillStyle = '#fff'; c.font = feF(20); c.fillText(FD_HOME[n] || '', x, 270); });
+    c.fillStyle = '#ffd23a'; c.font = feF(28); c.fillText('👋 家鄉的爸媽、孩子：工廠好熱鬧！', W / 2, 325);
+  }
+  FD_SCR.t.needsUpdate = true;
+}
+fdScreen(null);
+// 野餐（每張墊子：籃子、盤子、水壺；InstancedMesh）
+{
+  const n = FAM_MATS.length, o = new THREE.Object3D();
+  const bk = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.3, 0.35), M(0xb07a3a, { roughness: .9 }), n), pl = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.15, 0.04, 12), M(0xffffff), n * 3);
+  const fd = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), M(0xd9822b), n * 3), bt = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 8), M(0x5cc2ff, { roughness: .3 }), n);
+  FAM_MATS.forEach(([x, z], i) => {
+    o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
+    o.position.set(x, 0.26, z - 0.15); o.updateMatrix(); bk.setMatrixAt(i, o.matrix);
+    o.position.set(x + 0.45, 0.26, z - 0.1); o.updateMatrix(); bt.setMatrixAt(i, o.matrix);
+    for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.8; o.scale.set(1, 1, 1); o.position.set(x + Math.cos(a) * 0.55, 0.13, z + Math.sin(a) * 0.55); o.updateMatrix(); pl.setMatrixAt(i * 3 + k, o.matrix); o.scale.set(1, 0.6, 1); o.position.y = 0.18; o.updateMatrix(); fd.setMatrixAt(i * 3 + k, o.matrix); }
+  });
+  [bk, pl, fd, bt].forEach(m => fdFood.add(m));
+}
+
+/* ---------- 狀態 ---------- */
+const FD = { on: false, k: 0, cues: [], anims: [], all: [], seat: new Map(), busy: new Set(), ov: new Map(), look: 'mat', sp: 'idle', sitAll: false, flashT: -9, txt: {}, fish: 0, call: -1 };
+function famReset() {
+  Object.assign(FD, { on: false, k: 0, cues: [], anims: [], all: [], look: 'mat', sp: 'idle', sitAll: false, flashT: -9, txt: {}, fish: 0, call: -1 });
+  FD.seat.clear(); FD.busy.clear(); FD.ov.clear();
+  FAM_MEM.forEach(mm => { Object.keys(mm.att).forEach(k => fdDel(mm, k)); mm.g.visible = false; mm.vis = false; });
+  FAM.forEach(f => f.att = false); walkers.forEach(w => w.fdSit = false); fdScreen(null);
+}
+const fdIn = w => w.evt === 'family' && w.where === 'evt';
+function fdGo(w, pts, face, look) { go(w, [[w.g.position.x, w.g.position.z], ...pts], { stay: 'evt', evt: 'family', face, look, area: 'south' }); }
+function fdBack(w) { FD.busy.delete(w); w.g.rotation.x = w.g.rotation.z = 0; w.g.position.y = 0; const st = FD.seat.get(w); if (st && fdIn(w)) fdGo(w, [st.p]); }
+function fdPose(w, x, z, ry, y = 0, leg = 0) { w.path = null; w.where = 'evt'; w.evt = 'family'; w.area = 'south'; w.cur = [x, z]; w.g.position.set(x, y, z); w.g.rotation.y = ry; const L = w.g.userData.legs; L[0].rotation.x = leg; L[1].rotation.x = -leg; }
+function fdFace(x, z, c, cur, sit) {
+  const L = FD.look;
+  if (sit || L === 'mat') return c ? Math.atan2(c[0] - x, c[1] - z) : cur;
+  if (Array.isArray(L)) return Math.atan2(L[0] - x, L[1] - z);
+  return typeof L === 'number' ? L : cur;
+}
+const fdAt = (w, st) => !w.path && st && Math.abs(w.g.position.x - st.p[0]) + Math.abs(w.g.position.z - st.p[1]) < 0.3;
+// 園遊會攤位：0 磁鐵釣魚、1 充氣城堡、2 臉部彩繪、3 冰淇淋（家長站位、小朋友位置）
+const FD_BC = [FD_POOL, FD_CAS, [54.9, 36.4], [54.5, 45.5]];
+const FD_BPAR = [i => { const a = i * 0.8 + 0.4; return [FD_POOL[0] + Math.cos(a) * 3.4, FD_POOL[1] + Math.sin(a) * 3.4]; }, i => [47.6 + (i % 5) * 1.0, 45.2], i => [52.8 - (i % 4) * 0.9, 38.2], i => [51.5 - (i % 4) * 0.9, 47.2]];
+function fdKid(b, slot, ph) {
+  if (b === 0) { const a = slot * 0.79 + ph, r = 2.2 + (slot % 2) * 0.5; return () => ({ x: FD_POOL[0] + Math.cos(a) * r, z: FD_POOL[1] + Math.sin(a) * r, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
+  if (b === 1) return m => ({ x: FD_CAS[0] + Math.sin(m * 0.8 + ph) * 1.8, z: FD_CAS[1] + Math.cos(m * 0.6 + ph * 1.3) * 1.3, y: 0.35 + Math.abs(Math.sin(m * 60 + ph)) * 0.45 });
+  if (b === 2) return () => ({ x: 54.9 - (slot % 4) * 0.75, z: 36.75, ry: Math.PI });
+  if (b === 3) return () => ({ x: 53.1 - (slot % 8) * 0.6, z: 45.5, ry: Math.PI / 2 });
+  return m => ({ x: 44 + Math.sin(m * 1.1 + ph) * 5, z: 36.2 + Math.sin(m * 1.7 + ph * 2) * 1.0 });   /* 4：草地上追逐 */
+}
+
+/* ---------- 當天排程 ---------- */
+function famPlan(date, P) {
+  FD.on = true; SH.date = null;
+  S.slots = S.slots.filter(sl => sl.ev.id === 'flag' || sl.ev.id === 'family');
+  P(guardW, 441, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 457, w => goBack(w, 'guard', { home: true }));
+  P(guardW, 1066, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 1086, w => goBack(w, 'guard', { home: true }));
+  const R = anRng(date.getFullYear() * 389 + date.getMonth() * 17 + 3), prevD = addDays(date, -1), PI = Math.PI;
+  const nt = w => !festOff(prevD) && shiftOf(w, prevD) === 'Nt';
+  FAM.forEach(f => f.att = R() < 0.9);
+  const fams = FAM.filter(f => f.att), own = new Set(fams.map(f => f.own));
+  const wk = workers.filter(w => own.has(w) || (!FAM_OWN.includes(w) && R() < 0.88));
+  const emp = [...wk, ...officeW, ...kitchenW]; FD.all = emp;
+  // 野餐墊：家庭一家一張，其他同事 8 人一張（各族混坐）
+  const mi = FAM_MATS.map((_, i) => i); for (let i = mi.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [mi[i], mi[j]] = [mi[j], mi[i]]; }
+  fams.forEach((f, k) => { const c = FAM_MATS[mi[k]]; FD.seat.set(f.own, { p: [c[0], c[1] + 0.95], c }); });
+  const gm = mi.slice(fams.length), oth = emp.filter(w => !own.has(w) && w.kind !== 'kitchen');
+  for (let i = oth.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [oth[i], oth[j]] = [oth[j], oth[i]]; }
+  oth.forEach((w, k) => { const c = FAM_MATS[gm[Math.floor(k / 8) % gm.length]], a = (k % 8) * PI / 4 + 0.2; FD.seat.set(w, { p: [c[0] + Math.cos(a) * 1.15, c[1] + Math.sin(a) * 1.15], c }); });
+  // 進場、散會
+  emp.forEach((w, k) => {
+    w.g.rotation.order = 'YXZ';
+    if (w.kind === 'kitchen') {
+      const sp = [[-13, 27.4], [-10.5, 27.4], [-4.5, 27.6]][w.i]; FD.busy.add(w);
+      P(w, 445 + w.i, w => { anAttach(w, 'outfit', fdTee(w)); goTo(w, 'south', sp, { stay: 'evt', evt: 'family', face: 0 }, 1, 'kitchen'); });
+      P(w, 816 + w.i, w => goBack(w, 'kitchen', { home: true })); return;
+    }
+    const st = FD.seat.get(w), fam = own.has(w);
+    let t, from;
+    if (w.kind === 'office') { t = fam ? 458 + R() * 40 : 446 + w.i * 0.4; from = 'home'; }
+    else if (nt(w)) { t = 481 + (k % 30) * 0.15; from = 'fac'; w.where = 'fac'; }
+    else { t = (fam ? 455 : w.local ? 452 : 470) + R() * (fam ? 70 : 60); from = w.local ? 'home' : 'dorm'; }
+    P(w, t, w => { anAttach(w, 'outfit', fdTee(w)); goTo(w, 'south', st.p, { stay: 'evt', evt: 'family', face: PI }, 1, from); });
+    const home = w.kind === 'office' || w.local ? 'home' : 'dorm';
+    P(w, 801 + R() * 12, w => { FD.busy.delete(w); w.g.position.y = 0; goBack(w, home, { hide: home }); });
+  });
+  // 園遊會（家長帶小朋友逛攤位）
+  fams.forEach((f, j) => {
+    const t = 492 + (j % 9) * 4.5 + Math.floor(j / 9) * 0.6, b = j % 4;
+    P(f.own, t, w => { fdGo(w, [FD_BPAR[b](j)], undefined, FD_BC[b]); f.mem.forEach((mm, k) => { if (mm.kid) FD.ov.set(mm, fdKid(b, j * 3 + k, mm.ph0)); }); });
+    P(f.own, t + 7, w => { f.mem.forEach(mm => FD.ov.delete(mm)); fdBack(w); });
+  });
+  // 工廠開放參觀：4 梯，每梯 10 個家庭
+  fams.forEach((f, j) => {
+    const t0 = 556 + Math.floor(j / 10) * 11;
+    P(f.own, t0 + (j % 10) * 0.12, w => goBack(w, 'fac', { hide: 'fac' }, 2));
+    P(f.own, t0 + 10, w => goTo(w, 'south', FD.seat.get(w).p, { stay: 'evt', evt: 'family' }, 2, 'fac'));
+  });
+  famScript(date, fams, emp, R);
+}
+
+/* ---------- 整天的劇本 ---------- */
+function famScript(date, fams, emp, R) {
+  const C = (t, fn) => FD.cues.push([t, fn]), A = (a, b, fn) => FD.anims.push({ a, b, f: fn }), SX = (t, ...a) => C(t, () => anSfx(...a));
+  const PI = Math.PI, GM = officeW[0], MC = officeW[3], SF = officeW[9], IT = officeW[10], flash = () => { FD.flashT = S.min; };
+  const kidsOf = f => f.mem.filter(mm => mm.kid);
+  // ── 開幕、發氣球 ──
+  C(538, () => { FD.busy.add(MC); fdGo(MC, [[18.4, 29.9]], 0); });
+  C(540, () => { FD.look = FD_ST; }); C(541.5, () => { FD.sp = 'clap'; }); C(542.6, () => { FD.sp = 'idle'; }); SX(541.5, 'clap', 2, 0.7);
+  C(542.8, () => { FD.busy.add(GM); fdGo(GM, [[22, 30.6]], 0); });
+  A(544.5, 548, m => { if (!GM.path) GM.g.rotation.y = Math.sin(m * 8) * 0.18; });
+  C(548, () => { FD.sp = 'clap'; fdBack(GM); }); SX(548, 'clap', 3, 1); C(549.2, () => { FD.sp = 'idle'; });
+  C(549.5, () => FAM_MEM.forEach(mm => { if (mm.kid && mm.fam.att) fdAdd(mm, 'bal', mkBalloon(mm.gi)); })); SX(549.5, 'cheer', 1.5, 0.7);
+  C(552, () => fdBack(MC));
+  // ── 工廠參觀：工安在工廠門口帶隊 ──
+  C(552.5, () => { FD.busy.add(SF); goBack(SF, 'fac', { stay: 'evt', evt: 'family', face: 0 }, 1.5); });
+  C(607.5, () => { FD.busy.delete(SF); goTo(SF, 'south', FD.seat.get(SF).p, { stay: 'evt', evt: 'family' }, 1.5, 'fac'); });
+  // ── 親子兩人三腳（墊子在最東邊的 12 個家庭，3 組×4 道） ──
+  const byX = fams.slice().sort((a, b) => FD.seat.get(b.own).c[0] - FD.seat.get(a.own).c[0]), FR = byX.slice(0, 12), FK = byX.slice(12, 20);
+  C(611, () => { FD.look = [44.5, 31.6]; });
+  for (let h = 0; h * 4 < FR.length; h++) {
+    const H = FR.slice(h * 4, h * 4 + 4), T = 614 + h * 8, dur = H.map(() => 2.6 + R() * 1.2), mx = Math.max(...dur), win = dur.indexOf(Math.min(...dur));
+    C(T, () => { FD.txt.race = `🏃 親子兩人三腳 第 ${h + 1} 組：爸爸或媽媽和小朋友綁腳，同心協力`; H.forEach((f, l) => {
+      const o = f.own, [k0] = kidsOf(f); FD.busy.add(o); fdGo(o, [[37.5, FD_LZ[l]]], PI / 2);
+      if (k0) FD.ov.set(k0, () => { const p = o.g.position; return { x: p.x, z: p.z + 0.45, ry: o.g.rotation.y, y: p.y }; });
+      f.mem.forEach((mm, k) => { if (mm !== k0) FD.ov.set(mm, () => ({ x: 52.7 + (k % 2) * 0.6, z: FD_LZ[l] + (k > 1 ? 0.35 : -0.1), ry: -PI / 2 })); });
+    }); });
+    SX(T + 2.4, 'whistle'); C(T + 2.4, () => { FD.sp = 'clap'; });
+    A(T + 2.5, T + 2.6 + mx, m => H.forEach((f, l) => { const u = clamp((m - T - 2.5) / dur[l], 0, 1), run = u > 0 && u < 1; fdPose(f.own, 37.5 + 14 * u, FD_LZ[l], PI / 2, run ? Math.abs(Math.sin(m * 70 + l)) * 0.08 : 0, run ? Math.sin(m * 70 + l) * 0.5 : 0); }));
+    C(T + 2.5 + dur[win], () => { FD.sp = 'cheer'; FD.txt.race = `🏁 第 ${h + 1} 組：第 ${win + 1} 道的家庭第一個衝過終點！大家都有參加獎`; }); SX(T + 2.5 + dur[win], 'cheer', 2, 1);
+    C(T + 2.9 + mx, () => { FD.sp = 'idle'; H.forEach(f => { f.mem.forEach(mm => FD.ov.delete(mm)); fdBack(f.own); }); });
+  }
+  // ── 磁鐵釣魚（8 個小朋友圍著水池） ──
+  C(638, () => { FD.look = FD_POOL; FD.fish = 0; FK.forEach((f, i) => {
+    const o = f.own, a = i * PI / 4 + 0.2, [k0] = kidsOf(f); FD.busy.add(o); fdGo(o, [[FD_POOL[0] + Math.cos(a) * 3.4, FD_POOL[1] + Math.sin(a) * 3.4]], undefined, FD_POOL);
+    if (k0) { FD.ov.set(k0, () => ({ x: FD_POOL[0] + Math.cos(a) * 2.25, z: FD_POOL[1] + Math.sin(a) * 2.25, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) })); fdAdd(k0, 'rod', mkRod()); }
+  }); });
+  A(641, 652, m => FK.forEach((f, i) => { const [k0] = kidsOf(f); if (k0 && k0.att.rod) k0.att.rod.rotation.x = Math.sin(m * 25 + i) * 0.12; }));
+  for (let c = 0; c < 12; c++) {
+    const i = Math.floor(R() * Math.max(1, FK.length)), t = 642 + c * 0.8, a = i * PI / 4 + 0.2;
+    C(t, () => { FD.fish++; feBurst(FD_POOL[0] + Math.cos(a) * 1.3, 0.5, FD_POOL[1] + Math.sin(a) * 1.3, 14, [0x9fd8ff, 0xffffff, 0x5cc2ff], 0.5, 2.5); }); SX(t, 'splash'); SX(t + 0.1, 'cheer', 1.2, 0.6);
+  }
+  C(652.5, () => FK.forEach(f => { f.mem.forEach(mm => { FD.ov.delete(mm); fdDel(mm, 'rod'); }); fdBack(f.own); }));
+  C(656, () => { FD.look = 'mat'; });
+  // ── 野餐：坐下、BBQ、外籍同仁視訊回家、小朋友去玩 ──
+  C(671, () => { FD.sitAll = true; });
+  A(660, 765, m => kitchenW.forEach((w, i) => { if (fdIn(w) && !w.path) { w.g.rotation.y = Math.sin(m * 6 + i) * 0.35; w.g.position.y = Math.abs(Math.sin(m * 30 + i)) * 0.03; } }));
+  A(664, 760, () => { if (R() < 0.06) feBurst(-13 + (R() < 0.5 ? 0 : 2.5), 1.1, 28.2, 4, [0xbfbfbf, 0xe0e0e0, 0x9a9a9a], 0.15, 1.6); });
+  const FW = emp.filter(w => w.kind === 'prod' && !w.local);
+  [700, 715, 730].forEach((t, gi) => {
+    const G = FW.slice(gi * 12, gi * 12 + 12); if (!G.length) return;
+    C(t, () => { FD.call = gi; FD.txt.call = `📹 第 ${gi + 1} 梯視訊：${[...new Set(G.map(w => FD_HOME[w.st.nat]))].join('、')}`; fdScreen(G); G.forEach((w, k) => { if (!fdIn(w)) return; FD.busy.add(w); fdGo(w, [[-22.8 + Math.floor(k / 4) * 1.1, 35.3 + (k % 4) * 1.2]], -PI / 2); }); });
+    A(t + 1, t + 12.4, m => G.forEach((w, k) => { if (!FD.busy.has(w) || w.path) return; const L = w.g.userData.legs; w.g.position.y = 0.03; L[0].rotation.x = L[1].rotation.x = -1.45; w.g.rotation.z = Math.sin(m * 40 + k) * 0.05; }));   /* 坐在板凳上、揮手 */
+    C(t + 12.5, () => { FD.call = -1; fdScreen(null); G.forEach(w => { if (FD.busy.has(w)) fdBack(w); }); });
+  });
+  C(726, () => fams.forEach((f, j) => kidsOf(f).forEach(mm => FD.ov.set(mm, fdKid([1, 0, 4, 3][mm.gi % 4], mm.gi, mm.ph0)))));
+  C(752, () => { FAM_MEM.forEach(mm => FD.ov.delete(mm)); });
+  // ── 兒童畫畫比賽頒獎（3 個家庭）、摸彩（5 個獎） ──
+  C(755, () => { FD.look = FD_ST; FD.busy.add(GM); fdGo(GM, [[22, 29.3]], 0); });
+  const AW = fams.slice().sort(() => R() - 0.5).filter(f => !FR.includes(f)).slice(0, 3), RK = ['佳作', '第二名', '第一名'];
+  AW.forEach((f, j) => {
+    const T = 757 + j * 4.5, o = f.own;
+    C(T, () => { FD.txt.aw = `🎨 畫畫比賽「我爸媽的工廠」${RK[j]}：${anRole(o)}同仁的小朋友`; FD.busy.add(o); fdGo(o, [[22, 30.5]], PI); kidsOf(f).forEach((mm, k) => FD.ov.set(mm, () => ({ x: 21.3 + k * 0.6, z: 30.0, ry: PI }))); });
+    C(T + 2.3, () => { anAttach(o, 'gift', mkPlaque()); FD.sp = 'clap'; flash(); }); SX(T + 2.3, 'shutter'); SX(T + 2.35, 'clap', 2.5, 1);
+    C(T + 3.6, () => { FD.sp = 'idle'; kidsOf(f).forEach(mm => FD.ov.delete(mm)); fdBack(o); });
+  });
+  const PRZ = ['五獎：家庭野餐組', '四獎：主題樂園家庭門票', '三獎：兒童腳踏車', '二獎：42 吋電視', '頭獎：度假村家庭住宿券（2 天 1 夜）'];
+  const LW = emp.filter(w => w.kind !== 'kitchen' && ![GM, MC, SF, IT].includes(w) && !AW.some(f => f.own === w)).sort(() => R() - 0.5).slice(0, PRZ.length);
+  C(770.5, () => { FD.txt.ld = '🎁 摸彩開始：每個家庭、每位同仁一張摸彩券'; });
+  PRZ.forEach((p, j) => {
+    const T = 772 + j * 3.1, no = 100 + Math.floor(R() * 900), w = LW[j]; if (!w) return;
+    C(T, () => { FD.txt.ld = `🎁 ${p}：第 ${no} 號摸彩券！（${anRole(w)}同仁）`; if (fdIn(w)) { FD.busy.add(w); fdGo(w, [[22, 30.5]], PI); } });
+    C(T + 1.9, () => { if (fdIn(w)) anAttach(w, 'gift', mkFdGift()); FD.sp = 'cheer'; flash(); }); SX(T + 1.9, 'cheer', 2, 1); SX(T + 1.95, 'shutter');
+    C(T + 2.7, () => { FD.sp = 'idle'; if (FD.busy.has(w)) fdBack(w); });
+  });
+  C(788.5, () => fdBack(GM));
+  // ── 全家福大合照 ──
+  C(789.4, () => { FD.sitAll = false; FD.look = 0; FD.sp = 'idle'; FD.busy.add(IT); anAttach(IT, 'cam', mkCamera()); fdGo(IT, [[22, 49]], PI); });
+  C(795, flash); C(796.5, flash); SX(795, 'shutter'); SX(796.5, 'shutter'); C(796.6, () => { FD.sp = 'cheer'; }); C(797.8, () => { FD.sp = 'idle'; }); SX(796.7, 'cheer', 2.5, 1.1); SX(796.8, 'clap', 2.5, 0.9);
+  C(798.5, () => { anDetach(IT, 'cam'); fdBack(IT); FD.look = FD_ST; });
+  C(800, () => { FD.ov.clear(); [...FD.busy].forEach(w => { if (w.kind !== 'kitchen') FD.busy.delete(w); }); });
+  FD.cues.sort((a, b) => a[0] - b[0]);
+}
+// 背景音樂（48_anniv_audio.js 的曲風）
+function famBgm(m) {
+  if (!FD.on) return null;
+  if (m >= 540 && m < 556) return ['march', 0.8];
+  if (m >= 612 && m < 655) return ['aero', 0.8];
+  if (m >= 670 && m < 752) return ['lunch', 0.6];
+  if (m >= 755 && m < 789) return ['march', 0.5];
+  return m >= 446 && m < 812 ? ['beach', 0.45] : null;
+}
+
+/* ---------- 每幀 ---------- */
+function updFam(dt) {
+  if (!FD.on) return;
+  const m = S.min;
+  while (FD.k < FD.cues.length && m >= FD.cues[FD.k][0]) FD.cues[FD.k++][1]();
+  if (m < 440 || m > 840) return;
+  FD.all.forEach(w => {
+    if (w.path) { w.fdSit = false; return; }
+    if (!fdIn(w) || FD.busy.has(w)) return;
+    const p = w.g.position, st = FD.seat.get(w), L = w.g.userData.legs, sit = FD.sitAll && fdAt(w, st);
+    w.g.rotation.y = fdFace(p.x, p.z, st && st.c, w.g.rotation.y, sit);
+    if (sit) { p.y = -0.42; L[0].rotation.x = L[1].rotation.x = -1.45; w.fdSit = true; return; }
+    if (w.fdSit) { L[0].rotation.x = L[1].rotation.x = 0; w.fdSit = false; }
+    const ph = w.i * 1.7 + (w.kind === 'prod' ? 0 : 50);
+    p.y = FD.sp === 'cheer' ? Math.abs(Math.sin(m * 80 + ph)) * 0.18 : FD.sp === 'clap' ? Math.abs(Math.sin(m * 120 + ph)) * 0.05 : 0;
+  });
+  FD.anims.forEach(a => { if (m >= a.a && m < a.b) a.f(m); });
+  FAM_MEM.forEach(mm => fdMem(mm, dt, m));
+}
+function fdMem(mm, dt, m) {
+  const f = mm.fam, o = f.own, og = o.g, g = mm.g;
+  if (!FD.on || !f.att || !og.visible || og.parent !== scene) { if (mm.vis) { g.visible = false; mm.vis = false; } return; }
+  const ov = FD.ov.get(mm), op = og.position; let x, z, ry = null, y = 0, sit = false, follow = false;
+  if (ov) { const r = ov(m); x = r.x; z = r.z; if (r.ry != null) ry = r.ry; y = r.y || 0; }
+  else {
+    const st = FD.seat.get(o), at = fdAt(o, st);
+    if (at && FD.sitAll && o.fdSit) { const s = FD_FSEAT[mm.j] || FD_FSEAT[3]; x = st.c[0] + s[0]; z = st.c[1] + s[1]; sit = true; ry = Math.atan2(st.c[0] - x, st.c[1] - z); }
+    else { const r = og.rotation.y, c = Math.cos(r), s = Math.sin(r); x = op.x + mm.off[0] * c + mm.off[1] * s; z = op.z - mm.off[0] * s + mm.off[1] * c; follow = !!o.path; ry = at ? fdFace(x, z, st.c, r, false) : r; }
+  }
+  const P = g.position, L = g.userData.legs;
+  if (!mm.vis) { g.visible = true; mm.vis = true; P.set(x, 0, z); }
+  const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz);
+  if (d > 12) { P.x = x; P.z = z; }
+  else if (d > 0.04) {
+    const sp = Math.min(d, 7.5 * Math.max(1, o.mul || 1) * dt);
+    P.x += dx / d * sp; P.z += dz / d * sp; g.rotation.y = Math.atan2(dx, dz); P.y = y;
+    mm.ph += dt * 10; L[0].rotation.x = Math.sin(mm.ph) * 0.6; L[1].rotation.x = -L[0].rotation.x; return;
+  }
+  if (ry != null) g.rotation.y = ry;
+  if (follow) { const OL = og.userData.legs; L[0].rotation.x = OL[0].rotation.x; L[1].rotation.x = OL[1].rotation.x; P.y = 0; return; }
+  if (sit) { P.y = -0.42 * mm.sc; L[0].rotation.x = L[1].rotation.x = -1.45; return; }
+  P.y = y + (FD.sp === 'cheer' ? Math.abs(Math.sin(m * 80 + mm.ph0)) * 0.15 : 0); L[0].rotation.x = L[1].rotation.x = 0;
+}
+function updFamFX() {
+  if (!FD.on) return;
+  const fl = S.min - FD.flashT; AN_FLASH.style.opacity = fl >= 0 && fl < 0.12 ? String(0.85 * (1 - fl / 0.12)) : '0';
+  const t = performance.now() / 1000; FAM_MEM.forEach(mm => { const b = mm.att.bal; if (b) b.rotation.z = Math.sin(t * 1.3 + mm.ph0) * 0.08; });
+}
+
+/* ---------- 字幕 ---------- */
+evLabel([22, 7.8, 30.4], isFamDay, 445, 812, [
+  [445, '👨‍👩‍👧 員工家庭日（週日）：歡迎同仁帶家人來工廠，自由參加'], [470, '🎈 園遊會開放（免費）：磁鐵釣魚、充氣城堡、臉部彩繪、冰淇淋'],
+  [538, '🎤 司儀（人資）：歡迎各位家人來到 Virtual Factory @Nanyang！'], [542.8, '🧓 駐地GM 致詞：謝謝家人們的支持，讓同仁可以安心工作'], [549.5, '🎈 每位小朋友一顆氣球'],
+  [553, '🏭 工廠開放參觀：分 4 梯、每梯 10 個家庭，工安帶隊（機台全部停機上鎖）'],
+  [611, () => FD.txt.race || '🏃 親子競賽：親子兩人三腳'], [638, () => `🧲 磁鐵釣魚：用磁鐵釣竿釣起磁鐵做的「魚」，認識公司的產品（已釣起 ${FD.fish} 條）`],
+  [656, '🧺 野餐時間：廚房同仁現烤 BBQ（清真 Halal），各家帶來的拿手菜一起分享（Potluck）'], [700, () => FD.call >= 0 ? `${FD.txt.call}：讓家鄉的家人看看工廠的家庭日` : '🧺 野餐中：同事、家人一起聊天'],
+  [726, '🏰 小朋友吃飽了：去玩充氣城堡、釣魚、吃冰淇淋、在草地上追逐'], [745, '🧺 野餐中：同事、家人一起聊天'],
+  [755, () => FD.txt.aw || '🎨 兒童畫畫比賽「我爸媽的工廠」頒獎'], [770.5, () => FD.txt.ld || '🎁 摸彩'],
+  [789.4, '📸 全家福大合照（照片僅供內部使用，經家長同意才張貼）'], [801, '👋 家庭日結束，謝謝大家！路上小心，半年後見']]);
+evLabel([40, 6.5, -19], isFamDay, 553, 608, [[553, '🦺 工廠參觀：戴安全帽、穿反光背心、走綠色通道；小朋友牽好大人的手'], [570, '🧲 兒童不進充磁區（強磁場），只在參觀走道看'], [590, '🏭 看看爸爸媽媽每天工作的地方']]);
+evLabel([-22, 4.6, 37], isFamDay, 696, 746, [[696, () => FD.call >= 0 ? FD.txt.call : '📹 視訊回家站：外籍同仁分 3 梯和家鄉家人視訊']]);
+
+/* ---------- 活動清單 ---------- */
+const famNext = lead => () => { const t = feK(S.date), y = S.date.getFullYear(), k = [...famDays(y), ...famDays(y + 1)].sort((a, b) => a - b).find(k => k > t || (k === t && S.min < lead)); return k ? { date: new Date(k), min: lead } : null; };
+const FD_CAM = [42, 20, 60], FD_TGT = [19, 1.5, 34];
+const FD_EV = { id: 'family', icon: '👨‍👩‍👧', name: '員工家庭日（半年一次・週日）', place: '草地廣場＋東側園遊會＋工廠開放參觀', view: 'ext', cam: FD_CAM, tgt: FD_TGT,
+  desc: '每年 5 月、11 月的第 2 個週日（碰到節慶假期、齋戒月、員工旅遊、廠慶就順延一週），歡迎員工帶家人來工廠，自由參加。全家穿家庭日 T 恤入場，草地廣場鋪野餐墊；東側園遊會有磁鐵釣魚、充氣城堡、臉部彩繪、冰淇淋。駐地GM致詞後，小朋友每人一顆氣球；工廠開放參觀分 4 梯，由工安帶隊，戴安全帽、穿反光背心、走綠色通道，機台全部停機上鎖，兒童不進充磁區。接著親子兩人三腳、磁鐵釣魚；中午野餐，廚房同仁現烤清真 BBQ，各家帶拿手菜分享（Potluck）；外籍同仁家人不在身邊，到視訊站分梯和家鄉的家人視訊。下午兒童畫畫比賽「我爸媽的工廠」頒獎、摸彩，最後全家福大合照。字幕只寫職務、不寫姓名；照片僅供內部使用，經家長同意才張貼。',
+  slots: [['07:30 全家入場・園遊會', 450, 538, [60, 13, 58], [47, 1, 39]], ['08:58 開幕・發氣球', 538, 552, [22, 9, 47], [22, 2, 30]], ['09:13 工廠開放參觀', 553, 606, [-48, 20, 34], [-20, 1, 8]],
+    ['10:11 親子競賽', 611, 637, [30, 13, 44], [44, 0.5, 31.5]], ['10:38 磁鐵釣魚', 638, 654, [33, 9, 50], [41, 0.5, 40]], ['10:56 野餐・BBQ', 656, 699, [-28, 9, 46], [-14, 1, 35]], ['11:40 外籍同仁視訊回家', 699, 726, [-13, 6.5, 41], [-24, 1.6, 37]], ['12:06 小朋友遊戲時間', 726, 752, [40, 12, 56], [47, 0.5, 40]], ['12:35 畫畫頒獎・摸彩', 755, 789, [27, 9, 41], [22, 1.5, 30.5]],
+    ['13:09 全家福・散會', 789.4, 812, [22, 7, 53], [12, 1, 36]]].map(([lab, s, e, cam, tgt]) => ({ lab, on: isFamDay, s, e, lead: s - 1, win: [445, 815], cam, tgt, next: famNext(s - 1) })) };
+FD_EV.slots.forEach(sl => sl.ev = FD_EV);
+{ const n = famNext(0)(); if (n) FD_EV.desc += `（下一次：${n.date.getFullYear()}/${n.date.getMonth() + 1}/${n.date.getDate()}）`; }
+EVENTS.splice(EVENTS.findIndex(e => e.id === 'f_dv') + 1, 0, FD_EV);
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
@@ -6055,9 +6455,9 @@ function stepLogic(dt) {
   const dmin = dt * clockRate(); S.min += dmin;
   if (S.min >= 1440) { S.min -= 1440; S.date = addDays(S.date, 1); newDay(); }
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
-  walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); updFest(); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
+  walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); updFest(); updFam(dt); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updFestFX(dt); updTripFX(); }
+function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updFestFX(dt); updFamFX(dt); updTripFX(); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   coffeeReset();
