@@ -1352,14 +1352,15 @@ function planDay(date) {
   SH.date = shrineDay ? midnight(date) : null; setShrineT(529);
   S.slots = []; EVENTS.forEach(e => e.slots.forEach(sl => { if (sl.on(date)) S.slots.push(sl); }));
   walkers.forEach(w => { w.plan = []; w.k = 0; w.slot = w.seat = w.rest = null; placeHome(w); });
-  drinkReset(); annivReset(); officeW[3].dqGuard = true; // 公司請喝飲料：人資順便送一袋到警衛室
+  drinkReset(); annivReset(); festReset(); officeW[3].dqGuard = true; // 公司請喝飲料：人資順便送一袋到警衛室
   const P = (w, t, f) => w.plan.push([t, f]);
   if (isTripD1(date) || isTripD2(date)) { tripPlan(date, P, isTripD1(date) ? 1 : 2); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 員工旅遊：全廠出遊兩天（49_staff_trip_vote.js）
   if (isAnniv(date)) { annivPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 年度廠慶：全廠停工一天（47_anniversary.js）
+  if (festOff(date)) { festOffPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 節慶國定假日：停工（49b_festivals.js）
   const shrineWho = SHRINE_P[date.getDate() % SHRINE_P.length]; if (shrineDay) SH.who = shrineWho.st.name;
   const shrineGo = (w, back) => { if (w !== shrineWho) return; P(w, 529, w => goTo(w, 'south', DG_FRONT, { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 555, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
   // 產線：正常班／日班／夜班
-  const prevD = addDays(date, -1), SHF = new Map(workers.map(w => [w, [shiftOf(w, prevD), shiftOf(w, date)]]));
+  const prevD = addDays(date, -1), SHF = new Map(workers.map(w => [w, [festOff(prevD) ? null : shiftOf(w, prevD), shiftOf(w, date)]])); // 前一天放假：昨晚沒有夜班
   const dayP = workers.filter(w => { const [pv, c] = SHF.get(w); return (c === 'N' || c === 'D') && pv !== 'Nt'; });
   dayP.forEach((w, r) => w.slot = r);
   BUF_ORDER = []; dayP.forEach((w, k) => { BUF_ORDER.push(w); if (k % 9 === 0 && officeW[k / 9]) BUF_ORDER.push(officeW[k / 9]); }); officeW.forEach(w => { if (!BUF_ORDER.includes(w)) BUF_ORDER.push(w); });
@@ -1396,7 +1397,7 @@ function planDay(date) {
     else P(w, 1022 + j * 1.5, R('home'));
   });
   // 夜班：19:40 上工
-  workers.forEach(w => { if (SHF.get(w)[1] !== 'Nt') return; const j = (w.i % 8) * 0.8 + Math.random() * 3; P(w, 1178 + j, R(w.local ? 'toFacL' : 'toFac')); });
+  workers.forEach(w => { if (SHF.get(w)[1] !== 'Nt' || festOff(addDays(date, 1))) return; /* 明天放假：今晚夜班停開 */ const j = (w.i % 8) * 0.8 + Math.random() * 3; P(w, 1178 + j, R(w.local ? 'toFacL' : 'toFac')); });
   // 週日：外籍員工到噴水池休息區散步
   if (dow === 6) workers.filter(w => !w.local).slice(0, 20).forEach((w, k) => { const sp = restSpot(k % 10), t = k < 10 ? 600 : 960; P(w, t + (k % 10) * 2, w => goTo(w, 'fount', sp, { stay: 'toRest', look: [FOUNT.x, FOUNT.z] }, 1, 'dorm')); P(w, t + 95 + (k % 10), w => goBack(w, 'dorm', { hide: 'dorm' })); });
   // 辦公室
@@ -1419,6 +1420,7 @@ function planDay(date) {
     if (dow === 4) { P(w, 706 + i, w => goTo(w, 'south', SERVE[i], { stay: 'evt', evt: 'buffet', face: 0 })); P(w, 786 + i, w => goBack(w, 'kitchen', { home: true })); }
     if (dow === 3) { P(w, 900.6 + i * 0.1, w => goTo(w, 'south', cerRow(15 + i), { stay: 'evt', evt: 'drill', face: 0 }, 1.5)); P(w, 943 + i * 0.3, w => goBack(w, 'kitchen', { home: true })); }
   });
+  if (festCeleb(date)) festPlan(date, P); // 節慶慶祝：取代當天午餐（49b_festivals.js）
   // 警衛：升旗／降旗
   if (dow === 0) { P(guardW, 446, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 480, w => goBack(w, 'guard', { home: true })); }
   else { P(guardW, 441, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 457, w => goBack(w, 'guard', { home: true })); }
@@ -1576,7 +1578,7 @@ const MTG_ON = (dow, m) => dow === 0 && m >= 600 && m < 660;
 function updSchedule() {
   const m = S.min, dow = dowOf();
   flagTarget = (dow === 0 ? m >= 466 : m >= 452) && m < 1080 ? 1 : 0;
-  const work = m >= 480 && m < 1050 && dow < 6;
+  const work = m >= 480 && m < 1050 && dow < 6 && !festOff(S.date);
   officeW.forEach(w => { if (w.where === 'desk' && !w.coffee) w.g.visible = work && !(m >= 720 && m < 780 && w.i % 2); });
   // 茶水間咖啡時間（10:15、15:00）：TEA 名單的同事依序走去喝咖啡
   const teaKey = work && ((m >= 615 && m < 618) || (m >= 900 && m < 903)) ? `${+S.date}-${m < 700 ? 'a' : 'p'}` : null;
@@ -1592,6 +1594,7 @@ function updSchedule() {
 }
 function scheduleText() {
   const sl = activeSlot(); if (sl) return `${sl.ev.icon} ${sl.ev.name}（${sl.ev.place}）`;
+  if (festOff(S.date)) return feOffTxt(S.date);
   const m = S.min, sun = dowOf() === 6, mon = dowOf() === 0;
   if (sun) return m >= 480 || mon ? '☀ 週日休息：外籍員工在宿舍、休息區散步' : '🌙 夜班生產中（約 55 人），08:00 交班後週日休息';
   if (m < 30 || m >= 1215) return mon && m < 480 ? '🌙 週日夜間停工，員工休息' : '🌙 夜班生產中（約 55 人）・其他員工休息';
@@ -2555,7 +2558,7 @@ anSndTxt();
 evSndB.onclick = () => { ANS.en = !ANS.en; localStorage.setItem('vf_anSnd', ANS.en ? '1' : '0'); anSndTxt(); anUnlock(); };
 /* ---------- 每幀（暫停時也跑，才能把聲音關小） ---------- */
 function updAnnivAudio() {
-  const m = S.min, tr = TR.on, day = AN.on && isAnniv(S.date) && m > 436 && m < 832 && location.hash !== '#og';
+  const m = S.min, tr = TR.on, fe = FS.on && m > 702 && m < 810, day = ((AN.on && isAnniv(S.date) && m > 436 && m < 832) || fe) && location.hash !== '#og';   // 節慶慶祝也有音效（49b）
   evSndB.style.display = day && !tr ? '' : 'none';
   const ac = ANS.ac; if (!ac) return;
   const live = ANS.en && (tr ? TR.play : day && !S.paused), now = ac.currentTime, st = tr ? TR.D.stops[TR.si] : null;
@@ -2563,9 +2566,9 @@ function updAnnivAudio() {
   if (live && tr) tgt = 1; else if (live) tgt = clamp((110 - camera.position.distanceTo(AN_EAR)) / 70, 0.12, 1) * (S.view === 'ext' ? 1 : 0.35);
   ANS.out.gain.setTargetAtTime(tgt, now, 0.15);
   ANS.live = live && ac.state === 'running';
-  const b = ANS.live ? (tr ? trBgm() : anBgm(m)) : null;
+  const b = ANS.live ? (tr ? trBgm() : fe ? festBgm(m) : anBgm(m)) : null;
   anSeq(b && b[0]); ANS.mus.gain.setTargetAtTime(b ? 0.55 * b[1] : 0, now, 0.3);
-  ANS.ambG.gain.setTargetAtTime(ANS.live ? (tr ? (st.crowd || 0) * 0.08 : m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
+  ANS.ambG.gain.setTargetAtTime(ANS.live ? (tr ? (st.crowd || 0) * 0.08 : fe ? 0.08 : m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
   ANS.waveG.gain.setTargetAtTime(ANS.live && tr && st.wave ? 0.2 : 0, now, 0.6);
 }
 /* ================= 員工旅遊（一）行政：調查投票、公布結果、出遊日廠區（集合上車／平安回廠） =================
@@ -2786,6 +2789,507 @@ function tvOpen() {
   $('tvBoard').onclick = () => { tvClose(); setTour(false); closeInfo(); if (!tvSeason(S.date)) { const o = tvNext(D => D.vote, 719)(); if (o) warp(o.date, o.min); } setView('in1'); flyTo([30, 6.5, 12], [29.6, 2.3, 0.3]); };
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && tvP.classList.contains('on')) tvClose(); });
+/* ================= 三大種族節慶：農曆新年（華人）、開齋節（馬來人）、屠妖節（印度人） =================
+   2026-12-04 使用者需求：為三大種族的重要節慶幫員工慶祝。設計：
+   - 日期自動推算：農曆新年＝正月初一（對照表＋瀏覽器中國曆備援）；開齋節＝回曆 10 月 1 日（瀏覽器烏姆庫拉曆＋1 天，
+     馬來西亞以目視新月為準、通常晚一天）；屠妖節＝對照表（印度曆，瀏覽器沒有）。實際日期以政府公告為準。
+   - 國定假日停工：農曆新年 2 天、開齋節 2 天、屠妖節 1 天；假日逢週日，次一工作日補假。停工日只有警衛留守升降旗，
+     本地員工回鄉，外籍員工在宿舍休息；同時過節的外籍同仁（越南 Tết、印尼 Lebaran、尼泊爾 Tihar）在噴水池聚會。
+   - 公司慶祝（中午 11:45–13:30，取代當天午餐，草地廣場搭棚、各族同事混桌）：
+     農曆新年＝年前最後一個工作天「新春團拜」：駐地GM拜年、舞獅采青、撈生 Lo Hei、年菜（清真）、幹部逐桌派紅包＋柑橘
+     開齋節＝開齋後約一週的工作天「Open House」：齋戒月期間穆斯林同仁白天禁食，所以等開齋後再請客；祈禱、Kompang 鼓隊、
+            Ketupat／Rendang／Lemang 自助餐、幹部逐桌 Salam Raya＋綠包 Duit Raya
+     屠妖節＝節前最後一個工作天：點燈儀式（五芯油燈 Kuthu Vilakku）、印度舞、蕉葉飯 Banana Leaf、幹部逐桌送甜點
+   - 節慶期間廠區布置：新年紅燈籠＋春聯＋年桔；開齋節 Ketupat 吊飾＋Pelita 油燈；屠妖節 Kolam 彩繪＋Diya 小油燈（晚上會亮）
+   - 齋戒月 Ramadan 期間在大樓前顯示提示（穆斯林同仁日出到日落禁食）
+   做法和年度廠慶（47）相同：festPlan() 排人員進出，feScript() 產生「提示點 cues＋動畫 anims」，全部以 S.min 推算，warp 快轉照樣模擬。 */
+const FE_CNY = { 2024: '02-10', 2025: '01-29', 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28', 2037: '02-15', 2038: '02-04', 2039: '01-24', 2040: '02-12', 2041: '02-01', 2042: '01-22', 2043: '02-10', 2044: '01-30', 2045: '02-17' };
+const FE_DV = { 2024: '10-31', 2025: '10-20', 2026: '11-08', 2027: '10-28', 2028: '10-17', 2029: '11-05', 2030: '10-25', 2031: '11-13', 2032: '11-01', 2033: '10-21', 2034: '11-09', 2035: '10-29', 2036: '10-18', 2037: '11-06', 2038: '10-26', 2039: '11-15', 2040: '11-03', 2041: '10-23', 2042: '11-11', 2043: '10-31', 2044: '10-19', 2045: '11-07' };
+const FE_Y0 = 2024, FE_Y1 = 2045, FE_P0 = PROPS.length, FE_E0 = EVL.length;   // 之前的道具／字幕：停工、慶祝日要暫停
+const feK = d => +midnight(d);
+const feAdd = (k, n) => +addDays(new Date(k), n);
+const feTab = (T, y) => { const s = T[y]; if (!s) return null; const [m, d] = s.split('-').map(Number); return +new Date(y, m - 1, d); };
+const feSun = k => dowOfDate(new Date(k)) === 6;
+const feMD = k => { const d = new Date(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+// 回曆：馬來西亞日期 ≈ 烏姆庫拉曆晚 1 天（瀏覽器不支援時回傳 null）
+const FE_HF = (() => { try { const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }); f.formatToParts(new Date()); return f; } catch (e) { return null; } })();
+const FE_HJ = new Map();
+function feHijri(d) {
+  if (!FE_HF) return null; const k = feK(d); if (FE_HJ.has(k)) return FE_HJ.get(k);
+  let v = null; try { const p = FE_HF.formatToParts(addDays(new Date(k), -1)); v = [+p.find(x => x.type === 'month').value, +p.find(x => x.type === 'day').value]; } catch (e) { }
+  FE_HJ.set(k, v); return v;
+}
+function feRaya(y) {   // 一年可能 0～2 個開齋節（例：2033 年 1 月與 12 月）
+  const o = [], base = +new Date(2026, 2, 21);
+  for (let n = -30; n < 30; n++) {
+    const a = midnight(new Date(base + n * 354.367 * 864e5)); if (Math.abs(a.getFullYear() - y) > 1) continue;
+    let hit = FEhit(a); if (hit != null && new Date(hit).getFullYear() === y && !o.includes(hit)) o.push(hit);
+  }
+  return o.sort((a, b) => a - b);
+  function FEhit(a) { if (!FE_HF) return +a; for (let i = -15; i <= 15; i++) { const d = addDays(a, i), h = feHijri(d); if (h && h[0] === 10 && h[1] === 1) return +d; } return null; }
+}
+const FEST = [
+  { id: 'cny', ev: 'f_cny', icon: '🧧', name: '農曆新年', en: 'Gong Xi Fa Cai', who: '華人', also: 'vn', off: 2, pre: 14, post: 14, cloth: 0xc0392b, when: 'before',
+    days: y => [feTab(FE_CNY, y)].filter(Boolean) },
+  { id: 'raya', ev: 'f_raya', icon: '🌙', name: '開齋節', en: 'Hari Raya Aidilfitri', who: '馬來人', also: 'id', off: 2, pre: 10, post: 29, cloth: 0x1f7a4d, when: 'after',
+    days: feRaya },
+  { id: 'dv', ev: 'f_dv', icon: '🪔', name: '屠妖節', en: 'Deepavali', who: '印度人', also: 'np', off: 1, pre: 7, post: 7, cloth: 0xe0731c, when: 'before',
+    days: y => [feTab(FE_DV, y)].filter(Boolean) },
+];
+const FE_BY = Object.fromEntries(FEST.map(f => [f.id, f]));
+/* ---------- 日曆：假日、補假、慶祝日、布置期間 ---------- */
+const FE_MAP = new Map(), FE_CEL = { cny: [], raya: [], dv: [] }, FE_D1 = { cny: [], raya: [], dv: [] };
+let FE_OK = false;
+const feGet = k => { let o = FE_MAP.get(k); if (!o) FE_MAP.set(k, o = { offs: [], seas: [], cel: null }); return o; };
+function feInit() {
+  if (FE_OK) return; FE_OK = true;
+  for (let y = FE_Y0; y <= FE_Y1; y++) FEST.forEach(f => f.days(y).forEach(k1 => {
+    FE_D1[f.id].push(k1);
+    const hol = []; for (let i = 0; i < f.off; i++) hol.push(feAdd(k1, i));
+    for (const k of hol.slice()) if (feSun(k)) { let r = feAdd(hol[hol.length - 1], 1); while (hol.includes(r) || feSun(r)) r = feAdd(r, 1); hol.push(r); }   // 逢週日補假
+    hol.forEach((k, i) => feGet(k).offs.push({ f, i, k1, rep: i >= f.off }));
+    for (let k = feAdd(k1, -f.pre); k <= feAdd(k1, f.post); k = feAdd(k, 1)) feGet(k).seas.push({ f, k1 });
+  }));
+  const busy = k => { const o = FE_MAP.get(k), d = new Date(k); return feSun(k) || (o && o.offs.length) || isTripD1(d) || isTripD2(d) || isAnniv(d); };
+  FEST.forEach(f => FE_D1[f.id].forEach(k1 => {
+    let k = f.when === 'before' ? feAdd(k1, -1) : feAdd(k1, 7), n = 0;
+    while (busy(k) && n++ < 20) k = feAdd(k, f.when === 'before' ? -1 : 1);
+    const o = feGet(k); if (!o.cel) { o.cel = { f, k1 }; FE_CEL[f.id].push(k); }
+  }));
+  FEST.forEach(f => FE_CEL[f.id].sort((a, b) => a - b));
+}
+const FE_NONE = { offs: [], seas: [], cel: null };
+const feInfo = d => { feInit(); return FE_MAP.get(feK(d)) || FE_NONE; };
+// 停工日（員工旅遊、廠慶優先）
+const festOff = d => feInfo(d).offs.length > 0 && !isTripD1(d) && !isTripD2(d) && !isAnniv(d);
+const festCeleb = d => !!feInfo(d).cel;
+const feCelebOf = d => { const c = feInfo(d).cel; return c ? c.f : null; };
+const feSeason = id => d => feInfo(d).seas.some(s => s.f.id === id);
+const feCelIs = id => d => { const c = feInfo(d).cel; return !!c && c.f.id === id; };
+const feRamadan = d => { const h = feHijri(d); return !!h && h[0] === 9; };
+const feOffTxt = d => {
+  const o = feInfo(d).offs[0]; if (!o) return '';
+  const f = o.f, day = o.rep ? '補假' : f.id === 'cny' ? ['初一', '初二'][o.i] : `第 ${o.i + 1} 天`;
+  return { cny: `🧧 農曆新年假期（${day}）：工廠停工，華人同仁回鄉團圓；越南同仁在宿舍過 Tết。新年快樂 Gong Xi Fa Cai！`,
+    raya: `🌙 開齋節假期（${day}）：工廠停工，馬來同仁回鄉 Balik Kampung；印尼同仁過 Lebaran。Selamat Hari Raya！`,
+    dv: `🪔 屠妖節假期（${day}）：工廠停工，印度同仁在家點燈、穿新衣；尼泊爾同仁過 Tihar 燈節。Happy Deepavali！` }[f.id];
+};
+
+/* ---------- 停工日排程：警衛留守、外籍同仁在宿舍與噴水池 ---------- */
+function festOffPlan(date, P) {
+  const f = feInfo(date).offs[0].f; SH.date = null;
+  S.slots = S.slots.filter(sl => sl.ev.id === 'flag');
+  P(guardW, 441, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 457, w => goBack(w, 'guard', { home: true }));
+  P(guardW, 1066, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 1086, w => goBack(w, 'guard', { home: true }));
+  const fr = workers.filter(w => !w.local), cel = fr.filter(w => w.st.nat === f.also), oth = fr.filter(w => w.st.nat !== f.also);
+  const cSpot = k => { const a = 1.95 + (k % 10) * 0.27, r = k < 10 ? 9.2 : 10.8; return [FOUNT.x + Math.cos(a) * r, FOUNT.z + Math.sin(a) * r]; };
+  cel.forEach((w, k) => [[600, 700], [1140, 1230]].forEach(([a, b]) => {
+    P(w, a + k * 0.5, w => goTo(w, 'fount', cSpot(k), { stay: 'toRest', look: [FOUNT.x, FOUNT.z] }, 1, 'dorm')); P(w, b + k * 0.3, w => goBack(w, 'dorm', { hide: 'dorm' }));
+  }));
+  oth.slice(0, 20).forEach((w, k) => { const sp = restSpot(k % 10), t = k < 10 ? 610 : 960; P(w, t + (k % 10) * 2, w => goTo(w, 'fount', sp, { stay: 'toRest', look: [FOUNT.x, FOUNT.z] }, 1, 'dorm')); P(w, t + 95 + (k % 10), w => goBack(w, 'dorm', { hide: 'dorm' })); });
+}
+
+/* ---------- 慶祝日：座位（30 張圓桌，各族同事混桌） ---------- */
+const FS = { on: false, f: null, id: '', k: 0, cues: [], anims: [], all: [], seat: new Map(), tbl: [], busy: new Set(), sp: 'idle', look: null, lp: null, lit: 0, lett: true, flashT: -9 };
+const FE_FT = AN_FT.map(([x, z]) => [x, z + 1]);                          // 30 張圓桌（廠慶午宴的配置往南 1 m，看板前留表演區）
+const FE_ST = [22, 30.6];                                                   // 致詞位置（看板前）
+const feSeat = k => { const t = FE_FT[Math.floor(k / 8) % FE_FT.length], a = (k % 8) * Math.PI / 4 + 0.2; return [t[0] + Math.cos(a) * 1.5, t[1] + Math.sin(a) * 1.5]; };
+const feTblOf = w => FE_FT[Math.floor(FS.seat.get(w) / 8) % FE_FT.length];
+function festReset() { FS.on = false; FS.f = null; FS.id = ''; FS.k = 0; FS.cues = []; FS.anims = []; FS.all = []; FS.seat.clear(); FS.tbl = []; FS.busy.clear(); FS.sp = 'idle'; FS.look = null; FS.lp = null; FS.lit = 0; FS.lett = true; }
+function festPlan(date, P) {
+  const f = feCelebOf(date); if (!f) return;
+  FS.on = true; FS.f = f; FS.id = f.ev; FE_CLOTH.color.setHex(f.cloth);
+  const prevD = addDays(date, -1), pvOff = festOff(prevD);
+  const dayP = workers.filter(w => { const c = shiftOf(w, date), pv = pvOff ? null : shiftOf(w, prevD); return (c === 'N' || c === 'D') && pv !== 'Nt'; });
+  const R = anRng(date.getFullYear() * 131 + FEST.indexOf(f) * 17), all = [...dayP, ...officeW, ...kitchenW];
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  FS.all = all;
+  all.forEach((w, k) => {
+    FS.seat.set(w, k); const ti = Math.floor(k / 8); (FS.tbl[ti] = FS.tbl[ti] || []).push(w);
+    w.plan = w.plan.filter(([t]) => t < 700 || t >= 830);   // 取代當天午餐（含週五自助餐）
+    const sp = feSeat(k), tc = FE_FT[ti], t0 = w.kind === 'prod' ? 704 + (k % 40) * 0.12 : w.kind === 'office' ? 705 + w.i * 0.2 : 704.5 + w.i * 0.3;
+    P(w, t0, w => { feDress(w, f.id); goTo(w, 'south', sp, { stay: 'evt', evt: FS.id, look: tc }); });
+    const back = w.kind === 'prod' ? 'fac' : w.kind === 'office' ? 'desk' : 'kitchen';
+    P(w, 803 + (k % 50) * 0.08, w => { FS.busy.delete(w); w.g.rotation.x = 0; w.g.position.y = 0; goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true }); });
+  });
+  FE_TBL.forEach((g, i) => g.visible = i < FS.tbl.length); FE_TSUB.forEach(([g, i]) => g.visible = i < FS.tbl.length);
+  feScript(date, f);
+}
+
+/* ---------- 隨身道具 ---------- */
+const FE_RED = M(0xd62828), FE_GRN = M(0x1f8a4c), FE_ORG = M(0xf39c12, { roughness: .5 });
+const mkAngpao = () => anG(g => { box(0.14, 0.22, 0.02, FE_RED, 0.3, 1.12, 0.22, g, false); box(0.07, 0.07, 0.022, AN_GOLD, 0.3, 1.15, 0.232, g, false); for (const dx of [-0.06, 0.06]) mesh(new THREE.SphereGeometry(0.075, 10, 8), FE_ORG, -0.28 + dx, 1.02, 0.28, g, false); });
+const mkDuitRaya = () => anG(g => { box(0.14, 0.22, 0.02, FE_GRN, 0.3, 1.12, 0.22, g, false); box(0.1, 0.03, 0.022, AN_GOLD, 0.3, 1.18, 0.232, g, false); });
+const mkSweets = () => anG(g => { box(0.3, 0.14, 0.22, M(0x7a2a8a), 0.02, 1.05, 0.32, g, false); box(0.31, 0.03, 0.23, AN_GOLD, 0.02, 1.1, 0.32, g, false); });
+const mkKompang = () => anG(g => { const d = cyl(0.3, 0.3, 0.07, M(0xe8d9b0, { roughness: .9 }), 0, 1.35, 0.32, g, 16, false); d.rotation.x = Math.PI / 2; const r = cyl(0.31, 0.31, 0.09, M(0x7a4a22), 0, 1.35, 0.35, g, 16, false); r.rotation.x = Math.PI / 2; });
+
+// 過節的族群穿傳統服裝來上班：新年紅衫（華人、越南）；開齋節 Baju Melayu＋Songkok／Baju Kurung（馬來、印尼）；屠妖節紗麗 Saree／Kurta（印度、尼泊爾）
+const FE_OUT = { cny: { nat: ['cn', 'vn'], c: [0xc0141c, 0xd62828, 0xb8860b, 0xe0533a] }, raya: { nat: ['my', 'id'], c: [0x2e8b57, 0x8e44ad, 0x2a6fdb, 0xe86a92, 0xd4a017, 0x16a085] }, dv: { nat: ['in', 'np'], c: [0xe2245a, 0xff9f1a, 0x7a3fd0, 0x2bb3a3, 0xd4a017] } };
+const FE_MC = {}, feMat = c => FE_MC[c] || (FE_MC[c] = M(c, { roughness: .6 }));
+function feDress(w, fid) {
+  const o = FE_OUT[fid]; if (!o.nat.includes(w.st.nat)) return;
+  const F = w.st.sex === 'F', mt = feMat(o.c[(w.i * 7 + (w.kind === 'prod' ? 0 : 3)) % o.c.length]);
+  anAttach(w, 'outfit', anG(g => {
+    if (fid === 'cny') { cyl(0.255, 0.295, 0.97, mt, 0, 1.25, 0, g, 10, false); box(0.05, 0.6, 0.02, AN_GOLD, 0, 1.3, 0.27, g, false); }
+    else if (fid === 'raya') { if (F) cyl(0.235, 0.34, 1.45, mt, 0, 1.0, 0, g, 12, false); else { cyl(0.255, 0.295, 0.97, mt, 0, 1.25, 0, g, 10, false); cyl(0.3, 0.3, 0.28, feMat(0xd4a017), 0, 0.86, 0, g, 10, false); cyl(0.205, 0.205, 0.15, MAT.black, 0, 2.08, 0, g, 12, false); } }
+    else { if (F) { cyl(0.235, 0.36, 1.55, mt, 0, 0.95, 0, g, 12, false); box(0.14, 0.95, 0.03, feMat(0xffd23a), 0.12, 1.35, 0.27, g, false).rotation.z = -0.35; } else cyl(0.255, 0.32, 1.25, mt, 0, 1.12, 0, g, 10, false); }
+  }));
+}
+/* ---------- 場景道具 ---------- */
+const feP = (on, from, to) => { const g = new THREE.Group(); scene.add(g); return prop(g, on, from, to); };
+const FE_CLOTH = M(0xc0392b, { roughness: .9 });
+// 共用：棚子＋30 張圓桌（只顯示用到的桌數）
+const feDay = feP(festCeleb, 690, 830);
+const FE_TBL = [], FE_TSUB = [];
+// 每桌一個子群組（桌上的菜跟著桌子：沒用到的桌子不顯示）
+const feTabs = parent => FE_FT.map((xz, i) => { const g = new THREE.Group(); parent.add(g); FE_TSUB.push([g, i]); return g; });
+{
+  const g = feDay, white = M(0xffffff);
+  tent(-10.5, 14.6, 32.6, 47.2, g, 3.4); tent(14.6, 33.4, 32.6, 47.2, g, 3.4); tent(33.4, 57.5, 32.6, 47.2, g, 3.4);
+  FE_FT.forEach(([x, z]) => { const t = new THREE.Group(); g.add(t); FE_TBL.push(t); cyl(1.15, 1.15, 0.06, white, x, 0.78, z, t, 22); cyl(1.17, 1.17, 0.32, FE_CLOTH, x, 0.6, z, t, 22, false); cyl(0.06, 0.06, 0.75, MAT.steel, x, 0.38, z, t, 8, false); });
+}
+// 看板（看板前是致詞位置）
+function feBoard(on, draw) {
+  const g = feP(on, 690, 830), tex = canvasTex(1400, 420, draw);
+  for (const x of [15.6, 28.4]) cyl(0.08, 0.08, 4.9, MAT.steel, x, 2.45, 28.5, g, 8);
+  mesh(new THREE.PlaneGeometry(12.6, 3.8), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .25, roughness: .7, side: THREE.DoubleSide }), 22, 2.95, 28.6, g, false);
+  return g;
+}
+const feF = s => `bold ${s}px "Microsoft JhengHei","Nirmala UI",sans-serif`;
+const feCNYBoard = feBoard(feCelIs('cny'), (c, W, H) => {
+  const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#9e0b0f'); gr.addColorStop(1, '#d4281c'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#ffd54a'; c.lineWidth = 12; c.strokeRect(10, 10, W - 20, H - 20);
+  c.save(); c.translate(170, 210); c.rotate(Math.PI / 4); c.fillStyle = '#ffd54a'; c.fillRect(-105, -105, 210, 210); c.restore();
+  c.fillStyle = '#b00020'; c.font = feF(150); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('福', 170, 214);
+  c.textAlign = 'left'; c.fillStyle = '#ffd54a'; c.font = feF(110); c.fillText('恭喜發財', 340, 130);
+  c.fillStyle = '#fff'; c.font = feF(52); c.fillText('Gong Xi Fa Cai・新春團拜', 344, 232);
+  c.fillStyle = '#ffe9a8'; c.font = feF(38); c.fillText('Selamat Tahun Baru Cina・Chúc Mừng Năm Mới', 344, 306); c.fillText('Virtual Factory @Nanyang', 344, 362);
+});
+const feRayaBoard = feBoard(feCelIs('raya'), (c, W, H) => {
+  const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0b4d2c'); gr.addColorStop(1, '#1f8a4c'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#e8c15a'; c.lineWidth = 12; c.strokeRect(10, 10, W - 20, H - 20);
+  c.fillStyle = '#e8c15a'; c.beginPath(); c.arc(175, 200, 110, 0, Math.PI * 2); c.fill(); c.fillStyle = '#0f6a3a'; c.beginPath(); c.arc(215, 175, 100, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#e8c15a'; c.font = feF(60); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', 250, 240);
+  c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.font = feF(84); c.fillText('Selamat Hari Raya', 340, 120); c.fillText('Aidilfitri', 340, 210);
+  c.fillStyle = '#fff'; c.font = feF(46); c.fillText('Maaf Zahir & Batin・開齋節快樂', 344, 290);
+  c.fillStyle = '#e8c15a'; c.font = feF(36); c.fillText('Majlis Rumah Terbuka・Virtual Factory @Nanyang', 344, 360);
+});
+const feDVBoard = feBoard(feCelIs('dv'), (c, W, H) => {
+  const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#5b1a6e'); gr.addColorStop(1, '#d9541c'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#ffd54a'; c.lineWidth = 12; c.strokeRect(10, 10, W - 20, H - 20);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; c.fillStyle = ['#ffd54a', '#ff6f91', '#3ddc84', '#5cc2ff'][i % 4]; c.beginPath(); c.ellipse(175 + Math.cos(a) * 95, 210 + Math.sin(a) * 95, 30, 14, a, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = '#ffd54a'; c.beginPath(); c.arc(175, 210, 55, 0, Math.PI * 2); c.fill(); c.font = feF(64); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🪔', 175, 214);
+  c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.font = feF(96); c.fillText('Happy Deepavali', 330, 130);
+  c.fillStyle = '#fff'; c.font = feF(48); c.fillText('屠妖節快樂・Selamat Hari Deepavali', 334, 230);
+  c.fillStyle = '#ffd54a'; c.font = feF(40); c.fillText('தீபாவளி நல்வாழ்த்துக்கள்', 334, 300); c.fillStyle = '#ffe9a8'; c.font = feF(34); c.fillText('Virtual Factory @Nanyang', 334, 360);
+});
+// ── 農曆新年：舞獅、大鼓、鞭炮、生菜、撈生、年菜 ──
+const FE_LION = { g: null, body: null, head: null, legs: [] };
+const feLionP = feP(feCelIs('cny'), 710, 742), feLettuce = feP(d => feCelIs('cny')(d) && FS.lett, 690, 830), feCrack = feP(feCelIs('cny'), 690, 722.1);
+{
+  const red = M(0xd62828), L = new THREE.Group(); feLionP.add(L); L.position.set(-8.2, 0, 31.7); L.scale.setScalar(1.7);
+  const body = new THREE.Group(); L.add(body);
+  box(0.8, 0.6, 1.8, red, 0, 1.05, -0.6, body); for (let k = 0; k < 9; k++) box(0.82, 0.12, 0.18, k % 2 ? AN_GOLD : M(0xffffff), 0, 0.72, -1.4 + k * 0.2, body, false);
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0.45); body.add(head);
+  box(0.9, 0.75, 0.75, red, 0, 0, 0, head); box(0.95, 0.12, 0.8, AN_GOLD, 0, 0.4, 0, head, false); mesh(new THREE.ConeGeometry(0.1, 0.3, 8), AN_GOLD, 0, 0.55, 0.15, head, false);
+  for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(0.13, 10, 8), M(0xffffff), s * 0.22, 0.15, 0.36, head, false); mesh(new THREE.SphereGeometry(0.06, 8, 6), MAT.black, s * 0.22, 0.15, 0.48, head, false); }
+  box(0.7, 0.12, 0.2, M(0xffffff), 0, -0.25, 0.38, head, false); box(0.6, 0.1, 0.25, red, 0, -0.38, 0.3, head, false);
+  for (const [x, z] of [[-0.2, 0.2], [0.2, 0.2], [-0.2, -1.3], [0.2, -1.3]]) { const l = new THREE.Group(); l.position.set(x, 0.75, z); body.add(l); box(0.18, 0.75, 0.18, M(0xf4c20d), 0, -0.37, 0, l, false); FE_LION.legs.push(l); }
+  Object.assign(FE_LION, { g: L, body, head });
+  const dr = feP(feCelIs('cny'), 690, 830); cyl(0.55, 0.55, 0.75, M(0xc0392b), 13.2, 0.55, 29.5, dr, 18); cyl(0.56, 0.56, 0.05, M(0xf2e6c8), 13.2, 0.95, 29.5, dr, 18, false); for (const dx of [-0.5, 0.5]) box(0.06, 0.55, 0.06, MAT.wood, 13.2 + dx, 0.27, 29.5, dr, false);
+  box(0.02, 1.6, 0.02, MAT.dark, 22, 3.85, 29.4, feLettuce, false); box(0.06, 0.06, 0.9, MAT.steel, 22, 4.85, 29.0, feLettuce, false);
+  mesh(new THREE.SphereGeometry(0.3, 12, 10), M(0x5fb83a, { roughness: .8 }), 22, 2.9, 29.4, feLettuce, false); box(0.16, 0.24, 0.02, FE_RED, 22, 2.55, 29.7, feLettuce, false);
+  cyl(0.03, 0.03, 3.6, MAT.steel, 27.6, 1.8, 29.4, feCrack, 6, false); for (let k = 0; k < 18; k++) { const c = cyl(0.045, 0.045, 0.16, FE_RED, 27.6 + (k % 2 ? 0.09 : -0.09), 3.3 - k * 0.15, 29.4, feCrack, 6, false); c.rotation.z = k % 2 ? 0.5 : -0.5; }
+}
+const feYee = feP(feCelIs('cny'), 738.5, 760), feCnyFood = feP(feCelIs('cny'), 744, 803);
+{
+  const shred = [0xf07b3f, 0x7fb069, 0xffffff, 0xe94f64, 0xf2c230, 0xb084cc].map(c => M(c));
+  const TY = feTabs(feYee), TC = feTabs(feCnyFood);
+  FE_FT.forEach(([x, z], ti) => { const feYee = TY[ti]; cyl(0.55, 0.5, 0.05, M(0xfafafa), x, 0.84, z, feYee, 20, false); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; box(0.3, 0.06, 0.16, shred[k], x + Math.cos(a) * 0.28, 0.88, z + Math.sin(a) * 0.28, feYee, false).rotation.y = -a; } mesh(new THREE.SphereGeometry(0.1, 10, 6), M(0xff9f80), x, 0.9, z, feYee, false); });
+  const dish = [M(0xc0392b), M(0xf2c230), M(0x7fb069), M(0x8a5a2b)];
+  FE_FT.forEach(([x, z], ti) => { const feCnyFood = TC[ti]; for (let k = 0; k < 4; k++) cyl(0.2, 0.15, 0.08, dish[k], x + Math.cos(k * 1.57 + 0.4) * 0.55, 0.85, z + Math.sin(k * 1.57 + 0.4) * 0.55, feCnyFood, 10, false); for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(0.07, 8, 6), FE_ORG, x - 0.1 + (k % 2) * 0.14, 0.88, z + Math.floor(k / 2) * 0.14 - 0.07, feCnyFood, false); });
+}
+// ── 開齋節：Lemang 竹筒飯爐、自助餐 ──
+const feLemang = feP(feCelIs('raya'), 690, 830), feRayaFood = feP(feCelIs('raya'), 741, 803);
+const FE_COAL = M(0xff5a1a, { emissive: 0xff3300, emissiveIntensity: 1.2 });
+{
+  const g = feLemang; box(4.2, 0.25, 1.0, MAT.stone, -12, 0.13, 30.2, g); box(4.0, 0.06, 0.8, FE_COAL, -12, 0.28, 30.2, g, false);
+  box(4.4, 0.08, 0.08, MAT.wood, -12, 1.5, 30.9, g, false); for (const dx of [-2.1, 2.1]) box(0.08, 1.5, 0.08, MAT.wood, -12 + dx, 0.75, 30.9, g, false);
+  for (let k = 0; k < 9; k++) { const b = cyl(0.07, 0.07, 1.7, M(0x7a9a3a, { roughness: .8 }), -13.8 + k * 0.45, 0.95, 30.5, g, 8, false); b.rotation.x = 0.33; cyl(0.072, 0.072, 0.12, M(0xd9d0a0), -13.8 + k * 0.45, 1.75, 30.78, g, 8, false).rotation.x = 0.33; }
+  sign('🎋 Lemang 竹筒飯', 2.6, 0.5, -12, 2.1, 31.0, 0, g, '#0f6a3a', '#ffe9a8');
+  const kt = M(0x7fbf4a, { roughness: .9 }), rd = M(0x6b2e14), lm = M(0xe9e2c8), sy = M(0x9c5a2a);
+  const TR2 = feTabs(feRayaFood);
+  FE_FT.forEach(([x, z], ti) => {
+    const feRayaFood = TR2[ti];
+    for (let k = 0; k < 4; k++) { const o = mesh(new THREE.OctahedronGeometry(0.11), kt, x - 0.45 + (k % 2) * 0.18, 0.9, z - 0.3 + Math.floor(k / 2) * 0.18, feRayaFood, false); o.scale.y = 0.8; }
+    cyl(0.22, 0.16, 0.12, rd, x + 0.4, 0.86, z - 0.25, feRayaFood, 12, false);
+    for (let k = 0; k < 3; k++) cyl(0.06, 0.06, 0.4, lm, x + 0.1 * k - 0.1, 0.86, z + 0.45, feRayaFood, 8, false).rotation.z = Math.PI / 2;
+    for (let k = 0; k < 4; k++) box(0.03, 0.03, 0.34, sy, x + 0.45, 0.85, z + 0.2 + k * 0.05, feRayaFood, false);
+  });
+}
+// ── 屠妖節：五芯油燈 Kuthu Vilakku、蕉葉飯 ──
+const feVilakku = feP(feCelIs('dv'), 690, 830), FE_WICK = [];
+const FE_FLAMEM = new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending });
+{
+  const g = feVilakku, br = M(0xc9a227, { metalness: .7, roughness: .3 }), X = 17, Z = 30.0;
+  cyl(0.45, 0.6, 0.15, br, X, 0.08, Z, g, 18); cyl(0.07, 0.12, 1.4, br, X, 0.85, Z, g, 10); cyl(0.4, 0.15, 0.18, br, X, 1.62, Z, g, 18); cyl(0.05, 0.05, 0.55, br, X, 1.98, Z, g, 8, false); mesh(new THREE.ConeGeometry(0.12, 0.3, 10), br, X, 2.38, Z, g, false);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2, fx = X + Math.cos(a) * 0.36, fz = Z + Math.sin(a) * 0.36; const f = mesh(new THREE.ConeGeometry(0.06, 0.22, 8), FE_FLAMEM, fx, 1.82, fz, g, false); f.visible = false; FE_WICK.push(f); }
+  for (let k = 0; k < 12; k++) mesh(new THREE.SphereGeometry(0.09, 8, 6), M(k % 2 ? 0xffa21a : 0xffd23a), X + Math.cos(k / 12 * Math.PI * 2) * 0.62, 0.2, Z + Math.sin(k / 12 * Math.PI * 2) * 0.62, g, false);
+}
+const feDvFood = feP(feCelIs('dv'), 741, 803);
+{
+  // 每桌 8 片蕉葉＋白飯＋咖哩（InstancedMesh，一桌一組）
+  const TD = feTabs(feDvFood), LG = new THREE.PlaneGeometry(0.55, 0.34), RG = new THREE.SphereGeometry(0.1, 8, 5), CG = new THREE.SphereGeometry(0.06, 6, 4);
+  const LM = M(0x3f9a3a, { roughness: .6, side: THREE.DoubleSide }), RM = M(0xfaf6ea), CM = M(0xd9822b), MK = M(0xc9822b), o = new THREE.Object3D();
+  FE_FT.forEach(([x, z], ti) => {
+    const g = TD[ti], leaf = new THREE.InstancedMesh(LG, LM, 8), rice = new THREE.InstancedMesh(RG, RM, 8), cur = new THREE.InstancedMesh(CG, CM, 8);
+    for (let s = 0; s < 8; s++) {
+      const a = s * Math.PI / 4 + 0.2, lx = x + Math.cos(a) * 0.78, lz = z + Math.sin(a) * 0.78;
+      o.position.set(lx, 0.82, lz); o.rotation.set(-Math.PI / 2, 0, -a); o.scale.set(1, 1, 1); o.updateMatrix(); leaf.setMatrixAt(s, o.matrix);
+      o.position.set(lx, 0.86, lz); o.rotation.set(0, 0, 0); o.scale.set(1, 0.55, 1); o.updateMatrix(); rice.setMatrixAt(s, o.matrix);
+      o.position.set(lx + Math.cos(a + 1.3) * 0.15, 0.85, lz + Math.sin(a + 1.3) * 0.15); o.scale.set(1, 0.5, 1); o.updateMatrix(); cur.setMatrixAt(s, o.matrix);
+    }
+    [leaf, rice, cur].forEach(m => g.add(m));
+    for (let k = 0; k < 5; k++) { const r = mesh(new THREE.TorusGeometry(0.07, 0.025, 5, 10), MK, x - 0.1 + (k % 3) * 0.1, 0.86 + Math.floor(k / 3) * 0.04, z, g, false); r.rotation.x = Math.PI / 2; }
+  });
+}
+
+/* ---------- 節慶期間廠區布置（整天都在；燈籠、油燈晚上會亮） ---------- */
+const FE_LANM = M(0xd62828, { emissive: 0xff2a1a, emissiveIntensity: 0.1 });
+const FE_LITE = M(0xffb347, { emissive: 0xff7a00, emissiveIntensity: 0.3 });
+function feVText(lines, bg, fg) { return canvasTex(128, 128 * lines.length, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = 6; c.strokeRect(5, 5, W - 10, H - 10); c.fillStyle = fg; c.font = feF(92); c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((t, i) => c.fillText(t, W / 2, 64 + i * 128)); }); }
+const feDecoCny = feP(feSeason('cny'), 0, 1441);
+{
+  const g = feDecoCny, lantern = (x, y, z, s = 1) => { const L = mesh(new THREE.SphereGeometry(0.38 * s, 14, 10), FE_LANM, x, y, z, g, false); L.scale.y = 0.82; cyl(0.2 * s, 0.2 * s, 0.08 * s, AN_GOLD, x, y + 0.33 * s, z, g, 10, false); cyl(0.2 * s, 0.2 * s, 0.08 * s, AN_GOLD, x, y - 0.33 * s, z, g, 10, false); box(0.04, 0.32 * s, 0.04, M(0xffd23a), x, y - 0.55 * s, z, g, false); box(0.015, 0.5, 0.015, MAT.dark, x, y + 0.6 * s, z, g, false); };
+  for (let x = -18; x <= 62; x += 8) lantern(x, 3.55, 20.9);
+  for (const x of [GATE.x1, GATE.x2]) lantern(x, 4.2, GATE.z + 0.6, 1.3);
+  const up = feVText(['磁', '力', '凝', '聚', '千', '家', '福'], '#c0141c', '#ffd54a'), dn = feVText(['新', '春', '開', '創', '萬', '象', '新'], '#c0141c', '#ffd54a');
+  [[-7.7, dn], [-2.3, up]].forEach(([x, t]) => mesh(new THREE.PlaneGeometry(0.55, 3.85), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }), x, 2.15, 20.86, g, false));
+  sign('恭 喜 發 財', 3.6, 0.6, -5, 4.05, 20.86, 0, g, '#c0141c', '#ffd54a');
+  sign('🧧 恭喜發財 Gong Xi Fa Cai・新年快樂・Chúc Mừng Năm Mới 🧧', 17, 1.05, 22, 5.05, 20.5, 0, g, '#b00020', '#ffd54a');
+  for (const x of [-10.2, 0.2]) { cyl(0.42, 0.32, 0.6, M(0x8a2a1a), x, 0.3, 22.2, g, 14); const b = mesh(new THREE.SphereGeometry(0.7, 12, 10), M(0x2f7a32, { roughness: .9 }), x, 1.35, 22.2, g); b.scale.y = 1.15; for (let k = 0; k < 14; k++) { const a = k * 2.4, h = 0.9 + (k % 5) * 0.2; mesh(new THREE.SphereGeometry(0.08, 8, 6), FE_ORG, x + Math.cos(a) * 0.62, h, 22.2 + Math.sin(a) * 0.62, g, false); } }
+}
+const feDecoRaya = feP(feSeason('raya'), 0, 1441);
+{
+  const g = feDecoRaya, kt = M(0x8fc24a, { roughness: .85 }), kt2 = M(0xe8c15a, { roughness: .7 });
+  for (let x = -18.5; x <= 62.5; x += 2.7) { const o = mesh(new THREE.OctahedronGeometry(0.22), Math.round(x * 10) % 2 ? kt : kt2, x, 3.45, 20.9, g, false); o.scale.y = 0.85; box(0.012, 0.5, 0.012, MAT.dark, x, 3.85, 20.9, g, false); }
+  sign('🌙 Selamat Hari Raya Aidilfitri・Maaf Zahir & Batin・開齋節快樂 🌙', 17, 1.05, 22, 5.05, 20.5, 0, g, '#0f6a3a', '#ffe9a8');
+  for (let x = -18; x <= 62; x += 4) { cyl(0.035, 0.035, 1.4, M(0x9a7a3a), x, 0.7, 25.9, g, 6, false); cyl(0.07, 0.05, 0.12, M(0x6a8a3a), x, 1.42, 25.9, g, 8, false); mesh(new THREE.ConeGeometry(0.06, 0.2, 8), FE_LITE, x, 1.58, 25.9, g, false); }
+}
+const feDecoDv = feP(feSeason('dv'), 0, 1441);
+{
+  const g = feDecoDv;
+  const kolam = canvasTex(512, 512, (c, W) => {
+    const C2 = W / 2; c.clearRect(0, 0, W, W); const ring = (r, n, col, rr) => { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; c.beginPath(); c.ellipse(C2 + Math.cos(a) * r, C2 + Math.sin(a) * r, rr, rr * 0.45, a, 0, Math.PI * 2); c.fill(); } };
+    c.fillStyle = '#f5efe0'; c.beginPath(); c.arc(C2, C2, 250, 0, Math.PI * 2); c.fill();
+    ring(205, 24, '#e2245a', 34); ring(160, 16, '#ff9f1a', 36); ring(112, 12, '#2bb3a3', 34); ring(64, 8, '#7a3fd0', 30);
+    c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(C2, C2, 34, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 6; for (const r of [235, 182, 136, 88]) { c.beginPath(); c.arc(C2, C2, r, 0, Math.PI * 2); c.stroke(); }
+  });
+  const km = new THREE.MeshStandardMaterial({ map: kolam, transparent: true, roughness: .9 });
+  for (const x of [-10.6, 0.6]) { const k = mesh(new THREE.PlaneGeometry(2.8, 2.8), km, x, 0.035, 23.4, g, false); k.rotation.x = -Math.PI / 2; }
+  sign('🪔 Happy Deepavali・屠妖節快樂・Selamat Hari Deepavali 🪔', 17, 1.05, 22, 5.05, 20.5, 0, g, '#5b1a6e', '#ffd54a');
+  for (let k = 0; k <= 24; k++) { const u = k / 24, x = -7.4 + u * 4.8, y = 3.9 - Math.sin(u * Math.PI) * 0.55; mesh(new THREE.SphereGeometry(0.1, 8, 6), M(k % 2 ? 0xffa21a : 0xffd23a), x, y, 20.95, g, false); }
+  for (let x = -18; x <= 62; x += 2.5) { cyl(0.11, 0.07, 0.08, M(0xa0522d), x, 0.05, 25.9, g, 10, false); mesh(new THREE.ConeGeometry(0.04, 0.14, 8), FE_LITE, x, 0.17, 25.9, g, false); }
+}
+
+/* ---------- 共用動作 ---------- */
+const feIn = w => w.evt === FS.id && w.where === 'evt';
+function feGo(w, pts, face, look) { go(w, [[w.g.position.x, w.g.position.z], ...pts], { stay: 'evt', evt: FS.id, face, look, area: 'south' }); }
+function feBack(w) { FS.busy.delete(w); w.g.rotation.x = w.g.rotation.z = 0; w.g.position.y = 0; if (w.evt === FS.id && FS.seat.has(w)) feGo(w, [feSeat(FS.seat.get(w))], undefined, feTblOf(w)); }
+function fePose(w, x, z, ry, y = 0, leg = 0) { w.path = null; w.where = 'evt'; w.evt = FS.id; w.area = 'south'; w.cur = [x, z]; w.g.position.set(x, y, z); w.g.rotation.y = ry; const L = w.g.userData.legs; L[0].rotation.x = leg; L[1].rotation.x = -leg; }
+const feFlash = () => { FS.flashT = S.min; };
+const fePick = (nat, n, fem) => { const L = FS.all.filter(w => w.kind === 'prod' && w.st.nat === nat && !FS.busy.has(w)); if (fem) L.sort((a, b) => (b.st.sex === 'F') - (a.st.sex === 'F')); return L.slice(0, n); };
+// 舞獅路線：前排走道往東 → 第 1、2 排之間往西 → 第 2、3 排之間往東 → 從中間往北到看板前采青
+const FE_LPATH = [[-8.2, 31.7], [55.2, 31.7], [55.2, 37.5], [-8.2, 37.5], [-8.2, 42.5], [23.35, 42.5], [23.35, 33.4], [22, 30.4]];
+const FE_LSEG = FE_LPATH.slice(1).map((p, i) => Math.hypot(p[0] - FE_LPATH[i][0], p[1] - FE_LPATH[i][1])), FE_LLEN = FE_LSEG.reduce((a, b) => a + b, 0);
+function feLionAt(s) { s = clamp(s, 0, FE_LLEN); for (let i = 0; i < FE_LSEG.length; i++) { if (s <= FE_LSEG[i] || i === FE_LSEG.length - 1) { const a = FE_LPATH[i], b = FE_LPATH[i + 1], u = Math.min(1, s / FE_LSEG[i]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1])]; } s -= FE_LSEG[i]; } }
+// 幹部逐桌（6 位幹部，每人負責 5 桌）：走到桌邊、發東西、大家點頭道謝
+function feRounds(C, A, t0, dt, item) {
+  const MG = [0, 2, 4, 5, 9, 1].map(i => officeW[i]), nT = FS.tbl.length;
+  MG.forEach((mg, j) => {
+    const row = Math.floor(j / 2), half = j % 2, ts = []; for (let c = 0; c < 5; c++) { const t = row * 10 + half * 5 + c; if (t < nT) ts.push(t); }
+    if (!ts.length) return;
+    C(t0 - 0.4, () => FS.busy.add(mg));
+    ts.forEach((t, n) => {
+      const [tx, tz] = FE_FT[t], ta = t0 + n * dt, mem = () => (FS.tbl[t] || []).filter(w => w !== mg && feIn(w) && !FS.busy.has(w) && !w.path);
+      C(ta, () => feGo(mg, [[tx + (half ? 0.4 : -0.4), tz - 2.5]], undefined, [tx, tz]));
+      C(ta + 0.5, () => mem().forEach(w => anAttach(w, 'gift', item())));
+      A(ta + 0.5, ta + 1.3, m => mem().forEach(w => { w.g.rotation.x = 0.32 * Math.sin((m - ta - 0.5) / 0.8 * Math.PI); }));
+      C(ta + 1.32, () => mem().forEach(w => { w.g.rotation.x = 0; }));
+    });
+    C(t0 + ts.length * dt + 0.2, () => feBack(mg));
+  });
+}
+
+/* ---------- 整場的劇本 ---------- */
+function feScript(date, f) {
+  const C = (t, fn) => FS.cues.push([t, fn]), A = (a, b, fn) => FS.anims.push({ a, b, f: fn }), SX = (t, ...a) => C(t, () => anSfx(...a));
+  const GM = officeW[0], MC = officeW[3], IT = officeW[10], PI = Math.PI, R = anRng(date.getFullYear() * 977 + 5);
+  // ── 開場：司儀、駐地GM致詞 ──
+  C(712.5, () => { FS.busy.add(MC); feGo(MC, [[18.4, 29.9]], 0); });
+  C(713, () => { FS.look = 'stage'; }); C(714.5, () => { FS.sp = 'clap'; }); C(716, () => { FS.sp = 'idle'; }); SX(714.5, 'clap', 2, 0.7);
+  C(716.3, () => { FS.busy.add(GM); feGo(GM, [FE_ST], 0); });
+  A(718, 721, m => { if (!GM.path) GM.g.rotation.y = Math.sin(m * 8) * 0.18; });
+  C(721, () => { FS.sp = 'clap'; }); SX(721, 'clap', 3, 1); C(721.3, () => feBack(GM)); C(722, () => { FS.sp = 'idle'; });
+  C(745.5, () => feBack(MC)); C(789.4, () => { FS.busy.add(MC); feGo(MC, [[18.4, 29.9]], 0); });
+
+  if (f.id === 'cny') {
+    // 鼓手＋舞獅繞場給每桌拜年 → 采青 → 撈生 → 年菜＋派紅包
+    const [DR] = fePick('cn', 1);
+    if (DR) { C(719, () => { FS.busy.add(DR); feGo(DR, [[13.2, 28.7]], 0); }); A(722, 738, m => { if (!DR.path) DR.g.position.y = Math.abs(Math.sin(m * 110)) * 0.12; }); C(738.4, () => feBack(DR)); }
+    C(722, () => { FS.look = 'lion'; FS.sp = 'cheer'; feBurst(27.6, 2.2, 29.4, 60, [0xff2a1a, 0xffd23a, 0xffffff], 1.6, 3); }); C(723.5, () => { FS.sp = 'idle'; });
+    SX(722, 'boom'); SX(722.15, 'boom'); SX(722.3, 'boom'); SX(722.5, 'cheer', 2, 0.9);
+    A(710, 742, m => {
+      const L = FE_LION; let x, z, ry, rear = 0, bow = 0;
+      if (m < 722) { [x, z] = FE_LPATH[0]; ry = PI / 2; }
+      else if (m < 734.5) { const p = feLionAt((m - 722) / 12.5 * FE_LLEN); [x, z, ry] = p; }
+      else if (m < 738) { [x, z] = FE_LPATH[FE_LPATH.length - 1]; ry = PI; const u = (m - 734.5) / 3.5; rear = Math.sin(Math.min(1, u * 1.6) * PI) * 0.6; if (u > 0.75) { ry = PI - (u - 0.75) * 4 * PI; bow = Math.sin((u - 0.75) * 4 * PI) * 0.4; } }
+      else { const u = (m - 738) / 4; x = 22 - u * 34; z = 31.7; ry = -PI / 2; }
+      const walk = m >= 722 && (m < 734.5 || m >= 738);
+      L.g.position.set(x, walk ? Math.abs(Math.sin(m * 90)) * 0.15 : 0, z); L.g.rotation.y = ry;
+      L.body.rotation.x = -rear + bow; L.head.rotation.x = Math.sin(m * 70) * 0.25 - rear * 0.4; L.head.rotation.z = Math.sin(m * 40) * 0.2;
+      L.legs.forEach((l, i) => l.rotation.x = walk ? Math.sin(m * 90 + (i % 2) * PI) * 0.6 : 0);
+      FS.lp = [x, z];
+    });
+    C(734.5, () => { FS.sp = 'cheer'; }); C(736.4, () => { FS.lett = false; }); C(737.2, () => { FS.sp = 'idle'; }); SX(736.4, 'cheer', 2.5, 1); SX(736.5, 'clap', 2.5, 0.9);
+    C(738.5, () => { FS.look = 'table'; });
+    C(740.5, () => { FS.sp = 'toss'; }); C(743.6, () => { FS.sp = 'idle'; });
+    A(740.5, 743.5, () => { if (R() < 0.6) { const t = FE_FT[Math.floor(R() * FS.tbl.length)]; feBurst(t[0], 1.0, t[1], 4, [0xf07b3f, 0x7fb069, 0xffffff, 0xe94f64, 0xf2c230], 0.6, 3.2); } });
+    SX(740.6, 'cheer', 2, 1); SX(741.6, 'cheer', 2, 1); SX(742.6, 'cheer', 2.5, 1.2);
+    C(744, () => { FS.sp = 'eat'; });
+    feRounds(C, A, 748, 2.2, mkAngpao);
+  } else if (f.id === 'raya') {
+    // 祈禱 → Kompang 鼓隊進場 → Open House 自助餐 → 逐桌 Salam Raya＋Duit Raya
+    const DOA = officeW[9];
+    C(721.4, () => { FS.busy.add(DOA); feGo(DOA, [FE_ST], 0); }); C(725, () => feBack(DOA));
+    const KP = fePick('my', 6);
+    C(722.6, () => KP.forEach((w, i) => { FS.busy.add(w); anAttach(w, 'kompang', mkKompang()); feGo(w, [[-14 - i * 1.6, 31.5]], PI / 2); }));
+    A(725.5, 739.6, m => KP.forEach((w, i) => {
+      const tx = 15.2 + i * 2.3, x = Math.min(tx, -14 - i * 1.6 + (m - 725.5) * 9), at = x >= tx;
+      fePose(w, x, at ? 31.2 : 31.5, at ? 0 : PI / 2, Math.abs(Math.sin(m * 95 + i)) * (at ? 0.1 : 0.05), at ? 0 : Math.sin(m * 70 + i) * 0.5);
+    }));
+    C(725.5, () => { FS.sp = 'clap'; }); C(739.6, () => { KP.forEach(w => { anDetach(w, 'kompang'); feBack(w); }); FS.sp = 'idle'; }); SX(739.7, 'cheer', 2, 0.8); SX(739.8, 'clap', 2.5, 0.9);
+    C(741, () => { FS.look = 'table'; FS.sp = 'eat'; }); SX(741, 'clap', 2, 0.6);
+    feRounds(C, A, 746, 2.2, mkDuitRaya);
+  } else {
+    // 點燈儀式 → 印度舞 → 蕉葉飯 → 逐桌送甜點
+    const LIT = [GM, officeW[4], officeW[7]], LP = [[16.1, 31.0], [17.9, 31.0], [17.0, 31.4]];
+    C(721.4, () => LIT.forEach((w, i) => { FS.busy.add(w); feGo(w, [LP[i]], undefined, [17, 30]); }));
+    for (let i = 0; i < 5; i++) { C(723.5 + i * 0.6, () => { FS.lit = i + 1; }); SX(723.5 + i * 0.6, 'bell'); }
+    C(726.3, () => { FS.sp = 'clap'; }); SX(726.3, 'clap', 3, 1); C(727.4, () => { FS.sp = 'idle'; LIT.forEach(feBack); });
+    const DN = fePick('in', 6, true);
+    C(726.6, () => DN.forEach((w, i) => { FS.busy.add(w); feGo(w, [[14.6 + i * 2.8, 31.3]], 0); }));
+    A(728.5, 740.5, m => DN.forEach((w, i) => { if (w.path) return; const ph = m * 30 + i * 0.8, spin = Math.floor((m - 728.5) / 2) % 3 === 2; w.g.rotation.y = spin ? (m * 60) % (2 * PI) : Math.sin(ph) * 0.6; w.g.position.y = Math.abs(Math.sin(m * 55 + i)) * 0.16; const L = w.g.userData.legs; L[0].rotation.x = Math.sin(ph * 2) * 0.4; L[1].rotation.x = -Math.sin(ph * 2) * 0.4; }));
+    C(728.5, () => { FS.sp = 'clap'; }); C(740.6, () => { FS.sp = 'idle'; DN.forEach(feBack); }); SX(740.6, 'cheer', 2, 0.9); SX(740.7, 'clap', 2.5, 1);
+    C(741, () => { FS.look = 'table'; FS.sp = 'eat'; });
+    feRounds(C, A, 746, 2.2, mkSweets);
+  }
+  // ── 大合照、散會 ──
+  C(790.5, () => { FS.sp = 'idle'; FS.look = 0; FS.busy.add(IT); anAttach(IT, 'cam', mkCamera()); feGo(IT, [[22, 49]], PI); });
+  C(795, feFlash); C(796.5, feFlash); SX(795, 'shutter'); SX(796.5, 'shutter'); C(796.6, () => { FS.sp = 'cheer'; }); C(797.8, () => { FS.sp = 'idle'; }); SX(796.7, 'cheer', 2.5, 1.1); SX(796.8, 'clap', 2.5, 0.9);
+  C(798.5, () => { anDetach(IT, 'cam'); feBack(IT); feBack(MC); FS.look = 'table'; });
+  FS.cues.sort((a, b) => a[0] - b[0]);
+}
+// 背景音樂（48_anniv_audio.js 的曲風）
+function festBgm(m) {
+  if (!FS.on) return null; const id = FS.f.id;
+  if (id === 'cny' && m >= 722 && m < 738) return ['lion', 1];
+  if (id === 'raya' && m >= 725.5 && m < 739.6) return ['zapin', 1];
+  if (id === 'dv' && m >= 728.5 && m < 740.5) return ['india', 1];
+  if (m >= 744 && m < 790) return ['lunch', 0.6];
+  return null;
+}
+
+/* ---------- 每幀 ---------- */
+function updFest() {
+  if (!FS.on) return;
+  const m = S.min;
+  while (FS.k < FS.cues.length && m >= FS.cues[FS.k][0]) FS.cues[FS.k++][1]();
+  if (m < 700 || m > 840) return;
+  FS.all.forEach(w => {
+    if (!feIn(w) || w.path || FS.busy.has(w)) return;
+    const p = w.g.position, lk = FS.look;
+    if (lk === 'stage') w.g.rotation.y = Math.atan2(FE_ST[0] - p.x, FE_ST[1] - p.z);
+    else if (lk === 'lion' && FS.lp) w.g.rotation.y = Math.atan2(FS.lp[0] - p.x, FS.lp[1] - p.z);
+    else if (lk === 'table') { const t = feTblOf(w); w.g.rotation.y = Math.atan2(t[0] - p.x, t[1] - p.z); }
+    else if (typeof lk === 'number') w.g.rotation.y = lk;
+    const ph = w.i * 1.7 + (w.kind === 'prod' ? 0 : 50), sp = FS.sp;
+    p.y = sp === 'cheer' ? Math.abs(Math.sin(m * 80 + ph)) * 0.18 : sp === 'clap' ? Math.abs(Math.sin(m * 120 + ph)) * 0.05 : sp === 'toss' ? Math.abs(Math.sin(m * 70 + ph)) * 0.3 : sp === 'eat' ? Math.abs(Math.sin(m * 25 + ph)) * 0.03 : 0;
+  });
+  FS.anims.forEach(a => { if (m >= a.a && m < a.b) a.f(m); });
+}
+// 只影響畫面：彩帶粒子（鞭炮、撈生）、燈籠與油燈夜光、點燈火焰、拍照閃光
+const FE_PN = 480;
+const FE_PT = (() => { const geo = new THREE.BufferGeometry(), p = new Float32Array(FE_PN * 3).fill(-50), c = new Float32Array(FE_PN * 3); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); const o = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, depthWrite: false })); o.frustumCulled = false; o.visible = false; scene.add(o); return { o, p, c, v: new Float32Array(FE_PN * 3), life: new Float32Array(FE_PN), n: 0 }; })();
+const FE_COL = new THREE.Color();
+function feBurst(x, y, z, n, cols, sp = 1, up = 4) {
+  if (S.warping) return; const P = FE_PT;
+  for (let i = 0; i < n; i++) { const j = P.n++ % FE_PN, k = j * 3; FE_COL.setHex(cols[i % cols.length]); P.p[k] = x + rnd(-.3, .3); P.p[k + 1] = y; P.p[k + 2] = z + rnd(-.3, .3); P.v[k] = rnd(-1, 1) * sp; P.v[k + 1] = rnd(.6, 1) * up; P.v[k + 2] = rnd(-1, 1) * sp; P.c[k] = FE_COL.r; P.c[k + 1] = FE_COL.g; P.c[k + 2] = FE_COL.b; P.life[j] = rnd(1.4, 2.4); }
+}
+function updFestFX(dt) {
+  const P = FE_PT; let any = false;
+  for (let j = 0; j < FE_PN; j++) {
+    const k = j * 3; if (P.life[j] <= 0) { P.p[k + 1] = -50; continue; }
+    any = true; P.life[j] -= dt; P.v[k + 1] = Math.max(-1.3, P.v[k + 1] - 7 * dt); P.v[k] *= 0.98; P.v[k + 2] *= 0.98;
+    P.p[k] += P.v[k] * dt; P.p[k + 1] = Math.max(0.05, P.p[k + 1] + P.v[k + 1] * dt); P.p[k + 2] += P.v[k + 2] * dt;
+  }
+  P.o.visible = any; if (any) { P.o.geometry.attributes.position.needsUpdate = true; P.o.geometry.attributes.color.needsUpdate = true; }
+  const night = clamp(MAT.bulb.emissiveIntensity / 2.2, 0, 1), t = performance.now() / 1000;
+  FE_LANM.emissiveIntensity = 0.12 + night * 1.5; FE_LITE.emissiveIntensity = 0.3 + night * (2.2 + Math.sin(t * 13) * 0.4); FE_COAL.emissiveIntensity = 1 + Math.sin(t * 7) * 0.3;
+  FE_WICK.forEach((f, i) => { f.visible = i < FS.lit; if (f.visible) f.scale.set(1, 1 + Math.sin(t * 15 + i * 2) * 0.2, 1); });
+  if (FS.on) { const fl = S.min - FS.flashT; AN_FLASH.style.opacity = fl >= 0 && fl < 0.12 ? String(0.85 * (1 - fl / 0.12)) : '0'; }
+}
+
+/* ---------- 停工日／慶祝日：其他活動暫停（午餐時段的活動、全天的例行活動） ---------- */
+const feVal = x => typeof x === 'function' ? x() : x;
+const feBlock = (d, from, to) => festOff(d) || (festCeleb(d) && feVal(from) < 830 && feVal(to) > 700);
+PROPS.slice(0, FE_P0).forEach(p => { const o = p.on; p.on = d => o(d) && !feBlock(d, p.from, p.to); });
+EVL.slice(0, FE_E0).forEach(e => { const o = e.on; e.on = d => o(d) && !feBlock(d, e.from, e.to); });
+EVENTS.forEach(e => e.slots.forEach((sl, si) => {
+  const o = sl.on;
+  if (e.id === 'flag' && si === 2) return;                                                   // 每日降旗照常
+  if (e.id === 'flag' && si === 1) { sl.on = d => o(d) || (festOff(d) && dowOfDate(d) === 0); return; }   // 週一放假：警衛照常升旗
+  sl.on = d => o(d) && !feBlock(d, sl.s, sl.e);
+}));
+
+/* ---------- 字幕 ---------- */
+evLabel([22, 9, 38], festOff, 0, 1440, [[0, () => feOffTxt(S.date)]], 'il');
+evLabel([FOUNT.x, 5.2, FOUNT.z], d => festOff(d) && workers.some(w => !w.local && w.st.nat === feInfo(d).offs[0].f.also), 598, 1240, [[598, () => ({ cny: '🇻🇳 越南同仁在噴水池過 Tết：互道 Chúc Mừng Năm Mới！', raya: '🇮🇩 印尼同仁過 Lebaran：互道 Mohon Maaf Lahir dan Batin', dv: '🇳🇵 尼泊爾同仁過 Tihar 燈節：點燈、互點 Tika 祝福' })[feInfo(S.date).offs[0].f.id]]]);
+evLabel([-5, 6.6, 23.2], feRamadan, 0, 1440, [[0, () => { const h = feHijri(S.date); return `🌙 齋戒月 Ramadan 第 ${h ? h[1] : ''} 天：穆斯林同仁日出到日落禁食，同事們互相體諒；黃昏一起開齋 Buka Puasa`; }]], 'il');
+evLabel([22, 7.8, 30.4], feCelIs('cny'), 700, 808, [
+  [700, '🧧 新春團拜：大家到草地廣場，各族同事混桌坐（越南同仁的 Tết 也是同一天）'], [712.5, '🎤 司儀（人資）：新年快樂！新春團拜開始'], [716.3, '🧓 駐地GM 拜年：謝謝大家一年辛苦，祝大家新年快樂、身體健康！'],
+  [722, '🧨 鞭炮響起！舞獅入場，鑼鼓喧天'], [724, '🦁 舞獅繞場，給每一桌拜年'], [734.5, '🥬 采青：舞獅叼下生菜＋紅包，「生財」好兆頭！'], [738.5, '🥗 撈生 Yee Sang 上桌：每一桌圍起來'],
+  [740.5, '🥢 撈起！撈起！Lo Hei！風生水起、步步高升！'], [744, '🍲 新春年菜上桌（清真 Halal，各族同事都能吃）'], [748, '🧧 幹部逐桌派紅包 Ang Pau＋兩顆柑橘（大吉大利）'], [775, '🍊 吃飽喝足，互相拜年'],
+  [790.5, '📸 大合照：Gong Xi Fa Cai！'], [798.5, '👋 團拜結束！放完新年假再見，回鄉路上小心']]);
+evLabel([22, 7.8, 30.4], feCelIs('raya'), 700, 808, [
+  [700, '🌙 開齋節 Open House（Rumah Terbuka）：大家到草地廣場，各族同事一起來'], [712.5, '🎤 司儀（人資）：Selamat Hari Raya Aidilfitri！'], [716.3, '🧓 駐地GM 致詞：Selamat Hari Raya，Maaf Zahir dan Batin！'],
+  [721.4, '🤲 祈禱 Bacaan Doa：穆斯林同仁帶領，祈求大家平安'], [725.5, '🥁 Kompang 手鼓隊進場：馬來傳統的迎賓鼓聲'], [741, '🍛 Open House 開動：Ketupat、Rendang、Lemang 竹筒飯、Satay'],
+  [746, '🤝 幹部逐桌 Salam Raya，互道 Maaf Zahir dan Batin（請原諒過去一年的不周）'], [752, '💚 綠色紅包 Duit Raya：祝福大家'], [775, '🧁 Kuih Raya 甜點、Air Sirap 玫瑰糖水'],
+  [790.5, '📸 大合照：Selamat Hari Raya！'], [798.5, '👋 謝謝大家！Open House 結束，回到工作崗位']]);
+evLabel([22, 7.8, 30.4], feCelIs('dv'), 700, 808, [
+  [700, '🪔 屠妖節慶祝：大家到草地廣場，各族同事一起來'], [712.5, '🎤 司儀（人資）：Happy Deepavali！'], [716.3, '🧓 駐地GM 致詞：祝印度同仁屠妖節快樂，光明戰勝黑暗！'],
+  [721.4, '🪔 點燈儀式：駐地GM與印度同仁一起點亮五芯油燈 Kuthu Vilakku'], [726.6, '💃 印度舞表演：印度同仁獻舞'], [741, '🍌 蕉葉飯 Banana Leaf Rice：吃完把蕉葉往內摺，表示「很好吃、謝謝招待」'],
+  [746, '🍬 幹部逐桌送屠妖節甜點與 Murukku 脆餅'], [775, '🪔 尼泊爾同仁：我們的 Tihar 燈節也在這幾天！'], [790.5, '📸 大合照：Happy Deepavali！'], [798.5, '👋 謝謝大家！明天屠妖節放假，佳節愉快']]);
+
+/* ---------- 活動清單：三個節慶 ---------- */
+const feNext = (id, lead) => () => { feInit(); const t = feK(S.date), k = FE_CEL[id].find(k => k > t || (k === t && S.min < lead)); return k ? { date: new Date(k), min: lead } : null; };
+const feUp = id => { feInit(); const t = feK(S.date), k1 = FE_D1[id].find(k => k >= feAdd(t, -FE_BY[id].off)); return k1 ? `${new Date(k1).getFullYear()}/${feMD(k1)}` : ''; };
+const FE_CAM = [42, 20, 60], FE_TGT = [19, 1.5, 34];
+const feSlots = (id, L) => L.map(([lab, s, e, cam, tgt]) => ({ lab, on: feCelIs(id), s, e, lead: s === 713 ? 703 : s - 1.2, win: [702, 808], cam: cam || FE_CAM, tgt: tgt || FE_TGT, next: feNext(id, s === 713 ? 703 : s - 1.2) }));
+const FE_EVS = [
+  { id: 'f_cny', icon: '🧧', name: '農曆新年・新春團拜（華人）', place: '草地廣場（搭棚・30 桌）', view: 'ext', cam: FE_CAM, tgt: FE_TGT,
+    desc: '農曆新年前最後一個工作天中午，全廠在草地廣場辦新春團拜（各族同事混桌，越南同仁的 Tết 也是同一天）：駐地GM拜年、鞭炮與鑼鼓聲中舞獅繞場給每桌拜年並「采青」，每桌一起撈生 Yee Sang（撈起！Lo Hei！），年菜一律清真 Halal，幹部逐桌派紅包 Ang Pau＋兩顆柑橘。新年前兩週到元宵，大樓掛紅燈籠、大門貼春聯、擺年桔（晚上燈籠會亮）。國定假日初一、初二停工（逢週日補假），日期依農曆推算。',
+    slots: feSlots('cny', [['11:53 開場・駐地GM拜年', 713, 722], ['12:02 舞獅采青', 722, 738, [44, 22, 62], [18, 0.5, 35]], ['12:18 撈生 Lo Hei', 738.5, 745, [26, 11, 50], [15, 0.5, 37]], ['12:28 年菜・派紅包', 748, 790], ['13:10 大合照・散會', 790.5, 806, [34, 10, 58], [20, 2, 39]]]) },
+  { id: 'f_raya', icon: '🌙', name: '開齋節・Open House（馬來人）', place: '草地廣場（搭棚・30 桌）', view: 'ext', cam: FE_CAM, tgt: FE_TGT,
+    desc: '齋戒月 Ramadan 期間穆斯林同仁日出到日落禁食（大樓前會顯示齋戒月第幾天），所以公司等開齋後約一週的工作天中午辦 Open House（Rumah Terbuka），各族同事都來：祈禱 Doa、Kompang 手鼓隊進場、Ketupat 菱形飯、Rendang、Lemang 竹筒飯、Satay；幹部逐桌 Salam Raya，互道 Maaf Zahir dan Batin（請原諒過去一年的不周），並發綠色紅包 Duit Raya。印尼同仁的 Lebaran 也是同一天。開齋節前十天到整個 Syawal 月，大樓掛 Ketupat 吊飾、廣場插 Pelita 油燈（晚上會亮）。國定假日 2 天停工（逢週日補假），日期依回曆推算，實際以官方看月宣布為準。',
+    slots: feSlots('raya', [['11:53 開場・祈禱', 713, 725], ['12:05 Kompang 鼓隊', 725.5, 741, [8, 4.6, 33.6], [21, 1.3, 31]], ['12:21 Open House 開動', 741, 746, [-4, 9, 46], [-10, 0.5, 33]], ['12:26 Salam Raya・Duit Raya', 746, 790], ['13:10 大合照・散會', 790.5, 806, [34, 10, 58], [20, 2, 39]]]) },
+  { id: 'f_dv', icon: '🪔', name: '屠妖節・點燈慶祝（印度人）', place: '草地廣場（搭棚・30 桌）', view: 'ext', cam: FE_CAM, tgt: FE_TGT,
+    desc: '屠妖節（Deepavali，光明戰勝黑暗）前最後一個工作天中午慶祝：駐地GM與印度同仁一起點亮五芯油燈 Kuthu Vilakku、印度同仁獻舞、全廠吃蕉葉飯 Banana Leaf Rice（吃完把蕉葉往內摺表示好吃），幹部逐桌送屠妖節甜點與 Murukku 脆餅。尼泊爾同仁的 Tihar 燈節也在這幾天。節前後一週，大樓門口畫 Kolam 彩繪、掛萬壽菊花環，廣場擺 Diya 小油燈（晚上會亮）。國定假日 1 天停工（逢週日補假），日期依印度曆，實際以官方公告為準。',
+    slots: feSlots('dv', [['11:53 開場・點燈儀式', 713, 726.5, [10.5, 4.2, 32.6], [17.5, 1.5, 30.4]], ['12:08 印度舞表演', 728, 741, [8, 4.6, 33.6], [21, 1.3, 31]], ['12:21 蕉葉飯', 741, 746, [26, 11, 50], [15, 0.5, 37]], ['12:26 送甜點', 746, 790], ['13:10 大合照・散會', 790.5, 806, [34, 10, 58], [20, 2, 39]]]) },
+];
+FE_EVS.forEach(e => { e.slots.forEach(sl => sl.ev = e); e.desc += `（下一次：${e.id === 'f_cny' ? '農曆新年 ' + feUp('cny') : e.id === 'f_raya' ? '開齋節 ' + feUp('raya') : '屠妖節 ' + feUp('dv')}）`; });
+EVENTS.splice(EVENTS.findIndex(e => e.id === 'trip') + 1, 0, ...FE_EVS);
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
@@ -5551,9 +6055,9 @@ function stepLogic(dt) {
   const dmin = dt * clockRate(); S.min += dmin;
   if (S.min >= 1440) { S.min -= 1440; S.date = addDays(S.date, 1); newDay(); }
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
-  walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
+  walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); updFest(); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updTripFX(); }
+function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updFestFX(dt); updTripFX(); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   coffeeReset();
