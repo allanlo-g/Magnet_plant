@@ -2920,9 +2920,9 @@ async function scGroup() {
   let role = GROLE[await say(VREC, '這次出差的職務是？', GROLE.map(x => x.t))];
   if (role.sub) role = GSUB[await say(VREC, '請問是哪一類？', GSUB.map(x => x.t))];
   T.role = role; const h = T.h = role.h(); VIS.purpose = `集團出差（${o.n}・${role.n}）`;
-  // 彩蛋：台北總公司業務「小黑」、台北總公司 MIS（IT）「Sally」
+  // 彩蛋：台北總公司業務「小黑」（又名 Blackie，同一人）、台北總公司 MIS（IT）「Sally」
   const nm = VIS.name.toLowerCase(), tp = o.n === '台北總公司';
-  T.egg = tp && role.n === '業務' && nm.includes('小黑') ? 'xh' : tp && role.n === 'IT' && nm.includes('sally') ? 'sally' : null;
+  T.egg = tp && role.n === '業務' && (nm.includes('小黑') || nm.includes('blackie')) ? 'xh' : tp && role.n === 'IT' && nm.includes('sally') ? 'sally' : null;
   vlog(`集團出差：${o.n}・${role.n}`);
   if (T.egg) await vipWelcome(T.egg);   // 認出貴賓：馬上放歡迎動畫
   // 出差通知與身分確認
