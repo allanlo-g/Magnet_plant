@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/site.html">
 <meta property="og:title" content="Virtual Factory @Nanyang-廠區配置">
-<meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，230 位多元族群員工（正常班＋日夜兩班輪）的即時作息，以及拜拿督公、升旗、全員集會、馬來式自助餐、員工談心、防災預演六項廠區活動，還有三隻廠貓陪伴日常。">
+<meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，230 位多元族群員工（正常班＋日夜兩班輪）的即時作息，以及拜拿督公、公司請喝飲料、升旗、全員集會、馬來式自助餐、員工談心、防災預演、年度廠慶運動會等廠區活動，還有三隻廠貓陪伴日常。">
 <meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1251,6 +1251,8 @@ const shT = n => () => SH.t0 + n;
 const EVENTS = [
   { id: 'shrine', icon: '🙏', name: '拜拿督公祈求平安', place: '拿督公神龕前', desc: '尊重個人宗教自由：不集體參拜、不強制參加。有信仰的同仁想拜就拜，按「現在就去拜」會由一位有空的同仁獨自到拿督公前點香、獻上鮮花水果（不含豬肉），祈求平安；農曆初一、十五早上也常有同仁自行參拜。', cam: [66, 10, 60], tgt: [80, 1.5, 45],
     slots: [{ lab: '🙏 現在就去拜', shrine: true, on: d => shOn(d), s: 540, e: 554, lead: 528, win: [526, 561] }] },
+  { id: 'drink', icon: '🧋', name: '公司請喝飲料', place: '辦公大樓 1F 食堂', view: 'in1', desc: '每週三下午 15:00，公司把賣飲料的小販（Pak Din 與 Mak Yah 的 Air Balang 飲料攤）請進食堂，請全廠員工喝飲料：拉茶 Teh Tarik、玫瑰奶 Bandung、冰美祿、檸檬冰、冰咖啡、薏米水，一律塑膠袋裝＋吸管——最道地的大馬喝法。各產線輪流抽空、辦公室同仁有空就下樓，在食堂排隊取一袋，坐下喝幾口、跟同事說聲謝謝再回崗位；小販從取餐窗口遞給廚房，人資把飲料送到警衛室。讓大家感受到公司的溫馨，也彼此感謝。', cam: [33, 15, 27], tgt: [41, 1, 7],
+    slots: [{ lab: '週三 15:00', on: onDow(2), s: 900, e: 968, lead: 898, win: [896, 975] }] },
   { id: 'flag', icon: '🇲🇾', name: '升旗／降旗', place: '升旗台・草地廣場', desc: '每週一 07:40 全體員工在草地廣場舉行升旗典禮（唱國歌 Negaraku、三旗齊升、廠長週報）；其他日子 07:30 由警衛升旗，每天 18:00 降旗。', cam: [22, 18, 84], tgt: [22, 5, 40],
     slots: [{ lab: '週一 07:40 升旗典禮', on: onDow(0), s: 460, e: 478, lead: 436, win: [442, 484] },
             { lab: '每日 07:30 升旗', on: onDow(1, 2, 3, 4, 5, 6), s: 452, e: 456, lead: 441, win: [440, 460] },
@@ -1263,6 +1265,17 @@ const EVENTS = [
     slots: [{ lab: '週二 17:20', on: onDow(1), s: 1040, e: 1095, lead: 1022, win: [1018, 1106] }] },
   { id: 'drill', icon: '🚨', name: '防災預演', place: '草地廣場（緊急集合點）', desc: '每週四 15:00 警報響起，全員依疏散路線到草地廣場緊急集合點，工安點名回報人數，並示範滅火器「拉、瞄、壓、掃」，最後檢討疏散時間。', cam: [40, 26, 84], tgt: [36, 0, 41],
     slots: [{ lab: '週四 15:00', on: onDow(3), s: 900, e: 942, lead: 897, win: [896, 952] }] },
+  { id: 'anniv', icon: '🎉', name: '年度廠慶・運動會', place: '草地廣場（大樓前司令台・東側跑道）', view: 'ext', desc: '每年 12 月第 2 個週六全廠停工一天、全員參加，在辦公大樓前搭司令台（面向升旗台），分紅・藍・綠・黃四隊（戴隊伍帽，各族群混編）。開幕由駐地GM致詞、年度之星傳遞聖火；熱身操 Senamrobik 後開始運動會：慢跑、兩人三腳、布袋跳 Lari Dalam Guni、湯匙運彈珠 Bawa Guli Dalam Sudu、拔河 Tarik Tali、藤球 Sepak Takraw 表演賽、大隊接力。接著頒發資深員工（20 年、10 年）與優秀員工獎（年度之星、品質、安全、改善提案、全勤、最佳新人）；午宴由幹部穿圍裙打菜端菜、廚房阿姨當貴賓；六族群才藝表演（舞獅采青、Zapin、印度舞、Saman 千手舞、斗笠舞、Maruni 舞）；摸彩（駐地GM加碼、頭獎機車、特獎回鄉探親機票）；最後全體幹部上台鞠躬致謝、每人感謝紅包＋紀念 T 恤、下午放假，大合照後散會。', cam: [2, 13, 24], tgt: [0, 2.5, 44],
+    slots: [{ lab: '07:45 開幕・聖火', on: d => isAnniv(d), s: 480, e: 505, lead: 465, win: [440, 507], cam: [12, 11, 48], tgt: [17, 2.5, 30] },
+            { lab: '08:24 慢跑・兩人三腳', on: d => isAnniv(d), s: 505, e: 535, lead: 504, win: [502, 537], cam: [30, 24, 66], tgt: [40, 0, 38] },
+            { lab: '08:54 布袋跳・湯匙運彈珠', on: d => isAnniv(d), s: 535, e: 557, lead: 534, win: [532, 559], cam: [38, 14, 56], tgt: [40, 0, 38] },
+            { lab: '09:16 拔河・藤球', on: d => isAnniv(d), s: 557, e: 594, lead: 556, win: [554, 596], cam: [38, 13, 55], tgt: [40, 0, 38] },
+            { lab: '09:53 大隊接力', on: d => isAnniv(d), s: 594, e: 614, lead: 593, win: [591, 616], cam: [30, 24, 66], tgt: [40, 0, 38] },
+            { lab: '10:13 頒獎', on: d => isAnniv(d), s: 614, e: 648, lead: 613, win: [611, 650], cam: [14, 11, 48], tgt: [19, 2.2, 29] },
+            { lab: '10:47 午宴', on: d => isAnniv(d), s: 648, e: 716, lead: 647, win: [645, 718], cam: [6, 17, 55], tgt: [19, 0, 35] },
+            { lab: '11:55 才藝表演', on: d => isAnniv(d), s: 716, e: 756, lead: 715, win: [713, 758], cam: [14, 11, 48], tgt: [19, 2.2, 29] },
+            { lab: '12:35 摸彩', on: d => isAnniv(d), s: 756, e: 797, lead: 755, win: [753, 799], cam: [14, 11, 48], tgt: [19, 2.2, 29] },
+            { lab: '13:16 感謝・大合照', on: d => isAnniv(d), s: 797, e: 826, lead: 796, win: [794, 830], cam: [22, 9, 53], tgt: [22, 2, 33] }] },
   { id: 'mtg', icon: '🌺', name: '幹部會議・經營決策', place: '辦公大樓 2F 大紅花會議室', view: 'in2', desc: '每週一 10:00 駐地GM召集廠長、品保、生管、財務、人資、工安、IT 在 2F 大紅花會議室開會，對著「經營決策看板」逐項追蹤導入專案（MES、排列自動化、機器手臂…）、例行檢討與戰情看板，需拍板的事當場決議。', cam: [-14, 13, 25], tgt: [-6, 5.5, 15.5],
     slots: [{ lab: '週一 10:00', on: onDow(0), s: 600, e: 660, lead: 598, win: [597, 664] }] },
 ];
@@ -1302,7 +1315,9 @@ function planDay(date) {
   SH.date = shrineDay ? midnight(date) : null; setShrineT(529);
   S.slots = []; EVENTS.forEach(e => e.slots.forEach(sl => { if (sl.on(date)) S.slots.push(sl); }));
   walkers.forEach(w => { w.plan = []; w.k = 0; w.slot = w.seat = w.rest = null; placeHome(w); });
+  drinkReset(); annivReset(); officeW[3].dqGuard = true; // 公司請喝飲料：人資順便送一袋到警衛室
   const P = (w, t, f) => w.plan.push([t, f]);
+  if (isAnniv(date)) { annivPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 年度廠慶：全廠停工一天（47_anniversary.js）
   const shrineWho = SHRINE_P[date.getDate() % SHRINE_P.length]; if (shrineDay) SH.who = shrineWho.st.name;
   const shrineGo = (w, back) => { if (w !== shrineWho) return; P(w, 529, w => goTo(w, 'south', DG_FRONT, { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 555, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
   // 產線：正常班／日班／夜班
@@ -1324,6 +1339,7 @@ function planDay(date) {
     else P(w, (L ? 385 : 445) + j * 1.3, R(L ? 'toFacL' : 'toFac'));
     if (dow === 2) { P(w, 487 + r * 0.05, w => goTo(w, 'south', frontSpot(17 + r), { stay: 'evt', evt: 'assembly', face: Math.PI })); P(w, 527 + r * 0.04, w => goBack(w, 'fac', { hide: 'fac' })); }
     if (shrineDay) shrineGo(w, 'fac');
+    if (dow === 2) P(w, 901.5 + Math.floor(r / 16) * 4.4 + (r % 16) * 0.09, drinkJoin); // 公司請喝飲料：各線分批抽空到食堂排隊
     if (dow === 4) { const b = BUF_ORDER.indexOf(w), [ta, tb] = bufT(b); P(w, ta, w => goBuffet(w, b)); P(w, tb, w => goBack(w, 'fac', { hide: 'fac' })); }
     else { const wv = Math.floor(r / 48); if (wv < 3) { const t = 705 + wv * 30 + (r % 48) * 0.12; P(w, t, w => { w.seat = r % 48; R('lunch')(w); }); P(w, t + 24, R('back')); } } // 午餐三梯次，其餘在廠內用餐
     if (dow === 3) {
@@ -1351,6 +1367,7 @@ function planDay(date) {
     if (dow === 0) { const sp = i === 9 ? [17.5, 48.2] : i === 11 ? [26.5, 48.2] : cerRow(OFF_RANK([9, 11], i)); P(w, 433 + i * 0.4, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'flag', face: 0 }, 1, 'home')); P(w, 480 + i * 0.15, w => goBack(w, 'desk', { home: true })); }
     if (dow === 2) { const sp = i === 0 ? [-5, 22.6] : i === 3 ? [-1.6, 22.6] : frontSpot(OFF_RANK([0, 3], i)); P(w, 488 + i * 0.15, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'assembly', face: i === 0 || i === 3 ? 0 : Math.PI })); P(w, 526.5 + i * 0.1, w => goBack(w, 'desk', { home: true })); }
     if (shrineDay) shrineGo(w, 'desk');
+    if (dow === 2) P(w, 903.5 + i * 2.5, drinkJoin);
     if (dow === 4) { const r = BUF_ORDER.indexOf(w); if (r >= 0) { const [ta, tb] = bufT(r); P(w, ta, w => goBuffet(w, r)); P(w, tb, w => goBack(w, 'desk', { home: true })); } }
     if (dow === 3) { const sp = i === 9 ? [22, 47.6] : cerRow(OFF_RANK([9], i)); P(w, 900.1 + i * 0.05, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'drill', face: i === 9 ? Math.PI : 0 }, 1.5)); P(w, 942.5 + i * 0.1, w => goBack(w, 'desk', { home: true })); }
     const k = dow === 1 ? TALK_FAC.indexOf(w) : -1;
@@ -1680,6 +1697,660 @@ function updFX(dt) {
   }
 }
 
+/* ================= 公司請喝飲料（每週三 15:00，辦公大樓 1F 食堂）=================
+   公司把賣飲料的小販（Pak Din & Mak Yah 的 Air Balang 飲料攤）請進食堂，請全廠員工喝飲料（塑膠袋裝＋吸管）。
+   流程：各產線分批抽空、辦公室同仁有空就下樓 → 在食堂東側走道排隊 → 取一袋飲料 → 坐下喝幾口、互相道謝 → 回崗位。
+   排隊：DQ.q 依序站 dqSpot(k)（k=0 在攤位前）；前一位拿到飲料，整隊往前一格。
+   另有：小販從取餐窗口把飲料遞給廚房、人資把飲料送到警衛室。
+   排程在 30_clock_activities.js 的 planDay（dow === 2）；每幀由 90_main_loop.js 的 stepLogic 呼叫 updDrink()。 */
+const DK = { on: onDow(2), s: 900, e: 968 };
+const DRINKS = [['拉茶 Teh Tarik', 0xc98a4b], ['玫瑰奶 Bandung', 0xf08fb0], ['冰美祿 Milo Ais', 0x6b4226], ['檸檬冰 Limau Ais', 0xc8e06a], ['冰咖啡 Kopi Ais', 0x4a2c17], ['薏米水 Air Barli', 0xf1e6c8]];
+const DQ_CART = [48.35, 9.6];
+const dqSpot = k => k <= 8 ? [47.3, 9.6 - k * 0.85] : [Math.max(26.9, 46.45 - (k - 9) * 0.8), 1.7];
+const dqFace = k => k === 0 || k > 8 ? Math.PI / 2 : 0;
+const DQ_SEAT = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29].map(i => { const s = seat(i); return [s[0], s[1], s[1] < 11 ? 9 : 13]; }); // [x, z, 桌子 z]
+const DQ_STAND = [29.6, 31.7, 33.8, 35.9, 38, 40.1, 42.2, 44.3].map(x => [x, 11]);
+const DQ_OFF = [[-18, 19.2], [-15, 17], [9, 17], [11, 16.4], [23, 16.4], [25, 16.4], [26.9, 15.8]]; // 2F 樓梯口 → 會議室 → 食堂西側
+const DQ_THX = {
+  cn: ['謝謝公司！', '老闆請客，讚！', '這杯敬大家辛苦了'], my: ['Terima kasih, boss!', 'Sedapnya teh tarik!', 'Terima kasih semua!'], in: ['Nandri! 🙏', 'Thank you, company!', 'Romba nalla irukku!'],
+  vn: ['Cảm ơn công ty!', 'Cảm ơn nhiều!', 'Ngon quá!'], np: ['Dhanyabad! 🙏', 'Thank you very much!', 'Dhanyabad sathi!'], id: ['Makasih banyak!', 'Terima kasih, Pak!', 'Segar banget!'],
+};
+const DQ = { q: [], since: null, served: 0, seat: DQ_SEAT.map(() => null), stand: DQ_STAND.map(() => null), bags: new Set(), pop: [], popK: 0, kit: 0, guard: 0 };
+
+/* ---------- 塑膠袋飲料（綁口＋提繩＋吸管） ---------- */
+const DQ_BAG_M = DRINKS.map(([, c]) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: .88, roughness: .15, metalness: .05 }));
+const DQ_FILM = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .45, roughness: .1, depthWrite: false });
+const DQ_STRAW = [M(0xe63946), M(0x2a9df4), M(0x2ec27e), M(0xf4a300)];
+function dqBag(k, parent, x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  mesh(new THREE.CylinderGeometry(0.07, 0.095, 0.24, 10), DQ_BAG_M[k % DQ_BAG_M.length], 0, 0, 0, g, false);
+  mesh(new THREE.SphereGeometry(0.075, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), DQ_FILM, 0, 0.12, 0, g, false).scale.set(1, 0.6, 1);
+  mesh(new THREE.TorusGeometry(0.06, 0.01, 4, 12), DQ_FILM, 0, 0.21, 0, g, false);
+  const s = cyl(0.009, 0.009, 0.26, DQ_STRAW[k % DQ_STRAW.length], 0.03, 0.2, 0, g, 6, false); s.rotation.z = -0.25;
+  return g;
+}
+function dqGive(w, k) { dqTake(w); const b = dqBag(k, w.g, 0.3, 0.82, 0.12); w.g.userData.dBag = b; DQ.bags.add(w); }
+function dqTake(w) { const b = w.g.userData.dBag; if (b) { b.parent && b.parent.remove(b); w.g.userData.dBag = null; } DQ.bags.delete(w); }
+
+/* ---------- 飲料攤、小販、布條、互相感謝牆 ---------- */
+const drinkProp = prop(new THREE.Group(), DK.on, 890, 975); b1.add(drinkProp);
+const DQ_VEND = [];
+{
+  const g = drinkProp, [cx, cz] = DQ_CART, wood = M(0xb07a43), stripe = [M(0xe63946), M(0xffffff)];
+  // 推車攤：木台＋輪子＋遮陽篷
+  box(0.8, 0.85, 2.4, wood, cx, 0.73, cz, g); box(0.86, 0.06, 2.46, M(0x8a5a2b), cx, 1.18, cz, g, false);
+  for (const dz of [-0.95, 0.95]) cyl(0.2, 0.2, 0.08, MAT.dark, cx - 0.44, 0.5, cz + dz, g, 14).rotation.z = Math.PI / 2;
+  for (const dz of [-1.15, 1.15]) for (const dx of [-0.35, 0.35]) cyl(0.025, 0.025, 1.5, MAT.steel, cx + dx, 1.95, cz + dz, g, 6, false);
+  for (let k = 0; k < 6; k++) box(1.0, 0.06, 0.44, stripe[k % 2], cx, 2.72, cz - 1.1 + k * 0.44, g, false);
+  // 大玻璃桶 Air Balang（4 種顏色＋水龍頭）
+  [0, 1, 2, 3].forEach((k, n) => {
+    const z = cz - 0.85 + n * 0.57;
+    cyl(0.2, 0.2, 0.5, DQ_BAG_M[k], cx + 0.08, 1.46, z, g, 14, false); cyl(0.21, 0.21, 0.08, DQ_FILM, cx + 0.08, 1.75, z, g, 14, false);
+    box(0.08, 0.05, 0.05, MAT.steel, cx - 0.16, 1.28, z, g, false);
+  });
+  // 前緣橫桿：掛滿一袋袋飲料
+  cyl(0.015, 0.015, 2.3, MAT.steel, cx - 0.5, 2.25, cz, g, 6, false).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 9; k++) dqBag(k, g, cx - 0.5, 2.05, cz - 1.0 + k * 0.25);
+  // 冰桶、吸管筒、塑膠袋疊、回收桶
+  box(0.5, 0.42, 0.7, M(0x2a7fd4), cx + 0.15, 0.51, cz + 1.65, g); box(0.52, 0.06, 0.72, MAT.white, cx + 0.15, 0.75, cz + 1.65, g, false);
+  cyl(0.06, 0.06, 0.18, MAT.white, cx - 0.2, 1.3, cz + 1.05, g, 10, false); for (let k = 0; k < 6; k++) cyl(0.006, 0.006, 0.26, DQ_STRAW[k % 4], cx - 0.2 + (k % 3 - 1) * 0.02, 1.38, cz + 1.05 + (k > 2 ? 0.02 : -0.02), g, 4, false);
+  box(0.24, 0.1, 0.3, DQ_FILM, cx - 0.2, 1.26, cz - 1.05, g, false);
+  cyl(0.28, 0.24, 0.75, M(0x3b8f6a), 46.7, 0.68, 12.4, g, 14); sign('♻ 塑膠袋・吸管回收', 0.9, 0.22, 46.7, 1.2, 12.12, Math.PI, g, '#3b8f6a');
+  // 攤位招牌（朝西，面向排隊的人）
+  const st = canvasTex(1024, 300, (c, W, H) => {
+    c.fillStyle = '#f4a300'; c.fillRect(0, 0, W, H); c.fillStyle = '#7a2e0e'; c.textAlign = 'center';
+    c.font = 'bold 92px "Microsoft JhengHei",sans-serif'; c.fillText('Air Balang Pak Din', W / 2, 105);
+    c.font = 'bold 66px "Microsoft JhengHei",sans-serif'; c.fillStyle = '#b00020'; c.fillText('🧋 公司請喝飲料・免費', W / 2, 190);
+    c.font = '46px "Microsoft JhengHei",sans-serif'; c.fillStyle = '#5a2a0a'; c.fillText('Teh Tarik・Bandung・Milo・Limau・Kopi・Barli', W / 2, 262);
+  });
+  const sm = new THREE.MeshStandardMaterial({ map: st, emissive: 0xffffff, emissiveMap: st, emissiveIntensity: .18, roughness: .6 });
+  mesh(new THREE.PlaneGeometry(2.4, 0.7), sm, cx - 0.52, 3.12, cz, g, false).rotation.y = -Math.PI / 2;
+  // 小販夫妻（站在推車後）
+  [['Pak Din', 0x2a9d8f, false, 's', 0, -0.55], ['Mak Yah', 0xc8558a, true, 't', 1, 0.55]].forEach(([n, c, f, hair, si, dz]) => {
+    const p = person({ suit: M(c), skin: NAT.my.skin[si], hair, female: f, hat: null }); scene.remove(p);
+    p.position.set(cx + 0.72, 0.3, cz + dz); p.rotation.y = -Math.PI / 2; p.scale.setScalar(1.12); g.add(p); DQ_VEND.push(p);
+  });
+  // 布條（西側隔間牆，面向食堂）
+  sign('感謝大家的辛苦！公司請喝飲料 🧋 Terima Kasih Atas Kerja Keras Anda', 13, 0.9, 24.16, 3.0, 9, Math.PI / 2, g, '#b00020', '#ffe9a8');
+  // 互相感謝牆（北牆，排隊時看得到；便利貼寫給同事的話）
+  const NOTES = [['謝謝阿強教我換模', '#ffe066'], ['Terima kasih Kak Ros 🙏', '#a5f3a1'], ['Thanks QC team!', '#9fd3ff'], ['Cảm ơn chị Lan 💕', '#ffb3c7'], ['夜班辛苦了！', '#ffd59e'],
+    ['Dhanyabad Raju dai', '#d7b8ff'], ['謝謝廚房阿姨的咖哩', '#ffe066'], ['Makasih Mas Agus', '#a5f3a1'], ['Nandri Selvam anna', '#9fd3ff'], ['零災害 100 天，謝謝大家', '#ffb3c7'], ['謝謝警衛大哥每天早安', '#ffd59e'], ['Thank you 維修組 🔧', '#d7b8ff']];
+  const wt = canvasTex(1024, 512, (c, W, H) => {
+    c.fillStyle = '#8b5a2b'; c.fillRect(0, 0, W, H); c.fillStyle = '#c9a06a'; c.fillRect(14, 14, W - 28, H - 28);
+    c.fillStyle = '#7a2e0e'; c.textAlign = 'center'; c.font = 'bold 54px "Microsoft JhengHei",sans-serif'; c.fillText('🤝 互相感謝牆 Thank-you Wall', W / 2, 74);
+    NOTES.forEach(([t, bg], i) => {
+      const x = 40 + (i % 4) * 238, y = 110 + Math.floor(i / 4) * 130; c.save(); c.translate(x + 105, y + 55); c.rotate(((i * 37) % 9 - 4) * 0.012);
+      c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(-101, -51, 210, 110); c.fillStyle = bg; c.fillRect(-105, -55, 210, 110);
+      c.fillStyle = '#333'; c.font = '25px "Microsoft JhengHei",sans-serif'; c.textAlign = 'center'; c.fillText(t, 0, 8, 196); c.restore();
+    });
+  });
+  mesh(new THREE.PlaneGeometry(4.2, 2.1), new THREE.MeshStandardMaterial({ map: wt, roughness: .7 }), 41.6, 2.25, 0.2, g, false);
+}
+
+/* ---------- 頭上冒出的道謝泡泡 ---------- */
+for (let k = 0; k < 6; k++) { const d = label('', 'il evl', new V3(), scene, 'other'); const o = LBL.other.pop(); o.visible = false; DQ.pop.push({ o, d, w: null, t: 0 }); }
+function dqSay(w, txt) { const p = DQ.pop[DQ.popK++ % DQ.pop.length]; p.w = w; p.t = S.min + 1.6; p.d.textContent = txt; }
+
+/* ---------- 排隊 ---------- */
+function drinkJoin(w) {
+  if (w.dqs || !(w.where === 'fac' || w.where === 'desk')) return;
+  const k = DQ.q.length, sp = dqSpot(k), off = w.kind !== 'prod';
+  const pts = off ? DQ_OFF.concat([[26.9, 0.9]]) : [DOOR.fac, [40, -6], [37, -6], DOOR.canN, [37, 0.9]];
+  if (k <= 8) pts.push([47.3, 0.9]); else pts.push([sp[0], 0.9]);
+  pts.push(sp);
+  go(w, pts, { stay: 'evt', evt: 'drink', face: dqFace(k) }); w.dqs = 'q'; DQ.q.push(w);
+}
+function dqShift() {
+  DQ.q.forEach((w, k) => {
+    const sp = dqSpot(k);
+    if (w.path) { w.path[w.path.length - 1].set(sp[0], 0, sp[1]); w.cur = sp; w.end.face = dqFace(k); }
+    else go(w, [[w.g.position.x, w.g.position.z], sp], { stay: 'evt', evt: 'drink', face: dqFace(k) });
+  });
+}
+function dqServe(w) {
+  const k = (w.i + (w.kind === 'prod' ? 0 : 3)) % DRINKS.length; dqGive(w, k); DQ.served++;
+  const ln = DQ_THX[w.st.nat] || DQ_THX.cn; dqSay(w, `${ln[DQ.served % ln.length]}（${DRINKS[k][0]}）`);
+  let s = DQ.seat.indexOf(null), pts, end;
+  if (s >= 0) { DQ.seat[s] = w; w.dqSeat = s; const [x, z, tz] = DQ_SEAT[s]; pts = [dqSpot(0), [47.3, 11], [x, 11], [x, z]]; end = { stay: 'evt', evt: 'drink', look: [x, tz] }; }
+  else {
+    w.dqSeat = -1; let t = DQ.stand.indexOf(null); if (t < 0) t = DQ.served % DQ.stand.length; DQ.stand[t] = w; w.dqStand = t;
+    const [x, z] = DQ_STAND[t]; pts = [dqSpot(0), [47.3, 11], [x, z]]; end = { stay: 'evt', evt: 'drink', face: t % 2 ? -Math.PI / 2 : Math.PI / 2 };
+  }
+  go(w, pts, end); w.dqs = 'sit'; w.dqEnd = S.min + 3 + (w.i % 4) * 0.4;
+}
+function dqLeave(w) {
+  if (w.dqSeat >= 0) DQ.seat[w.dqSeat] = null; else if (DQ.stand[w.dqStand] === w) DQ.stand[w.dqStand] = null;
+  const c = [w.g.position.x, w.g.position.z], a = [c, [c[0], 11], [26.9, 11]];
+  w.dqs = null;
+  if (w.dqGuard) { w.dqs = 'guard'; go(w, a.concat([[26.9, 15.8], [25, 16.4], [11, 16.4], [9, 17], [-5, 17], DOOR.lobby, [-5, 25.5], [-24, 30], [-90, 53.2], [GUARD.x - 4.9, 53.5]]), { stay: 'evt', evt: 'drinkG', look: [GUARD.x - 6.2, 53.5] }); return; }
+  if (w.kind === 'prod') go(w, a.concat([[26.9, 0.9], [37, 0.9], DOOR.canN, [37, -6], [40, -6], DOOR.fac]), { hide: 'fac' });
+  else go(w, a.concat([[26.9, 15.8]], DQ_OFF.slice().reverse()), { home: true });
+}
+function drinkReset() {
+  [...DQ.bags].forEach(dqTake); DQ.q = []; DQ.since = null; DQ.served = 0; DQ.seat.fill(null); DQ.stand.fill(null); DQ.kit = 0; DQ.guard = 0;
+  DQ.pop.forEach(p => { p.o.visible = false; p.w = null; });
+  walkers.forEach(w => { w.dqs = null; w.dqGuard = false; });
+  kitchenW.forEach(w => { if (w.where === 'kitchen') { w.g.position.copy(w.home.pos); w.g.rotation.y = w.home.ry; } });
+}
+function updDrink() {
+  const m = S.min;
+  if (!DK.on(S.date) || m < 890 || m > 1010) { if (DQ.bags.size && m > 1010) drinkReset(); return; }
+  // 隊伍：只留還在排隊的人（被其他排程叫走的就移出）
+  const n0 = DQ.q.length; DQ.q = DQ.q.filter(w => w.dqs === 'q' && w.evt === 'drink'); if (DQ.q.length !== n0) dqShift();
+  const f = DQ.q[0], sp = dqSpot(0);
+  if (f && !f.path && Math.hypot(f.g.position.x - sp[0], f.g.position.z - sp[1]) < 0.3) {
+    if (DQ.since == null) DQ.since = m;
+    if (m - DQ.since >= (m > 950 ? 0.12 : 0.19)) { DQ.q.shift(); DQ.since = null; dqServe(f); dqShift(); }
+  } else DQ.since = null;
+  // 喝完回崗位；手上的袋子回到崗位後收起
+  walkers.forEach(w => { if (w.dqs === 'sit' && !w.path && m >= w.dqEnd) dqLeave(w); });
+  [...DQ.bags].forEach(w => { if (w.kind !== 'guard' && w.kind !== 'kitchen' && !w.path && w.evt !== 'drink' && w.evt !== 'drinkG') dqTake(w); });
+  // 人資送飲料到警衛室
+  const hr = officeW[3];
+  if (hr.dqs === 'guard' && !hr.path && hr.where === 'evt') {
+    if (!DQ.guard) { DQ.guard = m; guardW.g.rotation.y = Math.PI / 2; dqTake(hr); dqGive(guardW, 4); dqSay(hr, '這袋是你的，辛苦了！'); }
+    else if (m - DQ.guard > 0.7 && DQ.guard > 0) { dqSay(guardW, 'Dhanyabad! 謝謝公司 🙏'); DQ.guard = -m; }
+    else if (DQ.guard < 0 && m + DQ.guard > 1.2) { hr.dqs = null; guardW.g.rotation.y = guardW.home.ry; go(hr, [[hr.g.position.x, hr.g.position.z], [-90, 53.2], [-24, 30], [-5, 25.5], DOOR.lobby, [-5, 17], [9, 17], [-15, 17], [-18, 19.2]], { home: true }); }
+  }
+  // 廚房：小販從取餐窗口遞進去
+  if (m >= 944 && !DQ.kit) { DQ.kit = 1; kitchenW.forEach((w, k) => { if (w.where !== 'kitchen') return; w.g.position.set(50.7, 0.3, 6.2 + k * 1.3); w.g.rotation.y = -Math.PI / 2; dqGive(w, (k + 2) % DRINKS.length); }); dqSay(kitchenW[0], 'Terima kasih Pak Din!'); }
+  if (m >= 952 && DQ.kit === 1) { DQ.kit = 2; kitchenW.forEach(w => { if (w.where === 'kitchen') { w.g.position.copy(w.home.pos); w.g.rotation.y = w.home.ry; } }); }
+  // 道謝泡泡跟著人
+  DQ.pop.forEach(p => { const on = p.w && m < p.t && p.w.g.visible; p.o.visible = !!on; if (on) { p.w.g.getWorldPosition(p.o.position); p.o.position.y += 3.1; } });
+  // 小販輕輕晃動（倒飲料、遞袋子）
+  DQ_VEND.forEach((p, k) => { p.rotation.y = -Math.PI / 2 + Math.sin(m * 20 + k * 2) * 0.25; });
+}
+
+evLabel([DQ_CART[0], 4.2, DQ_CART[1]], DK.on, 893, 970, [[893, '🧋 飲料小販 Pak Din & Mak Yah 進駐食堂，擺好 Air Balang'], [900, '📣 公司請喝飲料！各線輪流抽空，到食堂排隊'], [903, () => `🧋 已送出 ${DQ.served} 袋｜排隊中 ${DQ.q.length} 人`], [962, () => `✅ 今天一共送出 ${DQ.served} 袋飲料，謝謝大家！`]]);
+evLabel([36, 4.0, 11], DK.on, 902, 968, [[902, '💬「天氣這麼熱，來一袋冰的剛剛好！」'], [908, '🧓 駐地GM 也下樓排隊：「大家辛苦了，品質和交期都靠你們」'], [914, '🙏 Terima kasih, boss！謝謝公司！'], [921, '🛡 人資 Farah 多拿一袋，走去警衛室送給 Dil'], [928, '🤝「上次你幫我顧機台，這袋算我謝你」'], [934, '🌏 謝謝・Terima kasih・Nandri・Cảm ơn・Dhanyabad・Makasih'], [940, '📝 有人在「互相感謝牆」貼上便利貼'], [944, '🍳 Pak Din 從取餐窗口把飲料遞給廚房阿姨'], [957, '♻ 喝完的塑膠袋、吸管請丟回收桶・謝謝大家！']]);
+/* ================= 年度廠慶・運動會（每年 12 月第 2 個週六・草地廣場） =================
+   全廠停工一天、全員參加，分紅 Merah／藍 Biru／綠 Hijau／黃 Kuning 四隊（戴隊伍帽）。流程（分鐘＝當天 0 點起算）：
+   07:20 入場 → 08:00 開幕・駐地GM致詞・聖火傳遞 → 08:16 熱身操 Senamrobik
+   → 運動會：慢跑、兩人三腳、布袋跳 Lari Dalam Guni、湯匙運彈珠 Bawa Guli Dalam Sudu、拔河 Tarik Tali、藤球 Sepak Takraw 表演、大隊接力
+   → 10:14 成績公布＋資深員工／優秀員工頒獎 → 10:49 午宴（幹部打菜端菜、廚房阿姨當貴賓）→ 11:58 六族群才藝表演（舞獅采青…）
+   → 12:36 摸彩（駐地GM加碼、頭獎機車、特獎回鄉機票）→ 13:17 幹部上台鞠躬致謝・紅包＋紀念T恤＋下午放假 → 大合照 → 13:46 散會
+   做法：annivPlan() 排入場／散會；annivBuild() 產生「提示點 cues（時間到就執行）＋動畫 anims（時間區間內每幀算位置）」，
+   全部以遊戲時間 S.min 推算，所以 warp 快轉也會照樣模擬。改日期 → ANV；改流程時間 → annivBuild() 內的數字。 */
+const ANV = { month: 11, nth: 2, dow: 5 };   // 12 月第 2 個週六（dowOfDate：0＝週一、5＝週六）
+const AN_C = { k: null, v: false };
+function annivDate(y) { let n = 0; for (let i = 1; i <= 31; i++) { const d = new Date(y, ANV.month, i); if (d.getMonth() !== ANV.month) break; if (dowOfDate(d) === ANV.dow && ++n === ANV.nth) return d; } return new Date(y, ANV.month, 14); }
+function isAnniv(d) { const k = +midnight(d); if (k !== AN_C.k) { AN_C.k = k; AN_C.v = k === +annivDate(d.getFullYear()); } return AN_C.v; }
+function annivNext(lead) { const y = S.date.getFullYear(), t = +midnight(S.date); let d = annivDate(y); if (+d < t || (+d === t && S.min >= lead)) d = annivDate(y + 1); return { date: d, min: lead }; }
+
+const AN_TEAM = [['紅隊 Merah', 0xe63946, '#ff5a66'], ['藍隊 Biru', 0x2a6fdb, '#5b9bff'], ['綠隊 Hijau', 0x2ec27e, '#3ddc84'], ['黃隊 Kuning', 0xf4c20d, '#ffd23a']];
+const AN_TM = AN_TEAM.map(t => M(t[1]));
+const AN = { on: false, k: 0, cues: [], anims: [], all: [], idx: new Map(), team: new Map(), busy: new Set(), nt: new Set(), face: 0, sp: 'idle', pts: [0, 0, 0, 0], txt: {}, fire: false, bm: 'open', aws: [], act: -1, drawP: '', drawW: [], flashT: -9, rope: null, ball: null, lion: null };
+/* 司令台：在辦公大樓前（草地廣場北側），面向南方的升旗台。台上位置用「台面座標」寫（x −6.5～6.5、z 42.3 前緣～46.9 後緣），
+   ST() 把台面座標轉成世界座標（轉 180°，台中心在 22, 28.8），SF() 轉面向；anLocal() 是同樣轉換的道具群組。 */
+const AN_STG = { x1: -6.5, x2: 6.5, z1: 42.3, z2: 46.9, h: 1.0 };            // 台面座標
+const ST = (x, z) => [22 - x, 73.4 - z], SF = r => r + Math.PI;
+const AN_STW = { x1: 15.5, x2: 28.5, z1: 26.5, z2: 31.1 };                   // 世界座標
+const anInStg = (x, z) => x > AN_STW.x1 && x < AN_STW.x2 && z > AN_STW.z1 && z < AN_STW.z2;
+const anLocal = P => { const g = new THREE.Group(); P.add(g); g.position.set(22, 0, 73.4); g.rotation.y = Math.PI; return g; };
+const AN_CAUL = [12.5, 29.0];                                                 // 聖火台（司令台西側）
+const anSpec = k => { const t = k % 4, j = Math.floor(k / 4); return [7.8 + t * 4.4 + (j % 4) * 0.95, 33.2 + Math.floor(j / 4) * 0.95]; }; // 四隊觀眾區：司令台正前方，跑道在東側
+const anIn = w => w.evt === 'anniv';
+const anWp = w => [w.g.position.x, w.g.position.z];
+const anRole = w => w.kind === 'prod' ? `${NAT[w.st.nat].n}・產線` : w.st.role;
+function anRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- 跑道（廣場東側，中心 40.25,38；直道 x 33.5～47；4 道，每隊一道） ---------- */
+const TK = { cx: 40.25, cz: 38, h: 6.75, r0: 5.0, lw: 1.0 };
+const tkR = l => TK.r0 + l * TK.lw;
+const tkLen = r => 4 * TK.h + 2 * Math.PI * r;
+function tkPos(s, r) { // 起點：南側直道西端，往東跑、逆時針
+  const L = tkLen(r), S2 = 2 * TK.h, C = Math.PI * r; s = ((s % L) + L) % L;
+  if (s < S2) return [TK.cx - TK.h + s, TK.cz + r, Math.PI / 2];
+  s -= S2; if (s < C) { const a = s / r; return [TK.cx + TK.h + Math.sin(a) * r, TK.cz + Math.cos(a) * r, Math.PI / 2 + a]; }
+  s -= C; if (s < S2) return [TK.cx + TK.h - s, TK.cz - r, -Math.PI / 2];
+  s -= S2; const a = s / r; return [TK.cx - TK.h - Math.sin(a) * r, TK.cz - Math.cos(a) * r, -Math.PI / 2 + a];
+}
+const FZ = [35, 37, 39, 41], FX0 = 33, RL = 14; // 場內直線賽道（兩人三腳、布袋跳、湯匙運彈珠），14 m
+
+/* ---------- 隨身道具 ---------- */
+function anAttach(w, key, obj) { anDetach(w, key); w.g.add(obj); const u = w.g.userData.an || (w.g.userData.an = {}); u[key] = obj; return obj; }
+function anDetach(w, key) { const u = w.g.userData.an; if (u && u[key]) { if (u[key].parent) u[key].parent.remove(u[key]); delete u[key]; } }
+function anG(f) { const g = new THREE.Group(); f(g); return g; }
+const AN_GOLD = M(0xd4a017, { metalness: .5, roughness: .35 }), AN_FL = M(0xffa23a, { emissive: 0xff6a00, emissiveIntensity: 1.6 });
+const mkCap = t => anG(g => { cyl(0.2, 0.215, 0.09, AN_TM[t], 0, 2.1, 0, g, 12, false); box(0.24, 0.025, 0.18, AN_TM[t], 0, 2.07, 0.2, g, false); });
+const mkTorch = () => anG(g => { cyl(0.025, 0.035, 0.42, AN_GOLD, 0.3, 1.2, 0.12, g, 8, false); mesh(new THREE.SphereGeometry(0.09, 8, 6), AN_FL, 0.3, 1.47, 0.12, g, false).scale.set(1, 1.6, 1); });
+const mkSack = () => anG(g => { cyl(0.3, 0.33, 0.95, M(0x9c7a4a, { roughness: 1 }), 0, 0.5, 0, g, 12, false); cyl(0.31, 0.31, 0.05, M(0x6e5530), 0, 0.97, 0, g, 12, false); });
+const mkSpoon = () => anG(g => { box(0.025, 0.025, 0.32, MAT.steel, 0, 1.7, 0.32, g, false); const b = mesh(new THREE.SphereGeometry(0.06, 8, 5), MAT.steel, 0, 1.69, 0.5, g, false); b.scale.y = 0.4; mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x3a8fe8, { transparent: true, opacity: .85, roughness: .1 }), 0, 1.72, 0.5, g, false).name = 'guli'; });
+const mkBaton = () => anG(g => { const b = cyl(0.025, 0.025, 0.3, M(0xffffff), 0.3, 0.95, 0.12, g, 8, false); b.rotation.x = 1.2; });
+const mkPlaque = () => anG(g => { box(0.28, 0.36, 0.04, AN_GOLD, 0, 1.12, 0.3, g, false); box(0.2, 0.26, 0.045, M(0x7a1a1a), 0, 1.12, 0.3, g, false); });
+const mkApron = () => anG(g => box(0.42, 0.55, 0.03, MAT.white, 0, 1.05, 0.25, g, false));
+const mkTray = () => anG(g => { box(0.55, 0.04, 0.38, MAT.steel, 0, 1.25, 0.35, g, false); for (let k = 0; k < 3; k++) cyl(0.08, 0.06, 0.06, [M(0xc0392b), M(0xf2c230), M(0x7fb069)][k], -0.16 + k * 0.16, 1.3, 0.35, g, 10, false); });
+const mkNonla = () => anG(g => { const c = mesh(new THREE.ConeGeometry(0.42, 0.26, 16), M(0xf1e3b5, { roughness: .8 }), 0, 2.2, 0, g, false); c.name = 'hat'; });
+const mkCamera = () => anG(g => { box(0.22, 0.15, 0.12, MAT.dark, 0, 1.85, 0.25, g, false); cyl(0.05, 0.05, 0.12, MAT.black, 0, 1.85, 0.35, g, 10, false).rotation.x = Math.PI / 2; });
+
+/* ---------- 場景道具：司令台、背板、聖火台、隊旗、跑道、拔河繩、藤球網、午宴桌、舞獅、摸彩箱、合照布條 ---------- */
+const anProp = (from, to) => { const g = new THREE.Group(); scene.add(g); return prop(g, isAnniv, from, to); };
+const AN_BD = { c: document.createElement('canvas'), key: '' };
+AN_BD.c.width = 1400; AN_BD.c.height = 474; AN_BD.g = AN_BD.c.getContext('2d');
+AN_BD.tex = new THREE.CanvasTexture(AN_BD.c); AN_BD.tex.colorSpace = THREE.SRGBColorSpace; AN_BD.tex.anisotropy = 8;
+const anDay = anProp(430, 850);
+{
+  const g = anLocal(anDay), W = anDay, { x1, x2, z1, z2, h } = AN_STG, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  box(x2 - x1, h, z2 - z1, M(0x7a1a1a), cx, h / 2, cz, g); box(x2 - x1 + 0.1, 0.04, z2 - z1 + 0.1, M(0xc0392b, { roughness: .9 }), cx, h + 0.02, cz, g, false);
+  box(x2 - x1, 0.12, 0.05, AN_GOLD, cx, h - 0.1, z1 - 0.02, g, false);
+  for (let i = 0; i < 3; i++) box(3, 0.33 * (i + 1), 0.5, MAT.stone, cx, 0.165 * (i + 1), z1 - 1.25 + i * 0.5, g);
+  // 背板（內容會依流程更新：積分、得獎名單、摸彩…）
+  for (const x of [x1 + 0.3, x2 - 0.3]) cyl(0.08, 0.08, 4.6, MAT.steel, x, h + 2.3, z2 + 0.15, g, 8);
+  const bd = mesh(new THREE.PlaneGeometry(13, 4.4), new THREE.MeshStandardMaterial({ map: AN_BD.tex, emissive: 0xffffff, emissiveMap: AN_BD.tex, emissiveIntensity: .28, roughness: .7, side: THREE.DoubleSide }), cx, h + 2.4, z2 + 0.05, g, false); bd.rotation.y = Math.PI;
+  // 汽球
+  [[x1 + 0.4, 0xe63946], [x1 + 0.9, 0xf4c20d], [x2 - 0.4, 0x2a6fdb], [x2 - 0.9, 0x2ec27e]].forEach(([x, c], k) => { for (let n = 0; n < 3; n++) { mesh(new THREE.SphereGeometry(0.3, 12, 10), M(c, { roughness: .3 }), x + (n - 1) * 0.25, h + 2.6 + n * 0.45 + (k % 2) * 0.2, z1 + 0.4, g, false).scale.y = 1.2; } cyl(0.01, 0.01, 2.4, MAT.white, x, h + 1.3, z1 + 0.4, g, 4, false); });
+  // 聖火台（司令台西側、加高到 3.6 m，火焰遠遠就看得到）
+  const [fx, fz] = AN_CAUL;
+  box(1.4, 0.5, 1.4, MAT.stone, fx, 0.25, fz, W); cyl(0.5, 0.75, 3.0, MAT.stone, fx, 1.75, fz, W, 16); cyl(0.6, 0.6, 0.12, AN_GOLD, fx, 3.25, fz, W, 16, false); cyl(1.15, 0.55, 0.65, AN_GOLD, fx, 3.6, fz, W, 22);
+  sign('🔥 聖火 Obor', 1.6, 0.36, fx, 1.7, fz + 0.77, 0, W, '#7a1a1a', '#ffe9a8');
+  // 四隊隊旗（觀眾區後方）
+  AN_TEAM.forEach(([n, c, css], t) => { const x = 9.2 + t * 4.4; cyl(0.05, 0.05, 3.4, MAT.steel, x, 1.7, 47.6, W, 8); mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .8 }), x + 0.82, 2.9, 47.6, W, false); sign(n, 2.4, 0.42, x, 0.6, 47.65, 0, W, css, '#111'); });
+}
+const anPodium = anProp(468, 650);
+{ const g = anLocal(anPodium); box(0.8, 1.1, 0.6, MAT.woodL, -3.2, AN_STG.h + 0.55, 43.3, g); box(0.5, 0.3, 0.02, AN_GOLD, -3.2, AN_STG.h + 0.75, 42.99, g, false); cyl(0.015, 0.015, 0.4, MAT.dark, -3.2, AN_STG.h + 1.3, 43.15, g, 6, false); }
+// 跑道（紅色 4 道）＋白線、起終點、場內直線賽道
+const anTrack = anProp(430, 648);
+{
+  const g = anTrack, rIn = TK.r0 - TK.lw / 2, rOut = rIn + 4 * TK.lw;
+  const loop = (r, n = 96) => { const L = tkLen(r), pts = []; for (let i = 0; i < n; i++) { const p = tkPos(i / n * L, r); pts.push(new THREE.Vector2(p[0], -p[1])); } return pts; };
+  const sh = new THREE.Shape(loop(rOut)); sh.holes.push(new THREE.Path(loop(rIn).reverse()));
+  const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
+  mesh(geo, M(0xb5553a, { roughness: .95 }), 0, 0.1, 0, g, false);
+  const lm = new THREE.LineBasicMaterial({ color: 0xffffff });
+  for (let l = 0; l <= 4; l++) { const r = rIn + l * TK.lw, L = tkLen(r), pts = []; for (let i = 0; i <= 120; i++) { const p = tkPos(i / 120 * L, r); pts.push(new V3(p[0], 0.115, p[1])); } g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lm)); }
+  box(0.12, 0.02, 4 * TK.lw, MAT.white, TK.cx - TK.h, 0.12, TK.cz + rIn + 2 * TK.lw, g, false);               // 起終點線
+  box(0.12, 0.02, 4 * TK.lw, M(0xffd23a), TK.cx + TK.h, 0.12, TK.cz - rIn - 2 * TK.lw, g, false);              // 接力交棒區
+  for (const z of [...FZ.map(z => z - 1), FZ[3] + 1]) box(RL, 0.02, 0.06, MAT.white, FX0 + RL / 2, 0.12, z, g, false);
+  for (const x of [FX0, FX0 + RL]) box(0.1, 0.02, 8.2, x === FX0 ? MAT.white : M(0xffd23a), x, 0.12, TK.cz, g, false);
+  sign('🏁 終點 FINISH', 2.6, 0.5, FX0 + RL + 0.5, 1.2, TK.cz, -Math.PI / 2, g, '#b00020', '#fff');
+  for (const z of [TK.cz - 1.3, TK.cz + 1.3]) cyl(0.04, 0.04, 1.5, MAT.steel, FX0 + RL + 0.5, 0.75, z, g, 6, false);
+}
+// 拔河繩（中央紅布條）
+const anTug = anProp(556, 580);
+{ const g = anTug, r = new THREE.Group(); g.add(r); r.position.set(TK.cx, 0, TK.cz); cyl(0.045, 0.045, 17, M(0xcaa472, { roughness: 1 }), 0, 1.0, 0, r, 8, false).rotation.z = Math.PI / 2; box(0.08, 0.5, 0.06, M(0xe63946), 0, 0.8, 0, r, false); AN.rope = r;
+  for (const d of [-2, 0, 2]) box(0.08, 0.02, 3.4, d === 0 ? MAT.white : M(0xffd23a), TK.cx + d, 0.13, TK.cz, g, false); }
+// 藤球網＋球
+const anTakraw = anProp(578, 594);
+{ const g = anTakraw, K = TK.cx, Z = TK.cz; for (const z of [Z - 3.2, Z + 3.2]) cyl(0.04, 0.04, 1.6, MAT.steel, K, 0.8, z, g, 6); const net = mesh(new THREE.PlaneGeometry(6.4, 0.7, 16, 2), new THREE.MeshStandardMaterial({ color: 0x222222, wireframe: true }), K, 1.2, Z, g, false); net.rotation.y = Math.PI / 2; box(0.03, 0.06, 6.4, MAT.white, K, 1.55, Z, g, false);
+  for (const [w, d, x, z] of [[13, 0.06, K, Z - 3], [13, 0.06, K, Z + 3], [0.06, 6, K - 6.5, Z], [0.06, 6, K + 6.5, Z]]) box(w, 0.02, d, MAT.white, x, 0.13, z, g, false);
+  AN.ball = mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe8b23a, wireframe: true }), K, 1.5, Z, g, false); }
+// 午宴：30 張圓桌＋打菜台
+const AN_FT = []; for (const z of [34, 39, 44]) for (let c = 0; c < 10; c++) AN_FT.push([-5 + c * 6.3, z]);
+const anFeast = anProp(648.5, 716);
+{
+  const g = anFeast, cloth = M(0xc0392b, { roughness: .9 }), white = M(0xffffff), chair = M(0xf2e6c8);
+  AN_FT.forEach(([x, z]) => { cyl(1.15, 1.15, 0.06, white, x, 0.78, z, g, 22); cyl(1.17, 1.17, 0.32, cloth, x, 0.6, z, g, 22, false); cyl(0.06, 0.06, 0.75, MAT.steel, x, 0.38, z, g, 8, false);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2; box(0.4, 0.45, 0.4, chair, x + Math.cos(a) * 1.75, 0.22, z + Math.sin(a) * 1.75, g); }
+    for (let k = 0; k < 4; k++) cyl(0.18, 0.14, 0.07, [M(0xf2c230), M(0x8a5a2b), M(0x7fb069), M(0xe07a3a)][k], x + Math.cos(k * 1.6) * 0.5, 0.84, z + Math.sin(k * 1.6) * 0.5, g, 10, false); });
+  box(17, 0.9, 1.1, MAT.white, 1, 0.45, 29.8, g); box(17, 0.5, 0.04, AN_GOLD, 1, 0.5, 30.37, g, false);
+  for (let k = 0; k < 7; k++) box(1.0, 0.2, 0.6, MAT.steel, -6.2 + k * 2.4, 1.0, 29.8, g);
+  sign('🍛 廠慶午宴・今天幹部打菜！Majlis Makan Ulang Tahun', 10, 0.8, 1, 3.0, 28.7, 0, g, '#0f6a3a', '#ffe9a8');
+  for (const x of [-6, 8]) cyl(0.05, 0.05, 3.2, MAT.steel, x, 1.6, 28.7, g, 8);
+}
+// 舞獅＋大鼓＋生菜（采青）
+const anLionP = anProp(716, 724.5), anLettuce = anProp(716, 722.6);
+{
+  const red = M(0xd62828), gold = AN_GOLD, L = new THREE.Group(), LP = anLocal(anLionP), LT = anLocal(anLettuce); LP.add(L); L.position.set(1, AN_STG.h, 44.4); L.scale.setScalar(1.4);
+  const body = new THREE.Group(); L.add(body);
+  box(0.8, 0.6, 1.8, red, 0, 1.05, -0.6, body); for (let k = 0; k < 9; k++) box(0.82, 0.12, 0.18, k % 2 ? gold : M(0xffffff), 0, 0.72, -1.4 + k * 0.2, body, false);
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0.45); body.add(head);
+  box(0.9, 0.75, 0.75, red, 0, 0, 0, head); box(0.95, 0.12, 0.8, gold, 0, 0.4, 0, head, false); mesh(new THREE.ConeGeometry(0.1, 0.3, 8), gold, 0, 0.55, 0.15, head, false);
+  for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(0.13, 10, 8), M(0xffffff), s * 0.22, 0.15, 0.36, head, false); mesh(new THREE.SphereGeometry(0.06, 8, 6), MAT.black, s * 0.22, 0.15, 0.48, head, false); }
+  box(0.7, 0.12, 0.2, M(0xffffff), 0, -0.25, 0.38, head, false); box(0.6, 0.1, 0.25, red, 0, -0.38, 0.3, head, false);
+  const legs = []; for (const [x, z] of [[-0.2, 0.2], [0.2, 0.2], [-0.2, -1.3], [0.2, -1.3]]) { const l = new THREE.Group(); l.position.set(x, 0.75, z); body.add(l); box(0.18, 0.75, 0.18, M(0xf4c20d), 0, -0.37, 0, l, false); legs.push(l); }
+  AN.lion = { g: L, body, head, legs };
+  cyl(0.45, 0.45, 0.6, M(0xc0392b), -5.3, AN_STG.h + 0.6, 44.9, LP, 16); cyl(0.46, 0.46, 0.05, M(0xf2e6c8), -5.3, AN_STG.h + 0.92, 44.9, LP, 16, false);
+  cyl(0.03, 0.03, 3.2, MAT.steel, 5.6, AN_STG.h + 1.6, 45.4, LT, 6); mesh(new THREE.SphereGeometry(0.22, 10, 8), M(0x4fae3a), 5.1, AN_STG.h + 2.3, 45.4, LT, false); box(0.6, 0.02, 0.02, MAT.steel, 5.35, AN_STG.h + 2.6, 45.4, LT, false);
+}
+// 摸彩：摸彩箱、獎品展示、機車
+const anDrawP = anProp(754, 797.5), anMoto = anProp(784, 797.5);
+{
+  const g = anLocal(anDrawP), H = AN_STG.h; box(1.4, 0.8, 0.8, MAT.white, 0, H + 0.4, 44.2, g); box(0.9, 0.9, 0.9, M(0xd62828), 0, H + 1.25, 44.2, g); box(0.92, 0.06, 0.92, AN_GOLD, 0, H + 1.72, 44.2, g, false); box(0.3, 0.02, 0.1, MAT.black, 0, H + 1.76, 44.2, g, false);
+  sign('🎁 摸彩箱', 0.8, 0.22, 0, H + 1.25, 43.74, Math.PI, g, '#d62828', '#ffe9a8');
+  [[-5.4, 0.7, 0.6, 0.5, 0x2a6fdb, '📺'], [-4.6, 0.75, 1.5, 0.6, 0xeaeaea, '🧊'], [-5.8, 0.5, 0.45, 0.45, 0xf2c230, '🍚']].forEach(([x, w, hh, d, c]) => box(w, hh, d, M(c), x, H + hh / 2, 45.6, g));
+  const m = anLocal(anMoto), mc = M(0xc0392b); for (const dz of [-0.55, 0.55]) cyl(0.3, 0.3, 0.1, MAT.dark, 4.6, H + 0.3, 45.6 + dz, m, 16).rotation.z = Math.PI / 2;
+  box(0.3, 0.35, 1.0, mc, 4.6, H + 0.6, 45.6, m); box(0.28, 0.12, 0.5, MAT.dark, 4.6, H + 0.85, 45.45, m); cyl(0.02, 0.02, 0.6, MAT.steel, 4.6, H + 1.0, 46.05, m, 6).rotation.z = Math.PI / 2;
+  const bow = M(0xffd23a); box(0.08, 0.5, 1.1, bow, 4.6, H + 0.85, 45.6, m, false);
+}
+// 大合照布條（前排拿著）
+const anBanner = anProp(811, 824);
+sign('🎉 年度廠慶・感謝有你 Terima Kasih Kerana Bersama Kami 🎉', 18, 0.75, 22, 0.7, 41.4, 0, anBanner, '#b00020', '#ffe9a8');
+// 聖火（粒子）
+const AN_GLOW = canvasTex(64, 64, (c, W, H) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(.35, 'rgba(255,190,70,.85)'); gr.addColorStop(1, 'rgba(255,70,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); });
+const AN_FIRE = (() => { const n = 160, geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); const o = new THREE.Points(geo, new THREE.PointsMaterial({ map: AN_GLOW, color: 0xffb050, size: 0.95, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); o.frustumCulled = false; o.visible = false; scene.add(o); return { o, p, v: new Float32Array(n * 3), age: new Float32Array(n).map(() => Math.random()), n }; })();
+// 聖火火焰（三層發光錐體＋點光源）
+const AN_FLM = new THREE.Group(); AN_FLM.position.set(AN_CAUL[0], 3.85, AN_CAUL[1]); AN_FLM.visible = false; scene.add(AN_FLM);
+[[0.6, 1.8, 0xff6a1a], [0.42, 2.4, 0xffa23a], [0.22, 2.8, 0xfff0a0]].forEach(([r, h, c]) => mesh(new THREE.ConeGeometry(r, h, 14), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }), 0, h / 2, 0, AN_FLM, false));
+const AN_FLT = new THREE.PointLight(0xff8a2a, 0, 30); AN_FLT.position.set(AN_CAUL[0], 5.5, AN_CAUL[1]); scene.add(AN_FLT);
+// 拍照閃光
+const AN_FLASH = document.createElement('div'); AN_FLASH.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50'; document.body.appendChild(AN_FLASH);
+const anFlash = () => { AN.flashT = S.min; };
+
+/* ---------- 背板內容 ---------- */
+function anBoardDraw() {
+  const key = [AN.bm, AN.pts.join(','), AN.aws.length, AN.act, AN.drawP, AN.txt.last || ''].join('|'); if (key === AN_BD.key) return; AN_BD.key = key;
+  const g = AN_BD.g, W = 1400, H = 474, F = s => `bold ${s}px "Microsoft JhengHei",sans-serif`;
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#a50f18'); gr.addColorStop(1, '#e8792b'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#ffd54a'; g.lineWidth = 10; g.strokeRect(8, 8, W - 16, H - 16);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#ffe9a8'; g.font = F(80); g.fillText('🎉 年度廠慶', 46, 125);
+  g.font = F(40); g.fillText('運動會・頒獎・摸彩', 52, 190); g.fillStyle = '#fff'; g.font = F(30); g.fillText('Hari Keluarga & Sukan Tahunan', 52, 245); g.fillText('Virtual Factory @Nanyang', 52, 290);
+  g.fillStyle = '#ffd54a'; g.font = F(46); g.fillText('感謝有你 Terima Kasih！', 52, 410);
+  g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(650, 36, 714, 402);
+  const T = (t, y, s = 40, c = '#fff', x = 680, mw = 1340 - x) => { g.fillStyle = c; g.font = F(s); g.fillText(t, x, y, mw); };
+  const m = AN.bm;
+  if (m === 'open') { T('📋 今日流程', 92, 46, '#ffd54a'); ['07:45 開幕・聖火傳遞', '08:16 熱身操 Senamrobik', '08:25 運動會（慢跑→大隊接力）', '10:14 成績公布・頒獎', '10:49 午宴（幹部打菜）', '11:58 六族群才藝表演', '12:36 摸彩', '13:17 感謝・大合照'].forEach((t, i) => T(t, 140 + i * 37, 30)); }
+  else if (m === 'score') {
+    T('🏆 運動會積分', 92, 46, '#ffd54a'); const mx = Math.max(10, ...AN.pts);
+    AN_TEAM.forEach(([n, , css], t) => { const y = 135 + t * 64; T(n, y + 30, 32, css); g.fillStyle = css; g.fillRect(900, y + 2, 360 * AN.pts[t] / mx, 38); T(String(AN.pts[t]), y + 32, 34, '#fff', 1275); });
+    if (AN.txt.last) T(AN.txt.last, 416, 26, '#ffe9a8');
+  } else if (m === 'award') {
+    T('🏅 資深員工・優秀員工', 92, 44, '#ffd54a');
+    AN.aws.slice(-12).forEach(([t, w], i) => { const x = 676 + Math.floor(i / 6) * 342; T(t, 138 + (i % 6) * 50, 20, '#ffe9a8', x, 330); T(w.st.name, 160 + (i % 6) * 50, 24, '#fff', x + 12, 318); });
+  } else if (m === 'lunch') { T('🍛 廠慶午宴', 92, 46, '#ffd54a'); ['今天由幹部打菜、端菜', '廚房阿姨坐下來當貴賓', 'Nasi Briyani・Rendang・Satay', 'Ayam Panggang・Kuih・Teh Tarik', '全清真 Halal・素食另備'].forEach((t, i) => T(t, 150 + i * 52, 34)); }
+  else if (m === 'perf') { T('🎭 六族群才藝表演', 92, 44, '#ffd54a'); ['🦁 舞獅（華人）', '💃 Zapin 舞（馬來）', '🪷 印度舞（印度）', '👏 Saman 千手舞（印尼）', '👒 斗笠舞（越南）', '🎶 Maruni 舞（尼泊爾）'].forEach((t, i) => T((i === AN.act ? '▶ ' : '　') + t, 140 + i * 48, 32, i === AN.act ? '#ffd54a' : '#fff')); }
+  else if (m === 'draw') {
+    T('🎁 摸彩 Cabutan Bertuah', 92, 44, '#ffd54a'); T(AN.drawP, 160, 42, '#ffe9a8');
+    const ns = AN.drawW.map(w => w.st.name); for (let i = 0; i < ns.length; i++) T('🎉 ' + ns[i], 215 + (i % 5) * 44, 28, '#fff', 680 + Math.floor(i / 5) * 342, 330);
+  } else if (m === 'thanks') { T('🙇 感謝有你', 110, 64, '#ffd54a'); ['謝謝大家這一年的辛苦與付出', '🧧 每人一個感謝紅包', '👕 廠慶紀念 T 恤', '🏖 下午放假半天，週末愉快！'].forEach((t, i) => T(t, 190 + i * 58, 36)); }
+  AN_BD.tex.needsUpdate = true;
+}
+
+/* ---------- 共用動作 ---------- */
+function anGo(w, pts, face, look) { go(w, [anWp(w), ...pts], { stay: 'evt', evt: 'anniv', face, look, area: 'south' }); w.path.forEach(p => { if (anInStg(p.x, p.z)) p.y = AN_STG.h; }); w.g.position.copy(w.path[0]); } // 司令台上的點墊高，走上台像走樓梯
+function anBack(w) { AN.busy.delete(w); w.g.rotation.x = w.g.rotation.z = 0; if (anIn(w)) anGo(w, [anSpec(AN.idx.get(w))], AN.face); }
+function anPose(w, x, z, ry, y = 0, leg = 0) { w.path = null; w.where = 'evt'; w.evt = 'anniv'; w.area = 'south'; w.cur = [x, z]; w.g.position.set(x, y, z); w.g.rotation.y = ry; const L = w.g.userData.legs; L[0].rotation.x = leg; L[1].rotation.x = -leg; }
+function anFaceAll() { AN.all.forEach(w => { if (!anIn(w) || AN.busy.has(w)) return; if (w.path) { if (w.end && w.end.evt === 'anniv' && !w.end.look) w.end.face = AN.face; } else w.g.rotation.y = AN.face; }); }
+function anAddPts(order, pts, name) { order.forEach((t, k) => AN.pts[t] += pts[k]); AN.txt.last = `${name}：第一名 ${AN_TEAM[order[0]][0]}（+${pts[0]}）`; }
+
+/* ---------- 每日排程：入場、散會（其餘由 cues 控制） ---------- */
+function annivReset() {
+  AN.on = false; AN.k = 0; AN.cues = []; AN.anims = []; AN.busy.clear(); AN.sp = 'idle'; AN.fire = false; AN.aws = []; AN.act = -1; AN.drawP = ''; AN.drawW = [];
+  walkers.forEach(w => { const u = w.g.userData.an; if (u) Object.keys(u).forEach(k => anDetach(w, k)); w.g.rotation.x = w.g.rotation.z = 0; w.anRow = -1; });
+}
+function annivPlan(date, P) {
+  AN.on = true; AN.all = [...workers, ...officeW, ...kitchenW];
+  AN.idx = new Map(AN.all.map((w, k) => [w, k])); AN.team = new Map(AN.all.map((w, k) => [w, k % 4]));
+  AN.nt = new Set(workers.filter(w => shiftOf(w, addDays(date, -1)) === 'Nt'));
+  AN.all.forEach((w, k) => {
+    w.g.rotation.order = 'YXZ';
+    let t; if (w.kind === 'prod') { if (AN.nt.has(w)) { w.where = 'fac'; t = 481 + (k % 30) * 0.15; } else t = (w.local ? 436 : 446) + (k % 37) * 0.3; }
+    else t = w.kind === 'office' ? 452 + w.i * 0.5 : 455 + w.i;
+    const sp = anSpec(k); P(w, t, w => { anAttach(w, 'cap', mkCap(AN.team.get(w))); goTo(w, 'south', sp, { stay: 'evt', evt: 'anniv', face: AN.face }); });
+    const home = w.kind === 'prod' ? (w.local ? 'home' : 'dorm') : w.kind === 'kitchen' ? 'kitchen' : 'home';
+    P(w, 826 + (k % 40) * 0.2, w => goBack(w, home, home === 'kitchen' ? { home: true } : { hide: home }));
+  });
+  P(guardW, 441, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 457, w => goBack(w, 'guard', { home: true }));
+  P(guardW, 1066, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 1086, w => goBack(w, 'guard', { home: true }));
+  annivBuild(date);
+}
+
+/* ---------- 整天的劇本 ---------- */
+function annivBuild(date) {
+  const Y = date.getFullYear(), R = anRng(Y * 7919 + 13);
+  AN.cues = []; AN.anims = []; AN.k = 0; AN.pts = [0, 0, 0, 0]; AN.txt = {}; AN.face = Math.PI; AN.sp = 'idle'; AN.bm = 'open';
+  const C = (t, f) => AN.cues.push([t, f]), A = (a, b, f) => AN.anims.push({ a, b, f });
+  const H = AN_STG.h, PI = Math.PI, GM = officeW[0], MC = officeW[3], SAFE = officeW[9], IT = officeW[10];
+  const wk = workers.filter(w => !AN.nt.has(w));
+  const byT = [0, 1, 2, 3].map(t => wk.filter(w => AN.team.get(w) === t)), ptr = [0, 0, 0, 0];
+  const pick = (t, n) => { const L = byT[t], o = []; for (let i = 0; i < n; i++) o.push(L[(ptr[t]++) % L.length]); return o; };
+  const used = new Set(), byNat = (nat, n = 1, off = Y) => { const L = wk.filter(w => w.st.nat === nat && !used.has(w)), o = []; for (let i = 0; i < n && L.length; i++) { const w = L[(off + i * 3) % L.length]; L.splice(L.indexOf(w), 1); used.add(w); o.push(w); } return o; };
+  const order = arr => arr.map((f, t) => [f, t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const SEN = [[kitchenW[0], '20 年資深員工'], [byNat('cn')[0], '20 年資深員工'], [officeW[2], '10 年資深員工'], [byNat('my')[0], '10 年資深員工'], [byNat('in')[0], '10 年資深員工'], [byNat('np')[0], '10 年資深員工']];
+  const EXC = [[byNat('vn')[0], '年度之星'], [byNat('in')[0], '品質之星'], [byNat('my')[0], '安全之星'], [byNat('cn')[0], '改善提案王'], [byNat('np')[0], '全勤獎'], [byNat('id')[0], '最佳新人']];
+  const STAR = EXC[0][0]; AN.txt.star = STAR.st.name;
+
+  // ── 開幕 ──
+  C(470, () => { AN.bm = 'open'; AN.busy.add(MC); anGo(MC, [ST(-5.6, 41.6), ST(-5.6, 45.0)], 0); });
+  C(481, () => { AN.busy.add(GM); anGo(GM, [ST(-3.2, 41.6), ST(-3.2, 44.1)], 0); });
+  A(483, 486, m => { if (!GM.path) GM.g.rotation.y = Math.sin(m * 8) * 0.18; });
+  C(485.6, () => { anBack(GM); AN.busy.add(STAR); anAttach(STAR, 'torch', mkTorch()); const p = tkPos(0, tkR(3)); anGo(STAR, [[p[0], p[1]]], PI / 2); AN.face = PI / 2; anFaceAll(); AN.sp = 'cheer'; });
+  A(488, 494, m => { const r = tkR(3), p = tkPos((m - 488) / 6 * tkLen(r), r); anPose(STAR, p[0], p[1], p[2], 0, Math.sin(m * 70) * 0.8); });
+  C(494, () => anGo(STAR, [[30, 32.2], [AN_CAUL[0], AN_CAUL[1] + 1.4]], PI));
+  C(495.4, () => { AN.fire = true; anDetach(STAR, 'torch'); anFlash(); });
+  // ── 熱身操 Senamrobik ──
+  C(496.2, () => { anBack(STAR); AN.face = PI; anFaceAll(); AN.sp = 'aero'; AN.busy.add(SAFE); anGo(SAFE, [ST(0.6, 41.6), ST(0.6, 43.8)], 0); });
+  A(497, 504, m => [SAFE, MC].forEach(w => { if (w.path) return; w.g.position.y = H + Math.abs(Math.sin(m * 60)) * 0.22; w.g.rotation.y = Math.sin(m * 30) * 0.5; }));
+  C(504, () => { AN.sp = 'idle'; anBack(SAFE); MC.g.rotation.y = 0; AN.face = PI / 2; anFaceAll(); });
+
+  // ── 慢跑 Fun Run（每隊 6 人，2 圈）──
+  const RUN = [0, 1, 2, 3].flatMap(t => pick(t, 6).map((w, j) => ({ w, t, j, v: 16 + R() * 6 })));
+  RUN.forEach(r => { r.r = tkR(r.t); r.s0 = -r.j * 1.1; r.D = 2 * tkLen(r.r); r.T = 507 + (r.D - r.s0) / r.v; });
+  const RO = [...RUN].sort((a, b) => a.T - b.T); RO.forEach((r, k) => r.place = k);
+  C(505, () => { AN.bm = 'score'; AN.sp = 'cheer'; AN.txt.field = '🏃 慢跑 Fun Run：每隊 6 人、跑 2 圈'; RUN.forEach(r => { AN.busy.add(r.w); const p = tkPos(r.s0, r.r); anGo(r.w, [[p[0], p[1]]], PI / 2); }); });
+  A(507, 521.8, m => { let lead = null, best = -1; RUN.forEach(r => { if (m >= r.T) return; const s = r.s0 + r.v * (m - 507), p = tkPos(s, r.r); anPose(r.w, p[0], p[1], p[2], 0, Math.sin(m * 65 + r.j) * 0.8); const f = (s - r.s0) / (r.D - r.s0); if (f > best) { best = f; lead = r; } }); if (lead) AN.txt.field = `🏃 慢跑（2 圈）：領先 ${lead.w.st.name}（${AN_TEAM[lead.t][0]}）`; });
+  RUN.forEach(r => C(r.T, () => anGo(r.w, [[34 + (r.place % 12) * 0.75, 41.8 - Math.floor(r.place / 12) * 0.9]], PI / 2)));
+  C(RO[RO.length - 1].T + 0.1, () => { anAddPts([...new Set(RO.map(r => r.t))], [4, 3, 2, 1], '慢跑'); AN.txt.field = `🏁 慢跑冠軍：${RO[0].w.st.name}（${AN_TEAM[RO[0].t][0]}）`; });
+  C(522, () => RUN.forEach(r => anBack(r.w)));
+
+  // ── 場內直線賽：兩人三腳、布袋跳、湯匙運彈珠（每項 2 組，每組四隊各一）──
+  function laneRace(name, t0, style, heat) {
+    const n = style === 'pair' ? 2 : 1, dur = style === 'sack' ? [3, 1.1] : style === 'pair' ? [3, 1.1] : [3.3, 1.0], pz = style === 'pair' ? 0.8 : style === 'sack' ? 0.5 : 0.9;
+    const lanes = [0, 1, 2, 3].map(t => ({ t, ws: pick(t, n), v: RL / (dur[0] + R() * dur[1]), pz: 0 }));
+    const oops = lanes[Math.floor(R() * 4)]; oops.pz = pz; lanes.forEach(L => L.fin = t0 + RL / L.v + L.pz);
+    const zOf = (L, q) => FZ[L.t] + (n > 1 ? (q ? 0.33 : -0.33) : 0), end = Math.max(...lanes.map(L => L.fin));
+    const oopsTxt = { pair: '😂 跌倒了！兩個人爬起來繼續跳', sack: '😂 跳太猛，整個人連袋子摔倒！', spoon: '😱 彈珠掉了！撿起來放回湯匙再走' }[style];
+    C(t0 - 1.3, () => { AN.txt.field = `${name} 第 ${heat} 組：四隊各派${n > 1 ? '一組' : '一人'}`; lanes.forEach(L => L.ws.forEach((w, q) => { AN.busy.add(w); if (style === 'sack') anAttach(w, 'sack', mkSack()); if (style === 'spoon') anAttach(w, 'spoon', mkSpoon()); anGo(w, [[FX0 - 0.6, zOf(L, q)]], PI / 2); })); });
+    A(t0, t0 + 5.2, m => {
+      const te = m - t0; let fall = null;
+      lanes.forEach(L => {
+        const h = RL / 2 / L.v; let p, st = 0;
+        if (te < h) p = te * L.v; else if (te < h + L.pz) { p = RL / 2; st = 1; fall = L; } else p = Math.min(RL, (te - L.pz) * L.v);
+        const done = p >= RL;
+        L.ws.forEach((w, q) => {
+          const x = FX0 + p, z = zOf(L, q);
+          if (style === 'pair') { anPose(w, x, z, PI / 2, st ? 0.3 : done ? 0 : Math.abs(Math.sin(te * 60)) * 0.1, st || done ? 0 : Math.sin(te * 60) * 0.5); w.g.rotation.x = st ? 1.35 : 0; }
+          else if (style === 'sack') { anPose(w, x, z, PI / 2, st ? 0.25 : done ? 0 : Math.abs(Math.sin(te * 45)) * 0.42, 0); w.g.rotation.x = st ? 1.3 : 0; }
+          else { anPose(w, x, z, PI / 2, 0, st || done ? 0 : Math.sin(te * 40) * 0.35); const sp = w.g.userData.an && w.g.userData.an.spoon; if (sp) sp.getObjectByName('guli').visible = !st; }
+        });
+      });
+      AN.txt.field = fall ? `${name}：${AN_TEAM[fall.t][0]} ${oopsTxt}` : AN.txt.field;
+    });
+    C(end + 0.1, () => { const o = order(lanes.map(L => L.fin)); anAddPts(o, [4, 3, 2, 1], `${name}第 ${heat} 組`); AN.txt.field = `🏁 ${name} 第 ${heat} 組：${AN_TEAM[o[0]][0]} 第一！`; });
+    C(t0 + 5.3, () => lanes.forEach(L => L.ws.forEach(w => { anDetach(w, 'sack'); anDetach(w, 'spoon'); anBack(w); })));
+  }
+  laneRace('👟 兩人三腳', 524, 'pair', 1); laneRace('👟 兩人三腳', 529.6, 'pair', 2);
+  laneRace('🛍 布袋跳 Lari Dalam Guni', 535.6, 'sack', 1); laneRace('🛍 布袋跳 Lari Dalam Guni', 541, 'sack', 2);
+  laneRace('🥄 湯匙運彈珠 Bawa Guli Dalam Sudu', 546.9, 'spoon', 1); laneRace('🥄 湯匙運彈珠 Bawa Guli Dalam Sudu', 552.3, 'spoon', 2);
+
+  // ── 拔河 Tarik Tali（準決賽兩場＋決賽）──
+  const TUG = [0, 1, 2, 3].map(t => pick(t, 8)), w1 = R() < .5 ? 0 : 1, w2 = R() < .5 ? 2 : 3, wf = R() < .5 ? w1 : w2;
+  const tugPos = (s, j, c) => [TK.cx + s * (1.5 + j * 0.85) + c, TK.cz + (j % 2 ? 0.32 : -0.32)];
+  function tug(t0, a, b, win, label) {
+    const sg = win === a ? -1 : 1, cOf = m => { const u = Math.min(1, Math.max(0, (m - t0) / 4.2)); return sg * 2.3 * u * u * (3 - 2 * u) + Math.sin(m * 30) * 0.35 * (1 - u); };
+    C(t0 - 1.6, () => { AN.txt.field = `💪 拔河 Tarik Tali ${label}：${AN_TEAM[a][0]} vs ${AN_TEAM[b][0]}`; [[a, -1], [b, 1]].forEach(([t, s]) => TUG[t].forEach((w, j) => { AN.busy.add(w); anGo(w, [tugPos(s, j, 0)], s < 0 ? PI / 2 : -PI / 2); })); });
+    A(t0, t0 + 5, m => {
+      const c = cOf(m), won = m >= t0 + 4.2; AN.rope.position.x = TK.cx + c;
+      [[a, -1], [b, 1]].forEach(([t, s]) => TUG[t].forEach((w, j) => { const p = tugPos(s, j, c); anPose(w, p[0], p[1], s < 0 ? PI / 2 : -PI / 2, won && t === win ? Math.abs(Math.sin(m * 70 + j)) * 0.3 : 0, won ? 0 : Math.sin(m * 40 + j) * 0.2); w.g.rotation.x = won ? 0 : -0.32; }));
+    });
+    C(t0 + 4.2, () => { AN.txt.field = `🏆 拔河${label}：${AN_TEAM[win][0]} 勝！`; });
+    C(t0 + 5.1, () => { AN.rope.position.x = TK.cx; [a, b].forEach(t => TUG[t].forEach(w => anBack(w))); });
+  }
+  tug(559, 0, 1, w1, '準決賽'); tug(566, 2, 3, w2, '準決賽'); tug(573, w1, w2, wf, '決賽');
+  C(578.5, () => { const lf = wf === w1 ? w2 : w1; anAddPts([wf, lf, ...[0, 1, 2, 3].filter(t => t !== w1 && t !== w2)], [4, 3, 2, 2], '拔河'); });
+
+  // ── 藤球 Sepak Takraw 表演賽：馬來同仁 vs 印尼・越南同仁 ──
+  const TA = byNat('my', 3, Y + 7), TB = [...byNat('id', 2, Y + 5), ...byNat('vn', 1, Y + 9)];
+  const TP = [[-4, 0], [-2.4, -1.6], [-2.4, 1.6], [4, 0], [2.4, -1.6], [2.4, 1.6]].map(([dx, dz]) => [TK.cx + dx, TK.cz + dz]), TW = [...TA, ...TB];
+  const SEQ = [1, 2, 0, 4, 5, 3], HD = 0.34, T0K = 581.2;
+  C(579.3, () => { AN.txt.field = '🏐 藤球 Sepak Takraw 表演賽：馬來同仁 vs 印尼・越南同仁'; TW.forEach((w, k) => { AN.busy.add(w); anGo(w, [TP[k]], k < 3 ? PI / 2 : -PI / 2); }); });
+  A(T0K, 592.4, m => {
+    const u = (m - T0K) / HD, h = Math.floor(u), f = u - h, a = SEQ[h % 6], b = SEQ[(h + 1) % 6], spike = h % 3 === 2;
+    const pa = TP[a], pb = TP[b], ap = spike ? 1.9 : 3.4;
+    AN.ball.position.set(pa[0] + (pb[0] - pa[0]) * f, 1.6 + ap * 4 * f * (1 - f) - (spike ? f * 1.0 : 0), pa[1] + (pb[1] - pa[1]) * f);
+    TW.forEach((w, k) => { const jump = k === a && f < 0.4, j = jump ? Math.sin(f / 0.4 * PI) : 0; anPose(w, TP[k][0], TP[k][1], k < 3 ? PI / 2 : -PI / 2, j * (spike ? 0.8 : 0.35), 0); w.g.rotation.x = jump && spike ? (k < 3 ? -1 : -1) * f / 0.4 * 2 * PI : 0; });
+    const sp = Math.floor((h + 1) / 3), sa = Math.ceil(sp / 2), sb = Math.floor(sp / 2);
+    AN.txt.field = `🏐 藤球表演賽（倒勾殺球！）馬來同仁 ${sa} : ${sb} 印尼・越南同仁`;
+  });
+  C(592.6, () => TW.forEach(w => anBack(w)));
+
+  // ── 大隊接力（每隊 6 棒，每棒半圈）──
+  const H0 = tkLen(tkR(1.5)) / 2;
+  const REL = [0, 1, 2, 3].map(t => { const r = { t, ws: pick(t, 8), T: [], cur: -1, r: tkR(t) }; let acc = 597; for (let j = 0; j < 8; j++) { acc += H0 / (22 + R() * 6); r.T.push(acc); } r.fin = acc; r.L = tkLen(r.r); return r; });
+  const waitS = (r, n) => (n % 2) * r.L / 2 - (n < 2 ? 0 : 1.0 + (Math.floor(n / 2) - 1) * 0.9);
+  C(594, () => { AN.txt.field = '🏃‍♂️ 大隊接力：每隊 8 棒、每棒半圈（積分加倍！）'; REL.forEach(r => r.ws.forEach((w, n) => { AN.busy.add(w); const p = tkPos(waitS(r, n), r.r); anGo(w, [[p[0], p[1]]], tkPos(waitS(r, n), r.r)[2]); })); });
+  A(597, 613.4, m => {
+    let lead = null, best = -1;
+    REL.forEach(r => {
+      let j = r.T.findIndex(T => m < T); if (j < 0) j = 8;
+      if (j !== r.cur) { if (r.cur >= 0 && r.cur < 8) anDetach(r.ws[r.cur], 'baton'); if (j < 8) anAttach(r.ws[j], 'baton', mkBaton()); r.cur = j; }
+      r.ws.forEach((w, n) => {
+        if (n < j) return;
+        if (n === j) { const t0 = n ? r.T[n - 1] : 597, f = (n + (m - t0) / (r.T[n] - t0)) * 0.5, p = tkPos(f * r.L, r.r); anPose(w, p[0], p[1], p[2], 0, Math.sin(m * 80 + n) * 0.9); if (f > best) { best = f; lead = r; } }
+        else { const p = tkPos(waitS(r, n), r.r); anPose(w, p[0], p[1], p[2], 0, 0); }
+      });
+    });
+    if (lead) AN.txt.field = `🏃‍♂️ 大隊接力：${AN_TEAM[lead.t][0]} 領先（第 ${Math.min(8, lead.cur + 1)} 棒）`;
+  });
+  REL.forEach(r => r.ws.forEach((w, n) => C(r.T[n], () => anGo(w, [[34.5 + n * 0.8, TK.cz - 2.4 + r.t * 1.6]], PI / 2))));
+  const RF = order(REL.map(r => r.fin));
+  C(Math.max(...REL.map(r => r.fin)) + 0.1, () => { anAddPts(RF, [8, 6, 4, 2], '大隊接力'); AN.txt.field = `🏁 大隊接力冠軍：${AN_TEAM[RF[0]][0]}！`; });
+  C(613.6, () => REL.forEach(r => { anDetach(r.ws[7], 'baton'); r.ws.forEach(w => anBack(w)); }));
+
+  // ── 成績公布＋頒獎 ──
+  C(614, () => { AN.face = PI; anFaceAll(); AN.sp = 'cheer'; const o = order(AN.pts.map(p => -p)); AN.txt.champ = `${AN_TEAM[o[0]][0]}（${AN.pts[o[0]]} 分）`; AN.txt.last = `總冠軍 ${AN_TEAM[o[0]][0]}・亞軍 ${AN_TEAM[o[1]][0]}`; AN.champ = o[0]; });
+  A(614.5, 619, m => AN.all.forEach(w => { if (AN.team.get(w) === AN.champ && anIn(w) && !w.path && !AN.busy.has(w)) w.g.position.y = Math.abs(Math.sin(m * 90 + w.i)) * 0.4; }));
+  C(619, () => { AN.sp = 'clap'; AN.bm = 'award'; });
+  function awards(list, t0, head) {
+    const xs = k => -2.2 + k * 1.5;
+    C(t0 - 1.5, () => { AN.txt.aw = `🏅 ${head}：請得獎同仁上台`; list.forEach(([w], k) => { AN.busy.add(w); anGo(w, [ST(xs(k), 41.6), ST(xs(k), 43.5)], 0); }); AN.busy.add(GM); anGo(GM, [ST(-4.6, 41.6), ST(-4.6, 43.5)], SF(PI / 2)); });
+    list.forEach(([w, title], k) => { const t = t0 + 0.4 + k * 1.6; C(t, () => anGo(GM, [ST(xs(k) + 0.62, 43.5)], SF(-PI / 2))); C(t + 0.9, () => { anAttach(w, 'plaque', mkPlaque()); anFlash(); AN.aws.push([title, w]); AN.txt.aw = `🏅 ${title}：${w.st.name}（${anRole(w)}）`; }); });
+    const te = t0 + 0.4 + list.length * 1.6;
+    C(te, () => { anGo(GM, [ST(-3.6, 44.6)], 0); list.forEach(([w]) => { w.g.rotation.y = 0; }); AN.txt.aw = `📸 ${head}得獎者與駐地GM合影`; });
+    C(te + 0.6, anFlash);
+    C(te + 1.2, () => { list.forEach(([w]) => anBack(w)); anBack(GM); });
+  }
+  awards(SEN, 621, '資深員工獎（20 年・10 年）'); awards(EXC, 634, '優秀員工獎');
+
+  // ── 午宴：幹部打菜、端菜；廚房阿姨當貴賓 ──
+  const SRV = [officeW[2], officeW[4], officeW[5], officeW[1]], WAIT = [officeW[6], officeW[7]];
+  const seatOf = k => { const T = AN_FT[Math.floor(k / 8) % AN_FT.length], a = (k % 8) * PI / 4 + 0.2; return [[T[0] + Math.cos(a) * 1.65, T[1] + Math.sin(a) * 1.65], T]; };
+  C(648, () => { AN.bm = 'lunch'; AN.sp = 'idle'; });
+  C(649.5, () => {
+    let k = 0; [...kitchenW, ...AN.all.filter(w => w.kind !== 'kitchen')].forEach(w => { if (SRV.includes(w) || WAIT.includes(w)) return; const [p, T] = seatOf(k++); if (w === MC) AN.busy.delete(MC); anGo(w, [p], undefined, T); });
+    SRV.forEach((w, i) => { AN.busy.add(w); anAttach(w, 'apron', mkApron()); anGo(w, [[-4 + i * 4, 31.0], [-4 + i * 4, 28.7]], 0); });
+    WAIT.forEach(w => { AN.busy.add(w); anAttach(w, 'apron', mkApron()); anAttach(w, 'tray', mkTray()); }); AN.seatK = k;
+  });
+  A(652.5, 704, m => WAIT.forEach((w, i) => {
+    const ph = (m - 652.5) / 2.2 + i * 0.5, n = Math.floor(ph), f = ph - n, T = AN_FT[(n * 7 + i * 13) % AN_FT.length], c = [-1 + i * 4, 31.0], d = [T[0] + 0.6, T[1] - 2.3];
+    let x, z, ry, leg = Math.sin(m * 70) * 0.5;
+    if (f < 0.42) { const u = f / 0.42; x = c[0] + (d[0] - c[0]) * u; z = c[1] + (d[1] - c[1]) * u; ry = Math.atan2(d[0] - c[0], d[1] - c[1]); }
+    else if (f < 0.58) { x = d[0]; z = d[1]; ry = Math.atan2(T[0] - d[0], T[1] - d[1]); leg = 0; }
+    else { const u = (f - 0.58) / 0.42; x = d[0] + (c[0] - d[0]) * u; z = d[1] + (c[1] - d[1]) * u; ry = Math.atan2(c[0] - d[0], c[1] - d[1]); }
+    anPose(w, x, z, ry, 0, leg);
+  }));
+  C(704, () => [...SRV, ...WAIT].forEach((w, i) => { anDetach(w, 'tray'); AN.busy.delete(w); const [p, T] = seatOf(AN.seatK + i); anGo(w, [p], undefined, T); }));
+  C(714, () => { AN.face = PI; AN.all.forEach(w => { anDetach(w, 'apron'); anBack(w); }); });
+
+  // ── 六族群才藝表演 ──
+  const ACT = [['lion', 'cn', 3, '🦁 舞獅（華人同仁）：鑼鼓聲中舞獅采青，大吉大利！'], ['zapin', 'my', 4, '💃 Zapin 舞（馬來同仁）：輕快的傳統舞步'], ['india', 'in', 4, '🪷 印度古典舞＋寶萊塢（印度同仁）'],
+    ['saman', 'id', 6, '👏 Saman 千手舞（印尼同仁）：跪成一排拍手擺身，整齊劃一'], ['nonla', 'vn', 4, '👒 斗笠舞 Múa Nón（越南同仁）'], ['maruni', 'np', 4, '🎶 Maruni 舞（尼泊爾同仁）：慶豐收的傳統舞']];
+  C(715, () => { AN.bm = 'perf'; AN.sp = 'clap'; AN.busy.add(MC); anGo(MC, [ST(-5.6, 41.6), ST(-5.6, 45.0)], 0); });
+  ACT.forEach(([st, nat, n, name], i) => {
+    const t0 = 718 + i * 6, ws = byNat(nat, n, Y + i * 11);
+    const spot = k => st === 'lion' ? [[-5.3, 45.7], [-4.4, 46.3], [-6.1, 46.3]][k] : st === 'saman' ? [-3.75 + k * 1.5, 44.3] : [-3 + k * 2, 44.3];
+    C(t0 - 1.4, () => { AN.act = i; AN.txt.perf = `🎭 ${i + 1}/6 ${name}`; ws.forEach((w, k) => { AN.busy.add(w); if (st === 'nonla') anAttach(w, 'hat', mkNonla()); anGo(w, [ST(spot(k)[0], 41.6), ST(...spot(k))], 0); }); });
+    A(t0, t0 + 5.2, m => {
+      const te = m - t0;
+      ws.forEach((w, k) => {
+        const b = spot(k); let x = b[0], z = b[1], ry = PI, y = H, leg = 0, rz = 0;
+        if (st === 'lion') { y = H + Math.abs(Math.sin(te * (k ? 50 : 70))) * 0.12; }
+        else if (st === 'zapin') { x += Math.sin(te * 9) * 0.5; z += Math.sin(te * 4.5 + (k % 2) * PI) * 0.6; ry += Math.sin(te * 9) * 0.7; y += Math.abs(Math.sin(te * 36)) * 0.08; leg = Math.sin(te * 36) * 0.4; }
+        else if (st === 'india') { const a = te * 1.8 + k * PI / 2; x = Math.cos(a) * 1.9; z = 44.5 + Math.sin(a) * 0.9; ry = PI + te * 9; y += Math.abs(Math.sin(te * 30)) * 0.12; }
+        else if (st === 'saman') { y = H - 0.55; rz = te > 0.5 ? Math.sin(te * 40 + (k % 2) * PI) * 0.38 : 0; }
+        else if (st === 'nonla') { const a = te * 1.6 + k * PI / 2; x = Math.cos(a) * 1.8; z = 44.5 + Math.sin(a) * 0.9; ry = Math.atan2(-Math.sin(a) * 1.8, Math.cos(a) * 0.9); y += Math.abs(Math.sin(te * 24)) * 0.06; leg = Math.sin(te * 24) * 0.3; const hat = w.g.userData.an && w.g.userData.an.hat; if (hat) hat.rotation.z = Math.sin(te * 10 + k) * 0.35; }
+        else if (st === 'maruni') { x = b[0] * Math.cos(te * 1.2); z = 44.4 + (k % 2 ? 0.6 : -0.6) * Math.cos(te * 1.2); ry = PI + Math.sin(te * 6) * 1.2 + ((te * 2) % 4 < 1 ? ((te * 2) % 1) * 2 * PI : 0); y += Math.abs(Math.sin(te * 30)) * 0.1; leg = Math.sin(te * 30) * 0.3; }
+        const q = ST(x, z); anPose(w, q[0], q[1], SF(ry), y, leg); w.g.rotation.z = rz;
+      });
+      if (st === 'lion') {
+        const Lg = AN.lion; let x = 1 + Math.sin(te * 1.1) * 3.2, z = 44.4 + Math.sin(te * 2.2) * 0.5, pitch = Math.sin(te * 12) * 0.3, lift = Math.abs(Math.sin(te * 4)) * 0.35;
+        const dx = Math.cos(te * 1.1) * 3.5, dz = Math.cos(te * 2.2) * 1.1; let ry = Math.atan2(dx, dz);
+        if (te > 3.9) { const u = Math.min(1, (te - 3.9) / 0.5); x = x + (4.6 - x) * u; z = z + (45.0 - z) * u; ry = PI / 2; pitch = -0.6 * u + Math.sin(te * 20) * 0.1; lift = 0.6 * u; }
+        Lg.g.position.set(x, H + lift, z); Lg.g.rotation.y = ry; Lg.head.rotation.x = pitch; Lg.body.rotation.x = te > 3.9 ? -0.35 : 0;
+        Lg.legs.forEach((l, k) => l.rotation.x = Math.sin(te * 40 + k * PI / 2) * 0.5);
+        AN.txt.perf = te > 4.6 ? '🥬 舞獅采青成功！大吉大利、生意興隆！' : `🎭 1/6 ${name}`;
+      }
+    });
+    C(t0 + 5.25, () => ws.forEach(w => { anDetach(w, 'hat'); anBack(w); }));
+  });
+  C(755, () => { AN.sp = 'idle'; AN.act = -1; });
+
+  // ── 摸彩 ──
+  const pool = AN.all.filter(w => w !== GM && w !== MC); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const HOME = { vn: '越南', np: '尼泊爾', id: '印尼' };
+  const PRZ = [[757, '🧧 紅包 RM100', 10, false], [761, '🌀 電風扇', 5, false], [765, '🍚 電鍋', 3, false], [769, '📺 32 吋電視', 2, true], [774, '🧊 冰箱', 2, true], [779, '💰 駐地GM 加碼現金 RM500', 3, true], [785, '🛵 頭獎：機車一台', 1, true], [790.5, '✈ 特獎：來回機票', 2, true]];
+  C(754.3, () => { AN.bm = 'draw'; AN.drawP = '準備抽獎…'; AN.drawW = []; AN.busy.add(GM); anGo(GM, [ST(1.2, 41.6), ST(1.2, 44.2)], 0); });
+  PRZ.forEach(([t, name, n, walk], pi) => {
+    const ws = pool.splice(0, n), nm = w => pi === 7 ? `${w.st.name}（${HOME[w.st.nat] ? '回' + HOME[w.st.nat] + '探親' : '家族旅遊'}）` : w.st.name;
+    C(t, () => { AN.drawP = `${name} ×${n}`; AN.drawW = ws; AN.txt.draw = `🎁 ${name}：${ws.map(nm).join('、')}`; anFlash(); AN.sp = 'cheer'; });
+    C(t + 1, () => { AN.sp = 'clap'; });
+    if (walk) { C(t + 0.5, () => ws.forEach((w, j) => { AN.busy.add(w); anGo(w, [ST(2.2 + j * 1.1, 41.6), ST(2.2 + j * 1.1, 43.4)], 0); })); C(t + 2.7, anFlash); C(t + 3.3, () => ws.forEach(w => anBack(w))); }
+  });
+  A(756.5, 796, m => { if (GM.path) return; const k = PRZ.findIndex(p => m >= p[0] - 0.5 && m < p[0] + 0.3); GM.g.position.y = H + (k >= 0 ? Math.abs(Math.sin(m * 60)) * 0.12 : 0); GM.g.rotation.y = SF(k >= 0 ? -PI / 2 : PI); });
+  C(796, () => anBack(GM));
+
+  // ── 感謝：幹部上台鞠躬、紅包＋T恤＋放假半天 ──
+  const MGR = officeW.filter(w => w !== MC && w !== IT);
+  C(796.5, () => { AN.bm = 'thanks'; AN.sp = 'clap'; MGR.forEach((w, k) => { AN.busy.add(w); anGo(w, [ST(-5.6 + k * 0.86, 41.6), ST(-5.6 + k * 0.86, 45.2)], 0); }); });
+  A(800.5, 804.1, m => MGR.forEach(w => { if (!w.path) w.g.rotation.x = 0.6 * Math.abs(Math.sin((m - 800.5) * PI / 1.2)); }));
+  C(804.2, () => { MGR.forEach(w => { w.g.rotation.x = 0; }); AN.sp = 'cheer'; });
+  // ── 大合照 ──
+  C(805, () => {
+    AN.sp = 'idle'; AN.face = 0; let j = 0;
+    AN.all.forEach(w => { if (MGR.includes(w) || w === MC || w === IT) return; const row = Math.floor(j / 22), col = j % 22; j++; AN.busy.add(w); w.anRow = row; anGo(w, [[12 + col * 0.95, 32.0 + row * 0.95]], 0); });  // 第 0 排靠司令台，第 8、9 排（最前排）蹲下
+    AN.busy.add(MC); anGo(MC, [ST(6.0, 45.2)], 0); AN.busy.add(IT); anAttach(IT, 'cam', mkCamera()); anGo(IT, [[22, 45.6]], PI);
+  });
+  A(811, 824, m => AN.all.forEach(w => { if (w.anRow >= 8 && !w.path && anIn(w)) w.g.position.y = -0.38; }));
+  C(816.5, anFlash); C(818, anFlash);
+  C(824, () => { AN.all.forEach(w => { w.g.rotation.x = w.g.rotation.z = 0; w.anRow = -1; }); AN.busy.clear(); AN.sp = 'idle'; AN.fire = false; });
+  AN.cues.sort((a, b) => a[0] - b[0]);
+}
+
+/* ---------- 每幀 ---------- */
+function updAnniv() {
+  if (!AN.on) return;
+  const m = S.min;
+  while (AN.k < AN.cues.length && m >= AN.cues[AN.k][0]) AN.cues[AN.k++][1]();
+  if (m < 430 || m > 860) { if (m > 860 && AN.all.some(w => w.g.userData.an && Object.keys(w.g.userData.an).length)) annivCleanup(); return; }
+  AN.all.forEach(w => {
+    if (!anIn(w) || w.path) return;
+    const p = w.g.position; let y = anInStg(p.x, p.z) ? AN_STG.h : 0;
+    if (!AN.busy.has(w) && !w.path && AN.sp !== 'idle') {
+      const k = w.i * 1.7 + (w.kind === 'prod' ? 0 : 50);
+      if (AN.sp === 'cheer') y += Math.abs(Math.sin(m * 80 + k)) * 0.18;
+      else if (AN.sp === 'clap') y += Math.abs(Math.sin(m * 120 + k)) * 0.05;
+      else if (AN.sp === 'aero') { y += Math.abs(Math.sin(m * 60)) * 0.22; w.g.rotation.y = AN.face + Math.sin(m * 30) * 0.5; }
+    }
+    p.y = y;
+  });
+  AN.anims.forEach(a => { if (m >= a.a && m < a.b) a.f(m); });
+  anBoardDraw();
+  if (m > 826) AN.all.forEach(w => { if (!anIn(w) && !w.path && w.g.userData.an && w.g.userData.an.cap && (!w.g.visible || w.where === 'kitchen')) annivCleanupW(w); });
+}
+function annivCleanupW(w) { const u = w.g.userData.an; if (u) Object.keys(u).forEach(k => anDetach(w, k)); w.g.rotation.x = w.g.rotation.z = 0; }
+function annivCleanup() { AN.all.forEach(annivCleanupW); }
+// 只影響畫面（warp 快轉時不跑）：聖火粒子、拍照閃光、背板
+function updAnnivFX(dt) {
+  const F = AN_FIRE; F.o.visible = AN.on && AN.fire && isAnniv(S.date);
+  if (F.o.visible) {
+    for (let i = 0; i < F.n; i++) { const k = i * 3; F.age[i] += dt * 1.4; if (F.age[i] > 1) { F.age[i] = 0; F.p[k] = AN_CAUL[0] + rnd(-.7, .7); F.p[k + 1] = 3.85; F.p[k + 2] = AN_CAUL[1] + rnd(-.7, .7); F.v[k] = rnd(-.3, .3); F.v[k + 1] = rnd(2.2, 3.8); F.v[k + 2] = rnd(-.3, .3); } F.p[k] += F.v[k] * dt; F.p[k + 1] += F.v[k + 1] * dt; F.p[k + 2] += F.v[k + 2] * dt; }
+    F.o.geometry.attributes.position.needsUpdate = true;
+  }
+  AN_FLM.visible = F.o.visible; AN_FLT.intensity = F.o.visible ? 60 + Math.sin(performance.now() / 90) * 15 : 0;
+  if (F.o.visible) { const t = performance.now() / 1000; AN_FLM.children.forEach((c, i) => c.scale.set(1 + Math.sin(t * 9 + i) * 0.08, 1 + Math.sin(t * 13 + i * 2) * 0.18, 1 + Math.cos(t * 8 + i) * 0.08)); }
+  const fl = S.min - AN.flashT; AN_FLASH.style.opacity = AN.on && fl >= 0 && fl < 0.12 ? String(0.85 * (1 - fl / 0.12)) : '0';
+}
+anBoardDraw();
+// 字幕
+const anT = k => () => AN.txt[k] || '';
+evLabel([22, 7.8, 27.4], isAnniv, 440, 828, [
+  [440, '🎉 年度廠慶！大家戴上隊伍帽到草地廣場集合（紅・藍・綠・黃四隊）'], [470, '🎤 司儀 Farah：Selamat pagi semua！年度廠慶運動會，馬上開始！'],
+  [481, '🧓 駐地GM 致詞：謝謝大家這一年的努力，今天好好玩、好好吃！'], [485.6, () => `🔥 聖火傳遞：年度之星 ${AN.txt.star} 繞場一圈`], [495.4, '🔥 點燃聖火！運動會正式開始'],
+  [496.2, '💃 熱身操 Senamrobik：工安帶全場一起動起來'], [504, '🏃 運動會進行中（看跑道上方字幕）'], [614, () => `🏆 運動會總冠軍：${AN.txt.champ || ''}！全隊歡呼`],
+  [619.5, anT('aw'), ], [648, '🍛 廠慶午宴：今天幹部穿圍裙打菜、端菜，廚房阿姨坐下來當貴賓'], [704, '🙇 幹部最後才坐下吃飯'], [714, '🎭 午宴後回到司令台前，準備看表演'],
+  [716.6, anT('perf')], [754.3, '🎁 摸彩開始！駐地GM 親自抽'], [757, anT('draw')], [796.5, '🙇 全體幹部上台：謝謝大家這一年的辛苦！'], [800.5, '🙇 幹部向全體員工鞠躬致謝 Terima kasih！'],
+  [804.2, '🧧 每人一個感謝紅包＋廠慶紀念 T 恤，下午放假半天！'], [805, '📸 大合照：大家到司令台前排好，前排蹲下'], [816, '📸 1、2、3…Terima kasih！感謝有你！'], [820, '👋 散會：人資在大門口發紅包和 T 恤，週末愉快！']]);
+evLabel([TK.cx, 5.2, TK.cz], isAnniv, 485, 614, [[485, anT('field')], [485.6, '🔥 聖火傳遞繞場一圈'], [496, '💃 熱身操 Senamrobik'], [505, anT('field')]]);
+EVENTS.find(e => e.id === 'anniv').slots.forEach(sl => sl.next = () => annivNext(sl.lead));
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
@@ -1863,6 +2534,7 @@ function updUI() {
 function setTab(t) { document.querySelectorAll('.tb').forEach(b => b.classList.toggle('act', b.dataset.t === t)); $('areaList').style.display = t === 'areaList' ? '' : 'none'; $('actList').style.display = t === 'actList' ? '' : 'none'; }
 document.querySelectorAll('.tb').forEach(b => b.onclick = () => setTab(b.dataset.t));
 function nextOcc(sl) {
+  if (sl.next) return sl.next();
   const on = sl.shrine ? onLunar : sl.on, lead = sl.shrine ? 528 : sl.lead;
   for (let d = 0; d < 40; d++) { const day = addDays(S.date, d); if (on(day) && (d > 0 || S.min < lead)) return { date: day, min: lead }; }
   return null;
@@ -1886,7 +2558,7 @@ function updActs() {
 function watch(ei, si) {
   const e = EVENTS[ei], sl = e.slots[si]; setTour(false); closeInfo(); setView(e.view || 'in2');
   if (activeSlot() !== sl) { if (sl.shrine) startShrine(Math.ceil(S.min) + 1); else { const o = nextOcc(sl); if (o) warp(o.date, o.min); } }
-  flyTo(sl.lab.includes('每日') ? [22, 9, 70] : e.cam, sl.lab.includes('每日') ? [22, 6, 50] : e.tgt);
+  flyTo(sl.cam || (sl.lab.includes('每日') ? [22, 9, 70] : e.cam), sl.tgt || (sl.lab.includes('每日') ? [22, 6, 50] : e.tgt));
   if (isMobile()) closeSheets();
 }
 
@@ -3714,9 +4386,9 @@ function stepLogic(dt) {
   const dmin = dt * clockRate(); S.min += dmin;
   if (S.min >= 1440) { S.min -= 1440; S.date = addDays(S.date, 1); newDay(); }
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
-  walkers.forEach(w => updWalker(w, dt)); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
+  walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }
+function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   coffeeReset();
