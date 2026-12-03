@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>拿督公祈福卡｜Kad Doa Restu</title>
-<meta name="description" content="Virtual Factory @Nanyang（馬來西亞霹靂州）拿督公祈福卡：寫下祈福對象與祝福，產生一張馬來風光祈福卡，用網址分享給對方領取。">
+<meta name="description" content="Virtual Factory @Nanyang（馬來西亞 Nanyang Town）拿督公祈福卡：寫下祈福對象與祝福，產生一張馬來風光祈福卡，用網址分享給對方領取。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/blessing.html">
 <meta property="og:title" content="🙏 你收到一張祈福卡｜Anda menerima Kad Doa Restu">
-<meta property="og:description" content="打開看看是誰為你祈福｜Buka untuk lihat siapa yang mendoakan anda — Virtual Factory @Nanyang, Perak">
-<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-blessing.png">
+<meta property="og:description" content="打開看看是誰為你祈福｜Buka untuk lihat siapa yang mendoakan anda — Virtual Factory @Nanyang, Nanyang Town">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-blessing.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,7 +99,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:18px 10px 26px}
 </head>
 <body>
 <header>
-  <h1>🙏 拿督公祈福卡<small>Kad Doa Restu ・ Virtual Factory @Nanyang ・ 霹靂州 Perak</small></h1>
+  <h1>🙏 拿督公祈福卡<small>Kad Doa Restu ・ Virtual Factory @Nanyang ・ Nanyang Town</small></h1>
   <a class="back" href="site.html">🗺 回廠區 Kilang</a>
 </header>
 
@@ -151,7 +151,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:18px 10px 26px}
 </section>
 
 <div id="toast"></div>
-<footer>Design by Allan Lo, 2026年12月</footer>
+<footer><div style="margin-bottom:4px">本公司為虛擬公司，包含生產、業務等全部內容由AI生成，皆為虛構，和任何一家公司無關。</div>Design by Allan Lo, 2026年12月</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -279,6 +279,7 @@ function wrap(c, text, maxW) {
   text.split('\n').forEach(par => {
     let line = '';
     for (let tk of par.match(TOK) || ['']) {
+      if (line.trim() && /^[，。、！？；：」』）》〉…,.!?;:)\]]/.test(tk)) { line += tk; continue; } // 標點不放行首，掛在上一行尾
       if (c.measureText(line + tk.trimEnd()).width <= maxW) { line += tk; continue; }
       if (line.trim()) { out.push(line.trimEnd()); line = ''; }
       if (/^\s+$/.test(tk)) continue;
@@ -317,7 +318,7 @@ function drawCard(cv, d) {
   c.textAlign = 'right';
   if (d.f) { c.fillStyle = '#5b0e22'; c.font = `700 32px ${SERIF}`; const fw = c.measureText(d.f).width; c.fillText(d.f, px + pw - 66, py + ph - 100, 360); c.font = `500 20px ${SANS}`; c.fillStyle = '#9c7a3a'; c.fillText('祈福人 Daripada', px + pw - 80 - Math.min(fw, 360), py + ph - 102); }
   const [dz, dm] = dates(d.d); c.fillStyle = '#8a6a3a'; c.font = `500 21px ${SANS}`; c.fillText(dz, px + pw - 128, py + ph - 60); c.fillText(dm, px + pw - 128, py + ph - 34);
-  c.textAlign = 'left'; c.font = `500 20px ${SANS}`; c.fillText('Virtual Factory @Nanyang', px + 66, py + ph - 60); c.fillText('霹靂州 Perak, Malaysia', px + 66, py + ph - 34);
+  c.textAlign = 'left'; c.font = `500 20px ${SANS}`; c.fillText('Virtual Factory @Nanyang', px + 66, py + ph - 60); c.fillText('Nanyang Town, Malaysia', px + 66, py + ph - 34);
   hibiscus(c, px + 18, py + 18, 62, -0.5); hibiscus(c, px + pw - 22, py + ph - 20, 56, 2.4); hibiscus(c, px + pw - 64, py + ph - 6, 34, 0.8);
   // 底部
   c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 10; c.fillStyle = '#fff6dc'; c.font = `600 24px ${SANS}`;
@@ -380,7 +381,7 @@ function initMake() {
     readForm();
     if (!cur.t) { $('to').focus(); return toast('請填寫祈福對象 ・ Sila isi Kepada'); }
     if (!cur.m) { $('msg').focus(); return toast('請填寫祈福內容 ・ Sila isi Doa Restu'); }
-    await fontsReady(cur.t + cur.m + cur.f + '祈福卡致人拿督公保佑平安順遂年月日霹靂州'); drawCard($('card'), cur);
+    await fontsReady(cur.t + cur.m + cur.f + '祈福卡致人拿督公保佑平安順遂年月日'); drawCard($('card'), cur);
     const url = shareBase() + '#' + await encShort(cur);
     $('url').value = url; $('aOpen').href = url;
     const msg = `🙏 ${cur.f ? cur.f + ' ' : ''}送你一張祈福卡，點開領取：\n${cur.f ? cur.f + ' ' : ''}menghantar Kad Doa Restu kepada anda, buka di sini:`, full = msg + '\n\n' + url + '\n';
@@ -393,7 +394,7 @@ function initMake() {
   };
   $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText($('url').value); } catch (e) { $('url').select(); document.execCommand('copy'); } toast('已複製 ・ Pautan disalin'); };
   $('bDl').onclick = () => download($('card'), cur);
-  preview(); fontsReady('祈福卡致拿督公保佑平安順遂在這裡寫下你的祝福…年月日霹靂州人').then(preview);
+  preview(); fontsReady('祈福卡致拿督公保佑平安順遂在這裡寫下你的祝福…年月日人').then(preview);
 }
 
 /* ---------------- 領取頁 ---------------- */
@@ -402,7 +403,7 @@ function initRecv(d) {
   $('make').hidden = true; $('recv').hidden = false;
   document.title = `🙏 給 ${d.t} 的祈福卡 ・ Kad Doa Restu untuk ${d.t}`;
   $('envTo').textContent = '致 Kepada　' + d.t; $('envFr').textContent = d.f ? '祈福人 Daripada　' + d.f : ''; $('rWho').textContent = d.f ? `來自 ${d.f} 的祝福 ・ Daripada ${d.f}` : '有人為你祈福 ・ Seseorang mendoakan anda';
-  const ready = fontsReady(d.t + d.m + d.f + '祈福卡致人拿督公保佑平安順遂年月日霹靂州').then(() => drawCard($('rcard'), d));
+  const ready = fontsReady(d.t + d.m + d.f + '祈福卡致人拿督公保佑平安順遂年月日').then(() => drawCard($('rcard'), d));
   const open = async () => {
     if ($('env').classList.contains('open')) return; $('env').classList.add('open'); $('tap').hidden = true; await ready;
     setTimeout(() => { $('env').hidden = true; $('rcard').style.display = 'block'; $('racts').style.display = 'flex'; petals(); }, 750);

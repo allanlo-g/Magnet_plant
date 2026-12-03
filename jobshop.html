@@ -58,6 +58,7 @@ button.act{background:var(--acc);color:#04182b;border-color:var(--acc);font-weig
 button.sm{padding:4px 8px;font-size:12px}
 .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
 #credit{position:fixed;left:12px;bottom:12px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;z-index:5}
+#credit .vf-disc{display:inline-block;max-width:min(330px,calc(100vw - 24px));opacity:.85;line-height:1.45;margin-bottom:2px}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;font-size:12px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px #000;z-index:4;pointer-events:none}
 #info{position:fixed;z-index:6;display:none;min-width:230px;max-width:300px;padding:10px 12px;pointer-events:auto}
 #info .tt{font-weight:700;font-size:14px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
@@ -94,7 +95,7 @@ button.sm{padding:4px 8px;font-size:12px}
  #ctrl{left:6px;right:6px;transform:none;bottom:6px;justify-content:space-between;gap:3px;padding:4px}
  #ctrl button{padding:7px 7px;font-size:12px}#ctrl .sep{display:none}
  #hint{bottom:auto;top:96px;left:8px;right:8px;transform:none;text-align:center;font-size:11px}
- #credit{left:auto;right:10px;bottom:104px;font-size:10px;z-index:4}
+ #credit{left:auto;right:10px;bottom:104px;font-size:10px;z-index:4;text-align:right;max-width:calc(100vw - 20px)}
  #info{left:6px!important;right:6px;top:96px!important;transform:none!important;max-width:none;width:auto}
  .zl{font-size:11px;padding:2px 7px 2px 3px}.zl b{width:16px;height:16px;font-size:10px}
  .il{font-size:9.5px;padding:1px 5px}
@@ -178,7 +179,7 @@ button.sm{padding:4px 8px;font-size:12px}
 </div>
 <div id="hint">滑鼠左鍵旋轉・右鍵平移・滾輪縮放・點機台查看說明</div>
 <div id="info" class="panel"><div class="tt"><span id="infoT" style="color:var(--txt);cursor:default"></span><span id="infoX">✕</span></div><div class="bd" id="infoB"></div><div class="live" id="infoL"></div><div class="row" id="infoA"></div></div>
-<div id="credit">Design by Allan Lo, 2026年12月</div>
+<div id="credit"><span class="vf-disc">本公司為虛擬公司，包含生產、業務等全部內容由AI生成，皆為虛構，和任何一家公司無關。</span><br>Design by Allan Lo, 2026年12月</div>
 
 <script type="module">
 import * as THREE from 'three';

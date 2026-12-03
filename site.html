@@ -9,7 +9,7 @@
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/site.html">
 <meta property="og:title" content="Virtual Factory @Nanyang-廠區配置">
 <meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，230 位多元族群員工（正常班＋日夜兩班輪）的即時作息，以及拜拿督公、公司請喝飲料、升旗、全員集會、馬來式自助餐、員工談心、防災預演、年度廠慶運動會等廠區活動，還有三隻廠貓陪伴日常。">
-<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png?v=3">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Virtual Factory @Nanyang-廠區配置 3D 畫面">
@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;font-family:"M
 .lnk{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
 .lnk:hover{background:rgba(255,176,32,.3)}
 .lnk .short{display:none}
-#areas{top:200px;left:12px;width:300px;max-height:calc(100% - 250px);overflow:auto;padding:6px}
+#areas{top:200px;left:12px;width:300px;max-height:calc(100% - 272px);overflow:auto;padding:6px}
 .ar{display:flex;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .ar:hover{background:rgba(255,255,255,.06)}
 .ar.sel{border-color:var(--acc);background:rgba(79,179,255,.12)}
@@ -72,6 +72,7 @@ button.act{background:var(--acc);color:#04182b;border-color:var(--acc);font-weig
 button.sm{padding:4px 8px;font-size:12px}
 .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
 #credit{position:fixed;left:12px;bottom:12px;font-size:11px;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000;z-index:5}
+#credit .vf-disc{display:inline-block;max-width:min(330px,calc(100vw - 24px));opacity:.85;line-height:1.45;margin-bottom:2px}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;font-size:12px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px #000;z-index:4;pointer-events:none}
 #info{position:fixed;z-index:6;display:none;right:12px;top:330px;width:300px;padding:10px 12px}
 #info .tt{font-weight:700;font-size:15px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
@@ -136,7 +137,7 @@ body.nolbl .zl,body.nolbl .il{display:none}
  #ctrl{left:6px;right:6px;transform:none;bottom:6px;justify-content:space-between;gap:3px;padding:4px}
  #ctrl button{padding:7px 7px;font-size:12px}#ctrl .sep{display:none}
  #hint{bottom:auto;top:92px;left:8px;right:8px;transform:none;text-align:center;font-size:11px}
- #credit{left:auto;right:10px;bottom:104px;font-size:10px;z-index:4}
+ #credit{left:auto;right:10px;bottom:104px;font-size:10px;z-index:4;text-align:right;max-width:calc(100vw - 20px)}
  #info{left:6px;right:6px;top:auto;bottom:100px;width:auto;max-height:46vh;overflow:auto}
  .zl{font-size:11px;padding:2px 7px 2px 3px}.zl b{width:16px;height:16px;font-size:10px}
  .il{font-size:10px;padding:1px 5px}
@@ -339,7 +340,7 @@ body.trip #trEnd.on{display:flex}
 
 <div id="hdr" class="panel">
   <h1>Virtual Factory @Nanyang-廠區配置</h1>
-  <div class="sub">馬來西亞霹靂州廠區・建築與空間配置</div>
+  <div class="sub">馬來西亞 Nanyang Town 廠區・建築與空間配置</div>
   <div id="clock">第 1 天（週一）06:55</div>
   <div id="evt"></div>
   <a class="lnk" href="jobshop.html" title="進入工廠區：工段動線模擬"><span class="full">🏭 進入工廠區（工段動線）→</span><span class="short">工廠區 →</span></a>
@@ -410,7 +411,7 @@ body.trip #trEnd.on{display:flex}
   <p class="vs-n">櫃台登記、換證、全程陪同、離場歸還——這份紀錄就是實體進入控制（ISO/IEC 27001:2022 附錄 A.7.2）在稽核時要看的證據。</p>
   <div class="row" id="vsA"></div>
 </div></div>
-<div id="credit">Design by Allan Lo, 2026年12月</div>
+<div id="credit"><span class="vf-disc">本公司為虛擬公司，包含生產、業務等全部內容由AI生成，皆為虛構，和任何一家公司無關。</span><br>Design by Allan Lo, 2026年12月</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -891,8 +892,8 @@ const flags = [];
   for (let i = 0; i < 4; i++) box(5, 0.25, 0.7, MAT.stone, x, 0.12 + i * 0.25, z - 2.85 - (3 - i) * 0.35 + 0.35, flagG);
   sign('升旗台', 4, 0.6, x, 0.6, z - 2.52, Math.PI, flagG, '#7a2a2a', '#ffe9a8');
   // 國旗居中最高；面對升旗台時，州旗在國旗右側（觀眾左手），廠旗在左側
-  const T_MY = canvasTex(512, 256, drawMalaysia), T_PERAK = canvasTex(512, 256, drawPerak), T_CO = canvasTex(512, 256, drawCompany);
-  [[x, 13, T_MY, '馬來西亞國旗'], [x + 4.5, 11, T_PERAK, '霹靂州州旗'], [x - 4.5, 11, T_CO, '廠旗']].forEach(([px, h, tex, nm]) => {
+  const T_MY = canvasTex(512, 256, drawMalaysia), T_TOWN = canvasTex(512, 256, drawTown), T_CO = canvasTex(512, 256, drawCompany);
+  [[x, 13, T_MY, '馬來西亞國旗'], [x + 4.5, 11, T_TOWN, 'Nanyang Town 鎮旗'], [x - 4.5, 11, T_CO, '廠旗']].forEach(([px, h, tex, nm]) => {
     cyl(0.1, 0.13, h, MAT.steel, px, 1.6 + h / 2, z + 0.6, flagG, 10); mesh(new THREE.SphereGeometry(0.2, 10, 8), MAT.yellow, px, 1.6 + h + 0.15, z + 0.6, flagG);
     const W = 3.6, Hh = 1.8, geo = new THREE.PlaneGeometry(W, Hh, 18, 8); geo.translate(W / 2, 0, 0);
     const m = mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .8 }), px + 0.12, 0, z + 0.6, flagG, true);
@@ -912,7 +913,7 @@ function drawMalaysia(g, W, H) {
   for (let i = 0; i < 28; i++) { const a = -Math.PI / 2 + i * Math.PI / 14, rr = i % 2 ? r2 : R; g.lineTo(sx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
   g.closePath(); g.fill();
 }
-function drawPerak(g, W, H) { [['#ffffff', 0], ['#ffcc00', 1], ['#000000', 2]].forEach(([c, i]) => { g.fillStyle = c; g.fillRect(0, i * H / 3, W, H / 3 + 1); }); }
+function drawTown(g, W, H) { g.fillStyle = '#1f7a4d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.fillRect(0, H * 0.36, W, H * 0.28); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(W * 0.17, H * 0.5, H * 0.2, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1f7a4d'; g.font = `bold ${H * 0.17}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NANYANG TOWN', W * 0.6, H * 0.505); }   // 鎮旗（虛構）：綠底白帶＋金色太陽
 function drawCompany(g, W, H) {
   g.fillStyle = '#16365a'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f6fa8'; g.fillRect(0, H * 0.78, W, H * 0.22);
   g.lineWidth = 26; g.lineCap = 'butt';
@@ -922,7 +923,7 @@ function drawCompany(g, W, H) {
   g.beginPath(); g.moveTo(W * 0.24 + 54, H * 0.4); g.lineTo(W * 0.24 + 54, H * 0.62); g.stroke();
   g.fillStyle = '#fff'; g.fillRect(W * 0.24 - 68, H * 0.6, 28, 18); g.fillRect(W * 0.24 + 40, H * 0.6, 28, 18);
   g.textBaseline = 'middle'; g.font = 'bold 44px "Microsoft JhengHei",sans-serif'; g.fillText('VIRTUAL FACTORY', W * 0.42, H * 0.3, W * 0.55); g.font = 'bold 48px "Microsoft JhengHei",sans-serif'; g.fillText('@Nanyang', W * 0.42, H * 0.56, W * 0.55);
-  g.font = '28px sans-serif'; g.fillStyle = '#dbe8f5'; g.fillText('MAGNET PLANT · PERAK', W * 0.12, H * 0.89);
+  g.font = '24px sans-serif'; g.fillStyle = '#dbe8f5'; g.fillText('MAGNET PLANT · NANYANG TOWN', W * 0.12, H * 0.89);
 }
 let flagT = 0, flagLevel = 0, flagTarget = 0;
 function updFlags(dt) {
@@ -2800,7 +2801,7 @@ const AREAS = [
   { id: 'dorm', name: '員工宿舍', tgt: [103, 4, 14], cam: [70, 40, 60], desc: '位於廠區東側（示意為 3 層樓），每層 8 間房、每間 2 張上下鋪，西側外走廊、北端外梯。員工每天步行到工廠上班。' },
   { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
   { id: 'plaza', name: '草地廣場', tgt: [22, 0, 37], cam: [22, 30, 85], desc: '辦公大樓前的草地廣場，每週一早上員工在此集合舉行升旗典禮。' },
-  { id: 'flag', name: '升旗台（三旗）', tgt: [22, 7, 52], cam: [22, 12, 28], desc: '三支旗桿：中間最高為馬來西亞國旗（Jalur Gemilang），國旗右側（面向旗台的左手邊）為霹靂州州旗（白黃黑），另一側為廠旗。早上升旗、傍晚 18:00 降旗。' },
+  { id: 'flag', name: '升旗台（三旗）', tgt: [22, 7, 52], cam: [22, 12, 28], desc: '三支旗桿：中間最高為馬來西亞國旗（Jalur Gemilang），國旗右側（面向旗台的左手邊）為 Nanyang Town 鎮旗（綠白，中間白帶寫鎮名），另一側為廠旗。早上升旗、傍晚 18:00 降旗。' },
   { id: 'shrine', name: '拿督公', tgt: [84, 1.4, 46], cam: [77.5, 4.5, 49], desc: '廠區東南角的拿督公（Datuk Gong）神龕：正面朝西，紅色磚砌神龕、紅瓦兩坡屋頂，橫幅與神位牌書「拿督公」，供桌上有香爐、蠟燭、茶水與供品，兩側壁燈，旁有九重葛花叢。馬來西亞華人地方守護神，祈求廠區平安。可在線上寫祈福卡（祈福對象＋祝福內容），產生馬來風光卡片與領取網址分享給對方。' },
 ];
 const AIDX = Object.fromEntries(AREAS.map((a, i) => [a.id, i]));
@@ -3183,7 +3184,7 @@ board(3.8, 1.7, 1024, 7.5, 2.25, 0.33, 0, (g, W, H) => {
 // 公司沿革（北牆西段）
 board(5.6, 1.7, 1280, -11.5, 2.25, 0.33, 0, (g, W, H) => {
   g.fillStyle = '#16365a'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = `bold ${H * .1}px ${VF}`; g.textAlign = 'center'; g.fillText('公司沿革 Our Journey（示意）', W / 2, H * .14);
-  const T = [['2012', '霹靂州設廠', '成型／燒結線'], ['2015', '2 號燒結爐', '產能倍增'], ['2018', 'IATF 16949', '打入車用市場'], ['2021', '員工宿舍落成', '照顧外籍同仁'], ['2024', '全廠 230 人', '二班輪生產'], ['2026', '規劃 MES', 'AI 品質預警'], ['2027', 'MES 上線', '（計畫中）']];
+  const T = [['2012', 'Nanyang Town 設廠', '成型／燒結線'], ['2015', '2 號燒結爐', '產能倍增'], ['2018', 'IATF 16949', '打入車用市場'], ['2021', '員工宿舍落成', '照顧外籍同仁'], ['2024', '全廠 230 人', '二班輪生產'], ['2026', '規劃 MES', 'AI 品質預警'], ['2027', 'MES 上線', '（計畫中）']];
   const y0 = H * .45; g.strokeStyle = '#4fb3ff'; g.lineWidth = 6; g.beginPath(); g.moveTo(W * .05, y0); g.lineTo(W * .95, y0); g.stroke();
   T.forEach(([yr, a, b], i) => { const x = W * .1 + i * W * .8 / (T.length - 1); g.fillStyle = i === T.length - 1 ? '#ffb020' : '#4fb3ff'; g.beginPath(); g.arc(x, y0, 14, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#ffd58a'; g.font = `bold ${H * .085}px ${VF}`; g.fillText(yr, x, y0 - H * .1); g.fillStyle = '#fff'; g.font = `bold ${H * .068}px ${VF}`; g.fillText(a, x, y0 + H * .18, W * .13); g.fillStyle = '#9fc3e6'; g.font = `${H * .06}px ${VF}`; g.fillText(b, x, y0 + H * .3, W * .13); });
@@ -3396,10 +3397,10 @@ function clearBadge() { VIS.badge = null; $('vhBadge').innerHTML = ''; drawWelco
 
 /* ---------- 熱點（大廳展示、會議室、食堂） ---------- */
 const HOTS = [
-  { id: 'brand', t: '🏢 形象牆', lp: [0, 3.85, 1.3], at: [-1.2, 9.6], look: [0, 2.5, 1], b: () => 'Virtual Factory @Nanyang 位於馬來西亞霹靂州，生產燒結磁鐵（示意）：原料、成型、燒結、研磨、充磁、包裝到出貨一條龍。<br>全廠 230 位同仁來自華人、馬來人、印度人、越南、尼泊爾、印尼六個族群。' },
+  { id: 'brand', t: '🏢 形象牆', lp: [0, 3.85, 1.3], at: [-1.2, 9.6], look: [0, 2.5, 1], b: () => 'Virtual Factory @Nanyang 位於馬來西亞 Nanyang Town，生產燒結磁鐵（示意）：原料、成型、燒結、研磨、充磁、包裝到出貨一條龍。<br>全廠 230 位同仁來自華人、馬來人、印度人、越南、尼泊爾、印尼六個族群。' },
   { id: 'show', t: '🧲 產品展示櫃', lp: [8.9, 2.95, 5], at: [6.6, 5], look: [9.05, 1.6, 5], b: () => '<b>環形磁石</b>：喇叭、耳機<br><b>方塊磁石</b>：馬達、感測器<br><b>弧形磁石</b>：伺服馬達、電動車馬達<br><b>圓片磁石</b>：感測器、磁吸配件<br><span class="warn">⚠ 強磁產品：配戴心律調整器者請保持距離；兩顆磁石互吸可能夾傷手指。</span>' },
   { id: 'cert', t: '📜 證書牆', lp: [7.5, 3.45, 0.5], at: [7.2, 4.3], look: [7.5, 2.2, 0.3], b: () => 'ISO 9001 品質、IATF 16949 汽車業品質、ISO 14001 環境、ISO 45001 職安衛、ISO/IEC 27001 資訊安全（示意）。<br><br>櫃台的<b>訪客登記、換證、全程陪同、離場歸還</b>，就是 ISO/IEC 27001:2022 附錄 A.7.2「實體進入」控制的日常實務；留下的紀錄也是稽核時要看的證據。' },
-  { id: 'hist', t: '🕰 公司沿革', lp: [-11.5, 3.45, 0.5], at: [-11.5, 4.6], look: [-11.5, 2.2, 0.3], b: () => '2012 霹靂州設廠 → 2015 2 號燒結爐 → 2018 取得 IATF 16949 → 2021 員工宿舍落成 → 2024 全廠 230 人、二班輪 → 2026 規劃 MES 與 AI 品質預警 → 2027 MES 分階段上線（計畫）。<br><small>（虛擬工廠，年份為示意）</small>' },
+  { id: 'hist', t: '🕰 公司沿革', lp: [-11.5, 3.45, 0.5], at: [-11.5, 4.6], look: [-11.5, 2.2, 0.3], b: () => '2012 Nanyang Town 設廠 → 2015 2 號燒結爐 → 2018 取得 IATF 16949 → 2021 員工宿舍落成 → 2024 全廠 230 人、二班輪 → 2026 規劃 MES 與 AI 品質預警 → 2027 MES 分階段上線（計畫）。<br><small>（虛擬工廠，年份為示意）</small>' },
   { id: 'tv', t: '📺 歡迎螢幕', lp: [9.7, 3.55, 13.75], at: [6.2, 12.6], look: [9.86, 2.3, 13.75], b: () => '大廳電視輪播中文／馬來文／英文的歡迎訊息與<b>今日來訪名單</b>。在櫃台完成登記後，你的名字也會出現在上面。' },
   { id: 'model', t: '🗺 廠區模型', lp: [5, 2.3, 15.5], at: [4.2, 18.3], look: [5, 1.1, 15.5], b: () => '廠區縮小模型：工廠、辦公大樓、員工宿舍、噴水池、草地廣場、升旗台，右下角紅色的小屋是拿督公神龕。', acts: [['🗺 看 3D 廠區總覽（離開訪客模式）', () => { visExit(); $('bOverview').click(); }]] },
   { id: 'notice', t: '🪧 訪客須知', lp: [-10.8, 3.2, 17.6], at: [-8.2, 16.4], look: [-10.8, 1.8, 17.6], b: () => '<ol class="vlist"><li>至櫃台登記並換訪客證</li><li>訪客證全程配戴，離場歸還</li><li>由受訪同仁全程陪同</li><li>生產區禁止拍照錄影</li><li>上網請用 VF-Guest 訪客 Wi-Fi</li><li>緊急時依綠色逃生指示到草地廣場集合</li></ol>' },
