@@ -226,6 +226,27 @@ body.vis #visCard.on{display:block}
 .vm-box .row button,.vm-box .row .lnk{font-size:14px;padding:8px 14px;margin:0}
 #vsTb{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}#vsTb td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}#vsTb td:first-child{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;width:56px}
 .vs-n{font-size:12.5px!important;color:#ffd58a!important}#vsPur{font-size:13px;color:var(--acc)}
+/* ===== VIP 貴賓歡迎動畫（小黑、Sally） ===== */
+#vipFx{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(60,36,4,.55),rgba(0,0,0,.82));animation:vipBg .5s ease-out both;cursor:pointer}
+#vipFx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes vipBg{from{opacity:0}to{opacity:1}}
+#vipFx.out{animation:vipOut .45s ease-in both}@keyframes vipOut{to{opacity:0}}
+.vip-card{position:relative;width:min(560px,90vw);text-align:center;padding:24px 26px 20px;border-radius:22px;border:2px solid #f5d27a;overflow:hidden;color:#fff;box-shadow:0 0 0 6px rgba(245,210,122,.18),0 0 60px rgba(245,210,122,.55);animation:vipPop .8s cubic-bezier(.2,1.5,.4,1) .15s both}
+.vip-card.xh{background:linear-gradient(140deg,#120c04,#3d2a08 45%,#120c04)}
+.vip-card.sally{background:linear-gradient(140deg,#0b3b44,#5a2a6e 55%,#0b3b44)}
+.vip-card::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,240,200,.45),transparent);transform:skewX(-20deg);animation:vipShine 2.6s ease-in-out 1s infinite}
+@keyframes vipPop{from{transform:scale(.3) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes vipShine{0%{left:-60%}60%,100%{left:130%}}
+.vip-crown{font-size:54px;line-height:1;display:inline-block;animation:vipBounce 1.2s ease-in-out .8s infinite}
+@keyframes vipBounce{50%{transform:translateY(-8px) scale(1.08)}}
+.vip-tag{margin-top:6px;font-size:15px;font-weight:800;letter-spacing:.5em;padding-left:.5em;color:#f5d27a}
+.vip-hi{margin-top:10px;font-size:20px;color:#ffe7b0;font-weight:700}
+.vip-name{font-size:clamp(40px,11vw,68px);font-weight:900;line-height:1.15;margin:2px 0 4px;background:linear-gradient(180deg,#fff6d8,#f5d27a 55%,#c8902a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6));animation:vipName 1s ease-out .6s both}
+@keyframes vipName{from{letter-spacing:.6em;opacity:0}to{letter-spacing:.04em;opacity:1}}
+.vip-sub{font-size:15px;line-height:1.7;color:#f3e6cc}
+.vip-go{margin-top:14px;font-size:16px;font-weight:800;padding:10px 26px;border-radius:24px;border:0;background:linear-gradient(#ffe39a,#d9a43a);color:#3a2604;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:vipGo 1.4s ease-in-out 1.6s infinite}
+@keyframes vipGo{50%{box-shadow:0 0 0 6px rgba(245,210,122,.35),0 4px 14px rgba(0,0,0,.4)}}
+#vhBadge span.vip{background:linear-gradient(90deg,#c8902a,#f5d27a,#c8902a)!important;color:#3a2604;box-shadow:0 0 10px rgba(245,210,122,.8)}
 @media (max-width:760px){
  #bVisit{flex-basis:auto}
  #visHud{top:6px;width:calc(100% - 12px);padding:6px}.vh-t{font-size:12px;gap:6px}.vh-t b{font-size:13px}.vh-b{gap:4px}.vh-b button{padding:5px 2px;font-size:12px}.vh-b button b{font-size:12px}.vh-b button small{display:none}#vhNext{font-size:12px}
@@ -294,8 +315,8 @@ body.vis #visCard.on{display:block}
 </div></div>
 <div id="info" class="panel"><div class="tt"><span id="infoT" style="color:var(--txt);cursor:default"></span><span id="infoX">✕</span></div><div class="bd" id="infoB"></div><div class="live" id="infoL"></div><div class="row" id="infoA"></div></div>
 <div id="visHud" class="panel vpanel">
-  <div class="vh-t"><b>🚶 訪客模式・1F</b><span id="vhWhere">📍 大樓門口</span><span id="vhClk"></span><span id="vhBadge"></span></div>
-  <div class="vh-b"><button data-vg="desk" class="vmain"><b>🛎 櫃台說明來意</b><small>供應商・面試・報到・稽核・其他</small></button><button data-vg="tour"><b>🏛 逛大廳</b><small>依序看展示擺設</small></button><button data-vg="mtg"><b>📋 會議室</b><small>走進去坐坐</small></button><button data-vg="eat"><b>🍱 食堂用餐</b><small>點餐・吃飯</small></button><button data-vg="exit" class="vx"><b>✕ 離開</b><small>回到廠區</small></button></div>
+  <div class="vh-t"><b>🚶 訪客模式</b><span id="vhWhere">📍 大樓門口</span><span id="vhClk"></span><span id="vhBadge"></span></div>
+  <div class="vh-b"><button data-vg="desk" class="vmain"><b>🛎 櫃台說明來意</b><small>供應商・面試・報到・稽核・集團出差・其他</small></button><button data-vg="tour"><b>🏛 逛大廳</b><small>依序看展示擺設</small></button><button data-vg="mtg"><b>📋 會議室</b><small>走進去坐坐</small></button><button data-vg="eat"><b>🍱 食堂用餐</b><small>點餐・吃飯</small></button><button data-vg="exit" class="vx"><b>✕ 離開</b><small>回到廠區</small></button></div>
   <div id="vhNext"></div>
 </div>
 <canvas id="visMap" class="panel vpanel" width="360" height="150" title="1F 平面圖：點一下就走過去"></canvas>
@@ -305,8 +326,8 @@ body.vis #visCard.on{display:block}
 <div id="visIntro" class="vmodal" role="dialog" aria-modal="true"><div class="vm-box">
   <h2>🚶 訪客體驗：走進 1F 大廳</h2>
   <p>你是今天的訪客，正站在辦公大樓門口。走進大廳逛逛擺設，再到<b>接待櫃台</b>向 Nur Syafiqah 說明來意：</p>
-  <div class="vm-p"><span>🤝 供應商找採購</span><span>💼 面試</span><span>🆕 新人報到</span><span>🔍 第三方稽核</span><span>💬 其他</span></div>
-  <p>受訪同仁會從 2F 下樓接你，帶到 1F 會議室；也可以到食堂點餐用餐。</p>
+  <div class="vm-p"><span>🤝 供應商找採購</span><span>💼 面試</span><span>🆕 新人報到</span><span>🔍 第三方稽核</span><span>🌏 集團出差人員</span><span>💬 其他</span></div>
+  <p>受訪同仁會從 2F 下樓接你，帶到 1F 會議室；也可以到食堂點餐用餐。<b>集團出差人員</b>由主管陪同上 2F、進生產區、入住幹部宿舍。</p>
   <label>你的稱呼（選填，只顯示在畫面上，不會傳送到任何地方）<input id="viName" maxlength="12" placeholder="例：陳先生" autocomplete="off"></label>
   <div class="vm-k">操作：拖曳看四周・點地面走過去・WASD／方向鍵走動・點黃框標籤看說明</div>
   <div class="row"><button id="viGo" class="act">走進大廳 ▶</button><button id="viX">取消</button></div>
@@ -2031,7 +2052,7 @@ function drawWelcome() {
     g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `bold ${H * .17}px ${VF}`; g.fillText('Welcome', W / 2, H * .22);
     g.font = `bold ${H * .085}px ${VF}`; g.fillText('歡迎蒞臨　Selamat Datang', W / 2, H * .37); g.fillStyle = '#ffd58a'; g.font = `${H * .065}px ${VF}`; g.fillText('Virtual Factory @Nanyang', W / 2, H * .48);
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(W * .08, H * .56, W * .84, H * .34); g.fillStyle = '#cfe6ff'; g.font = `${H * .06}px ${VF}`; g.fillText('今日來訪 Today\'s Visitors', W / 2, H * .64);
-    g.fillStyle = '#fff'; g.font = `bold ${H * .08}px ${VF}`; g.fillText(VIS.badge ? `${VIS.name}（${VIS.badge.t}）` : '— 歡迎您 —', W / 2, H * .8, W * .8);
+    g.fillStyle = '#fff'; g.font = `bold ${H * .08}px ${VF}`; g.fillText(VIS.trip && VIS.trip.wtv ? VIS.trip.wtv : VIS.badge ? `${VIS.name}（${VIS.badge.t}）` : '— 歡迎您 —', W / 2, H * .8, W * .8);
   });
 }
 drawWelcome();
@@ -2202,7 +2223,7 @@ function vcancel() {
   VNPC.forEach(n => { if (!n.leaving) { n.path = null; n.done = null; } }); $('visDlg').classList.remove('on'); VIS.busy = false;
 }
 async function vrun(fn) {
-  vcancel(); const tok = VIS.tok; VIS.busy = true; $('visCard').classList.remove('on');
+  vcancel(); ensure1F(); VIS.hideLbl = false; const tok = VIS.tok; VIS.busy = true; $('visCard').classList.remove('on');
   VNPC.forEach(n => { if (n !== VREC && !n.leaving) { n.g.visible = false; n.sitting = false; } });
   if (VIS.tray) { VIS.tray.removeFromParent(); VIS.tray = null; }
   try { await fn(); } catch (e) { if (e !== VSTOP) console.error(e); }
@@ -2220,8 +2241,8 @@ function say(who, html, choices) {
     if (who.npc) { if (!VIS.noTrack) VIS.track = who.npc; const g = who.npc.g; if (!who.npc.path && !who.npc.sitting) g.rotation.y = Math.atan2(VIS.p.x - g.position.x, VIS.p.z - g.position.z); }
   });
 }
-function lookAtP(x, y, z) { VIS.track = null; const dx = x - VIS.p.x, dz = z - VIS.p.z; VIS.lookT = { yaw: Math.atan2(dx, dz), pitch: Math.atan2(y - VIS.eyeT, Math.hypot(dx, dz)) }; }
-function sitAt(x, z, yaw, eye = 2.05) { VIS.path = null; VIS.sit = { from: VIS.p.clone() }; VIS.slide = { a: VIS.p.clone(), b: new V3(x, 0, z), t: 0 }; VIS.eyeT = eye; if (yaw != null) { VIS.track = null; VIS.lookT = { yaw, pitch: -0.1 }; } }
+function lookAtP(x, y, z) { VIS.track = null; const dx = x - VIS.p.x, dz = z - VIS.p.z; VIS.lookT = { yaw: Math.atan2(dx, dz), pitch: Math.atan2(y - VIS.p.y - VIS.eyeT, Math.hypot(dx, dz)) }; }
+function sitAt(x, z, yaw, eye = 2.05) { VIS.path = null; VIS.sit = { from: VIS.p.clone() }; VIS.slide = { a: VIS.p.clone(), b: new V3(x, VIS.p.y, z), t: 0 }; VIS.eyeT = eye; if (yaw != null) { VIS.track = null; VIS.lookT = { yaw, pitch: -0.1 }; } }
 function standUp() { if (!VIS.sit) return; VIS.slide = null; VIS.p.copy(VIS.sit.from); VIS.sit = null; VIS.eyeT = EYE; }
 function vlog(e) { VIS.log.push({ t: timeStr(S.min), e }); }
 function greet() { const h = S.min / 60; return h < 12 ? '早安' : h < 18 ? '午安' : '晚安'; }
@@ -2240,7 +2261,7 @@ const HOTS = [
   { id: 'desk', t: '🛎 接待櫃台（說明來意）', lp: [0, 3.55, 6], at: [0, 8.4], look: [0, 2.6, 4.3], b: () => '' },
   { id: 'sofa', t: '🛋 等候區', lp: [-12, 2.2, 11.5], at: [-8.6, 11.5], look: [-12, 1, 11.5], b: () => '訪客等候受訪同仁的地方，桌上有公司簡介。', acts: [['🛋 坐下等候', () => vrun(async () => { await vwalk(-12, 15.75); sitAt(-12, 14.15, Math.PI); })]] },
   { id: 'stairs', t: '🔒 往 2F（門禁）', lp: [-18, 3.4, 15], at: [-15.2, 17], look: [-18, 2.2, 13], b: () => '樓梯通往 2F 辦公區（經理室、大紅花會議室、行政部）。員工刷卡進出；訪客要由受訪同仁陪同才能上樓。<br>受訪同仁接到櫃台電話後，會從這裡下樓接你。' },
-  { id: 'mscreen', t: '📋 1F 會議室', lp: [10.6, 3.6, 9], at: [13.2, 13.3], look: [10.4, 2.2, 9], b: () => '訪客會議室：供應商／客戶會議、面試、新人訓練、稽核起始與結束會議都在這裡。2F「大紅花」會議室是幹部開會用，訪客不上 2F。', acts: [['🪑 坐下', () => vrun(async () => { await vwalk(18.8, 12.4); sitAt(18.8, 11.25, Math.atan2(10.4 - 18.8, 9 - 11.25)); })]] },
+  { id: 'mscreen', t: '📋 1F 會議室', lp: [10.6, 3.6, 9], at: [13.2, 13.3], look: [10.4, 2.2, 9], b: () => '訪客會議室：供應商／客戶會議、面試、新人訓練、稽核起始與結束會議都在這裡。2F「大紅花」會議室是幹部開會用，一般訪客不上 2F；集團出差同仁由陪同主管帶上去。', acts: [['🪑 坐下', () => vrun(async () => { await vwalk(18.8, 12.4); sitAt(18.8, 11.25, Math.atan2(10.4 - 18.8, 9 - 11.25)); })]] },
   { id: 'serve', t: '🍱 取餐台', lp: [48.9, 2.8, 8], at: [47.6, 8], look: [49.8, 2.6, 8], b: () => '廚房從窗口出餐，菜單板在上方。食堂全部使用<b>清真（Halal）</b>食材，素食另外備餐；員工用餐免費，訪客由受訪部門招待。', acts: [['🍱 點餐用餐', () => vrun(() => meal(null))]] },
   { id: 'rack', t: '🍽 餐盤回收', lp: [24.75, 2.6, 19], at: [26, 19], look: [24.75, 1.2, 19], b: () => '用完餐把餐盤放回回收台，廚房同仁會統一清洗消毒。' },
   { id: 'kitchen', t: '🍳 廚房（止步）', lp: [56, 3.3, 8], at: [47.6, 9.5], look: [55, 2, 8], b: () => '廚師 Rohani Ismail、Kamal Yusof 和助理 Sri Wahyuni 在這裡備餐。廚房重地，非工作人員止步。' },
@@ -2325,7 +2346,8 @@ async function checkout(h, bye) {
     VIS.track = h; await say(h, bye || '今天謝謝您跑一趟，我送您到櫃台，有事再聯絡！', ['謝謝，再見']); hostLeave(h);
   } else await vwalk(0, 8.4);
   VIS.track = VREC; const b = VIS.badge;
-  await say(VREC, b ? `辛苦了！訪客證 <b>${b.no}</b> 請交還給我，我幫您登記離場時間 ${timeStr(S.min)}。` : `謝謝光臨，${greet()}！`, [b ? '🪪 歸還訪客證' : '再見']);
+  const bn = b && b.t === '集團出差' ? '集團臨時門禁卡' : '訪客證';
+  await say(VREC, b ? `辛苦了！${bn} <b>${b.no}</b> 請交還給我，我幫您登記離場時間 ${timeStr(S.min)}。` : `謝謝光臨，${greet()}！`, [b ? '🪪 歸還' + bn : '再見']);
   if (b) { vlog(`歸還訪客證 ${b.no}・登記離場`); clearBadge(); }
   await say(VREC, '謝謝您的來訪，路上小心！Terima kasih, jumpa lagi!', ['👋 再見']);
   VIS.track = null; await vwalk(-5, 24.5); VIS.lookT = { yaw: Math.PI, pitch: 0.02 };
@@ -2337,28 +2359,29 @@ function showSummary(extra = []) {
   $('vsTb').innerHTML = VIS.log.map(l => `<tr><td>${l.t}</td><td>${l.e}</td></tr>`).join('');
   $('vsA').innerHTML = [...extra.map(e => `<a class="lnk" href="${e[1]}">${e[0]}</a>`), '<button id="vsAgain" class="act">🔁 再體驗一次</button>', '<button id="vsStay">🚶 留在大廳逛逛</button>', '<button id="vsExit">✕ 離開訪客模式</button>'].join('');
   $('vsAgain').onclick = () => { $('visSum').classList.remove('on'); visRestart(); };
-  $('vsStay').onclick = () => $('visSum').classList.remove('on');
+  $('vsStay').onclick = () => { $('visSum').classList.remove('on'); ensure1F(); };
   $('vsExit').onclick = () => visExit();
   $('visSum').classList.add('on');
 }
 
 /* ---------- 櫃台：說明來意 ---------- */
-const PURPOSES = ['🤝 供應商・找採購', '💼 面試', '🆕 新人報到', '🔍 第三方稽核', '💬 其他'];
+const PURPOSES = ['🤝 供應商・找採購', '💼 面試', '🆕 新人報到', '🔍 第三方稽核', '🌏 集團出差人員', '💬 其他'];
 async function reception() {
   VIS.track = null; await vwalk(0, 8.4); VIS.track = VREC;
   if (VIS.badge && VIS.badge.t !== '新人') {
+    if (VIS.trip && VIS.trip.h) VIS.trip.h.g.visible = false;
     const k = await say(VREC, `${VIS.name}您好，要離場了嗎？`, ['🪪 歸還訪客證・離場', '還沒，再逛逛']);
     if (k === 0) await checkout(null); return;
   }
   const k = await say(VREC, `${greet()}，歡迎光臨 Virtual Factory @Nanyang！我是櫃台 Nur Syafiqah。<br>請問今天來訪的目的是？`, PURPOSES);
   VIS.log = VIS.log.filter(l => l.e === '進入 1F 大廳'); vlog(`抵達櫃台・說明來意：${PURPOSES[k].slice(2).trim()}`);
-  await [scSupplier, scInterview, scNewbie, scAudit, scOther][k]();
+  await [scSupplier, scInterview, scNewbie, scAudit, scGroup, scOther][k]();
 }
-async function askTopics(h, first, topics, doneTxt = '✅ 差不多了') {
+async function askTopics(h, first, topics, doneTxt = '✅ 差不多了', again = '還有其他要談的嗎？') {
   const done = new Set();
   while (done.size < topics.length) {
     const left = topics.filter((_, i) => !done.has(i));
-    const k = await say(h, done.size ? '還有其他要談的嗎？' : first, [...left.map(t => t[0]), ...(done.size ? [doneTxt] : [])]);
+    const k = await say(h, done.size ? again : first, [...left.map(t => t[0]), ...(done.size ? [doneTxt] : [])]);
     if (k >= left.length) break; const tp = left[k]; done.add(topics.indexOf(tp)); await tp[1]();
   }
 }
@@ -2509,6 +2532,7 @@ const vArrow = new THREE.Group(); scene.add(vArrow); vArrow.visible = false;
 function visNext() {
   if (VIS.busy) return $('visDlg').classList.contains('on') ? '💬 請在下方對話框選擇回答' : '🚶 移動中…';
   if (!VIS.badge) return '👉 下一步：到櫃台說明來意——點綠色「🛎 櫃台說明來意」，或直接點櫃台人員';
+  if (VIS.badge.t === '集團出差') return '🌏 出差期間門禁卡保留；離廠時點「🛎 櫃台說明來意」歸還';
   if (VIS.badge.t === '新人') return '🆕 報到完成！可以自由走走，或按「✕ 離開」回到廠區';
   return '👉 參觀完畢後，點「🛎 櫃台說明來意」歸還訪客證離場';
 }
@@ -2519,6 +2543,7 @@ function visTap(cx, cy) {
   const nh = ray.intersectObjects(VNPC.filter(n => n.g.visible).map(n => n.g), true)[0];
   if (nh) { const n = nh.object.userData.vnpc; if (n === VREC) { if (!VIS.busy) vrun(reception); return; } cfToast(`${n.n}（${n.r}）`); return; }
   if (VIS.busy) { cfToast('對話進行中：請在下方對話框選擇，或按上方按鈕改做別的事'); return; }
+  if (VIS.fl !== '1F') { cfToast('這裡要由同仁陪同；按「🛎 櫃台說明來意」或「✕ 離開」'); return; }
   const fl = ray.ray.intersectPlane(new THREE.Plane(new V3(0, 1, 0), -VY), new V3()); if (!fl) return;
   let tx = fl.x, tz = fl.z; const fd = ray.ray.origin.distanceTo(fl);
   const hit = ray.intersectObject(b1, true).find(h => h.object.visible && !h.object.material.transparent);
@@ -2548,7 +2573,7 @@ function tryMove(dx, dz) {
   if (vfree(p.x + dx, p.z)) { p.x += dx; return; } if (vfree(p.x, p.z + dz)) { p.z += dz; return; }
   if (performance.now() - vBlockT > 2500) { const m = zoneMsg(p.x + dx * 12, p.z + dz * 12); if (m) { cfToast(m); vBlockT = performance.now(); } }
 }
-function visWhere() { const { x, z } = VIS.p; if (z > 20.2) return '大樓門口'; if (x < 10) return '1F 大廳'; if (x < 24) return '1F 會議室'; return '1F 食堂'; }
+function visWhere() { if (VIS.fl !== '1F') return visWhere2(); const { x, z } = VIS.p; if (z > 20.2) return '大樓門口'; if (x < 10) return '1F 大廳'; if (x < 24) return '1F 會議室'; return '1F 食堂'; }
 function visUpdate(dt) {
   for (const t of VIS.timers.slice()) { t.t -= dt; if (t.t <= 0) { VIS.timers.splice(VIS.timers.indexOf(t), 1); t.done(); } }
   const k = VIS.keys, p = VIS.p; let moving = false;
@@ -2560,26 +2585,29 @@ function visUpdate(dt) {
   } else if ((mf || ms) && VIS.busy && performance.now() - vBlockT > 3000) { cfToast('對話進行中：請先在下方對話框選擇'); vBlockT = performance.now(); }
   if (VIS.path) {
     const t = VIS.path[VIS.pi], d = Math.hypot(t.x - p.x, t.z - p.z), st = VIS.spd * dt; moving = true;
-    if (d <= st) { p.x = t.x; p.z = t.z; VIS.pi++; if (VIS.pi >= VIS.path.length) { VIS.path = null; moving = false; const a = VIS.arrive; VIS.arrive = null; a && a(); } }
-    else { p.x += (t.x - p.x) / d * st; p.z += (t.z - p.z) / d * st; }
+    if (d <= st) { p.x = t.x; p.z = t.z; p.y = t.y; if (t.fl && t.fl !== VIS.fl) visFloor(t.fl); VIS.pi++; if (VIS.pi >= VIS.path.length) { VIS.path = null; moving = false; const a = VIS.arrive; VIS.arrive = null; a && a(); } }
+    else { p.y += (t.y - p.y) * st / d; p.x += (t.x - p.x) / d * st; p.z += (t.z - p.z) / d * st; }
     if (VIS.path && !VIS.track && performance.now() - VIS.dragT > 900) { const n = VIS.path[VIS.pi]; if (Math.hypot(n.x - p.x, n.z - p.z) > 0.05) { VIS.yaw = lerpA(VIS.yaw, Math.atan2(n.x - p.x, n.z - p.z), Math.min(1, dt * 5)); VIS.pitch += (-0.04 - VIS.pitch) * Math.min(1, dt * 3); } }
   }
+  if (VIS.fxs && VIS.fxs.length) VIS.fxs = VIS.fxs.filter(f => f(dt) !== false);
   if (VIS.slide) { const s = VIS.slide; s.t += dt / 0.6; p.lerpVectors(s.a, s.b, ease(Math.min(1, s.t))); if (s.t >= 1) VIS.slide = null; }
   if (!VIS.inLobby && p.z < 19.4) { VIS.inLobby = true; vlog('進入 1F 大廳'); }
-  if (VIS.track && VIS.track.g.visible) { const g = VIS.track.g.position, dx = g.x - p.x, dz = g.z - p.z; VIS.lookT = { yaw: Math.atan2(dx, dz), pitch: Math.atan2(g.y + 2.35 - VIS.eye, Math.max(0.5, Math.hypot(dx, dz))) }; }
+  if (VIS.track && VIS.track.g.visible) { const g = VIS.track.g.position, dx = g.x - p.x, dz = g.z - p.z; VIS.lookT = { yaw: Math.atan2(dx, dz), pitch: Math.atan2(g.y + 2.35 - VIS.p.y - VIS.eye, Math.max(0.5, Math.hypot(dx, dz))) }; }
   if (VIS.lookT && performance.now() - VIS.dragT > 700) { const r = Math.min(1, dt * 4); VIS.yaw = lerpA(VIS.yaw, VIS.lookT.yaw, r); VIS.pitch += (clamp(VIS.lookT.pitch, -1.1, 0.8) - VIS.pitch) * r; }
   VIS.eye += (VIS.eyeT - VIS.eye) * Math.min(1, dt * 5); if (moving) VIS.bob += dt * 9;
   const f = new V3(Math.sin(VIS.yaw) * Math.cos(VIS.pitch), Math.sin(VIS.pitch), Math.cos(VIS.yaw) * Math.cos(VIS.pitch));
-  camera.position.set(p.x, VIS.eye + (moving ? Math.sin(VIS.bob) * 0.03 : 0), p.z); camera.lookAt(camera.position.clone().add(f));
-  VNPC.forEach(n => { npcStep(n, dt); n.lo.visible = n.g.visible && n.g.position.distanceTo(p) < 30; });
+  camera.position.set(p.x, p.y + VIS.eye + (moving ? Math.sin(VIS.bob) * 0.03 : 0), p.z); camera.lookAt(camera.position.clone().add(f));
+  VNPC.forEach(n => { npcStep(n, dt); n.lo.visible = n.g.visible && !VIS.hideLbl && n.g.position.distanceTo(p) < 30; });
   if (!VREC.path && !VIS.track) { const dx = p.x - VREC.g.position.x, dz = p.z - VREC.g.position.z; VREC.g.rotation.y = lerpA(VREC.g.rotation.y, Math.hypot(dx, dz) < 9 ? Math.atan2(dx, dz) : 0, Math.min(1, dt * 3)); }
-  HOTS.forEach(h => { h.o.visible = Math.hypot(h.lp[0] - p.x, h.lp[2] - p.z) < 20; });
+  HOTS.forEach(h => { h.o.visible = VIS.fl === '1F' && !VIS.hideLbl && Math.hypot(h.lp[0] - p.x, h.lp[2] - p.z) < 20; });
+  VNPC.forEach(n => { if (n.oi != null && n.g.visible && officeW[n.oi]) officeW[n.oi].g.visible = false; });   // 陪同中的同仁不要同時出現在 2F 座位
   if (vMark.material.opacity > 0) vMark.material.opacity = VIS.path ? 0.9 : Math.max(0, vMark.material.opacity - dt * 2);
   vArrow.visible = !VIS.busy && !VIS.badge; if (vArrow.visible) { vArrow.position.set(0, 3.9 + Math.sin(performance.now() / 500) * 0.12, 4.3); vArrow.rotation.y += dt * 0.8; }
   VIS.uiT -= dt; if (VIS.uiT <= 0) { VIS.uiT = 0.12; const nx = visNext(); if ($('vhNext').textContent !== nx) $('vhNext').textContent = nx; document.querySelector('#visHud .vmain').classList.toggle('pulse', !VIS.busy && !VIS.badge); $('vhWhere').textContent = '📍 ' + visWhere(); $('vhClk').textContent = `${fmtDate(S.date)}（週${DOW[dowOf()]}）${timeStr(S.min)}`; drawVisMap(); }
 }
 const VMAP = { x0: -21, z0: -1, s: 5 };
 function drawVisMap() {
+  if (VIS.fl !== '1F') return drawVisMap2();
   const c = $('visMap'), g = c.getContext('2d'), s = VMAP.s, X = x => (x - VMAP.x0) * s, Z = z => (z - VMAP.z0) * s;
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = 'rgba(79,179,255,.12)'; g.fillRect(X(-20), Z(0), 30 * s, 20 * s); g.fillStyle = 'rgba(232,121,43,.13)'; g.fillRect(X(10), Z(0), 14 * s, 20 * s);
@@ -2601,6 +2629,7 @@ $('visMap').addEventListener('click', e => {
   const r = $('visMap').getBoundingClientRect(), sx = $('visMap').width / r.width, sy = $('visMap').height / r.height;
   const x = (e.clientX - r.left) * sx / VMAP.s + VMAP.x0, z = (e.clientY - r.top) * sy / VMAP.s + VMAP.z0;
   if (VIS.busy) { cfToast('對話進行中：請先在下方對話框選擇'); return; }
+  if (VIS.fl !== '1F') return;
   const zm = zoneMsg(x, z); if (zm) { cfToast(zm); return; } walkFree(x, z);
 });
 
@@ -2616,7 +2645,7 @@ function visEnter() {
   visPlaceStart(); $('viName').value = VIS.name === '訪客' ? '' : VIS.name; $('visIntro').classList.add('on');
   if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => $('viName').focus(), 60);
 }
-function visPlaceStart() { vcancel(); VNPC.forEach(n => { if (n !== VREC) { n.g.visible = false; n.sitting = false; n.leaving = false; n.path = null; } }); VIS.p.set(-5, 0, 26.5); VIS.yaw = Math.PI; VIS.pitch = -0.02; VIS.eye = VIS.eyeT = EYE; VIS.sit = null; VIS.slide = null; VIS.track = null; VIS.lookT = null; VIS.inLobby = false; VIS.log = []; VIS.purpose = ''; clearBadge(); MSCR_DEF(); if (VIS.tray) { VIS.tray.removeFromParent(); VIS.tray = null; } }
+function visPlaceStart() { vcancel(); VNPC.forEach(n => { if (n !== VREC) { n.g.visible = false; n.sitting = false; n.leaving = false; n.path = null; } }); VIS.p.set(-5, 0, 26.5); vipClear(); visFloor('1F'); VIS.node = null; VIS.trip = null; VIS.yaw = Math.PI; VIS.pitch = -0.02; VIS.eye = VIS.eyeT = EYE; VIS.sit = null; VIS.slide = null; VIS.track = null; VIS.lookT = null; VIS.inLobby = false; VIS.log = []; VIS.purpose = ''; clearBadge(); MSCR_DEF(); if (VIS.tray) { VIS.tray.removeFromParent(); VIS.tray = null; } }
 function visStart() {
   VIS.name = ($('viName').value || '').trim().slice(0, 12) || '訪客'; $('visIntro').classList.remove('on');
   vrun(async () => {
@@ -2629,7 +2658,7 @@ function visStart() {
 }
 function visRestart() { visPlaceStart(); $('visIntro').classList.add('on'); }
 function visExit() {
-  vcancel(); VIS.on = false; VNPC.forEach(n => { n.lo.visible = false; if (n !== VREC) { n.g.visible = false; n.leaving = false; } }); HOTS.forEach(h => h.o.visible = false);
+  vcancel(); vipClear(); visFloor('1F'); VIS.p.y = 0; VIS.on = false; VNPC.forEach(n => { n.lo.visible = false; if (n !== VREC) { n.g.visible = false; n.leaving = false; } }); HOTS.forEach(h => h.o.visible = false);
   if (VIS.tray) { VIS.tray.removeFromParent(); VIS.tray = null; } VIS.keys = {}; vMark.material.opacity = 0;
   ['visIntro', 'visSum', 'visCard', 'visDlg'].forEach(id => $(id).classList.remove('on')); document.body.classList.remove('vis');
   controls.enabled = true; visG.visible = false; visAmb.intensity = 0; camera.fov = 42; camera.near = 0.5; camera.updateProjectionMatrix();
@@ -2648,10 +2677,458 @@ document.querySelectorAll('#visHud button[data-vg]').forEach(b => b.onclick = ()
   if (v === 'mtg') return vrun(async () => { const h = HOTI.mscreen; await gotoHot(h); showCard(h); });
   if (v === 'eat') return vrun(() => meal(null));
 });
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🛎 1F 訪客接待</div><div class="w">📍 辦公大樓 1F 大廳・會議室・食堂</div><div class="d">以訪客身分第一人稱走進大廳：看產品展示櫃、證書牆、公司沿革、廠區模型，再到櫃台說明來意——供應商找採購、面試、新人報到、第三方稽核或其他。受訪同仁會從 2F 下樓接待、帶到 1F 會議室，也可以到食堂點餐用餐。</div><div class="row"><button data-visgo="1">🚶 開始訪客體驗</button></div></div>`);
+$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🛎 1F 訪客接待</div><div class="w">📍 辦公大樓 1F 大廳・會議室・食堂</div><div class="d">以訪客身分第一人稱走進大廳：看產品展示櫃、證書牆、公司沿革、廠區模型，再到櫃台說明來意——供應商找採購、面試、新人報到、第三方稽核或其他。受訪同仁會從 2F 下樓接待、帶到 1F 會議室，也可以到食堂點餐用餐。<b>集團出差人員</b>（台北總公司、越南、美國、墨西哥、斯洛伐克…）會由主管陪同上 2F 大紅花會議室、辦公室、經理室，進生產區參觀，並入住幹部宿舍。</div><div class="row"><button data-visgo="1">🚶 開始訪客體驗</button></div></div>`);
 document.querySelector('#actList button[data-visgo]').onclick = visEnter;
 if (location.hash === '#visit') setTimeout(visEnter, 300);
 
+/* ---------- 陪同移動：2F 辦公區、幹部宿舍、戶外、生產廠房 ----------
+   1F 以 A* 自由走動；離開 1F（上 2F、進宿舍、出北門到工廠）一律由陪同同仁帶路，
+   走這張路網（節點＋樓梯中繼點）。VIS.fl 記錄目前所在：'1F'｜'2F'｜'out'（戶外）｜'fac'（廠房）
+   VIS.p.y = 該處地板高度 − VY（1F 為 0），相機高度 = VIS.p.y + VIS.eye */
+const Y2F = H1 + 0.3;                                       // 2F 地板面
+const FY = { '1F': VY, '2F': Y2F, out: 0.03, fac: 0.15 };   // 各區地板面高度
+VIS.fl = '1F'; VIS.node = null; VIS.trip = null;
+const WN = {}, WE = {};
+function wn(id, x, z, fl) { WN[id] = { id, x, z, fl }; WE[id] = []; }
+function we(a, b, via = []) { WE[a].push([b, via]); WE[b].push([a, via.slice().reverse()]); }
+// 1F 出入口（與 A* 銜接）
+wn('L1', -18, 18.95, '1F');   // 大廳樓梯口（往 2F 辦公區）
+wn('C1', 45.7, 19.3, '1F');   // 食堂東南角宿舍樓梯口（往 2F 幹部宿舍）
+wn('N1', 37.25, 1.0, '1F');   // 食堂北門（往工廠）
+// 2F
+wn('S2', -18, 2.4, '2F'); wn('K2', -6.1, 2.0, '2F'); wn('GM', -6.1, 6.4, '2F'); wn('E2', -2, 2.0, '2F'); wn('O2', -2, 6.0, '2F');
+wn('MRd', -2.6, 13.1, '2F'); wn('MRi', -5.6, 13.1, '2F'); wn('O3', -2, 16.6, '2F'); wn('HDa', 23, 16.6, '2F'); wn('P1', 29, 16.6, '2F');
+wn('WR', 29, 4.8, '2F'); wn('PTd', 40, 11.0, '2F'); wn('PTi', 40, 7.4, '2F'); wn('DVw', 44.6, 10.8, '2F'); wn('DC', 47.8, 11.0, '2F');
+wn('DT', 47.8, 12.3, '2F'); wn('D5d', 59.3, 11.0, '2F'); wn('D5i', 59.3, 14.6, '2F');
+// 戶外與廠房（人員出入口在廠房南牆 x 38~42）
+wn('NO', 37.25, -1.6, 'out'); wn('NW', 37.25, -10, 'out'); wn('NE', 40, -10, 'out'); wn('FD', 40, -16.6, 'out');
+wn('FI', 40, -20.5, 'fac'); wn('FA', 34, -24, 'fac');
+const AISLE = [-40, -14, 0, 12, 22, 34, 46, 66];
+AISLE.forEach(x => wn('A' + x, x, -46, 'fac'));
+// 連線（樓梯用中繼點帶高度）
+we('L1', 'S2', [[-18, 0.68, 17.6, '1F'], [-18, 4.36, 5.6, '2F']]);
+we('C1', 'DT', [[47.8, 0.68, 19.6, '1F'], [47.8, 4.36, 12.75, '2F']]);
+[['S2', 'K2'], ['K2', 'GM'], ['K2', 'E2'], ['E2', 'O2'], ['O2', 'MRd'], ['MRd', 'MRi'], ['MRd', 'O3'], ['O3', 'HDa'], ['HDa', 'P1'], ['P1', 'WR'], ['P1', 'PTd'],
+ ['PTd', 'PTi'], ['PTd', 'DVw'], ['DVw', 'DC'], ['DC', 'DT'], ['DC', 'D5d'], ['D5d', 'D5i'],
+ ['N1', 'NO'], ['NO', 'NW'], ['NW', 'NE'], ['NE', 'FD'], ['FD', 'FI'], ['FI', 'FA'], ['FA', 'A34']].forEach(([a, b]) => we(a, b));
+for (let i = 0; i < AISLE.length - 1; i++) we('A' + AISLE[i], 'A' + AISLE[i + 1]);
+const npt = id => ({ x: WN[id].x, y: FY[WN[id].fl], z: WN[id].z, fl: WN[id].fl });
+const vpt = v => ({ x: v[0], y: v[1], z: v[2], fl: v[3] });
+function plen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); return L; }
+// 路網最短路徑（Dijkstra；節點少，直接掃）
+function gpath(a, b) {
+  const D = {}, P = {}, Q = new Set(Object.keys(WN)); Q.forEach(k => D[k] = Infinity); D[a] = 0;
+  while (Q.size) {
+    let u = null; for (const k of Q) if (u === null || D[k] < D[u]) u = k;
+    if (D[u] === Infinity || u === b) break; Q.delete(u);
+    for (const [v, via] of WE[u]) { const L = plen([npt(u), ...via.map(vpt), npt(v)]); if (D[u] + L < D[v]) { D[v] = D[u] + L; P[v] = [u, via]; } }
+  }
+  if (D[b] === Infinity) return null;
+  const segs = []; for (let c = b; c !== a; c = P[c][0]) segs.unshift([P[c][1], c]);
+  const pts = [npt(a)]; segs.forEach(([via, v]) => pts.push(...via.map(vpt), npt(v)));
+  return { pts, d: D[b] };
+}
+// 1F 上的 A* 段落
+function fpts(sx, sz, tx, tz) { return (findPath(sx, sz, tx, tz) || []).map(q => ({ x: q.x, y: VY, z: q.z, fl: '1F' })); }
+// 從目前位置到目標（路網節點 id，或 1F 座標 {x, z}），回傳訪客與陪同者各自的路線。
+// 路網分成幾塊（2F 辦公區、宿舍、戶外＋廠房），塊與塊之間要下到 1F 用 A* 走過去：出口 c1 → 1F → 入口 c2
+function route(tgt, h) {
+  const on1 = VIS.fl === '1F', hp = h.g.position, toNode = typeof tgt === 'string', C = ['L1', 'C1', 'N1'];
+  const hyp = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  let best = null; const cand = (d, v, hh) => { if (!best || d < best.d) best = { d, v, hh }; };
+  if (on1 && !toNode) return { v: fpts(VIS.p.x, VIS.p.z, tgt.x, tgt.z), h: fpts(hp.x, hp.z, tgt.x, tgt.z) };
+  if (!on1 && toNode) { const g = gpath(VIS.node, tgt); if (g) cand(g.d, g.pts, g.pts); }
+  for (const c1 of on1 ? [null] : C) {
+    const g1 = c1 ? gpath(VIS.node, c1) : null; if (c1 && !g1) continue;
+    const from = c1 ? WN[c1] : VIS.p, d1 = g1 ? g1.d : 0, p1 = g1 ? g1.pts : [];
+    if (!toNode) { const v = [...p1, ...fpts(from.x, from.z, tgt.x, tgt.z)]; cand(d1 + hyp(from, tgt), v, v); continue; }
+    for (const c2 of C) {
+      const g2 = gpath(c2, tgt); if (!g2) continue;
+      const v = [...p1, ...fpts(from.x, from.z, WN[c2].x, WN[c2].z), ...g2.pts];
+      cand(d1 + hyp(from, WN[c2]) + g2.d, v, g1 ? v : [...fpts(hp.x, hp.z, WN[c2].x, WN[c2].z), ...g2.pts]);
+    }
+  }
+  return { v: best.v, h: best.hh };
+}
+// 路線尾端截掉 L 公尺（訪客停在陪同者身後，不重疊）
+function trunc(pts, L) {
+  if (pts.length < 2 || plen(pts) < L + 1) return pts;
+  const out = pts.slice(); let left = L;
+  while (out.length > 1) {
+    const b = out[out.length - 1], a = out[out.length - 2], d = Math.hypot(b.x - a.x, b.z - a.z);
+    if (d > left) { const k = (d - left) / d; out[out.length - 1] = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k, fl: b.fl }; break; }
+    left -= d; out.pop();
+  }
+  return out;
+}
+// 訪客沿 3D 路線走（visUpdate 會依點位換樓層）
+function vpath(pts) { return vp(done => { if (VIS.sit) standUp(); VIS.slide = null; VIS.path = pts.map(q => { const v = new V3(q.x, q.y - VY, q.z); v.fl = q.fl; return v; }); VIS.pi = 0; VIS.arrive = done; if (!VIS.path.length) { VIS.path = null; VIS.arrive = null; done(); } }); }
+// 同一層內直線移動到附近一點
+const vmove = (x, z) => vp(done => { if (VIS.sit) standUp(); VIS.slide = null; const v = new V3(x, VIS.p.y, z); v.fl = VIS.fl; VIS.path = [v]; VIS.pi = 0; VIS.arrive = done; });
+const hmove = (h, x, z) => npcGo(h, [[x, h.g.position.y, z]]);
+// 陪同同仁帶路：同仁先走，訪客隔一小段跟上
+// o.aside：到了之後同仁讓到旁邊、訪客走到定點，避免擋住要看的東西
+async function escort(h, tgt, o = {}) {
+  const r = route(tgt, h); h.g.visible = true; npcStand(h); h.g.position.y = h.g.position.y || VY;
+  const sp = h.spd; h.spd = VIS.spd; VIS.track = null; VIS.lookT = null; if (VIS.sit) standUp();
+  const a = npcGo(h, r.h.map(q => [q.x, q.y, q.z]));
+  await vwait(0.55); await vpath(trunc(r.v, 1.6)); await a; h.spd = sp;
+  VIS.node = typeof tgt === 'string' ? tgt : null; VIS.track = h;
+  if (o.aside) { const n = WN[tgt]; bg(hmove(h, o.aside[0], o.aside[1])); await vwait(0.35); await vmove(n.x, n.z); }
+}
+// 樓層／戶外切換時的顯示：2F 看得到屋頂天花板；走到戶外時屋頂、宿舍、廠房屋頂都恢復
+const visG2 = new THREE.Group(); scene.add(visG2); visG2.visible = false;
+{
+  const pm = M(0xfffdf5, { emissive: 0xfff6dc, emissiveIntensity: 1 });
+  for (let x = -12; x <= 60; x += 6) for (const z of [4, 10, 16]) { const m = mesh(new THREE.PlaneGeometry(2.2, 0.7), pm, x, H1 + H2 + 0.28, z, visG2, false); m.rotation.x = Math.PI / 2; }
+}
+function visFloor(fl) {
+  VIS.fl = fl; const o = fl === 'out' || fl === 'fac';
+  bRoof.visible = fl !== '1F'; facRoof.visible = o; guardRoof.visible = o; dormRoof.visible = o; dormF.forEach((g, i) => g.visible = o || i === 0);
+  visG2.visible = fl === '2F';
+}
+// 中途被打斷（按上方按鈕改做別的事）時，由陪同同仁帶回 1F 大廳
+function ensure1F() {
+  if (VIS.fl === '1F' && !VIS.p.y) return;
+  VIS.path = null; VIS.slide = null; VIS.sit = null; VIS.eyeT = EYE; VIS.p.set(-14.6, 0, 18.4); visFloor('1F'); VIS.node = null;
+  VIS.lookT = { yaw: Math.PI / 2, pitch: -0.04 }; cfToast('已由陪同同仁帶回 1F 大廳');
+}
+// 所在位置與平面圖（2F、廠房）
+function visWhere2() {
+  const { x, z } = VIS.p;
+  if (VIS.fl === '2F') { if (x < -16) return '2F 樓梯口'; if (x < -4 && z > 11) return '2F 大紅花會議室'; if (x < -4 && z > 4) return '2F 經理室'; if (x > 46) return z > 12.5 && x > 57 ? '2F 幹部宿舍 5 號房' : '2F 幹部宿舍'; if (x > 37 && z < 9.5) return '2F 茶水間'; return '2F 行政部辦公室'; }
+  if (VIS.fl === 'fac') return '🏭 生產廠房（陪同中）';
+  return '廠區戶外（往工廠）';
+}
+function drawVisMap2() {
+  const c = $('visMap'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.font = `bold 11px ${VF}`; g.textAlign = 'center';
+  let X, Z;
+  if (VIS.fl === '2F') {
+    const s = VMAP.s; X = x => (x - VMAP.x0) * s; Z = z => (z - VMAP.z0) * s;
+    const R = [['經理室', -16, -4, 4, 11, 'rgba(201,195,182,.25)'], ['大紅花', -16, -4, 11, 20, 'rgba(196,18,47,.28)'], ['置物室', 0, 24, 0, 4, 'rgba(120,120,120,.3)'], ['行政部', -4, 37, 4, 20, 'rgba(79,179,255,.12)'], ['茶水間', 37, 46, 0, 9.5, 'rgba(107,61,30,.35)'], ['幹部宿舍', 46, 64, 0, 20, 'rgba(61,220,132,.13)'], ['樓梯', -20, -16, 4, 18, 'rgba(255,255,255,.12)']];
+    R.forEach(([t, a, b, z1, z2, col]) => { g.fillStyle = col; g.fillRect(X(a), Z(z1), (b - a) * s, (z2 - z1) * s); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(t, X((a + b) / 2), Z((z1 + z2) / 2) + 4); });
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.strokeRect(X(-20), Z(0), 84 * s, 20 * s);
+    g.fillStyle = '#ffd58a'; g.fillText('2F', X(-17.5), Z(2.6));
+  } else {
+    const s = 1.5, x0 = -52, z0 = -74; X = x => (x - x0) * s + 60; Z = z => (z - z0) * s;
+    g.fillStyle = 'rgba(79,179,255,.12)'; g.fillRect(X(-50), Z(-72), 144 * s, 54 * s); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.strokeRect(X(-50), Z(-72), 144 * s, 54 * s);
+    g.fillStyle = 'rgba(201,195,182,.3)'; g.fillRect(X(-20), Z(0), 84 * s, 20 * s); g.fillStyle = 'rgba(180,186,194,.35)'; g.fillRect(X(-48), Z(-49), 140 * s, 6 * s);
+    FSTN.forEach(st => { g.fillStyle = 'rgba(255,213,138,.55)'; g.fillRect(X(st.x) - 5, Z(st.z) - 4, 10, 8); });
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('生產廠房', X(22), Z(-66)); g.fillText('辦公大樓', X(22), Z(12));
+    g.fillStyle = '#3ddc84'; g.fillRect(X(38), Z(-18) - 2, 4 * s, 4); g.fillRect(X(36), Z(0) - 2, 2.5 * s, 4);
+  }
+  for (const n of VNPC) if (n.g.visible && n !== VREC) { const ny = n.g.position.y; const fl = ny > 3 ? '2F' : VIS.fl; if (fl === VIS.fl || VIS.fl !== '2F') { g.fillStyle = '#3ddc84'; g.beginPath(); g.arc(X(n.g.position.x), Z(n.g.position.z), 3.5, 0, Math.PI * 2); g.fill(); } }
+  const px = X(VIS.p.x), pz = Z(VIS.p.z), a = VIS.yaw;
+  g.fillStyle = 'rgba(79,179,255,.25)'; g.beginPath(); g.moveTo(px, pz); g.arc(px, pz, 26, Math.PI / 2 - a - 0.55, Math.PI / 2 - a + 0.55); g.closePath(); g.fill();
+  g.fillStyle = '#4fb3ff'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(px, pz, 5, 0, Math.PI * 2); g.fill(); g.stroke();
+}
+// 廠房各工段（與 10_world_buildings 的工段示意相同座標），stand＝在走道上觀看的節點
+const FSTN = [
+  { n: '原料進貨', x: -40, z: -58, y: 1, at: 'A-40', d: '原料倉：磁粉依<b>批號先進先出</b>，進料由品保 IQC 抽檢，批號會一路帶到成品箱。' },
+  { n: '成型', x: -14, z: -60, y: 1.6, at: 'A-14', d: '成型：磁粉在<b>磁場中壓製</b>，讓磁區排列整齊（磁場配向）；模具在東北角模具室保養。' },
+  { n: '燒結爐', x: 12, z: -60, y: 2.2, at: 'A12', d: '燒結爐：<b>1,000°C 以上</b>高溫燒結，爐溫曲線每批都有紀錄，可以追溯到生產批。爐體高溫，請保持距離。' },
+  { n: '研磨・清洗', x: 38, z: -60, y: 1.4, at: 'A34', d: '研磨・清洗：端面研磨 → 振動倒角去毛邊 → 超音波清洗乾燥。這區最吵，耳塞一定要戴好。' },
+  { n: '尺寸檢查', x: 0, z: -36, y: 1.2, at: 'A0', d: '尺寸檢查：量尺寸、看外觀；不良品放紅色隔離區，<b>不可混回</b>良品。' },
+  { n: '充磁・檢查', x: 22, z: -36, y: 1.4, at: 'A22', mag: true, d: '充磁・檢查：充磁後量磁通量。<b>強磁場區</b>：配戴心律調整器者禁止進入；手錶、手機、門禁卡別靠近。' },
+  { n: '包裝', x: 46, z: -36, y: 1.1, at: 'A46', d: '包裝：隔磁包材、裝箱貼標，<b>箱號連到生產批</b>，客訴時可以一路追溯回原料批。' },
+  { n: '成品倉', x: 72, z: -30, y: 2, at: 'A66', d: '成品倉：依客戶分區，從東側成品出貨口上車。' },
+];
+/* ---------- ⑤ 集團出差人員：來自哪個據點 × 職務 → 陪同到 2F 大紅花會議室、2F 辦公室、經理室、生產區、幹部宿舍、1F 會議室、食堂 ---------- */
+// 其他受訪同仁（與 2F 座位上的同仁是同一人：陪同時會把座位上的分身藏起來）
+VH.fm = vNpc(OFFICE[2], 2, MAT.suitO, '👨🏽‍💼'); VH.eng = vNpc(OFFICE[12], 12, MAT.blanket, '👨🏾‍🔧'); VH.it = vNpc(OFFICE[10], 10, MAT.suitO, '👨‍💻');
+VH.fin = vNpc(OFFICE[1], 1, MAT.suitO, '👩‍💼'); VH.adm = vNpc(OFFICE[13], 13, MAT.suitO, '👩‍💼');
+Object.entries({ buy: 6, hr: 3, qa: 4, sales: 7, fm: 2, eng: 12, it: 10, fin: 1, adm: 13 }).forEach(([k, i]) => VH[k].oi = i);
+const SALLYW = { ic: '🎉', n: 'Virtual Factory @Nanyang', r: '全廠同仁的歡迎' };
+const GMAN = { ic: '👨‍💼', n: '陳家豪', r: '總經理' }, ITG = { ic: '👨‍💻', n: '鄭文彬', r: 'IT' }, ALLAN = { ic: '💌', n: 'Allan Lo', r: '留言' };
+const ORIG = [
+  { t: '🏢 台北總公司', n: '台北總公司', hi: '歡迎回來！總公司的同仁來，大家都很期待。', tz: '台北和這裡沒有時差，應該不太累' },
+  { t: '🏭 越南工廠', n: '越南工廠', hi: 'Xin chào！歡迎從越南過來。', tz: '越南比這裡慢 1 小時，時差不大' },
+  { t: '🌎 美國分公司', n: '美國分公司', hi: 'Welcome to Malaysia! 長途飛行辛苦了。', tz: '美國和這裡差 12～16 小時，今天累了就早點回去休息' },
+  { t: '🌎 墨西哥分公司', n: '墨西哥分公司', hi: '¡Bienvenido! 從墨西哥過來真的很遠。', tz: '墨西哥和這裡差 14 小時左右，時差要調一下' },
+  { t: '🌍 斯洛伐克分公司', n: '斯洛伐克分公司', hi: 'Vitajte! 歡迎從斯洛伐克過來。', tz: '歐洲和這裡差 6～7 小時，下午可能會想睡' },
+  { t: '🌐 其他據點', n: '集團其他據點', hi: '歡迎來到馬來西亞廠！', tz: '' },
+];
+// 職務 → 接待主管、大紅花會議議題、工廠看重點
+const GROLE = [
+  { t: '💼 業務', n: '業務', h: () => VH.sales, topics: [
+    ['📦 集團客戶訂單與產能分配', '這季集團客戶的訂單，燒結爐排程約四週；急單可以排週六加班，產能分配表會後寄給您。', '確認集團客戶訂單與產能分配'],
+    ['📅 交期與出貨（船務）', '成品從東側出貨口上車，船務 Aisyah 負責報關。下個月的出貨排程已經排好。', '確認交期與出貨排程'],
+    ['🧲 新品打樣進度', '馬達用弧形磁石的樣品下週出來，先過我們的尺寸與磁通量檢驗再寄出。', '追蹤新品打樣進度'],
+  ], fac: '業務最常被問：<b>產能和交期</b>。燒結爐是瓶頸，排程決定交期。' },
+  { t: '🧭 管理（主管）', n: '管理', h: () => VH.fm, topics: [
+    ['📊 KPI 月報（12 項指標・紅黃綠燈）', '品質、交期、成本、安全、士氣、管理六個構面，這個月有 2 項黃燈：燒結爐稼動率、搬運等待時間。', '聽取 KPI 月報（2 項黃燈）'],
+    ['🧭 MES 導入構想（待拍板）', '「台車＝生產批」當追溯主鍵，2027/01 起分階段導入；下週一幹部會議要拍板試點範圍。', '討論 MES 導入構想'],
+    ['🦺 安全與稽核（ISO 45001／27001）', '今年零失能傷害；資安方面，訪客進出、門禁與帳號盤點都有紀錄，外部稽核排在 12 月。', '確認安全與稽核狀況'],
+  ], fac: '主管看三件事：<b>安全、瓶頸、追溯</b>。全廠動線是西進東出。', links: [['📊 KPI 固定檢討簡報 →', 'kpi_review.html'], ['🧭 MES 導入構想 →', 'mes_plan.html']] },
+  { t: '🔧 工程師', n: '工程師', h: () => VH.eng, topics: [
+    ['🔥 燒結曲線與良率（跨廠比對）', '我們 1 號爐的升溫曲線和集團標準差一點，良率低 0.8%；想和貴廠的參數比對一下。', '跨廠比對燒結曲線與良率'],
+    ['🛠 設備保養與備品', '研磨機主軸半年保養一次，備品清單和集團共用料號，缺料可以互相調。', '確認設備保養與共用備品'],
+    ['📐 技術文件怎麼交換', '技術文件一律走<b>集團文件系統</b>、依權限分享；不用 USB、不用私人雲端。', '技術文件改走集團文件系統（不用 USB）'],
+  ], fac: '工程師最在意<b>製程參數</b>：成型的磁場強度、燒結曲線、研磨量。' },
+  { t: '📋 其他（IT／財務／稽核…）', n: '其他', sub: true },
+];
+const GSUB = [
+  { t: '🖥 IT', n: 'IT', h: () => VH.it, topics: [
+    ['🔐 帳號與權限盤點', '每季盤點一次，離職同仁當天停用帳號；這季抽查 20 個帳號都符合。', '帳號與權限盤點（抽查符合）'],
+    ['🌐 生產網與辦公網分段', '生產網（PLC、量測）和辦公網用防火牆隔開，生產網不能直接上網。', '確認生產網／辦公網分段'],
+    ['💾 備份與還原演練', '每天備份、每季做一次還原演練，上次還原 ERP 測試資料花了 40 分鐘。', '確認備份與還原演練'],
+  ] },
+  { t: '💰 財務', n: '財務', h: () => VH.fin, topics: [
+    ['💰 月結與關係人交易', '集團內交易每月對帳，差異超過 RM 500 要說明原因。', '確認月結與關係人交易對帳'],
+    ['🧾 差旅報支', '這趟的住宿在幹部宿舍免費，餐費由食堂提供；計程車要附收據。', '說明差旅報支規定'],
+    ['📦 存貨盤點', '月底盤點成品倉和原料倉，差異率 0.3%，在目標內。', '確認存貨盤點差異'],
+  ] },
+  { t: '🔍 內部稽核', n: '內部稽核', h: () => VH.qa, topics: [
+    ['📋 內部稽核計畫', '今年內稽涵蓋品質、環安衛和資安，每個部門至少一次。', '確認內部稽核計畫'],
+    ['🔁 上次缺失追蹤', '上次 2 項缺失都已完成矯正，證據在文件系統。', '上次內稽缺失已結案'],
+    ['🗂 抽樣紀錄', '您可以抽今天的訪客進出紀錄、或量具校正紀錄。', '抽樣訪客進出與校正紀錄'],
+  ] },
+  { t: '📝 其他職務', n: '其他職務', h: () => VH.adm, topics: [
+    ['🤝 集團專案協調', '專案窗口是我，各部門的聯絡人清單會後寄給您。', '確認集團專案窗口'],
+    ['📅 這幾天的行程', '每天 08:00 大廳集合，午餐在食堂，行程有變動我會用訊息通知。', '確認出差行程'],
+  ] },
+];
+
+async function scGroup() {
+  VIS.purpose = '集團出差'; const T = VIS.trip = { done: new Set() };
+  const o = ORIG[await say(VREC, '集團的同仁您好！請問從哪個據點過來？', ORIG.map(x => x.t))]; T.o = o;
+  let role = GROLE[await say(VREC, '這次出差的職務是？', GROLE.map(x => x.t))];
+  if (role.sub) role = GSUB[await say(VREC, '請問是哪一類？', GSUB.map(x => x.t))];
+  T.role = role; const h = T.h = role.h(); VIS.purpose = `集團出差（${o.n}・${role.n}）`;
+  // 彩蛋：台北總公司業務「小黑」、台北總公司 MIS（IT）「Sally」
+  const nm = VIS.name.toLowerCase(), tp = o.n === '台北總公司';
+  T.egg = tp && role.n === '業務' && nm.includes('小黑') ? 'xh' : tp && role.n === 'IT' && nm.includes('sally') ? 'sally' : null;
+  vlog(`集團出差：${o.n}・${role.n}`);
+  if (T.egg) await vipWelcome(T.egg);   // 認出貴賓：馬上放歡迎動畫
+  // 出差通知與身分確認
+  const pre = await say(VREC, `${o.hi}<br>總公司行政通常會先發<b>出差通知</b>給我們，請問有收到嗎？`, ['📧 有，出差通知已經發了', '⚡ 臨時出差，還沒通知']);
+  if (pre === 1) { await say(VREC, `沒關係，我先打電話給 ${h.n}（${h.r}）確認……`, ['好，麻煩您']); await vwait(1.4); await say(VREC, `${h.n} 確認了！麻煩出示<b>集團員工證</b>和<b>護照／身分證件</b>，我核對一下。<br><small>臨時來訪也一樣要確認身分，避免有人冒用集團名義進廠。</small>`, ['🪪 出示證件']); vlog('臨時出差：電話向受訪主管確認・核對集團員工證與證件'); }
+  else vlog('核對出差通知與集團員工證');
+  if (T.egg === 'xh') {
+    VIS.track = VREC; await say(VREC, '咦，您就是<b>小黑</b>！總公司特別交代過，這裡有一封給您的留言 💌', ['📩 打開留言']);
+    await say(ALLAN, '<b>小黑，Allan 好想念你！</b>🖤<br>這趟出差我幫你安排了精彩的活動：<ol class="vlist"><li>🌺 2F 大紅花會議室開會（業務 Anita 主持）</li><li>🏭 生產區全線導覽：看燒結爐和充磁</li><li>🍱 食堂道地清真料理</li><li>🛏 幹部宿舍 5 號房，已經幫你整理好</li><li>☕ 2F 茶水間咖啡，Allan 請客</li></ol>好好玩，回台北記得跟我分享！', ['🥹 Allan 我也想你！', '😎 收到，出發！']);
+    vlog('💌 收到 Allan 的留言：精彩出差行程已安排'); cfToast('💌 Allan 好想念你！精彩行程已安排');
+  }
+  if (T.egg === 'sally') {
+    VIS.track = VREC; await say(VREC, '<b>Sally</b>！您終於來了，大家都在等您 🎉 IT 鄭文彬交代，您一到就先給您看這個——', ['👀 是什麼？']);
+    await say(SALLYW, '<b>歡迎歡迎，終於盼到你來出差了！</b>🎉<br>除了日常的 <b>ERP</b> 要麻煩你，假日已經安排好出遊行程：<ol class="vlist"><li>🏝 <b>檳城</b>：喬治市壁畫街、姓氏橋、炒粿條</li><li>⛰ <b>怡保</b>：石灰岩洞廟、舊街場、白咖啡、芽菜雞</li><li>🏙 <b>吉隆坡</b>：雙子星塔、茨廠街、黑風洞</li></ol>平日一起把 ERP 顧好，假日好好放鬆！', ['🥳 太開心了！', '💻 先處理 ERP 吧（笑）']);
+    vlog('🎉 收到馬來西亞廠的歡迎：平日 ERP、假日檳城・怡保・吉隆坡出遊'); cfToast('🎉 歡迎 Sally！假日出遊行程已安排');
+  }
+  // 換發集團臨時門禁卡
+  setBadge('G-' + String(++VIS.vno).padStart(3, '0'), '集團出差', '#1f8a8a');
+  if (T.egg) { const sp = $('vhBadge').firstChild; sp.classList.add('vip'); sp.textContent = `👑 ${VIS.badge.no}｜VIP 貴賓・集團出差`; }
+  vlog(`換發集團臨時門禁卡 ${VIS.badge.no}`); cfToast(`🪪 取得集團臨時門禁卡 ${VIS.badge.no}`);
+  await say(VREC, `這是<b>集團臨時門禁卡</b>，和一般訪客證不同：<ol class="vlist"><li>可以刷卡進出 1F、2F 辦公區；住宿舍的話也是房卡</li><li><b>生產區</b>一定要由陪同同仁帶，並穿戴防護具</li><li>生產區禁止拍照、錄影</li><li>工作內容以會議、技術交流、稽核為主，<b>不直接操作產線</b>（依入境許可範圍）</li><li>出差最後一天離廠時歸還櫃台</li></ol>`, ['了解，會遵守']);
+  // 筆電
+  const lp = await say(VREC, '有帶集團筆電需要連網嗎？', ['💻 有，要連公司網路', '📶 用訪客 Wi-Fi 就好', '沒有帶筆電']);
+  T.laptop = lp === 0;
+  await say(VREC, ['集團筆電要先給 IT <b>鄭文彬</b>檢查：防毒更新、磁碟加密、系統更新，通過才發 <b>VF-Staff</b> 帳號。他在 2F，等一下到辦公室就能處理。', '訪客 Wi-Fi 是「<b>VF-Guest</b>」，和公司內網隔開；密碼每週更換，在門禁卡背面。', '好的，需要電腦的話 2F 有共用座位。'][lp], ['好的']);
+  vlog(['集團筆電：待 IT 檢查後才可連內網', '使用 VF-Guest 訪客 Wi-Fi', '未攜帶筆電'][lp]);
+  // 住宿
+  T.dorm = (await say(VREC, '這次住在哪裡？', ['🛏 住 2F 幹部宿舍', '🏨 住外面飯店'])) === 0;
+  if (T.dorm) { await say(VREC, '行政 許雅婷 已經幫您安排 <b>幹部宿舍 5 號房</b>，等一下由陪同同仁帶您上去放行李。宿舍樓梯在食堂東南角。', ['謝謝']); vlog('安排幹部宿舍 5 號房'); }
+  // 陪同主管下樓迎接
+  await waitHost(h);
+  await say(h, T.egg === 'xh' ? '小黑！總算等到你了，Allan 交代我一定要好好招待 😄' : T.egg === 'sally' ? 'Sally！終於盼到你了 😄 ERP 那幾張待辦單我都整理好了，不過今天先帶你熟悉環境。' : `${VIS.name}您好，我是${h.r} ${h.n}，歡迎從${o.n}過來！${o.tz ? o.tz + '。' : ''}`, ['您好，這幾天麻煩了']);
+  await groupDay(T);
+}
+
+// 行程：每一站由陪同同仁帶路
+async function groupDay(T) {
+  const h = T.h, all = [
+    ['🌺 2F 大紅花會議室・開會', stMeeting], ['🏢 2F 辦公室・借座位、看戰情看板', stOffice], ['👔 2F 經理室・拜會總經理', stGM],
+    ['🏭 生產區參觀', stFactory], ['📋 1F 會議室・和' + T.o.n.replace('集團', '') + '視訊', stVideo], ['🍱 食堂用餐', stMeal],
+  ];
+  if (T.dorm) all.push(['🛏 幹部宿舍・放行李入住', stDorm]);
+  const first = T.egg === 'xh' ? '行程都照 Allan 的安排，想先去哪裡？' : T.egg === 'sally' ? 'ERP 的事在會議室談，其他地方我也帶你逛逛。想先去哪裡？' : '今天想怎麼安排？我帶您去。';
+  for (;;) {
+    const left = all.filter(a => !T.done.has(a[0]));
+    if (!left.length) break;
+    const k = await say(h, T.done.size ? '接下來想去哪裡？' : first, [...left.map(a => a[0]), ...(T.done.size ? ['✅ 今天的行程結束'] : [])]);
+    if (k >= left.length) break;
+    T.done.add(left[k][0]); await left[k][1](T);
+  }
+  await endDay(T);
+}
+
+async function stMeeting(T) {
+  const h = T.h; await escort(h, 'MRi');
+  await say(h, '這是 2F 的<b>大紅花會議室</b>，平常幹部開會、經營決策都在這裡。', ['好']);
+  await vmove(-7.4, 13.0); sitAt(-8.5, 13.3, Math.atan2(-4.25 + 8.5, 16.6 - 13.3), 2.05);
+  bg(hmove(h, -5.3, 14.6)); vlog('由陪同進入 2F 大紅花會議室');
+  await vwait(0.8); lookAtP(-4.25, Y2F + 1.9, 16.6);
+  await sayAt(h, '牆上是<b>經營決策看板</b>：MES 導入、排列自動化、機器手臂、KPI 檢討、生產戰情看板。我們開始吧。', ['開始']);
+  const tps = T.egg === 'sally' ? [['🧾 ERP（Tiptop）日常待辦', '這幾張 ERP 待辦單要麻煩你：月結報表跑太久、新進人員權限、和 MES 中介表的欄位對應。我們這幾天一張一張處理。', '討論 ERP 日常待辦（月結報表・權限・MES 中介表）'], ...T.role.topics] : T.role.topics;
+  await askTopics(h, '今天先談哪一項？', tps.map(([q, a, l]) => [q, async () => { await say(h, a, ['了解']); vlog(l); }]), '✅ 會議結束');
+  if (T.role.links) T.links = [...(T.links || []), ...T.role.links];
+  standUp(); vlog('2F 大紅花會議結束');
+}
+async function stOffice(T) {
+  const h = T.h; await escort(h, 'WR', { aside: [26.3, 5.8] }); lookAtP(31, Y2F + 1.7, 0.3);
+  const w = await sayAt(h, '北牆這面大螢幕是<b>生產戰情看板</b>（示意）：今日產出、良率、燒結爐稼動率、每小時產出，MES 上線後會接實際報工。', ['📺 打開戰情看板（新分頁）', '繼續']);
+  if (w === 0) window.open('warroom.html', '_blank'); vlog('2F 辦公室：看生產戰情看板');
+  await escort(h, 'HDa'); await vmove(23, 15.6); sitAt(23, 14.95, Math.PI, 2.05);
+  await say(h, '這個是<b>共用座位</b>，出差同仁都坐這裡。', ['謝謝']);
+  if (T.laptop) {
+    await say(T.h === VH.it ? h : ITG, (T.h === VH.it ? '' : '我是 IT 鄭文彬，') + '筆電借我檢查一下……<br>✅ 防毒更新　✅ 磁碟加密（BitLocker）　✅ 系統更新<br>通過了！這是你的 <b>VF-Staff</b> 帳號：7 天後自動到期，登入要用手機做<b>多因子驗證（MFA）</b>。', ['📱 MFA 設定好了']);
+    vlog('IT 檢查集團筆電（防毒・加密・更新）・開通 VF-Staff 帳號（7 天到期・MFA）');
+  }
+  await say(h, '辦公室的規矩：<ol class="vlist"><li>離開座位請<b>鎖螢幕</b>（Win＋L）</li><li>下班<b>桌面淨空</b>，文件放置物室上鎖櫃</li><li>列印用門禁卡<b>刷卡取件</b>，不會有文件留在印表機</li></ol>', ['了解']);
+  vlog('說明辦公室規範：鎖螢幕・桌面淨空・刷卡列印');
+  const c = await say(h, T.egg === 'xh' ? 'Allan 說茶水間的咖啡他請客，要不要去喝一杯？' : '要不要到茶水間喝杯咖啡？投幣 RM1，餅乾免費。', ['☕ 好啊', '不用了']);
+  if (c === 0) {
+    await escort(h, 'PTi', { aside: [43.4, 7.2] }); lookAtP(39.4, Y2F + 1.6, 0.8);
+    await say(ME, T.egg === 'xh' ? '（Allan 請客，不用投幣 😄）咖啡沖好了，好香！' : '投一個 RM1 硬幣……咖啡沖好了，好香！', ['☕ 喝一口']);
+    cfToast('☕ 好喝！'); vlog(T.egg === 'xh' ? '茶水間喝咖啡（Allan 請客）' : '茶水間喝咖啡（RM1）');
+  }
+}
+async function stGM(T) {
+  const h = T.h; await escort(h, 'GM', { aside: [-4.9, 7.8] }); lookAtP(-10, Y2F + 1.5, 8.6);
+  await say(h, '總經理，這位是從' + T.o.n + '來的' + VIS.name + '。', ['您好']);
+  const line = T.role.n === '管理' ? '總公司很重視 MES，下週一幹部會議要拍板，你這趟的意見很重要。' : T.egg === 'xh' ? '小黑啊，Allan 一直提到你，這幾天好好玩、也好好看看我們的產線！' : '歡迎！這幾天有任何需要，直接跟' + h.r + '說。';
+  await say(GMAN, line, ['謝謝總經理']); vlog('2F 經理室拜會總經理 陳家豪');
+}
+async function stFactory(T) {
+  const h = T.h; await escort(h, 'FD');
+  await say(h, '這裡是工廠的<b>人員出入口</b>。進去之前：<ol class="vlist"><li>換<b>安全鞋</b>，戴<b>耳塞、護目鏡</b></li><li>跟著我走人行道，不要穿越台車動線</li><li><b>生產區禁止拍照、錄影</b></li></ol>', ['🦺 穿戴好了']);
+  const pm = await say(h, '最後確認一下：有沒有配戴<b>心律調整器</b>之類的醫療電子裝置？充磁區是強磁場。', ['沒有', '有']);
+  T.pace = pm === 1; vlog('進生產區：穿戴安全鞋・耳塞・護目鏡' + (T.pace ? '・告知配戴心律調整器（不進充磁區）' : ''));
+  if (T.pace) await say(h, '謝謝告知！等一下充磁區我們只在走道外面看，不靠近。', ['好']);
+  await escort(h, 'A34');
+  await say(h, `${T.role.fac || '我們沿著中間走道看，西邊進料、東邊出貨。'}<br>想先看哪一段？`, ['好']);
+  const G = [['① 原料・成型', [0, 1]], ['② 燒結爐', [2]], ['③ 研磨・尺寸檢查', [3, 4]], ['④ 充磁・包裝・成品倉', [5, 6, 7]]];
+  await askTopics(h, '想先看哪一段？', G.map(([t, ids]) => [t, async () => {
+    for (const i of ids) {
+      const st = FSTN[i];
+      if (st.mag && T.pace) { await sayAt(h, `${stTxt(st)}<br>您配戴心律調整器，我們在這裡遠遠看就好。`, ['好']); vlog(`生產區：${st.n}（遠觀，不進入）`); continue; }
+      await escort(h, st.at); lookAtP(st.x, st.y, st.z);
+      await sayAt(h, stTxt(st), ['看到了']); vlog(`生產區：${st.n}`);
+    }
+  }]), '🚪 看完了，離開生產區', '還想看哪一段？');
+  await escort(h, 'FD'); vlog('離開生產區・歸還防護具');
+  T.links = [...(T.links || []), ['🏭 工段動線模擬（看產線怎麼跑）→', 'jobshop.html']];
+}
+// 解說「看這個」時鏡頭留在展示物上，不轉去看說話的同仁
+async function sayAt(h, html, ch) { VIS.noTrack = true; VIS.track = null; try { return await say(h, html, ch); } finally { VIS.noTrack = false; } }
+const stTxt = st => st.d.replace(/^([^：]+)：/, '<b>$1</b>：');
+async function stVideo(T) {
+  const h = T.h; await escort(h, { x: 6, z: 12.4 });
+  await toMeeting(h, `集團視訊會議｜${T.o.n}`, ['① 這趟出差目的與行程', '② 待辦事項', '③ 下次會議時間', '（視訊會議不錄影；畫面不分享機密圖面）'], '#1f8a8a');
+  await say(h, `我們跟${T.o.n}連線……${T.o.tz ? '（' + T.o.tz + '）' : ''}<br>會議用<b>集團視訊系統</b>，不用私人帳號；分享畫面前先關掉其他視窗，避免機密外流。`, ['📞 連線開會']);
+  await vwait(1.2); await say(h, '會議結束！待辦事項我會寫進會議紀錄、寄給兩邊。', ['好']);
+  standUp(); vlog(`1F 會議室：與${T.o.n}視訊會議`);
+}
+async function stMeal(T) {
+  const h = T.h; if (VIS.fl !== '1F') await escort(h, { x: 44, z: 10.5 });
+  await meal(h, T.egg === 'sally' ? ['這週末先去怡保：舊街場白咖啡配芽菜雞，必吃！', '下週末檳城，炒粿條和壁畫街；吉隆坡留到最後一個週末。', 'ERP 的事平日處理就好，假日不准加班喔 😄', ''] : T.egg === 'xh' ? ['Allan 說你最愛吃辣，今天的 Nasi Lemak 參巴辣椒醬很夠味！', '下午要不要去看燒結爐？很壯觀。', '晚上宿舍很安靜，時差可以好好補眠。', ''] : ['食堂全部是清真料理，素食另外備餐。', `${T.o.n}那邊吃得習慣嗎？這裡的口味偏辣一點。`, '下午還有行程，吃飽一點！', '']);
+}
+async function stDorm(T) {
+  const h = T.h; await escort(h, 'D5d');
+  await say(h, '這裡是 <b>2F 幹部宿舍</b>，從食堂東南角的專用樓梯上來，也可以穿過分隔門到辦公區。5 號房是您的房間。', ['好']);
+  await escort(h, 'D5i', { aside: [61.6, 16.4] }); lookAtP(58.7, Y2F + 0.5, 17.6);
+  await say(h, '宿舍規範麻煩看一下：<ol class="vlist"><li>門禁卡就是房卡，離開房間<b>關門上鎖</b></li><li>22:00 後保持安靜（同層是幹部）</li><li><b>不可帶外人</b>進宿舍，有訪客請在 1F 大廳會面</li><li>筆電、護照等貴重物品鎖在衣櫃</li><li>逃生：走廊兩端各一條路——往食堂的樓梯、或穿過分隔門到辦公區樓梯</li></ol>', ['🧳 放下行李']);
+  T.checkin = true; vlog('入住幹部宿舍 5 號房・說明宿舍規範'); cfToast(T.egg === 'xh' ? '🧳 Allan 幫你整理好的房間，入住囉！' : '🧳 入住 5 號房');
+}
+async function endDay(T) {
+  const h = T.h;
+  if (T.dorm) {
+    if (!T.checkin) await stDorm(T); else { await escort(h, 'D5i'); }
+    await say(h, `今天辛苦了！晚餐 17:30 在食堂，明天 08:00 我在 1F 大廳等您。<br>門禁卡請保留，<b>出差最後一天離廠時再歸還</b>櫃台。`, ['晚安，明天見']);
+    vlog('第 1 天行程結束・回宿舍休息（門禁卡保留至離廠）'); hostLeave2F(h);
+    await eggBye(T, true);
+    showSummary(T.links || []); return;
+  }
+  if (VIS.fl !== '1F') await escort(h, { x: -1.9, z: 9.8 });
+  await eggBye(T, false);
+  await checkout(h, '今天謝謝您跑一趟，有事我們用集團信箱聯絡！');
+  if (T.links) $('vsA').insertAdjacentHTML('afterbegin', T.links.map(e => `<a class="lnk" href="${e[1]}">${e[0]}</a>`).join(''));
+}
+async function eggBye(T, stay) {
+  if (T.egg === 'xh') await say(ALLAN, stay ? '小黑，今天玩得開心嗎？明天還有更多精彩的，好好休息 🖤' : '小黑，今天玩得開心嗎？下次再來，我再安排更多精彩的 🖤', ['🖤 謝謝 Allan！']);
+  if (T.egg === 'sally') await say(SALLYW, stay ? 'Sally，今天辛苦了！ERP 明天繼續，<b>週末的怡保行程</b>已經訂好車，好好休息 🎉' : 'Sally，謝謝你這趟幫忙 ERP！檳城、怡保、吉隆坡的行程玩得開心 🎉', ['🥳 謝謝大家！']);
+}
+// 陪同同仁在 2F 道別後，從大廳樓梯回到工作崗位
+function hostLeave2F(h) { h.leaving = true; npcGo(h, [[47.8, Y2F, 11], [40, Y2F, 11], [29, Y2F, 16.6]]).then(() => { h.g.visible = false; h.leaving = false; }, () => {}); }
+
+/* ---------- VIP 貴賓歡迎：全螢幕動畫＋大廳紅毯、橫幅、氣球、彩帶 ---------- */
+const VIPX = {
+  xh: { name: '小黑', hi: '熱烈歡迎 台北總公司', sub: 'Allan 好想念你！🖤<br>這趟出差的精彩行程，已經為你準備好了', fly: ['🖤', '✨', '💛', '🎉'], col: [0xf5d27a, 0x111111, 0xffffff, 0xc8902a, 0xff4d6d], ban: ['#1a1206', '#3d2a08'], bal: [0xf5d27a, 0x1a1a1a, 0xc4122f, 0xffffff] },
+  sally: { name: 'Sally', hi: '歡迎歡迎 台北總公司 MIS', sub: '終於盼到你來出差了！🎉<br>平日 ERP 麻煩你，假日檳城・怡保・吉隆坡等你', fly: ['🎉', '🌺', '✨', '🏝'], col: [0xf5d27a, 0x2ec4b6, 0xff6fb5, 0x9b5de5, 0xffffff], ban: ['#0b3b44', '#5a2a6e'], bal: [0x2ec4b6, 0xff6fb5, 0xf5d27a, 0x9b5de5] },
+};
+VIS.fxs = [];
+const vipG = new THREE.Group(); scene.add(vipG); vipG.visible = false;
+function vipClear() { VIS.fxs = []; VIS.hideLbl = false; vipG.visible = false; while (vipG.children.length) vipG.remove(vipG.children[0]); const o = $('vipFx'); if (o) o.remove(); }
+// 短短的號角聲（WebAudio 合成，不需音檔）
+function vipFanfare() {
+  try {
+    const ac = vipFanfare.ac || (vipFanfare.ac = new (window.AudioContext || window.webkitAudioContext)()), t0 = ac.currentTime + 0.05;
+    const note = (f, t, d, v = 0.07) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + t); g.gain.linearRampToValueAtTime(v, t0 + t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + t + d); o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
+    [[523, 0], [659, 0.13], [784, 0.26]].forEach(([f, t]) => note(f, t, 0.22)); [523, 659, 784, 1047].forEach(f => note(f, 0.42, 1.3, 0.05));
+  } catch (e) { }
+}
+// 全螢幕卡片＋彩帶砲；點一下（或 7 秒後）繼續
+function vipOverlay(k) {
+  const X = VIPX[k], o = document.createElement('div'); o.id = 'vipFx';
+  o.innerHTML = `<canvas></canvas><div class="vip-card ${k}"><div class="vip-crown">👑</div><div class="vip-tag">VIP 貴賓</div><div class="vip-hi">${X.hi}</div><div class="vip-name">${X.name}</div><div class="vip-sub">${X.sub}</div><button class="vip-go">進入貴賓行程 ▶</button></div>`;
+  document.body.appendChild(o); vipFanfare();
+  const cv = o.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = () => cv.width = innerWidth * dpr, H = () => cv.height = innerHeight * dpr; W(); H();
+  const hex = c => '#' + c.toString(16).padStart(6, '0'), P = [], t0 = performance.now();
+  const burst = (x, y, ang, n) => { for (let i = 0; i < n; i++) { const a = ang + (Math.random() - .5) * 0.9, v = (9 + Math.random() * 9) * dpr; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * .4, w: (5 + Math.random() * 6) * dpr, h: (8 + Math.random() * 8) * dpr, c: hex(X.col[i % X.col.length]) }); } };
+  const emo = []; const addEmo = () => emo.push({ x: Math.random() * cv.width, y: cv.height + 30 * dpr, v: (1.2 + Math.random() * 1.6) * dpr, s: (22 + Math.random() * 22) * dpr, e: X.fly[(Math.random() * X.fly.length) | 0], ph: Math.random() * 6 });
+  burst(0, cv.height * .8, -Math.PI / 3, 90); burst(cv.width, cv.height * .8, -Math.PI * 2 / 3, 90);
+  setTimeout(() => { if (o.isConnected) { burst(cv.width * .2, cv.height, -Math.PI / 2.3, 60); burst(cv.width * .8, cv.height, -Math.PI / 1.7, 60); } }, 900);
+  let raf; const tick = () => {
+    const t = performance.now() - t0; g.clearRect(0, 0, cv.width, cv.height);
+    if (t < 4500 && Math.random() < .5) P.push({ x: Math.random() * cv.width, y: -20, vx: (Math.random() - .5) * 2, vy: 2 * dpr, r: 0, vr: (Math.random() - .5) * .3, w: 6 * dpr, h: 10 * dpr, c: hex(X.col[(Math.random() * X.col.length) | 0]) });
+    if (t < 6000 && Math.random() < .12) addEmo();
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.vy += .25 * dpr; p.vx *= .985; p.vy = Math.min(p.vy, 4.5 * dpr); p.x += p.vx + Math.sin(t / 300 + i) * .6; p.y += p.vy; p.r += p.vr; if (p.y > cv.height + 30) { P.splice(i, 1); continue; } g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.abs(Math.cos(t / 200 + i))); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); }
+    g.textAlign = 'center'; for (let i = emo.length - 1; i >= 0; i--) { const e = emo[i]; e.y -= e.v; if (e.y < -40) { emo.splice(i, 1); continue; } g.font = `${e.s}px sans-serif`; g.globalAlpha = Math.min(1, e.y / (cv.height * .3)); g.fillText(e.e, e.x + Math.sin(e.y / 60 + e.ph) * 20 * dpr, e.y); g.globalAlpha = 1; }
+    if (o.isConnected) raf = requestAnimationFrame(tick);
+  }; tick();
+  return new Promise(res => { let fin = false; const close = () => { if (fin) return; fin = true; o.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); o.remove(); }, 450); res(); }; o.onclick = close; setTimeout(close, 7000); });
+}
+// 大廳布置：紅毯從門口滾到櫃台、櫃台上方歡迎橫幅、兩串氣球、天上飄彩帶
+function vip3D(k) {
+  vipClear(); const X = VIPX[k]; vipG.visible = true;
+  const cg = new THREE.Group(), dx = 0 - (-5), dz = 7.4 - 19.6, L = Math.hypot(dx, dz); cg.position.set(-5, VY + 0.015, 19.6); cg.rotation.y = Math.atan2(dx, dz); vipG.add(cg);
+  const cgeo = new THREE.PlaneGeometry(1.7, L); cgeo.rotateX(-Math.PI / 2); cgeo.translate(0, 0, L / 2);
+  mesh(cgeo, M(0xb0102a, { roughness: .9 }), 0, 0, 0, cg, false);
+  for (const s of [-1, 1]) { const e = new THREE.PlaneGeometry(0.1, L); e.rotateX(-Math.PI / 2); e.translate(s * 0.86, 0.004, L / 2); mesh(e, M(0xf5d27a, { metalness: .6, roughness: .3 }), 0, 0, 0, cg, false); }
+  cg.scale.z = 0.01;
+  // 紅毯兩側金色欄柱
+  for (let i = 1; i <= 4; i++) for (const s of [-1, 1]) { const q = new THREE.Group(); q.position.set(s * 1.25, 0, L * i / 5); cg.add(q); cyl(0.06, 0.06, 1.0, M(0xd9a43a, { metalness: .8, roughness: .25 }), 0, 0.5, 0, q, 10, false); mesh(new THREE.SphereGeometry(0.1, 10, 8), M(0xf5d27a, { metalness: .8, roughness: .2 }), 0, 1.05, 0, q, false); q.scale.setScalar(0.01); q.userData.k = i; }
+  // 歡迎橫幅（形象牆上方）
+  const ban = board(8.4, 0.72, 1024, 0, 3.82, 1.16, 0, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, X.ban[0]); gr.addColorStop(.5, X.ban[1]); gr.addColorStop(1, X.ban[0]); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = '#f5d27a'; g.lineWidth = 6; g.strokeRect(4, 4, W - 8, H - 8); g.fillStyle = '#f5d27a'; g.font = `bold ${H * .52}px ${VF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`👑 熱烈歡迎 VIP 貴賓 ${X.name} 蒞臨 👑`, W / 2, H * .53); }, 0.55, vipG);
+  ban.scale.set(0.01, 1, 1);
+  // 氣球
+  const balls = [];
+  for (const sx of [-3.7, 3.7]) for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, r = i ? 0.42 : 0, x = sx + Math.cos(a) * r, z = 6.9 + Math.sin(a) * r * 0.6, y = 2.9 + (i ? 0 : 0.35) + (i % 2) * 0.15; const b = mesh(new THREE.SphereGeometry(0.27, 16, 12), M(X.bal[i % X.bal.length], { roughness: .25, metalness: .15 }), x, y, z, vipG, false); b.scale.y = 1.15; b.userData.b = { y, ph: i + sx }; balls.push(b); }
+  for (const sx of [-3.7, 3.7]) cyl(0.012, 0.012, 2.5, M(0xffffff), sx, VY + 1.25, 6.9, vipG, 4, false);
+  // 彩帶（InstancedMesh）
+  const N = 260, cf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.09, 0.14), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N); vipG.add(cf);
+  const ps = [], dm = new THREE.Object3D(), col = new THREE.Color();
+  const spawn = (p, top) => { p.x = VIS.p.x + (Math.random() - .5) * 9; p.z = VIS.p.z + (Math.random() - .5) * 9 - 2; p.y = top ? 4.1 + Math.random() * 1.5 : VY + Math.random() * 3.8; p.v = 0.6 + Math.random() * 0.7; p.r = Math.random() * 6; p.ph = Math.random() * 6; };
+  for (let i = 0; i < N; i++) { const p = {}; spawn(p, true); p.y += Math.random() * 3; ps.push(p); cf.setColorAt(i, col.setHex(X.col[i % X.col.length])); }
+  let t = 0;
+  VIS.fxs.push(dt => {
+    t += dt; cg.scale.z = Math.min(1, 0.01 + t / 1.8);
+    cg.children.forEach(q => { if (q.userData.k) q.scale.setScalar(clamp((t - 0.3 * q.userData.k - 0.6) / 0.4, 0.01, 1)); });
+    ban.scale.x = clamp((t - 0.4) / 0.7, 0.01, 1);
+    balls.forEach(b => { const u = b.userData.b; b.position.y = u.y + Math.sin(t * 1.6 + u.ph) * 0.06; });
+    for (let i = 0; i < N; i++) { const p = ps[i]; p.y -= p.v * dt; p.r += dt * 3; if (p.y < VY + 0.02) { if (t < 9) spawn(p, true); else p.y = -99; } dm.position.set(p.x + Math.sin(t * 2 + p.ph) * 0.25, p.y, p.z); dm.rotation.set(p.r, p.r * 0.7, 0); dm.scale.setScalar(p.y < -50 ? 0.001 : 1); dm.updateMatrix(); cf.setMatrixAt(i, dm.matrix); }
+    cf.instanceMatrix.needsUpdate = true; return true;
+  });
+}
+// 認出貴賓的那一刻：全螢幕動畫 → 鏡頭看橫幅、回頭看紅毯
+async function vipWelcome(k) {
+  VIS.trip.wtv = k === 'xh' ? '👑 VIP 小黑・Allan 好想念你' : '👑 VIP Sally・終於盼到你了'; drawWelcome();
+  vip3D(k); vlog(`👑 VIP 貴賓 ${VIPX[k].name}：大廳鋪紅毯、掛歡迎橫幅`);
+  await vipOverlay(k);
+  // 往後退一步看整個布置（滑動不轉頭）→ 回頭看紅毯
+  VIS.hideLbl = true; VIS.track = null; VIS.slide = { a: VIS.p.clone(), b: new V3(0, 0, 11.6), t: 0 }; lookAtP(0, 3.2, 1.2); await vwait(2.2);
+  lookAtP(-5, 0.6, 21); await vwait(1.9); lookAtP(0, 2.4, 4.3); await vwait(0.8); VIS.hideLbl = false;
+}
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
