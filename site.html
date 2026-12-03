@@ -292,6 +292,42 @@ body.vis #visCard.on{display:block}
  #visDlg{left:6px;right:6px;width:auto;bottom:6px;max-height:55vh;padding:10px}#vdT{font-size:13.5px}#vdC button{font-size:13px;padding:7px 10px}
  #visCard{left:6px;right:6px;width:auto;top:auto;bottom:6px;max-height:50vh;overflow:auto}
 }
+/* ===== 員工旅遊：調查看板（行政）＋旅遊模式（外部場景） ===== */
+#tvPanel{position:fixed;inset:0;display:none;z-index:30;background:rgba(5,10,18,.62);align-items:center;justify-content:center}
+#tvPanel.on{display:flex}
+.tv-box{width:min(1000px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(13,21,33,.97);border:1px solid rgba(255,213,138,.5);border-radius:14px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.tv-h{display:flex;align-items:center;gap:10px}.tv-h h2{margin:0;font-size:19px;color:#ffd58a}.tv-h .x{margin-left:auto}
+.tv-st{font-size:13.5px;color:#c9d6e3;margin:6px 0 10px;line-height:1.65}
+.tv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.tv-c{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:rgba(255,255,255,.03);display:flex;flex-direction:column}
+.tv-c.win{border-color:#ffd58a;box-shadow:0 0 0 2px rgba(255,213,138,.55)}
+.tv-c .hd{padding:10px;color:#fff}.tv-c .hd .e{font-size:30px;line-height:1}.tv-c .hd b{display:block;font-size:17px;margin-top:4px}.tv-c .hd small{opacity:.92;font-size:11.5px}
+.tv-c .bd{padding:8px 10px;font-size:12px;line-height:1.55;color:#c9d6e3;flex:1}.tv-c ul{margin:4px 0 0;padding-left:17px}
+.tv-c .vt{padding:0 10px 8px;font-size:12px}.tv-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:3px}.tv-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd58a,#ff9f43)}
+.tv-c button{margin:0 10px 10px;font-size:12px}
+.tv-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tv-a .go,#trEnd .go{background:linear-gradient(#2f8f6a,#1f6a4c);border-color:rgba(61,220,132,.7);font-size:15px;font-weight:700;padding:8px 16px}
+.tv-n{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
+/* 旅遊模式：隱藏工廠介面，只留旅遊介面與設計宣告 */
+.tpanel{display:none}
+body.trip .panel:not(.tpanel),body.trip #hint,body.trip #vwTip,body.trip #cfToast,body.trip #tvPanel{display:none!important}
+body.trip #trTop,body.trip #trBot{display:block}
+#trTop{top:10px;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 24px));padding:7px 10px}
+.tr-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tr-h b{font-size:15px;color:#ffd58a}#trWhen{font-size:13px;color:#cfe6ff}.tr-h .sp{flex:1}
+#trBot{bottom:12px;left:50%;transform:translateX(-50%);width:min(860px,calc(100% - 24px));padding:10px 12px}
+#trCap{font-size:16.5px;line-height:1.55;min-height:50px;text-align:center;color:#fff}
+#trDots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:8px}#trDots button{font-size:11.5px;padding:3px 8px}#trDots button.on{background:#2f8f6a;border-color:#3ddc84;color:#fff;font-weight:700}
+#trCtl{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}#trCtl button{font-size:12.5px}
+#trCard{position:fixed;top:22%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:6;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#trCard small{display:block;font-size:16px;color:#ffd58a;letter-spacing:1px}#trCard b{display:block;font-size:30px;margin-top:4px}
+body.trip #trCard.on{display:block;animation:trCard 3.2s ease forwards}
+@keyframes trCard{0%{opacity:0;transform:translate(-50%,12px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
+#trFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}
+#trEnd{position:fixed;inset:0;z-index:20;background:rgba(5,10,18,.55);align-items:center;justify-content:center}
+body.trip #trEnd.on{display:flex}
+#trEnd .te-b{background:rgba(13,21,33,.96);border:1px solid rgba(255,213,138,.6);border-radius:14px;padding:18px 24px;text-align:center;max-width:min(520px,calc(100% - 24px))}
+#trEnd .te-e{font-size:46px}#trEnd h2{margin:6px 0;color:#ffd58a;font-size:21px}#trEnd p{color:#d6e2ee;font-size:14px;line-height:1.7}#trEnd .row{display:flex;gap:8px;justify-content:center}
+@media (max-width:640px){#trCap{font-size:14px}#trCard b{font-size:22px}#trTop .tr-h b{font-size:13px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -1317,6 +1353,7 @@ function planDay(date) {
   walkers.forEach(w => { w.plan = []; w.k = 0; w.slot = w.seat = w.rest = null; placeHome(w); });
   drinkReset(); annivReset(); officeW[3].dqGuard = true; // 公司請喝飲料：人資順便送一袋到警衛室
   const P = (w, t, f) => w.plan.push([t, f]);
+  if (isTripD1(date) || isTripD2(date)) { tripPlan(date, P, isTripD1(date) ? 1 : 2); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 員工旅遊：全廠出遊兩天（49_staff_trip_vote.js）
   if (isAnniv(date)) { annivPlan(date, P); walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0])); return; } // 年度廠慶：全廠停工一天（47_anniversary.js）
   const shrineWho = SHRINE_P[date.getDate() % SHRINE_P.length]; if (shrineDay) SH.who = shrineWho.st.name;
   const shrineGo = (w, back) => { if (w !== shrineWho) return; P(w, 529, w => goTo(w, 'south', DG_FRONT, { stay: 'evt', evt: 'shrine', face: Math.PI / 2 })); P(w, 555, w => goBack(w, back, back === 'fac' ? { hide: 'fac' } : { home: true })); };
@@ -2384,6 +2421,9 @@ function anAC() {
     // 人群的嘈雜聲（環境音）：兩段帶通雜訊，音量慢慢起伏
     ANS.ambG = ac.createGain(); ANS.ambG.gain.value = 0; ANS.ambG.connect(ANS.out);
     [[480, 0.9, 1], [1150, 1.4, 0.45]].forEach(([f, q, v], i) => { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const g = ac.createGain(); g.gain.value = v; const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.23 + i * 0.17; lg.gain.value = v * 0.35; lfo.connect(lg).connect(g.gain); s.connect(bp).connect(g).connect(ANS.ambG); s.start(0, i * 0.7); lfo.start(); });
+    // 海浪聲（旅遊模式海邊）
+    ANS.waveG = ac.createGain(); ANS.waveG.gain.value = 0; ANS.waveG.connect(ANS.out);
+    { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; const g = ac.createGain(); g.gain.value = 0.6; const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.13; lg.gain.value = 0.5; lfo.connect(lg).connect(g.gain); s.connect(lp).connect(g).connect(ANS.waveG); s.start(0, 0.3); lfo.start(); }
     return ac;
   } catch (e) { return null; }
 }
@@ -2426,6 +2466,11 @@ const AN_STY = {
   india: { bpm: 104, root: 277, inst: 'flute', v: 0.1, mel: [0, 1, 4, 5, 7, z_, 5, 4, 1, z_, 0, z_, z_, z_, z_, z_, 7, 8, 11, 12, 11, 8, 7, z_, 5, 4, 1, 0, z_, z_, z_, z_], drone: 1, drum: ['d.t.tdt.', '..t...t.'] },
   saman: { bpm: 150, root: 220, inst: 'flute', v: 0.06, mel: [0, z_, z_, z_, 3, z_, z_, z_, 5, z_, 3, z_, 0, z_, z_, z_], drum: ['c.c.c.cc', 'd...d...'] },
   nonla: { bpm: 96, root: 523, inst: 'bell', v: 0.07, mel: [0, z_, 2, z_, 4, 7, 4, z_, 9, z_, 7, z_, 4, z_, 2, z_, 4, z_, 7, z_, 9, 12, 9, z_, 7, 4, 2, z_, 0, z_, z_, z_], pad: [0, 5, -3, 7], pv: 0.025, drum: ['d.......', '....t...'] },
+  bus: { bpm: 120, root: 349, inst: 'pluck', v: 0.1, mel: [0, 2, 4, z_, 4, 5, 7, z_, 7, 9, 7, 5, 4, z_, 2, z_, 0, 2, 4, z_, 4, 5, 7, 9, 7, 5, 4, 2, 0, z_, z_, z_], bass: [0, 0, 5, 5, 7, 7, 0, 0], bv: 0.26, drum: ['k...k...', '..c...c.', 'h.h.h.h.'] },
+  beach: { bpm: 108, root: 523, inst: 'bell', v: 0.07, mel: [7, z_, 4, z_, 7, 9, 7, z_, 4, z_, 2, z_, 0, z_, z_, z_, 2, z_, 4, z_, 7, z_, 9, z_, 7, 4, 2, 4, 0, z_, z_, z_], bass: [0, 7, 5, 7], bv: 0.26, pad: [0, 5, 7, 0], pv: 0.02, drum: ['k..k..k.', '....s...', '.h.h.hhh'] },
+  city: { bpm: 124, root: 440, inst: 'lead', v: 0.08, mel: [0, z_, 3, z_, 7, z_, 10, 7, 8, z_, 7, z_, 3, z_, z_, z_, 0, z_, 3, 5, 7, z_, 3, z_, 2, z_, 0, z_, z_, z_, z_, z_], bass: [0, 0, -4, -4, -2, -2, -5, -5], bv: 0.3, drum: ['k...k...', '....s...', 'hhhhhhhh'] },
+  heritage: { bpm: 100, root: 392, inst: 'pluck', v: 0.1, mel: [4, z_, 5, 4, 2, z_, 0, z_, 2, z_, 4, z_, 7, z_, z_, z_, 9, z_, 7, 5, 4, z_, 2, z_, 0, z_, z_, z_, z_, z_, z_, z_], pad: [0, 5, 7, 0], pv: 0.028, bass: [0, 7, 5, 7, 0, 7, 2, 7], bv: 0.22, drum: ['.t.t.t.t', 'd.......'] },
+  nature: { bpm: 92, root: 330, inst: 'pluck', v: 0.09, mel: [0, 2, 4, 7, 9, 7, 4, 2, 0, z_, z_, z_, 7, 9, 12, 9, 7, 4, 2, 4, 7, z_, z_, z_, 4, 2, 0, z_, z_, z_, z_, z_], drone: 1, drum: ['d.......', '....t...'] },
   maruni: { bpm: 120, root: 440, inst: 'flute', v: 0.09, mel: [0, 3, 5, 7, 5, 3, 0, z_, 3, 5, 7, 10, 7, z_, z_, z_, 12, 10, 7, 5, 7, 5, 3, z_, 0, z_, 3, z_, 0, z_, z_, z_], drum: ['m.mm.m.m', 'd...d...'] },
 };
 const AN_ACTS = ['lion', 'zapin', 'india', 'saman', 'nonla', 'maruni'];   // 與 47 的 ACT 順序相同
@@ -2489,13 +2534,17 @@ function anGun() { const ac = ANS.ac, t = ac.currentTime + 0.02; anNz(ac, t, 0.3
 function anWhistle() { const ac = ANS.ac, t = ac.currentTime + 0.02, a = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(); a.type = 'sine'; a.frequency.value = 2900; lfo.frequency.value = 28; lg.gain.value = 130; lfo.connect(lg).connect(a.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.setValueAtTime(0.07, t + 0.42); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.5); a.connect(g).connect(ANS.sfx); a.start(t); lfo.start(t); a.stop(t + 0.55); lfo.stop(t + 0.55); }
 function anShutter() { const ac = ANS.ac, t = ac.currentTime + 0.02; anNz(ac, t, 0.03, 'highpass', 3000, 0.7, 0.5, ANS.sfx); anNz(ac, t + 0.09, 0.04, 'highpass', 2500, 0.7, 0.4, ANS.sfx); }
 function anFire() { const ac = ANS.ac, t = ac.currentTime + 0.02, f = anNz(ac, t, 2.2, 'lowpass', 250, 0.8, 0.9, ANS.sfx); f.frequency.exponentialRampToValueAtTime(2600, t + 0.7); f.frequency.exponentialRampToValueAtTime(700, t + 2.2); anTone(ac, t, 70, 1.5, 0.4, 'sine', ANS.sfx, 45, 0.2); }
+function anHorn() { const ac = ANS.ac, t = ac.currentTime + 0.02; [[155, 0], [155, 0.55]].forEach(([f, d]) => { anTone(ac, t + d, f, 0.45, 0.12, 'sawtooth', ANS.sfx); anTone(ac, t + d, f * 1.26, 0.45, 0.08, 'sawtooth', ANS.sfx); }); }
+function anBoom() { const ac = ANS.ac, t = ac.currentTime + 0.02 + Math.random() * 0.05; anTone(ac, t, 90, 0.9, 0.5, 'sine', ANS.sfx, 35); anNz(ac, t, 1.3, 'lowpass', 900, 0.6, 0.45, ANS.sfx); for (let i = 0; i < 6; i++) anNz(ac, t + 0.5 + Math.random() * 0.8, 0.08, 'highpass', 3000, 0.7, 0.12, ANS.sfx); }
+function anSplash() { const ac = ANS.ac, t = ac.currentTime + 0.02, f = anNz(ac, t, 0.9, 'bandpass', 2500, 0.6, 0.6, ANS.sfx); f.frequency.exponentialRampToValueAtTime(600, t + 0.9); }
+function anBellS() { const ac = ANS.ac, t = ac.currentTime + 0.02; [0, 0.18].forEach(d => { anTone(ac, t + d, 2093, 0.5, 0.08, 'sine', ANS.sfx); anTone(ac, t + d, 2093 * 2.76, 0.25, 0.03, 'sine', ANS.sfx); }); }
 const anRS = dm => dm / Math.max(0.05, clockRate() * S.speed);   // 模擬分鐘 → 真實秒數
 // 47 的 cue 呼叫這裡；快轉（warp）、暫停、靜音時不發聲
 function anSfx(k, a, b) {
   if (!ANS.live || S.warping) return;
   try {
     ({ clap: () => anClap(a, b), cheer: () => anCheer(a, b), ooh: () => anCheer(1.4, 0.8, 'oo'), fan: () => anFan(a), ding: anDing, roll: () => anRoll(clamp(anRS(a), 0.6, 2.5)),
-      gun: anGun, whistle: anWhistle, shutter: anShutter, fire: anFire })[k]();
+      gun: anGun, whistle: anWhistle, shutter: anShutter, fire: anFire, horn: anHorn, boom: anBoom, splash: anSplash, bell: anBellS })[k]();
   } catch (e) { }
 }
 /* ---------- 活動橫幅上的音效開關 ---------- */
@@ -2505,18 +2554,237 @@ anSndTxt();
 evSndB.onclick = () => { ANS.en = !ANS.en; localStorage.setItem('vf_anSnd', ANS.en ? '1' : '0'); anSndTxt(); anUnlock(); };
 /* ---------- 每幀（暫停時也跑，才能把聲音關小） ---------- */
 function updAnnivAudio() {
-  const m = S.min, day = AN.on && isAnniv(S.date) && m > 436 && m < 832 && location.hash !== '#og';
-  evSndB.style.display = day ? '' : 'none';
+  const m = S.min, tr = TR.on, day = AN.on && isAnniv(S.date) && m > 436 && m < 832 && location.hash !== '#og';
+  evSndB.style.display = day && !tr ? '' : 'none';
   const ac = ANS.ac; if (!ac) return;
-  const live = day && ANS.en && !S.paused, now = ac.currentTime;
+  const live = ANS.en && (tr ? TR.play : day && !S.paused), now = ac.currentTime, st = tr ? TR.D.stops[TR.si] : null;
   let tgt = 0;
-  if (live) tgt = clamp((110 - camera.position.distanceTo(AN_EAR)) / 70, 0.12, 1) * (S.view === 'ext' ? 1 : 0.35);
+  if (live && tr) tgt = 1; else if (live) tgt = clamp((110 - camera.position.distanceTo(AN_EAR)) / 70, 0.12, 1) * (S.view === 'ext' ? 1 : 0.35);
   ANS.out.gain.setTargetAtTime(tgt, now, 0.15);
   ANS.live = live && ac.state === 'running';
-  const b = ANS.live ? anBgm(m) : null;
+  const b = ANS.live ? (tr ? trBgm() : anBgm(m)) : null;
   anSeq(b && b[0]); ANS.mus.gain.setTargetAtTime(b ? 0.55 * b[1] : 0, now, 0.3);
-  ANS.ambG.gain.setTargetAtTime(ANS.live ? (m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
+  ANS.ambG.gain.setTargetAtTime(ANS.live ? (tr ? (st.crowd || 0) * 0.08 : m >= 649 && m < 714 ? 0.09 : 0.05) : 0, now, 0.5);
+  ANS.waveG.gain.setTargetAtTime(ANS.live && tr && st.wave ? 0.2 : 0, now, 0.6);
 }
+/* ================= 員工旅遊（一）行政：調查投票、公布結果、出遊日廠區（集合上車／平安回廠） =================
+   分類（2026-12-03 設計決定）：
+   - 調查投票＝行政活動 → 放在廠區（本檔）：1 月第 2、3 週午休在 1F 食堂掃 QR Code 匿名投票，食堂看板即時顯示票數；
+     下週一升旗典禮由人資公布結果；活動清單「🧳 旅遊調查看板」可看 5 個地點介紹與票數，開票後按「執行出遊」。
+   - 出遊＝外部場景 → 78_staff_trip_scene.js 的「旅遊模式」（另一個 3D 場景，像訪客模式一樣切換過去）。
+     出遊日（3 月第 2 個週六～週日）廠區這邊：清晨在草地廣場集合、走出大門搭 4 台遊覽車出發，週日傍晚回廠。
+   - 隱私：投票匿名，系統只記「是否已投」防重複，不記誰投哪裡（看板與面板只顯示總票數）。
+   五個地點：蘭卡威、邦咯島、吉隆坡、馬六甲（使用者指定）＋沙巴（設計選定：婆羅洲的山與海，和半島四地不重複）；不選檳城（離廠太近）。 */
+const TRIP_DEST = [
+  { id: 'lgk', name: '蘭卡威', en: 'Langkawi', st: '吉打州', e: '🦅', col: ['#0e7c86', '#2bb3a3'], tag: '島嶼・免稅・天空之橋', go: '遊覽車約 3.5 小時到玻璃市 Kuala Perlis，轉渡輪約 1.5 小時',
+    hi: ['老鷹廣場 Dataran Lang', '珍南海灘玩水、拖曳傘、香蕉船', '海灘夕陽 BBQ 晚會＋煙火', 'SkyCab 纜車上天空之橋'], base: 1.12 },
+  { id: 'pkr', name: '邦咯島', en: 'Pulau Pangkor', st: '霹靂州', e: '🐦', col: ['#2b6cb0', '#4fa3e0'], tag: '漁村・海灘・犀鳥', go: '遊覽車約 1.5 小時到紅土坎 Lumut，轉渡輪約 30 分鐘',
+    hi: ['紅土坎搭渡輪跳島', '尼帕灣海灘看犀鳥、坐香蕉船', '高腳屋漁村海鮮大餐', '荷蘭堡 Kota Belanda、買魚乾手信'], base: 1.0 },
+  { id: 'kl', name: '吉隆坡', en: 'Kuala Lumpur', st: '聯邦直轄區', e: '🏙', col: ['#4a3f8f', '#7a68d8'], tag: '城市・雙子塔・黑風洞', go: '遊覽車約 2.5 小時',
+    hi: ['黑風洞 272 階彩虹階梯', '獨立廣場・蘇丹阿都沙末大廈', '雙子塔夜景＋噴泉燈光秀', '茨廠街逛街買手信'], base: 1.08 },
+  { id: 'mlk', name: '馬六甲', en: 'Melaka', st: '馬六甲州', e: '🛺', col: ['#9b2c2c', '#df5a45'], tag: '世界遺產古城・娘惹美食', go: '遊覽車約 4 小時',
+    hi: ['荷蘭紅屋廣場・鐘樓', '花花三輪車遊古城', '雞場街夜市（雞飯粒、煎蕊）', '馬六甲河遊船夜景'], base: 1.05 },
+  { id: 'sbh', name: '沙巴', en: 'Sabah・Kota Kinabalu', st: '沙巴州（婆羅洲）', e: '⛰', col: ['#276749', '#3fae6a'], tag: '神山・海島・長鼻猴', go: '遊覽車到吉隆坡機場，搭機約 2.5 小時到亞庇',
+    hi: ['東姑阿都拉曼海洋公園浮潛', '長鼻猴遊河＋螢火蟲', '神山公園看京那巴魯山', '水上清真寺前大合照'], base: 1.0 },
+];
+// 各族群偏好（示意）：華人愛美食古城、馬來同仁愛海島、印度同仁想去黑風洞、外籍同仁想看首都與高山
+const TV_BIAS = { cn: { mlk: 1.4, sbh: 1.2 }, my: { lgk: 1.3, pkr: 1.2, sbh: 1.2 }, in: { kl: 1.5, mlk: 1.1 }, vn: { kl: 1.3, lgk: 1.25 }, np: { kl: 1.35, sbh: 1.35 }, id: { lgk: 1.2, kl: 1.2, mlk: 1.1 } };
+/* ---------- 日期：1 月第 2 個週一起連續 10 個工作天投票；下週一升旗公布；3 月第 2 個週六～週日出遊 ---------- */
+const TV_C = {};
+function tvDates(Y) {
+  if (TV_C[Y]) return TV_C[Y];
+  let m0 = new Date(Y, 0, 8); while (dowOfDate(m0) !== 0) m0 = addDays(m0, 1);
+  const vote = []; for (let k = 0; k < 12; k++) { const x = addDays(m0, k); if (dowOfDate(x) < 5) vote.push(+x); }
+  let n = 0, d1 = null; for (let i = 1; i <= 31 && !d1; i++) { const x = new Date(Y, 2, i); if (dowOfDate(x) === 5 && ++n === 2) d1 = x; }
+  return TV_C[Y] = { Y, vote, ann: +addDays(m0, 14), d1: +d1, d2: +addDays(d1, 1) };
+}
+const tvKey = d => +midnight(d);
+const isVoteDay = d => tvDates(d.getFullYear()).vote.includes(tvKey(d));
+const isTvAnn = d => tvDates(d.getFullYear()).ann === tvKey(d);
+const isTripD1 = d => tvDates(d.getFullYear()).d1 === tvKey(d);
+const isTripD2 = d => tvDates(d.getFullYear()).d2 === tvKey(d);
+const tvSeason = d => { const D = tvDates(d.getFullYear()), k = tvKey(d); return k >= D.vote[0] && k <= D.d2; };
+// 這一輪是哪一年（出遊結束後就看明年）
+function tvYear(d = S.date) { const Y = d.getFullYear(); return tvKey(d) > tvDates(Y).d2 ? Y + 1 : Y; }
+const tvMD = k => { const d = new Date(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+/* ---------- 投票結果（以年份為亂數種子，可重現） ---------- */
+const TV_V = {};
+function tvVotes(Y) {
+  if (TV_V[Y]) return TV_V[Y];
+  const R = anRng(Y * 3571 + 7), appeal = TRIP_DEST.map(t => t.base * (0.82 + R() * 0.4)), list = [];
+  walkers.forEach(w => {
+    if (R() < 0.05) return;   // 約 95% 投票率
+    const b = TV_BIAS[w.st.nat] || {}, wt = TRIP_DEST.map((t, i) => appeal[i] * (b[t.id] || 1) * (0.6 + R() * 0.8));
+    const sum = wt.reduce((a, c) => a + c, 0); let r = R() * sum, di = 0; while (r > wt[di] && di < 4) r -= wt[di++];
+    list.push({ w, di, day: Math.floor(10 * Math.pow(R(), 1.7)), min: 721 + R() * 54 });
+  });
+  const tot = [0, 0, 0, 0, 0]; list.forEach(v => tot[v.di]++);
+  const win = tot.indexOf(Math.max(...tot));
+  return TV_V[Y] = { list, tot, win, n: walkers.length };
+}
+// 某時刻的累計票數
+function tvTally(Y, d = S.date, m = S.min) {
+  const D = tvDates(Y), V = tvVotes(Y), k = tvKey(d), c = [0, 0, 0, 0, 0];
+  let idx = D.vote.findIndex(x => x >= k); if (idx < 0) idx = 10;
+  const today = D.vote[idx] === k; let n = 0;
+  V.list.forEach(v => { if (v.day < idx || (today && v.day === idx && v.min <= m)) { c[v.di]++; n++; } });
+  return { c, n, done: k > D.vote[9] || (k === D.vote[9] && m >= 1020) };
+}
+const tvDone = (Y = tvYear()) => tvTally(Y).done;
+const tvWinner = (Y = tvYear()) => TRIP_DEST[tvVotes(Y).win];
+
+/* ---------- 1F 食堂投票看板（北牆，門的左側） ---------- */
+const tvG = new THREE.Group(); b1.add(tvG); prop(tvG, tvSeason, 0, 1440);
+box(6.7, 3.5, 0.12, M(0x7a5230), 29.6, 2.35, 0.2, tvG, false);
+const TV_BD = board(6.4, 3.2, 1024, 29.6, 2.35, 0.3, 0, () => { }, 0.3, tvG);
+let tvKeyStr = '';
+function tvBoardDraw() {
+  const Y = tvYear(), D = tvDates(Y), T = tvTally(Y), k = tvKey(S.date), ann = k >= D.ann, key = `${Y}|${T.n}|${T.done}|${ann}`;
+  if (key === tvKeyStr) return; tvKeyStr = key;
+  const V = tvVotes(Y), max = Math.max(1, ...T.c);
+  TV_BD.userData.redraw((g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0f3b46'); gr.addColorStop(1, '#173a5e'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#ffd58a'; g.lineWidth = 6; g.strokeRect(5, 5, W - 10, H - 10);
+    g.fillStyle = '#ffd58a'; g.font = `bold 46px ${VF}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(`🧳 ${Y} 員工旅遊・你想去哪裡？`, 30, 52);
+    g.fillStyle = '#cfe6ff'; g.font = `24px ${VF}`;
+    g.fillText(T.done ? `投票已截止（${tvMD(D.vote[0])}–${tvMD(D.vote[9])}）｜投票率 ${Math.round(V.list.length / V.n * 100)}%` : `午休掃 QR Code 匿名投票｜${tvMD(D.vote[0])}–${tvMD(D.vote[9])} 週一～五 12:00–13:00`, 30, 98);
+    TRIP_DEST.forEach((t, i) => {
+      const y = 140 + i * 58, win = T.done && i === V.win;
+      g.fillStyle = win ? '#ffd58a' : '#ffffff'; g.font = `bold 30px ${VF}`; g.fillText(`${t.e} ${t.name}`, 30, y + 20);
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(250, y + 4, 420, 32);
+      g.fillStyle = win ? '#ffb020' : t.col[1]; g.fillRect(250, y + 4, 420 * T.c[i] / max, 32);
+      g.fillStyle = '#fff'; g.font = `bold 26px ${VF}`; g.fillText(`${T.c[i]} 票`, 680, y + 21);
+    });
+    if (T.done) {
+      const t = TRIP_DEST[V.win]; g.fillStyle = 'rgba(255,176,32,.18)'; g.fillRect(790, 130, 210, 300); g.strokeStyle = '#ffb020'; g.lineWidth = 3; g.strokeRect(790, 130, 210, 300);
+      g.textAlign = 'center'; g.fillStyle = '#ffd58a'; g.font = `bold 28px ${VF}`; g.fillText('🏆 開票結果', 895, 170);
+      g.font = '64px sans-serif'; g.fillText(t.e, 895, 245); g.fillStyle = '#fff'; g.font = `bold 38px ${VF}`; g.fillText(t.name, 895, 312);
+      g.font = `22px ${VF}`; g.fillStyle = '#cfe6ff'; g.fillText(`${tvMD(D.d1)}–${tvMD(D.d2)} 出發`, 895, 352); g.fillText('2 天 1 夜・公司招待', 895, 386);
+      g.fillText(ann ? '人資已公布 🎉' : `${tvMD(D.ann)} 升旗公布`, 895, 416);
+    } else {
+      // QR Code（示意圖案）
+      const R = anRng(Y), s = 9, x0 = 815, y0 = 140; g.fillStyle = '#fff'; g.fillRect(x0 - 10, y0 - 10, s * 21 + 20, s * 21 + 20); g.fillStyle = '#111';
+      for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) { const f = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7, fin = f(0, 0) || f(14, 0) || f(0, 14); let on = R() < 0.48; if (fin) { const ci = i % 14 % 7, cj = j % 14 % 7; on = ci === 0 || ci === 6 || cj === 0 || cj === 6 || (ci > 1 && ci < 5 && cj > 1 && cj < 5); } if (on) g.fillRect(x0 + i * s, y0 + j * s, s, s); }
+      g.textAlign = 'center'; g.fillStyle = '#ffd58a'; g.font = `bold 24px ${VF}`; g.fillText('📱 掃我投票', 910, 368);
+      g.fillStyle = '#cfe6ff'; g.font = `20px ${VF}`; g.fillText('一人一票・匿名', 910, 398);
+    }
+    g.textAlign = 'left'; g.fillStyle = '#9fe6b8'; g.font = `bold 24px ${VF}`;
+    g.fillText(`已投 ${T.n}／${V.n} 人｜公司全額招待 2 天 1 夜（${tvMD(D.d1)}–${tvMD(D.d2)}）`, 30, 452);
+    g.fillStyle = '#9fb0c3'; g.font = `18px ${VF}`; g.fillText('系統只記錄「是否已投」防止重複，不記錄誰投哪裡', 30, 486);
+  });
+}
+evLabel([29.6, 4.6, 0.6], isVoteDay, 700, 800, [[700, '🗳 員工旅遊投票：午休掃看板上的 QR Code 用手機投票'], [721, () => `🗳 投票中：已投 ${tvTally(tvYear()).n} 人`], [776, '🗳 今天投票時段結束，明天午休繼續']]);
+evLabel([22, 12.5, 46], isTvAnn, 466, 482, [[466, '📢 升旗典禮後：人資公布員工旅遊投票結果'], [472, () => { const t = tvWinner(); return `🎉 今年員工旅遊：${t.e} ${t.name}！${tvMD(tvDates(tvYear()).d1)} 出發（2 天 1 夜）`; }], [477, '👏 全場歡呼！行程與分車名單會貼在食堂看板']]);
+/* ---------- 投票的小動畫：投票那一刻，人物頭上冒出 📱 ---------- */
+const TV_FX = { k: 0, m: 0, bub: [] };
+function tvBubble(w) {
+  const d = document.createElement('div'); d.className = 'vclap'; d.innerHTML = '<span>📱</span>';
+  const o = new CSS2DObject(d); o.position.set(0, 2.9, 0); w.g.add(o); TV_FX.bub.push({ o, t: S.min + 0.7 });
+}
+function updTripFX() {   // step() 呼叫（快轉時不跑）
+  const k = tvKey(S.date), m = S.min;
+  if (k === TV_FX.k && m > TV_FX.m && m - TV_FX.m < 3 && isVoteDay(S.date)) {
+    const Y = tvYear(), idx = tvDates(Y).vote.indexOf(k);
+    tvVotes(Y).list.forEach(v => { if (v.day === idx && v.min > TV_FX.m && v.min <= m && v.w.g.visible) tvBubble(v.w); });
+  }
+  TV_FX.k = k; TV_FX.m = m;
+  TV_FX.bub = TV_FX.bub.filter(b => { if (S.min > b.t || S.min < b.t - 2) { b.o.removeFromParent(); return false; } return true; });
+}
+
+/* ---------- 出遊日：廠區這邊（4 台遊覽車停在大門外大馬路） ---------- */
+const TRB_X = [-94, -79, -64, -49], TRB_Z = 62.2;
+function trBusMesh(par, txt, col = 0x0e7c86) {
+  const g = new THREE.Group(); par.add(g);
+  box(12, 2.9, 2.6, M(0xf4f6f8), 0, 1.85, 0, g); box(12.02, 0.5, 2.62, M(col), 0, 0.9, 0, g);
+  box(10.6, 1.0, 2.64, M(0x1d2b3a, { roughness: .2, metalness: .3 }), -0.4, 2.35, 0, g, false); box(0.1, 1.4, 2.3, M(0x1d2b3a, { roughness: .2 }), 6.0, 2.2, 0, g, false);
+  for (const x of [-3.8, 3.8]) for (const s of [-1, 1]) cyl(0.55, 0.55, 0.4, MAT.rubber, x, 0.55, s * 1.2, g, 14).rotation.x = Math.PI / 2;
+  sign(txt, 7.6, 0.62, -0.4, 1.4, 1.32, 0, g, '#0e5f68'); sign(txt, 7.6, 0.62, -0.4, 1.4, -1.32, Math.PI, g, '#0e5f68');
+  return g;
+}
+const TRB = TRB_X.map((x, i) => { const g = trBusMesh(scene, '🧳 Virtual Factory @Nanyang 員工旅遊專車'); g.position.set(x, 0, TRB_Z); g.visible = false; return g; });
+// 遊覽車位置只由日期時間決定（暫停、快轉都正確）
+function updTripBuses() {
+  const d1 = isTripD1(S.date), d2 = isTripD2(S.date), m = S.min;
+  TRB.forEach((g, i) => {
+    let x = null;   // 車頭朝 +x（東）：第 1 天往東開走；第 2 天從西邊開進來、下完人再往東開走
+    if (d1 && m >= 330 && m < 416) { const u = Math.max(0, m - 407 - (3 - i) * 0.35); x = TRB_X[i] + 26 * u * u; }
+    if (d2 && m >= 1128 && m < 1168) { if (m < 1140) { const u = Math.max(0, 1140 - i * 0.3 - m); x = TRB_X[i] - 9 * u * u; } else { const u = Math.max(0, m - 1158 - (3 - i) * 0.35); x = TRB_X[i] + 26 * u * u; } }
+    g.visible = x != null && x > -330 && x < 330; if (g.visible) { g.position.x = x; g.rotation.y = 0; }
+  });
+}
+function updTripFrame() { if (tvSeason(S.date) && S.view === 'in1') tvBoardDraw(); updTripBuses(); }   // 每幀（暫停也跑）
+const trSpot = k => [-2 + (k % 24) * 1.3, 33.6 + Math.floor(k / 24) * 1.3];
+const trDoor = (k, n) => { const b = k % 4; return [TRB_X[b] + 4.6 - Math.floor(k / 4) % 3 * 0.25, SW + 0.2]; };
+// planDay：出遊第 1 天（集合、上車）／第 2 天（回廠）。警衛留守照常升降旗
+function tripPlan(date, P, day) {
+  const all = walkers.filter(w => w !== guardW), prevD = addDays(date, -1);
+  if (day === 1) {
+    all.forEach((w, k) => {
+      const nt = w.kind === 'prod' && shiftOf(w, prevD) === 'Nt', from = nt ? 'fac' : w.kind === 'prod' ? (w.local ? 'home' : 'dorm') : 'home', sp = trSpot(k);
+      P(w, (nt ? 336 : w.local || w.kind !== 'prod' ? 342 : 346) + (k % 40) * 0.42, w => { goTo(w, 'south', sp, { stay: 'evt', evt: 'trip', face: -Math.PI / 2 }, 1, from); });
+      const dr = trDoor(k);
+      P(w, 390 + k * 0.068, w => go(w, [[w.g.position.x, w.g.position.z], [sp[0], 33], [GW + jx(k) * .3, 33], [GW + jx(k) * .3, SW], dr], { hide: 'trip' }));
+    });
+  } else {
+    all.forEach((w, k) => {
+      const dr = trDoor(k), L = w.kind !== 'prod' || w.local;
+      if (w.kind !== 'prod') P(w, 0, w => { w.g.visible = false; w.where = 'trip'; });   // 辦公室、廚房同仁還在旅途中
+      P(w, 1141 + k * 0.05, w => { w.g.position.set(dr[0], 0, dr[1]); go(w, L ? [dr, [GW, SW], [-150 - (k % 6) * 3, SW]] : [dr, [GW + jx(k) * .3, SW], [GW + jx(k) * .3, 30 + jx(k) * .3], [84 + jx(k), 30 + jx(k) * .3], [84 + jx(k), 14], DOOR.dorm], { hide: L ? 'home' : 'dorm' }); });
+    });
+  }
+  P(guardW, 441, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 457, w => goBack(w, 'guard', { home: true }));
+  P(guardW, 1066, w => goTo(w, 'south', [22, 48.2], { stay: 'evt', evt: 'flag', face: 0 })); P(guardW, 1086, w => goBack(w, 'guard', { home: true }));
+}
+const trName = () => { const t = tvWinner(); return `${t.e} ${t.name}`; };
+evLabel([12, 6.5, 40], isTripD1, 336, 420, [[336, '🧳 員工旅遊出發日！大家帶著行李到草地廣場集合'], [372, '📋 人資 Farah 點名：分 4 台遊覽車，一車一位領隊'], [390, () => `🚌 依序走出大門上車，目的地：${trName()}`], [407, '👋 出發囉！工廠今明兩天休息，警衛留守']]);
+evLabel([22, 8, 40], isTripD1, 420, 1440, [[420, () => `🏝 全廠員工旅遊中（${trName()}）｜活動清單「員工旅遊 → 旅遊實況」看大家玩`]], 'il');
+evLabel([22, 8, 40], isTripD2, 0, 1128, [[0, () => `🏝 全廠員工旅遊中（${trName()}）｜今天傍晚回廠`]], 'il');
+evLabel([-72, 7.2, 61], isTripD2, 1128, 1170, [[1128, '🚌 遊覽車回來了！'], [1141, '🧳 平安回廠，大家拿行李下車'], [1150, '👋 謝謝大家！明天正常上班，記得把照片分享到群組']]);
+
+/* ---------- 活動清單：兩個項目（行政：調查投票；出遊：外部場景） ---------- */
+const tvNext = (f, lead) => () => { for (let y = S.date.getFullYear(); y < S.date.getFullYear() + 3; y++) { const D = tvDates(y), ks = f(D); for (const k of ks) if (k > tvKey(S.date) || (k === tvKey(S.date) && S.min < lead)) return { date: new Date(k), min: lead }; } return null; };
+const TV_EVS = [
+  { id: 'tvote', icon: '🗳', name: '員工旅遊調查（行政）', place: '辦公大樓 1F 食堂投票看板', view: 'in1',
+    desc: '人資每年 1 月辦員工旅遊調查：第 2、3 週午休（週一～五 12:00–13:00）在食堂看板掃 QR Code 用手機匿名投票，5 個馬來西亞度假地點（蘭卡威、邦咯島、吉隆坡、馬六甲、沙巴）任選一個；看板即時顯示票數，系統只記錄是否已投、不記錄誰投哪裡。截止後下週一升旗典禮由人資公布結果。按「🧳 旅遊調查看板」看各地介紹與票數，開票後可「執行出遊」。',
+    cam: [30, 6.5, 12], tgt: [29.6, 2.3, 0.3],
+    slots: [{ lab: '午休 12:00 掃碼投票', on: isVoteDay, s: 720, e: 778, lead: 719, win: [718, 780], next: tvNext(D => D.vote, 719) },
+            { lab: '週一升旗 公布結果', on: isTvAnn, s: 470, e: 478, lead: 466, win: [466, 482], view: 'ext', cam: [22, 9, 70], tgt: [22, 6, 48], next: tvNext(D => [D.ann], 466) }] },
+  { id: 'trip', icon: '🚌', name: '員工旅遊（出遊・外部場景）', place: '大門外遊覽車 → 馬來西亞各地', view: 'ext',
+    desc: '每年 3 月第 2 個週六～週日（2 天 1 夜）全廠員工旅遊，公司全額招待，去投票第一名的地點。清晨在草地廣場集合、走出大門搭 4 台遊覽車出發，工廠休息兩天、警衛留守；週日傍晚平安回廠。旅途中的景點與歡樂過程在「🏝 旅遊實況」（另開的外部場景）觀看。',
+    cam: [-40, 34, 104], tgt: [-50, 0, 52],
+    slots: [{ lab: '06:00 集合出發', on: isTripD1, s: 350, e: 410, lead: 334, win: [334, 416], next: tvNext(D => [D.d1], 334) },
+            { lab: '🏝 旅遊實況', on: () => false, s: 0, e: 0, lead: 0, win: [0, 0], act: () => trOpen(tvWinner().id, true) },
+            { lab: '19:00 平安回廠', on: isTripD2, s: 1135, e: 1160, lead: 1128, win: [1128, 1166], cam: [-52, 22, 92], tgt: [-70, 0, 60], next: tvNext(D => [D.d2], 1128) }] },
+];
+TV_EVS.forEach(e => e.slots.forEach(sl => sl.ev = e));
+EVENTS.splice(EVENTS.findIndex(e => e.id === 'anniv') + 1, 0, ...TV_EVS);
+
+/* ---------- 旅遊調查看板（面板） ---------- */
+const tvP = document.createElement('div'); tvP.id = 'tvPanel'; tvP.setAttribute('role', 'dialog'); tvP.setAttribute('aria-modal', 'true'); document.body.appendChild(tvP);
+tvP.addEventListener('click', e => { if (e.target === tvP) tvClose(); });
+function tvClose() { tvP.classList.remove('on'); }
+function tvOpen() {
+  const Y = tvYear(), D = tvDates(Y), T = tvTally(Y), V = tvVotes(Y), k = tvKey(S.date), max = Math.max(1, ...T.c);
+  const st = T.done ? `✅ 投票已截止，開票結果：<b style="color:#ffd58a">${TRIP_DEST[V.win].e} ${TRIP_DEST[V.win].name}</b>（${T.c[V.win]} 票）。${k >= D.ann ? '人資已於升旗典禮公布。' : `${tvMD(D.ann)} 週一升旗典禮公布。`}出遊日：${tvMD(D.d1)}–${tvMD(D.d2)}（2 天 1 夜）`
+    : k < D.vote[0] ? `📅 調查還沒開始：${tvMD(D.vote[0])}–${tvMD(D.vote[9])} 週一～五午休投票，${tvMD(D.ann)} 公布，${tvMD(D.d1)}–${tvMD(D.d2)} 出遊。下面是目前規劃的 5 個地點。`
+    : `🗳 調查進行中（${tvMD(D.vote[0])}–${tvMD(D.vote[9])} 午休）：已投 ${T.n}／${V.n} 人，票數即時更新；截止後才會決定地點。`;
+  tvP.innerHTML = `<div class="tv-box"><div class="tv-h"><h2>🧳 ${Y} 員工旅遊・人資調查看板</h2><button class="x" id="tvX">✕ 關閉</button></div>
+    <div class="tv-st">${st}</div><div class="tv-g">${TRIP_DEST.map((t, i) => `<div class="tv-c${T.done && i === V.win ? ' win' : ''}">
+      <div class="hd" style="background:linear-gradient(135deg,${t.col[0]},${t.col[1]})"><span class="e">${t.e}</span><b>${T.done && i === V.win ? '🏆 ' : ''}${t.name}</b><small>${t.en}｜${t.st}</small></div>
+      <div class="bd"><b style="color:#ffd58a">${t.tag}</b><br>🚌 ${t.go}<ul>${t.hi.map(h => `<li>${h}</li>`).join('')}</ul></div>
+      <div class="vt">${T.n ? `${T.c[i]} 票（${Math.round(T.c[i] / T.n * 100)}%）` : '尚未開始投票'}<div class="tv-bar"><i style="width:${T.c[i] / max * 100}%"></i></div></div>
+      <button data-pv="${t.id}">👀 預覽景點</button></div>`).join('')}</div>
+    <div class="tv-a">${T.done ? `<button class="go" id="tvGo">🚌 執行出遊：${TRIP_DEST[V.win].name}（2 天 1 夜）</button>` : `<button id="tvSkip">⏩ 跳到開票（${tvMD(D.vote[9])} 17:00）</button>`}
+      <button id="tvBoard">🗳 看食堂投票看板</button></div>
+    <div class="tv-n">投票匿名：系統只記錄「是否已投」防止重複，不記錄個人選擇；看板與本頁只顯示總票數。行程、費用與分車名單為示意。</div></div>`;
+  tvP.classList.add('on');
+  $('tvX').onclick = tvClose;
+  tvP.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { tvClose(); trOpen(b.dataset.pv, false); });
+  if ($('tvGo')) $('tvGo').onclick = () => { tvClose(); trOpen(TRIP_DEST[V.win].id, true); };
+  if ($('tvSkip')) $('tvSkip').onclick = () => { setTour(false); warp(new Date(D.vote[9]), 1021); tvOpen(); };
+  $('tvBoard').onclick = () => { tvClose(); setTour(false); closeInfo(); if (!tvSeason(S.date)) { const o = tvNext(D => D.vote, 719)(); if (o) warp(o.date, o.min); } setView('in1'); flyTo([30, 6.5, 12], [29.6, 2.3, 0.3]); };
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && tvP.classList.contains('on')) tvClose(); });
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
@@ -2635,7 +2903,7 @@ const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let downAt = nul
 const visibleHit = list => list.find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
 renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener('pointerup', e => {
-  if (VIS.on) return;
+  if (VIS.on || TR.on) return;
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
   const sh = visibleHit(ray.intersectObjects(staffPick, false)), hit = visibleHit(ray.intersectObjects(pickables, false));
@@ -2675,7 +2943,7 @@ function staffWhere(st) {
   const w = st.w;
   if (w.where === 'evt') { const e = EVENTS.find(e => e.id === w.evt); return `參加活動：${e ? e.icon + ' ' + e.name : ''}`; }
   if (w.where === 'desk' && !st.g.visible) return '下班（自宅）';
-  return { desk: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室', home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
+  return { desk: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室', home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', trip: '🧳 員工旅遊中', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
 }
 function showStaff(st) {
   crew.pick = st; selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel'));
@@ -2706,8 +2974,9 @@ function nextOcc(sl) {
   return null;
 }
 const occTxt = o => o ? `${o.date.getMonth() + 1}/${o.date.getDate()}（週${DOW[dowOfDate(o.date)]}）` : '—';
-$('actList').innerHTML = EVENTS.map((e, ei) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${ei + 1}. ${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}${e.id === 'mtg' ? '<button data-area="mtg">📋 決策看板</button>' : ''}</div></div>`).join('');
+$('actList').innerHTML = EVENTS.map((e, ei) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${ei + 1}. ${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}${e.id === 'mtg' ? '<button data-area="mtg">📋 決策看板</button>' : ''}${e.id === 'tvote' || e.id === 'trip' ? '<button data-tv="1">🧳 旅遊調查看板</button>' : ''}</div></div>`).join('');
 document.querySelectorAll('#actList button[data-area]').forEach(b => b.onclick = () => { setTour(false); focusArea(AIDX[b.dataset.area]); if (isMobile()) closeSheets(); });
+document.querySelectorAll('#actList button[data-tv]').forEach(b => b.onclick = () => { if (isMobile()) closeSheets(); tvOpen(); });
 document.querySelectorAll('#actList button[data-e]').forEach(b => b.onclick = () => watch(+b.dataset.e, +b.dataset.s));
 function updActs() {
   const cur = activeSlot();
@@ -2722,7 +2991,9 @@ function updActs() {
   else b.style.display = 'none';
 }
 function watch(ei, si) {
-  const e = EVENTS[ei], sl = e.slots[si]; setTour(false); closeInfo(); setView(e.view || 'in2');
+  const e = EVENTS[ei], sl = e.slots[si]; setTour(false); closeInfo();
+  if (sl.act) { sl.act(); if (isMobile()) closeSheets(); return; }   // 例：員工旅遊的「旅遊實況」直接開外部場景
+  setView(sl.view || e.view || 'in2');
   if (activeSlot() !== sl) { if (sl.shrine) startShrine(Math.ceil(S.min) + 1); else { const o = nextOcc(sl); if (o) warp(o.date, o.min); } }
   flyTo(sl.cam || (sl.lab.includes('每日') ? [22, 9, 70] : e.cam), sl.tgt || (sl.lab.includes('每日') ? [22, 6, 50] : e.tgt));
   if (isMobile()) closeSheets();
@@ -4546,6 +4817,723 @@ async function scCustomer() {
   await checkout(h, C.jp ? '本日はありがとうございました！我送您到櫃台，下次稽核再請多指教 🙇' : '今天謝謝您的指導！我送您到櫃台。');
   $('vsA').insertAdjacentHTML('afterbegin', '<a class="lnk" href="jobshop.html">🏭 現地現物：工段動線模擬 →</a><a class="lnk" href="mes_plan.html">🧭 追溯怎麼做到：MES 導入構想 →</a>');
 }
+/* ================= 員工旅遊（二）外部場景：旅遊模式 =================
+   - 另一個 THREE.Scene（TRS）＋自己的相機（TRC），開啟時畫面整個切過去，工廠的時間照常在背景走
+   - 每個地點 6 站（第 1 站是車程／飛機），每站約 26 秒：景點造景＋員工的活動動畫＋字幕＋自動鏡頭＋音樂音效
+   - 站點定義在 79_staff_trip_places.js（TR_PLACES）；本檔是引擎、共用造景、介面
+   - 旅遊團員：從員工名單挑出約 64 人（穿公司旅遊 T 恤），不顯示姓名 */
+const TR = { on: false, id: null, D: null, si: 0, t: 0, play: true, spd: 1, manual: false, flashT: -9, sfxK: 0, capK: -1, ppl: null, W: {}, fx: [], prevCtl: true, Y: 0, real: false, end: false };
+const TR_PLACES = {};
+const TRS = new THREE.Scene(); TRS.background = new THREE.Color(0x8fd3ff); TRS.fog = new THREE.Fog(0x8fd3ff, 220, 1100);
+const TRC = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.3, 4000);
+const trCtl = new OrbitControls(TRC, renderer.domElement); trCtl.enabled = false; trCtl.enableDamping = true; trCtl.maxPolarAngle = Math.PI * 0.495; trCtl.maxDistance = 900;
+trCtl.addEventListener('start', () => { if (TR.on) TR.manual = true; });
+addEventListener('resize', () => { TRC.aspect = innerWidth / innerHeight; TRC.updateProjectionMatrix(); });
+const trHemi = new THREE.HemisphereLight(0xe8f4ff, 0x5d7a4a, 1.0), trSun = new THREE.DirectionalLight(0xffffff, 2); trSun.position.set(160, 260, 120); TRS.add(trHemi, trSun);
+const TR_STARS = (() => { const n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, b = Math.random() * 1.3 + 0.12, r = 1800; p[i * 3] = Math.cos(a) * Math.cos(b) * r; p[i * 3 + 1] = Math.sin(b) * r; p[i * 3 + 2] = Math.sin(a) * Math.cos(b) * r; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const o = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false })); o.visible = false; TRS.add(o); return o; })();
+const TR_SUNDISC = (() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: AN_GLOW, color: 0xffb060, fog: false, depthWrite: false })); s.scale.setScalar(260); s.visible = false; TRS.add(s); return s; })();
+// 天色：day 白天、sunset 夕陽、dusk 黃昏、night 夜晚（可在一站內漸變）
+const TR_SKY = { day: [0x8fd3ff, 1.0, 2.0, 0xffffff, 0], sunset: [0xf2a36e, 0.75, 1.35, 0xffb07a, 0.15], dusk: [0x5c5a92, 0.5, 0.55, 0xc7a3ff, 0.55], night: [0x0b1633, 0.32, 0.22, 0x9fb4ff, 1] };
+const trCA = new THREE.Color(), trCB = new THREE.Color(); TR.nightK = 0;
+function trSky(a, b = a, u = 0) {
+  const A = TR_SKY[a], B = TR_SKY[b], L = (i) => A[i] + (B[i] - A[i]) * u;
+  trCA.setHex(A[0]).lerp(trCB.setHex(B[0]), u); TRS.background.copy(trCA); TRS.fog.color.copy(trCA);
+  trHemi.intensity = L(1); trSun.intensity = L(2); trSun.color.setHex(A[3]).lerp(trCB.setHex(B[3]), u);
+  TR.nightK = L(4); TR_STARS.visible = TR.nightK > 0.6; TR_SUNDISC.visible = a === 'sunset' || b === 'sunset';
+  TR_NIGHTM.forEach(m => m.emissiveIntensity = m.userData.k * TR.nightK);
+}
+/* ---------- 造景小工具（材質共用） ---------- */
+const TR_NIGHTM = [], TRG = {};
+const tm = c => typeof c === 'number' ? cMat(c) : c;
+const tGlow = c => TRG[c] || (TRG[c] = new THREE.MeshBasicMaterial({ color: c }));
+const tNightMat = (c, e = 0xffe2a8, k = 0.9, o = {}) => { const m = M(c, { emissive: e, emissiveIntensity: 0, ...o }); m.userData.k = k; TR_NIGHTM.push(m); return m; };  // 晚上會亮的窗
+const tFlat = {}; const tFM = c => tFlat[c] || (tFlat[c] = M(c, { flatShading: true, roughness: .9 }));
+function tG(p, x = 0, y = 0, z = 0, ry = 0) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; p.add(g); return g; }
+const tB = (p, w, h, d, c, x, y, z, ry = 0) => { const m = box(w, h, d, tm(c), x, y, z, p, false); m.rotation.y = ry; return m; };
+const tC = (p, r1, r2, h, c, x, y, z, seg = 12) => cyl(r1, r2, h, tm(c), x, y, z, p, seg, false);
+const tS = (p, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = mesh(new THREE.SphereGeometry(r, 16, 12), tm(c), x, y, z, p, false); m.scale.set(sx, sy, sz); return m; };
+const tK = (p, r, h, c, x, y, z, seg = 8) => mesh(new THREE.ConeGeometry(r, h, seg), tm(c), x, y, z, p, false);
+function tPlane(p, w, d, c, x, y, z, ry = 0) { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const m = mesh(g, tm(c), x, y, z, p, false); m.rotation.y = ry; return m; }
+function tTxt(p, txt, w, h, x, y, z, ry = 0, bg = '#0e5f68', fg = '#ffffff') { const s = sign(txt, w, h, x, y, z, ry, p, bg, fg); return s; }
+const TR_LEAF = (() => { const g = new THREE.PlaneGeometry(0.9, 4.2, 1, 4); g.translate(0, 2.1, 0); return g; })();
+function tPalm(p, x, z, h = 8, y = 0) { const g = tG(p, x, y, z); const tr = tC(g, 0.2, 0.3, h, 0x8a6a45, 0, h / 2, 0, 7); tr.rotation.z = rnd(-.1, .1); for (let i = 0; i < 8; i++) { const l = mesh(TR_LEAF, cMat(0x3f9b3a, { side: THREE.DoubleSide }), 0, h, 0, g, false); l.rotation.order = 'YXZ'; l.rotation.y = i / 8 * Math.PI * 2; l.rotation.x = 1.1 + rnd(-.15, .15); } return g; }
+function tTree(p, x, z, s = 1, c = 0x3f8f3a, y = 0) { const g = tG(p, x, y, z); g.scale.setScalar(s); tC(g, 0.3, 0.45, 3, 0x6b4a2c, 0, 1.5, 0, 7); tS(g, 2.4, c, 0, 4.4, 0, 1, 0.85, 1); tS(g, 1.7, c, 1.1, 5.4, 0.4); return g; }
+function tMount(p, x, z, r, h, c = 0x5d8c4a, seg = 9) { const m = mesh(new THREE.ConeGeometry(r, h, seg, 2), tFM(c), x, h / 2 - 0.5, z, p, false); m.rotation.y = rnd(0, 3); return m; }
+function tUmb(p, x, z, c) { const g = tG(p, x, 0, z); tC(g, 0.05, 0.05, 2.6, 0xeeeeee, 0, 1.3, 0, 6); tK(g, 1.7, 0.7, c, 0, 2.75, 0, 10); return g; }
+function tTable(p, x, z, r = 1.3, c = 0xffffff, cloth = 0xc0392b) { const g = tG(p, x, 0, z); tC(g, r, r, 0.08, cloth, 0, 0.95, 0, 18); tC(g, 0.1, 0.25, 0.9, 0x555555, 0, 0.45, 0, 8); for (let k = 0; k < 3; k++) tC(g, 0.16, 0.12, 0.12, [0xf2c230, 0xe67e22, 0x7fb069][k], Math.cos(k * 2.1) * r * 0.45, 1.05, Math.sin(k * 2.1) * r * 0.45, 10); return g; }
+function tLant(p, x, y, z, c = 0xff2a2a) { const g = tG(p, x, y, z); const b = tS(g, 0.42, tGlow(c), 0, 0, 0, 1, 0.85, 1); tC(g, 0.2, 0.2, 0.1, 0xd4a017, 0, 0.38, 0, 8); tC(g, 0.2, 0.2, 0.1, 0xd4a017, 0, -0.38, 0, 8); return g; }
+function tLights(p, a, b, n, cols = [0xffe08a, 0xff7ab0, 0x7ad8ff, 0xa6ff8a], sag = 1.2) { for (let i = 0; i <= n; i++) { const u = i / n; tS(p, 0.16, tGlow(cols[i % cols.length]), a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * sag, a[2] + (b[2] - a[2]) * u); } }
+function tBoat(p, len, c = 0x2f6fb5, cab = true) { const g = tG(p); tB(g, len, 1.0, len * 0.28, c, 0, 0.5, 0); tB(g, len * 0.98, 0.25, len * 0.3, 0xffffff, 0, 1.1, 0); const bow = tK(g, len * 0.15, len * 0.25, c, len / 2 + len * 0.1, 0.5, 0, 4); bow.rotation.z = -Math.PI / 2; bow.scale.z = 1.0; if (cab) tB(g, len * 0.35, 1.4, len * 0.22, 0xf4f6f8, -len * 0.15, 1.9, 0); return g; }
+function tFlame(p, x, y, z, s = 1) { const g = tG(p, x, y, z); g.scale.setScalar(s); [[0xff7a1a, 0.9, 2.4], [0xffb030, 0.6, 1.8], [0xffef9a, 0.32, 1.1]].forEach(([c, r, h], i) => { const m = mesh(new THREE.ConeGeometry(r, h, 10), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }), 0, h / 2, 0, g, false); m.userData.ph = i; }); TR.fx.push({ flame: g }); const L = new THREE.PointLight(0xff8a3a, 30 * s, 22 * s); L.position.set(0, 2 * s, 0); g.add(L); return g; }
+function tFlagMY(p, x, y, z, w = 6, ry = 0) {   // 馬來西亞國旗
+  const tex = canvasTex(280, 140, (g, W, H) => { for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#fff' : '#cc0001'; g.fillRect(0, i * H / 14, W, H / 14 + 1); } g.fillStyle = '#010066'; g.fillRect(0, 0, W / 2, H * 8 / 14); g.fillStyle = '#fc0'; g.beginPath(); g.arc(W * 0.19, H * 0.285, H * 0.2, 0, Math.PI * 2); g.fill(); g.fillStyle = '#010066'; g.beginPath(); g.arc(W * 0.225, H * 0.285, H * 0.17, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fc0'; g.font = `${H * 0.3}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('✸', W * 0.36, H * 0.29); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 8, 1), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .8 })); m.position.set(x + w / 2, y, z); p.add(m); m.rotation.y = ry; TR.fx.push({ flag: m, base: m.geometry.attributes.position.array.slice() }); return m;
+}
+// 海：可起伏的水面（只動目前看得到的那片）
+function tSea(p, x, z, w, d, c = 0x1f9fc4, op = 1, y = 0, amp = 0.18) {
+  const geo = new THREE.PlaneGeometry(w, d, Math.min(90, Math.ceil(w / 10)), Math.min(90, Math.ceil(d / 10))); geo.rotateX(-Math.PI / 2);
+  const m = mesh(geo, M(c, { roughness: .15, metalness: .1, transparent: op < 1, opacity: op }), x, y, z, p, false); m.receiveShadow = false;
+  p.userData.waves = p.userData.waves || []; p.userData.waves.push({ geo, base: geo.attributes.position.array.slice(), amp, x, z }); return m;
+}
+// 海岸：陸地（z < shore）、沙灘斜坡、海床、海
+function tCoast(p, shore = 14, land = 0x7fb35a, sea = 0x1f9fc4, sand = 0xf0deae) {
+  tB(p, 2400, 4, 1200, land, 0, -2, shore - 600 - 4);
+  const sg = new THREE.PlaneGeometry(2400, 34); sg.rotateX(-Math.PI / 2 + 0.035); const sm = mesh(sg, cMat(sand), 0, -0.55, shore + 9, p, false);
+  tPlane(p, 2400, 1400, 0xc9b88a, 0, -2.2, shore + 700);
+  tSea(p, 0, shore + 340, 1600, 680, sea, 0.93, 0);
+}
+function tGround(p, c = 0x7fb35a, y = 0) { return tPlane(p, 2600, 2600, c, 0, y - 0.02, 0); }
+// 煙火
+function tFirework(x, y, z, cols) {
+  const n = 110, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), vel = [], c = new THREE.Color();
+  for (let i = 0; i < n; i++) { pos.set([x, y, z], i * 3); const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1), s = 14 + Math.random() * 4; vel.push([Math.sin(b) * Math.cos(a) * s, Math.cos(b) * s, Math.sin(b) * Math.sin(a) * s]); c.setHex(cols[i % cols.length]); col.set([c.r, c.g, c.b], i * 3); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const o = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.4, map: AN_GLOW, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  o.frustumCulled = false; TRS.add(o); TR.fx.push({ fw: o, vel, t: 0 }); anSfx('boom');
+}
+/* ---------- 旅遊團員 ---------- */
+const TR_SHIRT = cMat(0x17a89f), TR_HAT = cMat(0xe8cf8a);
+function trPeople() {
+  if (TR.ppl) return TR.ppl;
+  const rows = [...PROD.filter((_, i) => i % 4 === 1), ...OFFICE.filter((_, i) => i !== 0), ...KITCHEN].slice(0, 64);
+  TR.ppl = rows.map(([nat, , sex, hair], i) => {
+    const N = NAT[nat], g = person({ suit: TR_SHIRT, skin: N.skin[i % N.skin.length], hair, female: sex === 'F', hat: hair !== 't' && i % 3 === 0 ? TR_HAT : null });
+    g.rotation.order = 'YXZ'; TRS.add(g); g.visible = false; return { g, legs: g.userData.legs, i, nat, att: [] };
+  });
+  return TR.ppl;
+}
+function tNPC(p, x, z, ry = 0, shirt = 0x8a5a2b, nat = 'my', hat = null) { const N = NAT[nat], g = person({ suit: cMat(shirt), skin: N.skin[0], hair: 's', female: false, hat }); p.add(g); g.position.set(x, 0, z); g.rotation.y = ry; return g; }
+/* ---------- 動作小工具（全部由時間 t 推算，倒帶、跳站都正確） ---------- */
+const lerp = (a, b, u) => a + (b - a) * u, sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+function tP(p, x, z, ry = 0, y = 0, leg = 0, rx = 0) { const g = p.g; g.visible = true; g.position.set(x, y, z); g.rotation.set(rx, ry, 0); p.legs[0].rotation.x = leg; p.legs[1].rotation.x = -leg; }
+const tJ = (t, k, a = 0.35, f = 7) => Math.abs(Math.sin(t * f + k * 1.37)) * a;      // 跳
+const tSw = (t, k, a = 0.25, f = 2) => Math.sin(t * f + k * 0.9) * a;                 // 搖擺
+function tPathPos(pts, d) {
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 0.001; if (d <= L || i === pts.length - 1) { const u = clamp(d / L, 0, 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1]), d < L]; } d -= L; }
+  return [pts[0][0], pts[0][1], 0, false];
+}
+// 沿路線走：t0 開始、速度 sp；走到了就面向 endRy
+function tGo(p, pts, t0, t, k, sp = 5, endRy = null, y = 0) { const mv0 = t > t0, [x, z, ry, mv] = tPathPos(pts, Math.max(0, (t - t0) * sp)); tP(p, x, z, mv && mv0 ? ry : endRy ?? ry, y, mv && mv0 ? Math.sin(t * 9 + k) * 0.6 : 0); return !(mv && mv0); }
+// 排隊形：以 (cx,cz) 為中心、面向 ry，每排 cols 人
+function tGrid(k, cx, cz, cols, gap, ry) { const lx = ((k % cols) - (cols - 1) / 2) * gap, lz = Math.floor(k / cols) * gap; return [cx + lx * Math.cos(ry) - lz * Math.sin(ry), cz - lx * Math.sin(ry) - lz * Math.cos(ry)]; }
+function tRing(k, n, cx, cz, r, a0 = 0) { const a = a0 + k / n * Math.PI * 2; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r, Math.atan2(cx - (cx + Math.cos(a) * r), cz - (cz + Math.sin(a) * r))]; }
+function tAtt(p, obj, x = 0, y = 0, z = 0) { p.g.add(obj); obj.position.set(x, y, z); p.att.push(obj); return obj; }
+function tReset(P) { P.forEach(p => { p.att.forEach(o => o.removeFromParent()); p.att = []; p.g.visible = false; p.g.rotation.set(0, 0, 0); p.g.scale.setScalar(1.25); p.legs[0].rotation.x = p.legs[1].rotation.x = 0; }); }
+// 大合照：前排蹲、後排站階梯；t0 後拍照閃光，之後全體歡呼跳
+function tPhoto(P, t, cx, cz, ry, t0 = 10, cols = 13, y0 = 0) {
+  P.forEach((p, k) => { const [x, z] = tGrid(k, cx, cz, cols, 0.95, ry), row = Math.floor(k / cols); const y = y0 + (row === 0 ? -0.42 : (row - 1) * 0.42); tP(p, x, z, ry, y + (t > t0 + 2.2 ? tJ(t, k, 0.4, 8) : 0)); });
+}
+const trFlash = () => { TR.flashT = TR.t; anSfx('shutter'); };
+// 鏡頭關鍵格：[[t, [相機], [看的點]], …]
+function trCamAt(keys, t) {
+  if (typeof keys === 'function') return keys(t);
+  let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], u = b === a ? 0 : sm((t - a[0]) / (b[0] - a[0]));
+  return [a[1].map((v, j) => lerp(v, b[1][j], u)), a[2].map((v, j) => lerp(v, b[2][j], u))];
+}
+
+/* ---------- 車程（共用第 1 站）：高速公路兩旁油棕園，4 台遊覽車；沙巴改搭飛機 ---------- */
+function trRoadWorld() {
+  if (TR.W.road) return TR.W.road;
+  const W = tG(TRS); W.visible = false; TR.W.road = W;
+  tGround(W, 0x6e9e48); tPlane(W, 3000, 20, 0x3d4247, 0, 0.03, 0);
+  for (let x = -1500; x < 1500; x += 12) tPlane(W, 5, 0.3, 0xffffff, x, 0.06, 0);
+  for (const z of [-10.4, 10.4]) tB(W, 3000, 0.7, 0.2, 0xb9c0c7, 0, 0.6, z);
+  // 油棕園（InstancedMesh）
+  const trunkG = new THREE.CylinderGeometry(0.35, 0.5, 4, 6), crownG = new THREE.SphereGeometry(2.6, 8, 6); crownG.scale(1, 0.6, 1);
+  const pos = []; for (let x = -1400; x < 1400; x += 11) for (let z = 18; z < 200; z += 11) for (const s of [-1, 1]) pos.push([x + (z % 22 ? 5.5 : 0), s * z]);
+  const iT = new THREE.InstancedMesh(trunkG, cMat(0x6b4f33), pos.length), iC = new THREE.InstancedMesh(crownG, cMat(0x2f7a32), pos.length), o = new THREE.Object3D();
+  pos.forEach(([x, z], i) => { o.position.set(x, 2, z); o.rotation.set(0, i, 0); o.scale.setScalar(1); o.updateMatrix(); iT.setMatrixAt(i, o.matrix); o.position.y = 4.6; o.updateMatrix(); iC.setMatrixAt(i, o.matrix); });
+  W.add(iT, iC);
+  for (let i = 0; i < 14; i++) tMount(W, -1300 + i * 200 + rnd(-40, 40), -420 - rnd(0, 120), rnd(120, 200), rnd(60, 130), 0x4f7a4a);
+  // 高速公路指示牌
+  const gan = tG(W, 60, 0, 0); for (const z of [-11, 11]) tC(gan, 0.3, 0.3, 9, 0x8899aa, 0, 4.5, z, 8); tB(gan, 0.4, 0.4, 23, 0x8899aa, 0, 8.8, 0);
+  W.userData.sign = tTxt(gan, 'E1 Lebuhraya Utara–Selatan', 14, 3, 0.3, 7.2, 0, Math.PI / 2, '#0b6b3a');
+  W.userData.bus = [0, 1, 2, 3].map(i => trBusMesh(W, '🧳 Virtual Factory @Nanyang 員工旅遊專車'));
+  // 機場（沙巴用）：跑道與飛機
+  const ap = tG(W, 0, 0, -900); W.userData.ap = ap; tPlane(ap, 1400, 50, 0x50565c, 0, 0.05, 0); for (let x = -650; x < 650; x += 30) tPlane(ap, 14, 1, 0xffffff, x, 0.08, 0);
+  tB(ap, 120, 18, 40, 0xdfe6ee, -80, 9, -80); tTxt(ap, 'KLIA 吉隆坡國際機場', 40, 5, -80, 14, -59.8, 0, '#123a6b');
+  const pl = tG(ap); W.userData.plane = pl; const pb = tC(pl, 2.2, 2.2, 34, 0xf4f6f8, 0, 3.8, 0, 16); pb.rotation.z = Math.PI / 2;
+  const nose = tS(pl, 2.2, 0xf4f6f8, 17, 3.8, 0, 1.6, 1, 1); tK(pl, 2.2, 5, 0xf4f6f8, -19.5, 3.8, 0, 16).rotation.z = Math.PI / 2;
+  tB(pl, 8, 0.5, 30, 0xdfe6ee, 1, 3, 0); tB(pl, 4, 0.4, 11, 0xdfe6ee, -16, 4.5, 0); tB(pl, 5, 7, 0.5, 0xc4122f, -17, 8, 0);
+  tB(pl, 30, 0.6, 4.45, 0x1f5fb5, 0, 4.6, 0); for (let x = -12; x < 13; x += 2.2) for (const s of [-1, 1]) tB(pl, 0.8, 0.6, 0.1, 0x1d2b3a, x, 4.9, s * 2.2);
+  for (const z of [-6, 6]) tC(pl, 1.1, 1.1, 3, 0xaab4be, 2, 2.4, z, 12).rotation.z = Math.PI / 2;
+  return W;
+}
+function trRoadStop(D, flight) {
+  const name = D.name;
+  return {
+    w: 'road', d: 1, tm: flight ? '07:00' : '07:00', title: flight ? `出發！遊覽車到吉隆坡機場，搭機飛往${name}` : `出發！遊覽車開往${name}`, sky: 'day', dur: 22, music: 'bus', crowd: 0,
+    cap: flight ? [[0, '🚌 清晨 7 點從工廠出發，遊覽車先開到吉隆坡國際機場（KLIA）'], [7, '✈ 全廠同仁搭乘包機，飛往婆羅洲沙巴・亞庇（約 2.5 小時）'], [14, '🛫 起飛！很多外籍同仁第一次坐飛機，大家貼著窗戶拍照'], [19, '☁ 飛越南中國海，亞庇見！']]
+      : [[0, `🚌 清晨 7 點從工廠出發，4 台遊覽車開上南北大道，往${name}（${D.go.split('，')[0].replace('遊覽車', '')}）`], [7, '🎤 車上卡拉 OK 開唱：馬來歌、華語歌、尼泊爾歌輪流點'], [13, '🍪 人資發零食和礦泉水，領隊說明今天的行程'], [18, '🌴 窗外一整片油棕園，再一下就到了！']],
+    sfx: flight ? [[0.3, 'horn'], [14, 'cheer', 2.2, 0.8]] : [[0.3, 'horn'], [7.2, 'clap', 2, 0.6], [18, 'cheer', 1.6, 0.6]],
+    init(W) { W.userData.sign.visible = true; W.userData.ap.visible = !!flight; W.userData.plane.position.set(0, 0, 0); W.userData.plane.rotation.set(0, 0, 0); W.userData.bus.forEach(b => b.visible = true); },
+    run(t, P, W) {
+      tHide(P);
+      W.userData.bus.forEach((b, i) => { b.position.set(-260 + t * 17 - i * 22, Math.abs(Math.sin(t * 9 + i)) * 0.05, -4.5); b.rotation.y = 0; /* 車模型的車頭朝 +x，往 +x 開不用轉 */ b.visible = !flight || t < 7; });
+      if (flight) { const pl = W.userData.plane, u = Math.max(0, t - 9); pl.position.set(-400 + u * u * 2.6, Math.max(0, (u - 5)) * (u - 5) * 0.9, 0); pl.rotation.z = u > 5 ? Math.min(0.22, (u - 5) * 0.06) : 0; }
+    },
+    cam: flight ? t => t < 7 ? [[-190 + t * 17, 16, 30], [-240 + t * 17, 2, 0]] : (() => { const u = Math.max(0, t - 9), x = -400 + u * u * 2.6, y = Math.max(0, u - 5) ** 2 * 0.9; return [[x - 40 + Math.min(40, u * 3), 10 + y * 0.6, -860], [x, y + 4, -900]]; })()
+      : t => { const x = -260 + t * 17; return [[x + 22 + Math.sin(t * 0.25) * 12, 9 + t * 0.4, 26 - t * 0.3], [x - 18, 1.5, -2]]; },
+  };
+}
+const tHide = (P, from = 0) => { for (let i = from; i < P.length; i++) P[i].g.visible = false; };
+
+/* ---------- 介面 ---------- */
+const trUI = document.createElement('div'); trUI.innerHTML = `
+<div id="trTop" class="panel tpanel"><div class="tr-h"><b id="trName"></b><span id="trWhen"></span><span class="sp"></span><button id="trSnd"></button><button id="trX">✕ 回到工廠</button></div></div>
+<div id="trBot" class="panel tpanel"><div id="trCap"></div><div id="trDots"></div>
+  <div id="trCtl"><button id="trPrev">⏮ 上一站</button><button id="trPlay">⏸ 暫停</button><button id="trNext">下一站 ⏭</button><button id="trSpd">1×</button><button id="trCam">🎥 自動鏡頭</button></div></div>
+<div id="trCard" class="tpanel"></div><div id="trFlash"></div>
+<div id="trEnd" class="tpanel"><div class="te-b"><div class="te-e"></div><h2></h2><p></p><div class="row"><button id="trAgain">🔁 再看一次</button><button id="trHome" class="go">🏭 回到工廠</button></div></div></div>`;
+document.body.appendChild(trUI);
+const trSndTxt = () => $('trSnd').textContent = ANS.en ? '🔊' : '🔇';
+$('trSnd').onclick = () => { ANS.en = !ANS.en; localStorage.setItem('vf_anSnd', ANS.en ? '1' : '0'); trSndTxt(); anSndTxt(); anUnlock(); };
+$('trX').onclick = () => trClose(); $('trHome').onclick = () => trClose(); $('trAgain').onclick = () => { $('trEnd').classList.remove('on'); trStop(0); TR.play = true; trPlayTxt(); };
+$('trPrev').onclick = () => trStop(Math.max(0, TR.t > 3 ? TR.si : TR.si - 1)); $('trNext').onclick = () => { if (TR.si < TR.D.stops.length - 1) trStop(TR.si + 1); else trEnd(); };
+const trPlayTxt = () => $('trPlay').textContent = TR.play ? '⏸ 暫停' : '▶ 繼續';
+$('trPlay').onclick = () => { TR.play = !TR.play; trPlayTxt(); };
+$('trSpd').onclick = () => { TR.spd = TR.spd === 1 ? 2 : 1; $('trSpd').textContent = TR.spd + '×'; };
+$('trCam').onclick = () => { TR.manual = false; };
+addEventListener('keydown', e => { if (!TR.on) return; if (e.key === 'Escape') trClose(); if (e.key === ' ') { e.preventDefault(); $('trPlay').click(); } if (e.key === 'ArrowRight') $('trNext').click(); if (e.key === 'ArrowLeft') $('trPrev').click(); });
+
+function trOpen(id, real) {
+  const P = TR_PLACES[id]; if (!P) return;
+  if (typeof closeInfo === 'function') closeInfo(); setTour(false);
+  TR.on = true; TR.id = id; TR.real = real; TR.Y = tvYear(); TR.D = P; trPeople();
+  if (!P.built) { P.W = tG(TRS); P.build(P.W); P.built = true; }
+  if (!P.stops) P.stops = [trRoadStop(TRIP_DEST.find(t => t.id === id), id === 'sbh'), ...P.mk()];
+  trRoadWorld(); Object.values(TR_PLACES).forEach(q => { if (q.W) q.W.visible = false; });   // 換地點時把其他地點的造景藏起來
+  TR.prevCtl = controls.enabled; controls.enabled = false; trCtl.enabled = true; labelR.domElement.style.visibility = 'hidden';
+  document.body.classList.add('trip'); $('trEnd').classList.remove('on');
+  const T = TRIP_DEST.find(t => t.id === id); $('trName').textContent = `🧳 ${TR.Y} 員工旅遊｜${T.e} ${T.name} ${T.en}${real ? '' : '（景點預覽）'}`;
+  $('trDots').innerHTML = P.stops.map((s, i) => `<button data-i="${i}">D${s.d} ${s.tm}</button>`).join('');
+  $('trDots').querySelectorAll('button').forEach(b => b.onclick = () => trStop(+b.dataset.i));
+  trSndTxt(); anUnlock(); TR.play = true; TR.spd = 1; $('trSpd').textContent = '1×'; trPlayTxt();
+  let si = 0;   // 出遊當天從工廠開啟：依現在時間跳到對應的那一站
+  if (real && (isTripD1(S.date) || isTripD2(S.date))) { const d = isTripD1(S.date) ? 1 : 2, hm = S.min; P.stops.forEach((s, i) => { const [h, m] = s.tm.split(':').map(Number); if (s.d < d || (s.d === d && h * 60 + m <= hm)) si = i; }); }
+  trStop(si);
+}
+function trClose() {
+  if (!TR.on) return; TR.on = false; document.body.classList.remove('trip'); $('trEnd').classList.remove('on'); $('trCard').classList.remove('on');
+  controls.enabled = TR.prevCtl; trCtl.enabled = false; labelR.domElement.style.visibility = ''; TR.fx.filter(f => f.fw).forEach(f => { f.fw.removeFromParent(); f.fw.geometry.dispose(); }); TR.fx = TR.fx.filter(f => !f.fw);
+  renderer.toneMappingExposure = 1; updSky();
+}
+function trStop(i) {
+  const D = TR.D, st = D.stops[i]; TR.si = i; TR.t = 0; TR.sfxK = 0; TR.capK = -1; TR.manual = false; TR.end = false; $('trEnd').classList.remove('on');
+  TR.W.road.visible = st.w === 'road'; D.W.visible = st.w !== 'road';
+  TR.fx.filter(f => f.fw).forEach(f => { f.fw.removeFromParent(); f.fw.geometry.dispose(); }); TR.fx = TR.fx.filter(f => !f.fw);
+  tReset(TR.ppl); if (D.W && D.W.userData.banner) D.W.userData.banner.visible = i === D.stops.length - 1; // 合照橫幅只在最後一站（大合照）出現
+  st.init && st.init(st.w === 'road' ? TR.W.road : D.W, TR.ppl);
+  $('trWhen').textContent = `Day ${st.d}・${st.tm}｜${st.title}`;
+  $('trDots').querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
+  const c = $('trCard'); c.innerHTML = `<small>Day ${st.d}・${st.tm}</small><b>${st.title}</b>`; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
+  const [cp, ct] = trCamAt(st.cam, 0); TRC.position.set(...cp); trCtl.target.set(...ct); trCtl.update();
+}
+function trEnd() {
+  TR.play = false; TR.end = true; trPlayTxt(); const T = TRIP_DEST.find(t => t.id === TR.id), e = $('trEnd');
+  e.querySelector('.te-e').textContent = T.e; e.querySelector('h2').textContent = `${T.name} 2 天 1 夜・圓滿結束！`;
+  e.querySelector('p').innerHTML = TR.real ? '週日傍晚 4 台遊覽車平安回到工廠。謝謝大家一年的辛苦，明天正常上班 💪<br>照片已上傳到公司群組，記得去找自己！' : '這是景點預覽。實際去哪裡由員工投票決定，開票後在「旅遊調查看板」按「執行出遊」。';
+  e.classList.add('on'); anSfx('cheer', 2.5, 1); anSfx('clap', 3, 1);
+}
+// 每幀（主迴圈在旅遊模式時呼叫，取代工廠畫面）
+function trFrame(rdt) {
+  const D = TR.D, st = D.stops[TR.si], W = st.w === 'road' ? TR.W.road : D.W;
+  if (TR.play) { TR.t += rdt * TR.spd; if (TR.t >= st.dur) { if (TR.si < D.stops.length - 1) trStop(TR.si + 1); else { TR.t = st.dur; trEnd(); } } }
+  const t = TR.t, cur = D.stops[TR.si];
+  if (cur !== st) return;
+  if (typeof st.sky === 'function') st.sky(t); else trSky(st.sky);
+  TR_SUNDISC.position.set(TRC.position.x + 900, 120, TRC.position.z + 1100);
+  st.run(t, TR.ppl, W);
+  // 音效時間點
+  const sx = st.sfx || []; while (TR.sfxK < sx.length && t >= sx[TR.sfxK][0]) { const [, k, a, b] = sx[TR.sfxK++]; if (TR.play) anSfx(k, a, b); }
+  // 字幕
+  const cap = st.cap || []; let ck = -1; cap.forEach((c, k) => { if (t >= c[0]) ck = k; });
+  if (ck !== TR.capK) { TR.capK = ck; const v = ck >= 0 ? cap[ck][1] : ''; $('trCap').innerHTML = typeof v === 'function' ? v() : v; }
+  // 水面、旗子、火焰、煙火
+  const now = performance.now() / 1000;
+  (W.userData.waves || []).forEach(w => { const a = w.geo.attributes.position.array, b = w.base; for (let i = 0; i < a.length; i += 3) a[i + 1] = b[i + 1] + Math.sin((b[i] + w.x) * 0.09 + now * 1.3) * w.amp + Math.cos((b[i + 2] + w.z) * 0.07 + now * 0.9) * w.amp; w.geo.attributes.position.needsUpdate = true; });
+  TR.fx = TR.fx.filter(f => {
+    if (f.flame) { f.flame.children.forEach((c, i) => { if (c.isMesh) c.scale.set(1 + Math.sin(now * 9 + i) * 0.08, 1 + Math.sin(now * 13 + i * 2) * 0.2, 1); }); return true; }
+    if (f.flag) { const a = f.flag.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const x0 = f.base[i] + f.flag.geometry.parameters.width / 2; a[i + 2] = f.base[i + 2] + Math.sin(x0 * 1.1 - now * 5) * 0.12 * x0; } f.flag.geometry.attributes.position.needsUpdate = true; return true; }
+    if (f.fw) { f.t += rdt; const a = f.fw.geometry.attributes.position.array; f.vel.forEach((v, i) => { v[1] -= 6 * rdt; v[0] *= 0.985; v[2] *= 0.985; a[i * 3] += v[0] * rdt; a[i * 3 + 1] += v[1] * rdt; a[i * 3 + 2] += v[2] * rdt; }); f.fw.geometry.attributes.position.needsUpdate = true; f.fw.material.opacity = Math.max(0, 1 - f.t / 2.4); if (f.t > 2.4) { f.fw.removeFromParent(); f.fw.geometry.dispose(); return false; } return true; }
+    return true;
+  });
+  // 鏡頭
+  trCtl.maxPolarAngle = TR.manual ? Math.PI * 0.495 : Math.PI * 0.9; // 自動鏡頭可仰望（煙火、雙子塔），手動時不讓鏡頭鑽到地下
+  if (!TR.manual) { const [cp, ct] = trCamAt(st.cam, t); TRC.position.lerp(new THREE.Vector3(...cp), Math.min(1, rdt * 4)); trCtl.target.lerp(new THREE.Vector3(...ct), Math.min(1, rdt * 4)); }
+  trCtl.update();
+  const fl = TR.t - TR.flashT; $('trFlash').style.opacity = fl >= 0 && fl < 0.35 ? String(0.85 * (1 - fl / 0.35)) : '0';
+  renderer.toneMappingExposure = 1; renderer.render(TRS, TRC);
+}
+function trBgm() { if (!TR.on || TR.end) return null; const st = TR.D.stops[TR.si]; return st.music ? [st.music, st.mv || 0.8] : null; }
+/* ================= 員工旅遊（三）五個地點：造景＋行程（每地 5 站，加上共用的車程第 1 站） =================
+   每站：{ d 第幾天, tm 時間, title, sky, dur 秒, music, crowd 人聲, cap 字幕[[秒, 文字]], sfx 音效[[秒, 種類, …]], init(W,P), run(t,P,W), cam 鏡頭關鍵格 }
+   造景都是示意的低多邊形，地標比例有誇張 */
+const PI = Math.PI;
+// 共用：香蕉船（快艇拖著黃色香蕉，6 人騎在上面）
+function tBanana(p) { const g = tG(p); const b = tC(g, 0.7, 0.7, 9, 0xffd23a, 0, 0.5, 0, 12); b.rotation.x = PI / 2; tK(g, 0.7, 1.6, 0xffd23a, 0, 0.5, 5.3, 12).rotation.x = PI / 2; const sb = tBoat(g, 7, 0xe63946, false); sb.position.set(0, 0, 22); sb.rotation.y = -PI / 2; return g; }
+function tBananaRun(g, P, ks, t, cx, cz, rx, rz, w = 0.22) { const a = t * w, x = cx + Math.cos(a) * rx, z = cz + Math.sin(a) * rz, ry = Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz); g.position.set(x, Math.sin(t * 3) * 0.15, z); g.rotation.y = ry; ks.forEach((k, j) => { const off = 3.3 - j * 1.3; tP(P[k], x + Math.sin(ry) * off, z + Math.cos(ry) * off, ry, 0.55 + Math.sin(t * 3) * 0.15, 0.9); }); }
+// 共用：游泳（在水裡上下浮）
+const tSwim = (p, x, z, t, k) => tP(p, x + Math.sin(t * 0.5 + k) * 1.5, z + Math.cos(t * 0.4 + k) * 1.2, t * 0.3 + k, -1.45 + Math.sin(t * 2.4 + k) * 0.15);
+// 共用：犀鳥
+function tHornbill(p, x, y, z, s = 1) { const g = tG(p, x, y, z); g.scale.setScalar(s); tS(g, 0.55, 0x1a1a1a, 0, 0, 0, 0.8, 0.8, 1.5); tS(g, 0.42, 0xf2f2f2, 0, -0.15, 0.3, 0.8, 0.6, 1); tS(g, 0.36, 0x1a1a1a, 0, 0.35, 0.85); const bill = tK(g, 0.16, 1.1, 0xf2c230, 0, 0.3, 1.55, 8); bill.rotation.x = PI / 2; tB(g, 0.16, 0.22, 0.7, 0xe8792b, 0, 0.55, 1.25); tB(g, 0.5, 0.1, 1.2, 0xf2f2f2, 0, 0.05, -1.1); const wl = tB(g, 1.6, 0.08, 0.7, 0x1a1a1a, -0.9, 0.1, 0); const wr = tB(g, 1.6, 0.08, 0.7, 0x1a1a1a, 0.9, 0.1, 0); g.userData.w = [wl, wr]; return g; }
+function tFlap(g, t, k) { const a = Math.sin(t * 9 + k) * 0.6; g.userData.w[0].rotation.z = a; g.userData.w[1].rotation.z = -a; }
+// 共用：大合照的橫幅
+const tBanner = (p, txt, x, y, z, ry) => tTxt(p, txt, 9, 1.1, x, y, z, ry, '#b00020', '#ffe9a8');
+
+/* ======================= 1. 蘭卡威 Langkawi ======================= */
+TR_PLACES.lgk = {
+  build(W) {
+    tCoast(W, 14);
+    for (let i = 0; i < 9; i++) { tUmb(W, 30 + i * 9, 7 + (i % 2) * 2, [0xe63946, 0xf4a261, 0x2a9d8f, 0xffd23a][i % 4]); tB(W, 1.0, 0.25, 2.2, 0xffffff, 31.5 + i * 9, 0.45, 9 + (i % 2) * 2); }
+    const nt = tG(W, 60, 0, 12); tC(nt, 0.08, 0.08, 2.6, 0xdddddd, -5, 1.3, 0, 6); tC(nt, 0.08, 0.08, 2.6, 0xdddddd, 5, 1.3, 0, 6); tB(nt, 10, 0.9, 0.04, 0xffffff, 0, 2.1, 0);
+    W.userData.ball = tS(W, 0.25, 0xffffff, 60, 3, 12);
+    for (let x = -130; x < 170; x += 11) if (x < -95 || x > -45) tPalm(W, x + rnd(-2, 2), rnd(-6, 1), rnd(7, 10));
+    // 老鷹廣場：廣場鋪面伸到海邊，紅鷹展翅（面向陸地）
+    const ep = tG(W, -70, 0, 4); tB(ep, 40, 0.6, 32, 0xd8cfc0, 0, 0.3, 0); for (const x of [-18, 18]) tPalm(ep, x, -12, 8, 0.6);
+    const eg = tG(ep, 0, 0.6, 8, PI); eg.scale.setScalar(1.15);
+    tB(eg, 9, 3, 9, 0x8e8a80, 0, 1.5, 0); tB(eg, 6.5, 1.2, 6.5, 0x7d786e, 0, 3.6, 0);
+    const bd = tS(eg, 2.0, 0x6b3f22, 0, 8.2, 0, 1.1, 1.8, 1.2); bd.rotation.x = 0.3; tS(eg, 1.6, 0xf2f0ea, 0, 10.0, 1.0, 1, 1.1, 0.8); tS(eg, 1.15, 0xf2f0ea, 0, 12.0, 1.2);
+    tK(eg, 0.38, 1.3, 0xe8b020, 0, 11.8, 2.6, 8).rotation.x = PI / 2; for (const s of [-1, 1]) tS(eg, 0.15, 0x111111, s * 0.5, 12.3, 2.0);
+    for (const s of [-1, 1]) { const wg = tG(eg, s * 1.6, 9.8, -0.3); wg.rotation.z = s * 0.55; tB(wg, 10, 0.5, 3.4, 0x6b3f22, s * 5, 0, 0); for (let f = 0; f < 4; f++) tB(wg, 3, 0.3, 0.8, 0x45260f, s * 11.2, 0, -1.3 + f * 0.85).rotation.y = s * (f - 1.5) * 0.15; }
+    tB(eg, 2.4, 0.4, 3.4, 0x5a331b, 0, 6.3, -2.3).rotation.x = -0.5; for (const s of [-1, 1]) tC(eg, 0.25, 0.25, 2.4, 0xe8b020, s * 0.8, 5.3, 0.2, 8);
+    tTxt(eg, 'DATARAN LANG・老鷹廣場', 8, 1.1, 0, 1.6, 4.56, 0, '#5a3a1a');
+    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・蘭卡威 Langkawi', -70, 1.4, -14.6, PI);
+    // 碼頭與渡輪
+    tB(W, 4, 0.5, 46, 0x8b6b47, -40, 0.5, 32); for (let z = 12; z < 56; z += 6) for (const x of [-41.8, -38.2]) tC(W, 0.25, 0.25, 3, 0x5a4530, x, -1, z, 6);
+    const fy = tG(W); W.userData.ferry = fy; const fb = tBoat(fy, 22, 0x1f5fb5); fb.rotation.y = PI / 2;
+    // 拖曳傘
+    const ps = tG(W); W.userData.ps = ps; const pb = tBoat(ps, 8, 0xe63946, false); pb.rotation.y = PI / 2;
+    const ch = mesh(new THREE.SphereGeometry(5, 16, 8, 0, PI * 2, 0, PI / 2.2), new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, (g, w, h) => { ['#e63946', '#ffd23a', '#2a9d8f', '#ffffff'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * w / 4, 0, w / 4, h); }); }), side: THREE.DoubleSide }), 0, 30, -40, ps, false); ch.scale.y = 0.6; W.userData.chute = ch;
+    const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 27, -40)]); ps.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x333333 })));
+    W.userData.ban = tBanana(W);
+    // 晚會：長桌、烤爐、營火、燈串
+    for (let i = 0; i < 8; i++) tTable(W, 36 + (i % 4) * 8, -1 + Math.floor(i / 4) * 6, 1.4, 0xffffff, 0xf4a261);
+    tB(W, 4, 1, 1.2, 0x333333, 28, 0.5, 2); W.userData.fire = tFlame(W, 60, 0.3, 9, 1.4); W.userData.fire.visible = false;
+    for (let i = 0; i < 4; i++) tLights(W, [30 + i * 10, 6, -6], [40 + i * 10, 6, -6], 10);
+    // 山、纜車、天空之橋
+    tMount(W, -40, -290, 130, 160, 0x4f7f45); tMount(W, 90, -270, 40, 110, 0x5b7f4e); tMount(W, -200, -320, 140, 120, 0x5a8a50); tMount(W, 180, -330, 120, 90, 0x5a8a50);
+    tB(W, 10, 6, 10, 0xdfe6ee, 90, 3, -60); tB(W, 9, 5, 9, 0xdfe6ee, 22, 72, -250);
+    const cg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(90, 6, -60), new THREE.Vector3(22, 75, -250)]); W.add(new THREE.Line(cg, new THREE.LineBasicMaterial({ color: 0x222222 })));
+    W.userData.gond = []; for (let i = 0; i < 10; i++) { const g = tG(W); tB(g, 2.8, 0.2, 2.8, 0xc4122f, 0, 0, 0); for (const [x, z] of [[-1.3, 0], [1.3, 0]]) tB(g, 0.15, 1.4, 2.8, 0xc4122f, x, 0.7, z); tB(g, 2.8, 0.2, 2.8, 0xc4122f, 0, 2.6, 0); tC(g, 0.06, 0.06, 1.2, 0x333333, 0, 3.3, 0, 6); W.userData.gond.push(g); }
+    const BR = { cx: 60, cz: -232, r: 26, a0: 0.3, a1: 2.6, y: 72 }; W.userData.BR = BR;
+    const arc = new THREE.TorusGeometry(BR.r, 1.6, 4, 40, BR.a1 - BR.a0); const am = mesh(arc, cMat(0x9aa3ab), BR.cx, BR.y - 0.25, BR.cz, W, false); am.rotation.set(-PI / 2, 0, BR.a0); am.scale.z = 0.15;
+    // 弧形橋面的旋轉：torus 在 XY 平面，-PI/2 繞 x 後放平；角度 a 對應 (cx + r cos a, cz - r sin a)
+    tC(W, 0.7, 1.0, 100, 0x9aa3ab, 72, 50, -214, 8);
+    for (let i = 0; i <= 8; i++) { const a = BR.a0 + (BR.a1 - BR.a0) * i / 8, x = BR.cx + Math.cos(a) * BR.r, z = BR.cz - Math.sin(a) * BR.r; W.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(72, 100, -214), new THREE.Vector3(x, BR.y, z)]), new THREE.LineBasicMaterial({ color: 0x444444 }))); }
+  },
+  mk() {
+    const BRp = (W, a) => { const B = W.userData.BR; return [B.cx + Math.cos(a) * B.r, B.cz - Math.sin(a) * B.r]; };
+    return [
+      { d: 1, tm: '12:30', title: '渡輪抵達瓜埠・老鷹廣場', sky: 'day', dur: 26, music: 'beach', mv: 0.7, wave: 1,
+        cap: [[0, '⛴ 從玻璃市搭渡輪 1.5 小時，抵達蘭卡威瓜埠碼頭'], [8, '🚶 下船囉！大家跟著領隊的小旗子往老鷹廣場走'], [15, '🦅 老鷹廣場 Dataran Lang：紅鷹是蘭卡威的象徵，Langkawi 的「Lang」就是老鷹'], [21, '📸 第一站先來張到此一遊！']],
+        sfx: [[0.4, 'horn'], [15, 'cheer', 2, 0.8], [21.5, 'shutter'], [22, 'cheer', 1.6, 0.6]],
+        init(W) { W.userData.banner.visible = false; },
+        run(t, P, W) {
+          const fz = lerp(190, 46, sm(t / 7.5)), fy = W.userData.ferry; fy.position.set(-34, Math.sin(t * 1.5) * 0.15, fz);
+          P.forEach((p, k) => {
+            const dx = -34 + ((k % 4) - 1.5) * 1.1, dz = fz - 7 + Math.floor(k / 4) * 0.95, t0 = 7.6 + k * 0.05;
+            if (t < t0) { tP(p, dx, dz, PI, 1.25 + (t < 7 ? tJ(t, k, 0.12, 6) : 0)); return; }
+            const [gx, gz] = tGrid(k, -70, -5, 16, 1.05, 0), arr = tGo(p, [[dx, dz], [-40, 44], [-40, 10], [-56, -2], [gx, gz]], t0, t, k, 8, 0, 0.6);
+            if (arr) tP(p, gx, gz, 0, 0.6 + (t > 21.6 ? tJ(t, k, 0.3) : 0));
+          });
+          if (t > 21.5 && t < 21.6 && !W.userData.fl) { W.userData.fl = 1; trFlash(); } if (t < 21) W.userData.fl = 0;
+        },
+        cam: [[0, [-8, 14, 120], [-34, 3, 170]], [7, [-12, 12, 72], [-40, 2, 34]], [13, [-16, 11, 6], [-46, 1, 20]], [19, [-70, 7, -34], [-70, 7, 6]], [26, [-60, 9, -38], [-70, 8, 6]]] },
+      { d: 1, tm: '15:30', title: '珍南海灘玩水', sky: 'day', dur: 26, music: 'beach', mv: 0.8, wave: 1, crowd: 0.5,
+        cap: [[0, '🏖 珍南海灘 Pantai Cenang：沙白水清，大家換上泳衣衝下水'], [7, '🏐 沙灘排球：產線隊 vs 辦公室隊，比數咬很緊'], [13, '🍌 香蕉船＋🪂 拖曳傘：飛上 30 公尺高看整片海灘'], [20, '🥥 不下水的同仁在陽傘下堆沙堡、喝椰子水']],
+        sfx: [[0.6, 'splash'], [7, 'cheer', 1.4, 0.6], [13, 'cheer', 2, 0.8], [16, 'splash'], [21, 'clap', 1.6, 0.5]],
+        run(t, P, W) {
+          const ball = W.userData.ball, bu = (t * 0.7) % 2, side = Math.floor(t * 0.7) % 2, bz = side ? lerp(8.6, 15.4, bu % 1) : lerp(15.4, 8.6, bu % 1);
+          ball.position.set(60 + Math.sin(t) * 3, 2.4 + Math.sin((bu % 1) * PI) * 4, bz);
+          P.forEach((p, k) => {
+            if (k < 12) { const a = k < 6, j = k % 6; tP(p, 60 + ((j % 3) - 1) * 3, a ? 8.6 + Math.floor(j / 3) * -1.8 : 15.4 + Math.floor(j / 3) * 1.8, a ? 0 : PI, tJ(t, k, 0.5, 4)); return; }
+            if (k < 32) { tSwim(p, 34 + (k - 12) % 10 * 6, 21 + Math.floor((k - 12) / 10) * 5, t, k); return; }
+            if (k < 38) return;
+            if (k === 38) return;
+            const i = k - 39; if (i < 9) { tP(p, 30 + i * 9 + 1.6, 9.5 + (i % 2) * 2, PI / 2, -0.55); return; }
+            const [x, z] = tRing(i - 9, 16, 44, 12.5, 2.2); tP(p, x, z, Math.atan2(44 - x, 12.5 - z), -0.6 + tJ(t, k, 0.05, 3));
+          });
+          tBananaRun(W.userData.ban, P, [32, 33, 34, 35, 36, 37], t, 95, 60, 40, 22);
+          const ps = W.userData.ps, px = -120 + ((t * 9) % 300); ps.position.set(px, 0, 115); ps.rotation.y = 0; tP(P[38], px, 115 - 40, 0, 24.5, 0.3);
+          W.userData.gond.forEach((g, i) => { const u = ((t * 0.02 + i / 10) % 1); g.position.set(lerp(90, 22, u), lerp(2.6, 71.6, u), lerp(-60, -250, u)); });
+        },
+        cam: [[0, [22, 8, 46], [60, 1, 12]], [8, [72, 7, 30], [60, 2, 12]], [13, [110, 16, 30], [95, 4, 60]], [17, [40, 28, 150], [-20, 22, 80]], [21, [28, 6, 26], [44, 0.5, 11]], [26, [20, 9, 42], [55, 1, 12]]] },
+      { d: 1, tm: '19:00', title: '海灘夕陽 BBQ 晚會＋煙火', sky: t => t < 9 ? trSky('sunset') : t < 16 ? trSky('sunset', 'dusk', (t - 9) / 7) : trSky('dusk', 'night', Math.min(1, (t - 16) / 4)), dur: 30, music: 'aero', mv: 0.55, crowd: 1, wave: 1,
+        cap: [[0, '🌅 夕陽西下，海灘 BBQ 晚會：沙爹、烤魚、烤雞翅、炒粿條（清真與素食分開烤）'], [10, '🔥 營火晚會！大家手牽手圍成圈跳 Joget'], [16, '🎆 煙火秀！公司加碼送給大家的驚喜'], [24, '🥳 一路唱到深夜，明天早上 9 點集合']],
+        sfx: [[10, 'cheer', 2, 0.8], [16.2, 'cheer', 2.5, 1], [24, 'clap', 3, 1]],
+        init(W) { W.userData.fire.visible = true; W.userData.fwk = 0; },
+        run(t, P, W) {
+          P.forEach((p, k) => {
+            const T = Math.floor(k / 8), [sx, sz, sr] = tRing(k % 8, 8, 36 + (T % 4) * 8, -1 + Math.floor(T / 4) * 6, 1.9, 0.3);
+            const ring = k % 2, n = ring ? 32 : 32, [rx, rz] = tRing(Math.floor(k / 2), n, 60, 9, ring ? 7.5 : 5, (ring ? -1 : 1) * Math.max(0, t - 13) * 0.25);
+            if (t < 10 + k * 0.03) { tP(p, sx, sz, sr, -0.45 + tJ(t, k, 0.04, 3)); return; }
+            const arr = tGo(p, [[sx, sz], [rx, rz]], 10 + k * 0.03, Math.min(t, 13), k, 7, Math.atan2(60 - rx, 9 - rz));
+            if (t >= 13) tP(p, rx, rz, Math.atan2(60 - rx, 9 - rz) + (ring ? -PI / 2 : PI / 2) * 0.6, tJ(t, k, 0.35, 6), Math.sin(t * 8 + k) * 0.5);
+          });
+          const fw = [16, 17.3, 18.6, 19.8, 21, 22.4, 23.6, 25]; while (W.userData.fwk < fw.length && t >= fw[W.userData.fwk]) { const i = W.userData.fwk++; tFirework(25 + (i * 23) % 70, 34 + (i % 3) * 7, 80 + (i % 2) * 20, [[0xff4d6d, 0xffd23a], [0x5bc0ff, 0xffffff], [0x9b5de5, 0xff8fab], [0x3ddc84, 0xffd23a]][i % 4]); }
+        },
+        cam: [[0, [36, 7, -24], [52, 1.5, 0]], [9, [62, 12, -26], [60, 2, 8]], [14, [60, 2.6, -24], [60, 14, 80]], [22, [50, 2.8, -22], [62, 14, 80]], [30, [60, 16, -34], [60, 6, 20]]] },
+      { d: 2, tm: '09:30', title: 'SkyCab 纜車上天空之橋', sky: 'day', dur: 28, music: 'nature', mv: 0.6, crowd: 0.2,
+        cap: [[0, '🚡 SkyCab 纜車：世界上最陡的纜車之一，一路爬到 700 公尺山頂'], [9, '🌉 天空之橋 Sky Bridge：125 公尺長的弧形吊橋懸在山崖上'], [16, '😱 有人腿軟不敢往下看，大家牽著手一起走過去'], [22, '🏝 遠眺安達曼海和一座座小島，太美了！']],
+        sfx: [[16, 'ooh'], [22, 'cheer', 2.2, 0.9]],
+        init(W) { W.userData.banner.visible = false; },
+        run(t, P, W) {
+          const G = W.userData.gond; G.forEach((g, i) => { const u = i < 2 ? clamp(t / 13 - i * 0.08, 0, 1) * 0.97 : ((t * 0.02 + i / 10) % 1); g.position.set(lerp(90, 22, u), lerp(2.6, 71.6, u), lerp(-60, -250, u)); });
+          P.forEach((p, k) => {
+            if (k < 8) { const g = G[k < 4 ? 0 : 1], j = k % 4; tP(p, g.position.x + (j % 2 - 0.5) * 1.1, g.position.z + (Math.floor(j / 2) - 0.5) * 1.1, PI * 0.15, g.position.y + 0.1); return; }
+            const i = k - 8, B = W.userData.BR, aEnd = B.a0 + 0.15 + (B.a1 - B.a0 - 0.3) * (i / 56), t0 = 2 + i * 0.12, a = Math.min(aEnd, B.a0 + Math.max(0, t - t0) * 0.12);
+            const [x, z] = BRp(W, a), off = (i % 2 ? 0.55 : -0.55), xx = x + Math.cos(a) * off, zz = z - Math.sin(a) * off, mv = a < aEnd && t > t0;
+            if (t < t0) { p.g.visible = false; return; }
+            tP(p, xx, zz, mv ? Math.atan2(-Math.sin(a), -Math.cos(a)) + PI : Math.atan2(Math.cos(a), -Math.sin(a)) + PI, B.y + (t > 22 ? tJ(t, k, 0.25) : 0), mv ? Math.sin(t * 9 + k) * 0.5 : 0);
+          });
+        },
+        cam: [[0, [118, 12, -34], [70, 25, -130]], [7, [96, 52, -120], [40, 70, -230]], [13, [10, 100, -180], [60, 72, -240]], [20, [24, 96, -196], [62, 72, -246]], [28, [30, 104, -176], [60, 72, -240]]] },
+      { d: 2, tm: '12:30', title: '老鷹廣場大合照・賦歸', sky: 'day', dur: 24, music: 'bus', mv: 0.6, wave: 1,
+        cap: [[0, '📸 回程前在老鷹廣場拍大合照'], [7, '📸 1、2、3…Terima kasih！'], [12, '🛍 順路逛免稅商店：巧克力、餅乾、香水，買手信給家人'], [18, '⛴ 搭渡輪回玻璃市，遊覽車載大家回工廠']],
+        sfx: [[13, 'cheer', 2.5, 1], [13.2, 'clap', 2.5, 0.9]],
+        init(W) { W.userData.banner.visible = true; },
+        run(t, P, W) { tPhoto(P, t, -70, -9, PI, 9, 13, 0.6); if ((t > 9 && t < 9.1) || (t > 10.6 && t < 10.7)) { if (!W.userData.fl) { W.userData.fl = 1; trFlash(); } } else W.userData.fl = 0; },
+        cam: [[0, [-70, 12, -48], [-70, 5, -2]], [7, [-70, 5, -30], [-70, 4, -6]], [14, [-56, 8, -34], [-70, 6, 0]], [24, [-92, 16, -44], [-70, 8, 4]]] },
+    ];
+  },
+};
+
+/* ======================= 2. 邦咯島 Pulau Pangkor ======================= */
+TR_PLACES.pkr = {
+  build(W) {
+    tCoast(W, 14);
+    for (let x = -260; x < 200; x += 10) if (Math.abs(x - 10) > 14) tPalm(W, x + rnd(-2, 2), rnd(-8, 2), rnd(7, 10));
+    for (const [x, z, s] of [[-30, 120, 1], [40, 150, 0.8]]) { tS(W, 14 * s, 0x7d7266, x, -3, z, 1.2, 0.9, 1); tS(W, 10 * s, 0x3f7d3a, x, 6 * s, z, 1.1, 0.6, 1); for (let i = 0; i < 4; i++) tTree(W, x + rnd(-6, 6) * s, z + rnd(-6, 6) * s, 0.9 * s, 0x2f6f32, 9 * s); }
+    for (let i = 0; i < 6; i++) tUmb(W, -40 + i * 8, 7, [0x2a9d8f, 0xe63946, 0xffd23a][i % 3]);
+    W.userData.birds = []; for (let i = 0; i < 6; i++) W.userData.birds.push(tHornbill(W, 0, 0, 0, 1.3));
+    W.userData.ban = tBanana(W);
+    // PANGKOR 字牌
+    const L = canvasTex(1024, 200, (g, w, h) => { const cs = ['#e63946', '#f4a261', '#ffd23a', '#2a9d8f', '#4fa3e0', '#9b5de5', '#ff6fb5']; g.font = `bold 170px ${VF}`; g.textBaseline = 'middle'; let x = 30; [...'PANGKOR'].forEach((c, i) => { g.fillStyle = cs[i]; g.fillText(c, x, h / 2 + 8); x += g.measureText(c).width + 6; }); });
+    const lp = mesh(new THREE.PlaneGeometry(17, 3.4), new THREE.MeshStandardMaterial({ map: L, transparent: true, side: THREE.DoubleSide }), 10, 5.4, 6.5, W, false); lp.rotation.y = PI;
+    for (const x of [3, 17]) tC(W, 0.18, 0.18, 4, 0xdddddd, x, 2, 6.6, 6);
+    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・邦咯島 Pangkor', 10, 1.3, -7.6, PI);
+    // 紅土坎碼頭與渡輪航線（x = -520）、前方的邦咯島
+    tB(W, 30, 1, 20, 0x8b6b47, -520, 0.5, 18); tB(W, 24, 8, 12, 0xdfe6ee, -520, 4, -6); tTxt(W, 'Jeti Lumut 紅土坎碼頭', 16, 2, -520, 7, 0.1, 0, '#1f5fb5');
+    for (const [x, z, r, h] of [[-560, 420, 80, 70], [-470, 460, 70, 90], [-520, 520, 110, 60]]) { tS(W, r, 0x3f7d3a, x, -r * 0.35, z, 1, h / r, 1); }
+    const fy = tG(W); W.userData.ferry = fy; const fb = tBoat(fy, 20, 0xf2c230); fb.rotation.y = -PI / 2; tB(fy, 5, 0.2, 14, 0xf4f6f8, 0, 2.6, 0); tTxt(fy, 'Pangkor Ferry', 6, 1, 3.05, 2, 0, PI / 2, '#b00020');
+    // 高腳屋漁村＋海鮮餐廳（x 230–300）
+    for (let i = 0; i < 9; i++) { const x = 220 + i * 10, z = 22 + (i % 3) * 12; for (const dx of [-3, 3]) for (const dz of [-3, 3]) tC(W, 0.25, 0.25, 4, 0x5a4530, x + dx, 0.5, z + dz, 6); tB(W, 8, 0.4, 8, 0x8b6b47, x, 2.5, z); tB(W, 7, 3.4, 7, [0x4f9ed8, 0xe8792b, 0x7fb069, 0xf2c230][i % 4], x, 4.4, z); tB(W, 8.4, 0.3, 8.4, 0x9aa3ab, x, 6.3, z); }
+    tB(W, 34, 0.4, 22, 0x8b6b47, 260, 2.5, 66); for (let x = 245; x <= 275; x += 6) for (const z of [56, 76]) tC(W, 0.3, 0.3, 4, 0x5a4530, x, 0.5, z, 6);
+    W.userData.tables = []; for (let i = 0; i < 8; i++) { const x = 248 + (i % 4) * 8, z = 61 + Math.floor(i / 4) * 9; const tb = tTable(W, x, z, 1.4, 0xffffff, 0xc0392b); tb.position.y = 2.7; W.userData.tables.push([x, z]); }
+    for (let i = 0; i < 4; i++) tLights(W, [244 + i * 8, 7.5, 56], [244 + i * 8, 7.5, 76], 8, [0xff3030, 0xffb030]);
+    tTxt(W, '漁村海鮮 Restoran Makanan Laut', 16, 1.8, 260, 6.5, 54.8, PI, '#0e5f68');
+    for (let i = 0; i < 5; i++) { const b = tBoat(W, 7, [0x2a9d8f, 0xe63946, 0x4fa3e0, 0xffd23a, 0x9b5de5][i], false); b.position.set(215 + i * 14, 0, 92); }
+    for (let i = 0; i < 6; i++) tB(W, 4, 0.12, 1.6, 0xc8a070, 200 + i * 5, 1.1, 8);
+    // 荷蘭堡＋手信攤（陸地 x -200）
+    const fo = tG(W, -200, 0, -40); for (const [x, z, w, d] of [[0, -9, 20, 2], [-9, 0, 2, 18], [9, 2, 2, 14], [-5, 9, 8, 2], [6, 9, 6, 2]]) tB(fo, w, 6 + rnd(-1.5, 1), d, 0x9c4a32, x, 3, z);
+    tTxt(fo, 'Kota Belanda 荷蘭堡（1670）', 10, 1.4, 0, 1.6, 10.2, 0, '#5a3a1a');
+    for (let i = 0; i < 4; i++) { const s = tG(W, -176 + i * 7, 0, -26); tB(s, 5, 0.9, 2, 0x8b6b47, 0, 0.9, 0); for (let j = 0; j < 4; j++) tB(s, 0.9, 0.15, 0.7, [0xd9a060, 0xe8c090, 0xc07a45][j % 3], -1.8 + j * 1.2, 1.45, 0); tB(s, 5.4, 0.15, 2.4, [0xe63946, 0x2a9d8f][i % 2], 0, 3, 0); for (const x of [-2.5, 2.5]) tC(s, 0.06, 0.06, 2.6, 0x666666, x, 1.6, 0.9, 6); }
+    tTxt(W, '🐟 魚乾手信 Ikan Bilis・Sotong', 12, 1.4, -165, 4, -24.4, 0, '#b00020');
+  },
+  mk() {
+    return [
+      { d: 1, tm: '10:30', title: '紅土坎搭渡輪跳島', sky: 'day', dur: 24, music: 'beach', mv: 0.7, wave: 1,
+        cap: [[0, '⛴ 紅土坎 Lumut 碼頭搭渡輪，30 分鐘到邦咯島'], [8, '🌊 海風好舒服！大家擠到甲板上看海'], [15, '🏝 邦咯島就在前面了，綠油油的山和白沙灘']],
+        sfx: [[0.4, 'horn'], [15, 'cheer', 2, 0.8]],
+        run(t, P, W) { const z = lerp(26, 330, t / 24), f = W.userData.ferry; f.position.set(-520, Math.sin(t * 1.3) * 0.2, z); P.forEach((p, k) => { if (k >= 44) { p.g.visible = false; return; } tP(p, -520 + ((k % 4) - 1.5) * 1.05, z - 6 + Math.floor(k / 4) * 1.1, 0, 2.75 + tJ(t, k, k % 3 ? 0.06 : 0.25, 5)); }); },
+        cam: t => { const z = lerp(26, 330, t / 24); return [[-520 + 22 - t * 0.6, 9 + t * 0.2, z - 26 + t * 0.4], [-520, 3, z + 6]]; } },
+      { d: 1, tm: '14:00', title: '尼帕灣海灘・看犀鳥', sky: 'day', dur: 26, music: 'beach', mv: 0.8, wave: 1, crowd: 0.5,
+        cap: [[0, '🏖 尼帕灣 Teluk Nipah：海上的小島 Pulau Giam 是招牌風景'], [7, '🐦 犀鳥飛來了！邦咯島的犀鳥常飛到海邊，大家趕快拿手機'], [14, '🍌 坐香蕉船，最後故意翻船，全部落海笑成一團'], [20, '🏊 不會游泳的同仁穿救生衣在淺水區泡水']],
+        sfx: [[7, 'ooh'], [8.5, 'cheer', 1.6, 0.7], [17.5, 'splash'], [17.6, 'cheer', 2, 0.8]],
+        run(t, P, W) {
+          W.userData.birds.forEach((b, i) => { if (i < 3) { const a = t * 0.35 + i * 2.1; b.position.set(10 + Math.cos(a) * 18, 14 + Math.sin(t + i) * 2, 6 + Math.sin(a) * 9); b.rotation.set(0, -a, 0.3); tFlap(b, t, i); } else { b.position.set(-30 + i * 14, 9.3, -4 + i); b.rotation.set(0, PI * 0.9, 0); tFlap(b, 0, 0); } });
+          const ks = [0, 1, 2, 3, 4, 5], flip = t > 17.5 && t < 21;
+          if (!flip) tBananaRun(W.userData.ban, P, ks, t, 30, 55, 30, 18); else { const g = W.userData.ban; tBananaRun(g, P, ks, 17.5, 30, 55, 30, 18); g.rotation.z = PI * 0.5; ks.forEach((k, j) => tSwim(P[k], g.position.x + j * 1.2, g.position.z, t, k)); }
+          if (t < 17.5) W.userData.ban.rotation.z = 0;
+          P.forEach((p, k) => {
+            if (k < 6) return;
+            if (k < 30) { const [x, z] = tGrid(k - 6, 10, 2, 8, 1.4, PI); tP(p, x, z, t > 7 ? Math.atan2(10 + Math.cos(t * 0.35) * 18 - x, 6 - z) : PI, t > 8 && t < 11 ? tJ(t, k, 0.3) : 0); return; }
+            tSwim(p, -40 + (k - 30) % 12 * 6, 20 + Math.floor((k - 30) / 12) * 5, t, k);
+          });
+        },
+        cam: [[0, [10, 10, -26], [0, 4, 100]], [7, [14, 5, 42], [10, 9, 0]], [13, [40, 12, 20], [18, 1, 52]], [16.5, [28, 7, 26], [8, 1, 45]], [20.5, [24, 6, 30], [8, 0, 43]], [23, [-20, 7, 36], [-10, 0, 20]], [26, [30, 12, -20], [10, 4, 40]]] },
+      { d: 1, tm: '19:00', title: '高腳屋漁村海鮮大餐', sky: t => t < 8 ? trSky('sunset', 'dusk', t / 8) : trSky('dusk', 'night', Math.min(1, (t - 8) / 6)), dur: 26, music: 'zapin', mv: 0.45, crowd: 1, wave: 1,
+        cap: [[0, '🦐 高腳屋漁村海鮮大餐：辣椒螃蟹、甘榜炒蝦、清蒸魚、參峇蕹菜'], [9, '🥤 各族同仁一起舉杯：Yam seng！乾杯！'], [16, '🌙 海上漁火點點，漁民大叔還表演撒網'], [21, '🎤 人資宣布：明天早上 8 點吃早餐，9 點去荷蘭堡']],
+        sfx: [[9, 'cheer', 2.2, 1], [9.2, 'clap', 2, 0.8]],
+        run(t, P, W) { const T = W.userData.tables; P.forEach((p, k) => { const [x, z, r] = tRing(k % 8, 8, T[Math.floor(k / 8)][0], T[Math.floor(k / 8)][1], 1.9, 0.3); tP(p, x, z, r, 2.25 + (t > 9 && t < 12 ? tJ(t, k, 0.3, 8) : tJ(t, k, 0.03, 2))); }); },
+        cam: [[0, [234, 9, 40], [258, 3, 64]], [9, [266, 10, 86], [258, 3, 64]], [16, [290, 10, 40], [255, 3, 70]], [26, [228, 14, 30], [260, 3, 66]]] },
+      { d: 2, tm: '09:00', title: '荷蘭堡・買魚乾手信', sky: 'day', dur: 24, music: 'heritage', mv: 0.6, crowd: 0.4,
+        cap: [[0, '🏰 荷蘭堡 Kota Belanda：1670 年荷蘭人建的堡壘，現在只剩紅磚牆'], [9, '🐟 漁村魚乾工廠：江魚仔、魷魚絲、蝦米，買手信給家人'], [17, '🛍 每個人都提了好幾袋，遊覽車行李艙快塞爆了']],
+        sfx: [[9, 'bell'], [17, 'cheer', 1.4, 0.5]],
+        run(t, P, W) {
+          P.forEach((p, k) => {
+            const [ax, az] = tGrid(k, -200, -22, 12, 1.2, PI), [bx, bz] = tGrid(k, -168, -20, 16, 1.0, PI);
+            if (t < 9 + (k % 16) * 0.1) { tP(p, ax + Math.sin(t * 0.3 + k) * 0.6, az, PI + Math.sin(t * 0.5 + k) * 0.6, 0); return; }
+            const arr = tGo(p, [[ax, az], [bx, bz]], 9 + (k % 16) * 0.1, t, k, 5, PI);
+            if (t > 14 && p.att.length === 0) tAtt(p, tB(new THREE.Group(), 0.5, 0.6, 0.25, [0xe63946, 0xffd23a, 0x2a9d8f][k % 3], 0, 0, 0).parent, 0.38, 0.85, 0.1);
+            if (arr) tP(p, bx, bz, PI, t > 17 ? tJ(t, k, 0.2) : 0);
+          });
+        },
+        cam: [[0, [-200, 18, -2], [-200, 2, -40]], [8, [-186, 9, 4], [-190, 2, -28]], [16, [-160, 6, 2], [-170, 2, -24]], [24, [-150, 10, 6], [-170, 2, -26]]] },
+      { d: 2, tm: '11:30', title: 'PANGKOR 字牌前大合照・賦歸', sky: 'day', dur: 22, music: 'bus', mv: 0.6, wave: 1,
+        cap: [[0, '📸 在 PANGKOR 字牌前拍大合照'], [7, '📸 1、2、3…Terima kasih！'], [12, '⛴ 搭渡輪回紅土坎，1.5 小時車程就到工廠，最近的一站！']],
+        sfx: [[12, 'cheer', 2.5, 1], [12.2, 'clap', 2.5, 0.9]],
+        init(W) { W.userData.banner.visible = true; },
+        run(t, P, W) { tPhoto(P, t, 10, -2, PI, 8); W.userData.birds.forEach((b, i) => { const a = t * 0.4 + i; b.position.set(10 + Math.cos(a) * 20, 16 + i, 10 + Math.sin(a) * 8); b.rotation.set(0, -a, 0.3); tFlap(b, t, i); }); if ((t > 8 && t < 8.1) || (t > 9.6 && t < 9.7)) { if (!W.userData.fl) { W.userData.fl = 1; trFlash(); } } else W.userData.fl = 0; },
+        cam: [[0, [10, 12, -40], [10, 4, 0]], [6, [10, 5, -24], [10, 3, -2]], [14, [24, 8, -28], [10, 4, 0]], [22, [-6, 14, -36], [10, 5, 4]]] },
+    ];
+  },
+};
+
+/* ======================= 3. 吉隆坡 Kuala Lumpur ======================= */
+TR_PLACES.kl = {
+  build(W) {
+    tGround(W, 0x8fae6a);
+    // 背景城市
+    for (let i = 0; i < 70; i++) { const a = rnd(0, PI * 2), r = rnd(330, 620), h = rnd(30, 110); tB(W, rnd(14, 30), h, rnd(14, 30), [0xc9d1d9, 0xaab7c4, 0xdfe6ee, 0x9fb3c8][i % 4], Math.cos(a) * r, h / 2, Math.sin(a) * r); }
+    // 黑風洞（x -170）：石灰岩山、彩虹階梯、金色神像
+    const bc = tG(W, -170, 0, -110); for (const [x, y, z, s] of [[0, 30, -40, 60], [-50, 22, -30, 45], [50, 24, -34, 48], [0, 55, -60, 50]]) { const r = mesh(new THREE.DodecahedronGeometry(s, 1), tFM(0xb9a98f), x, y, z, bc, false); r.scale.set(1.3, 0.8, 0.7); }
+    tB(bc, 14, 12, 2, 0x2a2018, 0, 34, -14);
+    for (let i = 0; i < 42; i++) { const c = new THREE.Color().setHSL((i / 42) % 1, 0.75, 0.55).getHex(); tB(bc, 10, 0.68, 1.1, c, 0, 0.34 + i * 0.68, 30 - i * 1.0); tB(bc, 10, 0.68 * i + 0.1, 1.1, 0xb8b0a0, 0, (0.68 * i) / 2 - 0.1, 30 - i * 1.0).visible = i > 0; }
+    tB(bc, 10, 0.5, 8, 0xd8cfc0, 0, 28.6, -14.5);
+    const gd = tG(bc, -24, 0, 30), GOLD = M(0xd9a520, { metalness: .6, roughness: .3 }); tB(gd, 9, 4, 9, 0x9a8f80, 0, 2, 0); tC(gd, 3.2, 4.2, 18, GOLD, 0, 13, 0, 14); tC(gd, 2.6, 3.0, 9, GOLD, 0, 26, 0, 14); tS(gd, 2.3, GOLD, 0, 32.5, 0.2); tK(gd, 1.8, 3.6, GOLD, 0, 36.2, 0.2, 10);
+    tC(gd, 0.3, 0.3, 34, GOLD, 4.2, 18, 1, 6); tK(gd, 1.0, 3.2, GOLD, 4.2, 36.5, 1, 4); tTxt(gd, 'Batu Caves 黑風洞', 8, 1.2, 0, 2.6, 4.56, 0, '#5a3a1a');
+    W.userData.monk = []; for (let i = 0; i < 6; i++) { const m = tG(bc); tS(m, 0.45, 0x8a6a4a, 0, 0.5, 0, 1, 0.9, 1.3); tS(m, 0.3, 0x8a6a4a, 0, 0.9, 0.5); tC(m, 0.06, 0.04, 1.4, 0x8a6a4a, 0, 0.8, -0.8, 5).rotation.x = -0.8; W.userData.monk.push(m); }
+    // 獨立廣場（x 130）：草坪、大旗桿、蘇丹阿都沙末大廈
+    const md = tG(W, 130, 0, -70); tPlane(md, 90, 60, 0x5fa043, 0, 0.03, 0); tC(md, 0.35, 0.5, 60, 0xdddddd, 0, 30, 10, 10); tFlagMY(md, 0.3, 56, 10, 14);
+    const sa = tG(md, 0, 0, -48); tB(sa, 90, 16, 12, 0xb5553a, 0, 8, 0); for (let x = -42; x <= 42; x += 4) { tB(sa, 2.2, 4, 0.3, 0x3a2a22, x, 4, 6.1); tB(sa, 2.2, 3.4, 0.3, 0x3a2a22, x, 11, 6.1); } tB(sa, 90.4, 0.8, 12.4, 0xf2f0ea, 0, 7.6, 0); tB(sa, 90.4, 0.8, 12.4, 0xf2f0ea, 0, 16.2, 0);
+    tB(sa, 10, 34, 10, 0xb5553a, 0, 17, 2); tS(sa, 6, 0x4f9e8f, 0, 34, 2, 1, 1.1, 1); tC(sa, 0.2, 0.2, 6, 0xd4a017, 0, 41, 2, 6); tC(sa, 2.6, 2.6, 0.3, 0xffffff, 0, 27, 7.2, 20).rotation.x = PI / 2;
+    for (const x of [-30, 30]) { tB(sa, 7, 22, 7, 0xb5553a, x, 11, 2); tS(sa, 4, 0x4f9e8f, x, 22, 2); }
+    tTxt(md, 'Dataran Merdeka 獨立廣場', 12, 1.5, -30, 1.8, 26, PI, '#123a6b');
+    // 雙子塔（z 200）＋KLCC 公園噴泉
+    W.userData.tw = []; const TW = tNightMat(0xc9d1d9, 0xfff0c8, 1.1, { metalness: .7, roughness: .3 });
+    for (const x of [-16, 16]) { const g = tG(W, x, 0, 230); let y = 0; [[9, 66], [8.2, 30], [7.2, 22], [6.2, 14], [5, 9], [3.6, 6], [2.4, 4]].forEach(([r, h]) => { tC(g, r, r, h, TW, 0, y + h / 2, 0, 16); y += h; }); tK(g, 1.2, 26, 0xdfe6ee, 0, y + 13, 0, 8); W.userData.tw.push(g); }
+    tB(W, 16, 2.2, 3, TW, 0, 72, 230); for (const s of [-1, 1]) { const l = tB(W, 0.6, 30, 0.6, 0xaab4be, s * 6, 57, 230); l.rotation.z = s * 0.45; }
+    tPlane(W, 70, 34, 0x2b7fb0, 0, 0.06, 180); tTxt(W, 'KLCC Park', 8, 1.1, 0, 1.2, 162.4, PI, '#123a6b');
+    W.userData.jets = []; for (let i = 0; i < 16; i++) { const j = mesh(new THREE.CylinderGeometry(0.25, 0.4, 1, 8), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false }), -30 + i * 4, 0.5, 180, W, false); W.userData.jets.push(j); }
+    // 茨廠街（x 280）
+    const pt = tG(W, 290, 0, 100); tPlane(pt, 14, 90, 0x6a6a6a, 0, 0.04, 0);
+    for (let z = -40; z <= 40; z += 8) for (const s of [-1, 1]) { tB(pt, 7, 9, 7.6, [0xe8c27a, 0x7fb3a6, 0xd98a6a, 0xa7b8d8][(z / 8 + s + 10) % 4], s * 11, 4.5, z); tB(pt, 2.2, 1.4, 1.8, 0x333333, s * 7.6, 0.7 + 0 * z, z); }
+    for (let z = -36; z <= 36; z += 12) { const s = tG(pt, ((z / 12) % 2 ? -3 : 3), 0, z); tB(s, 3, 0.9, 2, 0x8b6b47, 0, 0.9, 0); tB(s, 3.4, 0.12, 2.6, [0xe63946, 0x2a9d8f][Math.abs(z / 12) % 2], 0, 2.6, 0); }
+    for (let z = -40; z <= 40; z += 6) tLights(pt, [-7, 7.5, z], [7, 7.5, z], 6, [0xff2a2a, 0xff2a2a, 0xffb030], 0.8);
+    tB(pt, 16, 1.4, 1.2, 0x2f7a3a, 0, 9, -46); for (const s of [-1, 1]) tC(pt, 0.4, 0.4, 9, 0xb00020, s * 7.5, 4.5, -46, 8); tTxt(pt, '茨廠街 Petaling Street', 12, 1.2, 0, 9, -46.8, PI, '#b00020', '#ffe9a8');
+    // 吉隆坡塔
+    const kt = tG(W, -120, 0, 330); tC(kt, 2.6, 3.4, 95, 0xdfe6ee, 0, 47, 0, 12); tS(kt, 8, tNightMat(0xc9d1d9, 0x9fd8ff, 1), 0, 100, 0, 1, 0.6, 1); tC(kt, 0.4, 0.4, 30, 0xdddddd, 0, 120, 0, 6);
+    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・吉隆坡 Kuala Lumpur', 0, 1.3, 140.4, PI);
+  },
+  mk() {
+    const stair = k => [[-170 + ((k % 6) - 2.5) * 1.4, -110 + 46], [-170 + ((k % 6) - 2.5) * 1.4, -110 + 31]];
+    return [
+      { d: 1, tm: '11:00', title: '黑風洞：爬 272 階彩虹階梯', sky: 'day', dur: 28, music: 'india', mv: 0.6, crowd: 0.4,
+        cap: [[0, '🛕 黑風洞 Batu Caves：石灰岩山洞裡的印度廟，門口的金色神像高 42.7 公尺'], [7, '🌈 272 階彩虹階梯，印度同仁當嚮導，帶大家一階一階往上爬'], [15, '🐒 小心猴子！牠們會搶手上的食物和飲料'], [22, '🏁 爬到洞口了！洞裡好涼，大家喘著氣互相加油']],
+        sfx: [[15, 'ooh'], [22, 'cheer', 2.4, 0.9]],
+        run(t, P, W) {
+          W.userData.monk.forEach((m, i) => { const z = 30 - (6 + i * 6), up = (30 - z); m.position.set(i % 2 ? 5.4 : -5.4, up * 0.68 + 0.4 + Math.abs(Math.sin(t * 3 + i)) * 0.4, z + Math.sin(t * 0.8 + i) * 1.2); m.rotation.y = i % 2 ? -PI / 2 : PI / 2; });
+          P.forEach((p, k) => {
+            // 平地走 3.6 m/s、爬階 3.2 階/s（動畫壓縮）；第一排約 19 秒到洞口，最後一排約 23 秒
+            const lane = ((k % 6) - 2.5) * 1.4, row = Math.floor(k / 6), t0 = 1 + row * 0.35, ground = 18 + row * 1.3, top = 41.5 - row * 0.9;
+            const dt = Math.max(0, t - t0), dg = dt * 3.6;
+            let z, y = 0, mv = t > t0;
+            if (dg < ground) z = -110 + 31 + ground - dg; else { const i = Math.min(top, (dt - ground / 3.6) * 3.2); z = -110 + 30 - i * 1.0; y = (i + 0.5) * 0.68; if (i >= top) mv = false; }
+            tP(p, -170 + lane, z, PI, y + (!mv && t > 22 ? tJ(t, k, 0.2) : 0), mv ? Math.sin(t * 7 + k) * 0.6 : 0);
+          });
+        },
+        cam: [[0, [-150, 12, -30], [-184, 18, -96]], [8, [-150, 12, -66], [-170, 8, -86]], [15, [-150, 26, -74], [-168, 20, -102]], [22, [-160, 36, -96], [-170, 28, -112]], [28, [-140, 40, -60], [-172, 26, -112]]] },
+      { d: 1, tm: '15:30', title: '獨立廣場・蘇丹阿都沙末大廈', sky: 'day', dur: 24, music: 'city', mv: 0.6, crowd: 0.3,
+        cap: [[0, '🇲🇾 獨立廣場 Dataran Merdeka：1957 年 8 月 31 日馬來亞在這裡宣布獨立'], [8, '🏛 對面的蘇丹阿都沙末大廈，摩爾式紅磚建築加銅綠圓頂'], [15, '🤸 跳躍照挑戰：數到 3 一起跳！']],
+        sfx: [[15.6, 'shutter'], [16, 'cheer', 1.8, 0.8], [19.6, 'shutter']],
+        run(t, P, W) { P.forEach((p, k) => { const g = Math.floor(k / 8), [cx, cz] = [100 + (g % 4) * 18, -60 + Math.floor(g / 4) * 14], [x, z] = tGrid(k % 8, cx, cz, 4, 1.3, PI); const jump = (t > 15 && t < 16.2) || (t > 19 && t < 20.2); tP(p, x, z, PI, jump ? Math.sin(((t - (t > 19 ? 19 : 15)) / 1.2) * PI) * 1.2 : 0); }); },
+        cam: [[0, [130, 14, 0], [130, 12, -100]], [8, [150, 10, -30], [130, 16, -118]], [14, [128, 6, -16], [128, 3, -58]], [24, [96, 14, -12], [130, 8, -80]]] },
+      { d: 1, tm: '20:00', title: '雙子塔夜景・噴泉燈光秀', sky: 'night', dur: 28, music: 'city', mv: 0.75, crowd: 0.8,
+        cap: [[0, '🌃 國油雙子塔 Petronas Twin Towers：452 公尺，晚上整棟發亮'], [8, '⛲ KLCC 公園噴泉燈光秀，跟著音樂跳舞'], [16, '📱 大家拿手機拍個不停，視訊給家鄉的家人看'], [22, '🌉 41、42 樓之間的空中天橋，明天早上上去走']],
+        sfx: [[8, 'cheer', 2, 0.8], [16, 'clap', 2.5, 0.8]],
+        run(t, P, W) {
+          W.userData.jets.forEach((j, i) => { const h = 3 + Math.abs(Math.sin(t * 2.2 + i * 0.5)) * 14 * (t > 7 ? 1 : 0.2); j.scale.y = h; j.position.y = h / 2; j.material.color.setHSL(((t * 0.1 + i / 16) % 1), 0.7, 0.65); });
+          P.forEach((p, k) => { const [x, z] = tGrid(k, 0, 156, 22, 1.2, 0); tP(p, x, z, (k % 5 === 0 ? 0.6 : 0), t > 8 ? tJ(t, k, k % 3 ? 0.08 : 0.3, 5) : 0); });
+        },
+        cam: [[0, [30, 8, 120], [0, 60, 230]], [8, [18, 6, 140], [0, 8, 180]], [16, [-8, 3, 126], [0, 14, 230]], [21.5, [-4, 3, 128], [0, 16, 230]], [28, [10, 12, 110], [0, 80, 230]]] },
+      { d: 2, tm: '10:00', title: '茨廠街逛街買手信', sky: 'day', dur: 24, music: 'zapin', mv: 0.55, crowd: 1,
+        cap: [[0, '🏮 茨廠街 Petaling Street：吉隆坡的唐人街，紅燈籠一路掛到底'], [8, '🥤 羅漢果冰、龍眼冰、燒包，邊走邊吃'], [15, '🛍 T 恤、手錶、鑰匙圈，殺價殺到老闆都笑了']],
+        sfx: [[8, 'bell'], [15, 'cheer', 1.4, 0.5]],
+        run(t, P, W) {
+          P.forEach((p, k) => {
+            const x = 290 + ((k % 4) - 1.5) * 1.5, z0 = 100 - 50 - Math.floor(k / 4) * 1.6, z = z0 + Math.max(0, t - 1) * 3.4;
+            tP(p, x + Math.sin(t * 0.6 + k) * 0.4, Math.min(z, 100 + 40 - Math.floor(k / 4) * 1.6), 0, 0, Math.sin(t * 9 + k) * 0.6);
+            if (t > 12 && p.att.length === 0 && k % 2) tAtt(p, tB(new THREE.Group(), 0.5, 0.6, 0.25, [0xe63946, 0xffd23a, 0x2a9d8f][k % 3], 0, 0, 0).parent, 0.38, 0.85, 0.1);
+          });
+        },
+        cam: t => { const z = 100 - 54 + Math.max(0, t - 1) * 3.4; return [[290 + Math.sin(t * 0.2) * 3, 6.5, Math.min(z + 16, 150)], [290, 3, Math.min(z - 6, 126)]]; } },
+      { d: 2, tm: '13:00', title: '雙子塔前大合照・賦歸', sky: 'day', dur: 22, music: 'bus', mv: 0.6,
+        cap: [[0, '📸 雙子塔前大合照，相機要躺在地上才拍得到塔頂'], [7, '📸 1、2、3…Terima kasih！'], [12, '🚌 遊覽車 2.5 小時回工廠，車上大家睡成一片']],
+        sfx: [[12, 'cheer', 2.5, 1], [12.2, 'clap', 2.5, 0.9]],
+        init(W) { W.userData.jets.forEach(j => { j.scale.y = 1; j.position.y = 0.5; }); },
+        run(t, P, W) { tPhoto(P, t, 0, 146, PI, 8); if ((t > 8 && t < 8.1) || (t > 9.6 && t < 9.7)) { if (!W.userData.fl) { W.userData.fl = 1; trFlash(); } } else W.userData.fl = 0; },
+        cam: [[0, [0, 3, 118], [0, 40, 200]], [5, [0, 6, 126], [0, 3.5, 148]], [11, [0, 6.5, 125], [0, 4, 148]], [15, [10, 3, 124], [0, 30, 200]], [22, [-14, 8, 116], [0, 60, 230]]] },
+    ];
+  },
+};
+
+/* ======================= 4. 馬六甲 Melaka ======================= */
+TR_PLACES.mlk = {
+  build(W) {
+    tGround(W, 0x86a85f);
+    const RED = 0xb5432f, sq = tG(W, 0, 0, 0); tPlane(sq, 76, 60, 0xa84a35, 0, 0.04, -6);
+    // 基督教堂、紅屋、鐘樓、噴泉、風車
+    const ch = tG(sq, -8, 0, -34); tB(ch, 22, 12, 14, RED, 0, 6, 0); const rf = tC(ch, 8.5, 8.5, 22.2, 0x7a2a1a, 0, 12, 0, 3); rf.rotation.z = PI / 2; rf.rotation.y = 0; rf.scale.set(1, 1, 0.82);
+    tB(ch, 0.6, 3, 0.4, 0xffffff, 0, 19.5, 7.2); tB(ch, 2, 0.6, 0.4, 0xffffff, 0, 20, 7.2); for (let x = -8; x <= 8; x += 4) tB(ch, 1.4, 3.4, 0.3, 0xffffff, x, 6, 7.1); tB(ch, 3, 5, 0.3, 0x5a2a1a, 0, 2.5, 7.15);
+    tTxt(ch, 'Christ Church Melaka 1753', 9, 1, 0, 9.6, 7.2, 0, '#7a1a10');
+    const sh = tG(sq, 24, 0, -36); tB(sh, 26, 10, 12, RED, 0, 5, 0); for (let x = -11; x <= 11; x += 3.2) for (const y of [3, 7.4]) tB(sh, 1.4, 2.2, 0.3, 0xffffff, x, y, 6.1); tB(sh, 27, 1.6, 13, 0x6a2a1a, 0, 10.8, 0); tTxt(sh, 'Stadthuys 紅屋', 8, 1, 0, 9.2, 6.2, 0, '#7a1a10');
+    const ct = tG(sq, -28, 0, -14); tB(ct, 5, 18, 5, RED, 0, 9, 0); tK(ct, 4.2, 4, 0x6a2a1a, 0, 20, 0, 4).rotation.y = PI / 4; for (const [x, z, r] of [[0, 2.6, 0], [2.6, 0, PI / 2]]) { const c = tC(ct, 1.4, 1.4, 0.2, 0xffffff, x, 15, z, 20); c.rotation.x = PI / 2; c.rotation.z = r; }
+    const fn = tG(sq, 4, 0, -10); tC(fn, 4, 4.3, 0.8, 0xf2f0ea, 0, 0.4, 0, 24); tC(fn, 0.6, 0.8, 3, 0xf2f0ea, 0, 2, 0, 12); tC(fn, 1.8, 1.4, 0.4, 0xf2f0ea, 0, 3.4, 0, 16); tC(fn, 3.6, 3.6, 0.1, 0x6ab8d8, 0, 0.78, 0, 24);
+    const wm = tG(sq, -30, 0, 14); tC(wm, 2.2, 3, 10, 0xf2f0ea, 0, 5, 0, 10); tK(wm, 2.6, 3, 0x7a2a1a, 0, 11.5, 0, 10); const bl = tG(wm, 0, 10, 2.8); W.userData.mill = bl; for (let i = 0; i < 4; i++) { const b = tB(bl, 0.8, 9, 0.1, 0xf2f0ea, 0, 4.5, 0); const h = tG(bl); h.rotation.z = i * PI / 2; h.add(b); }
+    for (const [x, z] of [[-36, -26], [36, -20], [36, 16], [-14, 22], [18, 24]]) tTree(sq, x, z, 1.4, 0x3f8f3a);
+    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・馬六甲 Melaka', -8, 1.3, -18.6, 0);
+    // 花花三輪車
+    W.userData.tri = []; const FL = [0xff6fb5, 0xffd23a, 0xff4d6d, 0x9b5de5, 0x3ddc84, 0x5bc0ff];
+    for (let i = 0; i < 14; i++) {
+      const g = tG(W); for (const [x, z] of [[-0.9, 0.6], [0.9, 0.6], [0, -1.5]]) tC(g, 0.45, 0.45, 0.12, 0x222222, x, 0.45, z, 12).rotation.z = PI / 2;
+      tB(g, 2.2, 0.5, 1.4, FL[i % 6], 0, 0.9, 0.6); tB(g, 2.2, 1.1, 0.25, FL[(i + 2) % 6], 0, 1.5, -0.05); tB(g, 2.4, 0.12, 1.8, FL[(i + 1) % 6], 0, 3.1, 0.5);
+      for (const x of [-1.1, 1.1]) tC(g, 0.04, 0.04, 2.1, 0xdddddd, x, 2.1, 1.3, 5);
+      for (let f = 0; f < 18; f++) tS(g, 0.28, FL[f % 6], rnd(-1.2, 1.2), 3.2 + rnd(0, 0.5), rnd(-0.3, 1.4)); tS(g, 0.5, tGlow(FL[(i + 3) % 6]), 0, 3.9, 0.5, 1, 0.8, 0.3);
+      tNPC(g, 0, -1.4, 0, 0x2f5fb5, 'my'); W.userData.tri.push(g);
+    }
+    // 雞場街（x 160）
+    const jk = tG(W, 170, 0, 0); tPlane(jk, 110, 12, 0x6a6a6a, 0, 0.04, 0);
+    for (let x = -50; x <= 50; x += 7) for (const s of [-1, 1]) { const c = [0xf2d7a6, 0xa7d8c8, 0xf4b6a6, 0xc6d8f2, 0xf2e6a0][(Math.round((x + 50) / 7) + (s > 0 ? 2 : 0)) % 5]; tB(jk, 6.8, 10, 7, c, x, 5, s * 10); tB(jk, 6, 0.3, 1.6, 0x7a2a1a, x, 4.6, s * 6.4); for (const dx of [-1.8, 0, 1.8]) tB(jk, 1, 1.8, 0.2, tNightMat(0x5a3a2a, 0xffd08a, 0.9), x + dx, 7.4, s * 6.45); tB(jk, 2.4, 3, 0.2, 0x5a3a2a, x, 1.5, s * 6.45); }
+    for (let x = -48; x <= 48; x += 8) { const s = tG(jk, x, 0, (x / 8) % 2 ? -3 : 3); tB(s, 3, 0.9, 1.8, 0x8b6b47, 0, 0.9, 0); tB(s, 3.4, 0.12, 2.4, [0xe63946, 0xffd23a, 0x2a9d8f][Math.abs(x / 8) % 3], 0, 2.6, 0); tS(s, 0.3, tGlow(0xffe08a), 0, 2.3, 0); }
+    for (let x = -50; x <= 50; x += 5) tLights(jk, [x, 8, -6], [x, 8, 6], 4, [0xff2a2a, 0xff2a2a, 0xffb030], 0.6);
+    const gate = tG(jk, -56, 0, 0); for (const s of [-1, 1]) tC(gate, 0.5, 0.5, 9, 0xb00020, 0, 4.5, s * 6, 8); tB(gate, 1.4, 1.6, 14, 0xb00020, 0, 9, 0); tTxt(gate, 'Jonker Walk 雞場街', 10, 1.3, -0.75, 9, 0, -PI / 2, '#b00020', '#ffe9a8');
+    // 馬六甲河（z 150）
+    const rv = tG(W, 0, 0, 150); tSea(rv, 0, 0, 360, 18, 0x1f4f6a, 1, 0.1, 0.05); tPlane(rv, 360, 50, 0x6a6a6a, 0, 0.02, 0);
+    for (let x = -170; x <= 170; x += 9) for (const s of [-1, 1]) { const c = [0xff6fb5, 0x5bc0ff, 0xffd23a, 0x3ddc84, 0xff8a3a, 0x9b5de5][(Math.round((x + 170) / 9) + (s > 0 ? 3 : 0)) % 6]; tB(rv, 8.6, 8, 6, c, x, 4, s * 15); for (const dx of [-2.4, 0, 2.4]) tB(rv, 1.2, 1.6, 0.2, tNightMat(0x333333, 0xffd08a, 1.2), x + dx, 5, s * 11.9); tS(rv, 0.28, tGlow(0xffe08a), x, 3.4, s * 10.5); }
+    const br = tG(rv, 60, 0, 0); tB(br, 6, 0.8, 22, 0xdddddd, 0, 3.2, 0); for (let i = 0; i <= 10; i++) tS(br, 0.25, tGlow(0x8af0ff), 2.9, 3.8, -10 + i * 2);
+    const bt = tG(rv); W.userData.boat = bt; const hb = tBoat(bt, 16, 0x1f5fb5, false); tB(bt, 14, 0.15, 4.4, 0xf4f6f8, 0, 4.5, 0); for (const x of [-6.5, 6.5]) for (const z of [-2, 2]) tC(bt, 0.06, 0.06, 3.4, 0xdddddd, x, 2.8, z, 5); tLights(bt, [-7, 4.6, 2.2], [7, 4.6, 2.2], 10, [0xff6fb5, 0x7ad8ff, 0xffe08a], 0.2);
+  },
+  mk() {
+    const loop = [[-34, 26], [36, 26], [40, 20], [40, -22], [34, -26], [-38, -24], [-42, -18], [-42, 20]];
+    const loopLen = loop.reduce((s, p, i) => s + Math.hypot(p[0] - loop[(i + 1) % loop.length][0], p[1] - loop[(i + 1) % loop.length][1]), 0);
+    const loopAt = d => { const pts = [...loop, loop[0]]; return tPathPos(pts, ((d % loopLen) + loopLen) % loopLen); };
+    return [
+      { d: 1, tm: '12:30', title: '荷蘭紅屋廣場', sky: 'day', dur: 24, music: 'heritage', mv: 0.6, crowd: 0.5,
+        cap: [[0, '⛪ 荷蘭紅屋廣場：1753 年的基督教堂、紅屋、鐘樓，整片都是紅色'], [8, '🏛 馬六甲 2008 年列入聯合國世界文化遺產'], [15, '🍗 午餐吃雞飯粒和娘惹菜（喜歡吃辣的人超開心）']],
+        sfx: [[8, 'bell'], [15, 'cheer', 1.4, 0.5]],
+        run(t, P, W) { W.userData.mill.rotation.z = t * 0.8; W.userData.tri.forEach((g, i) => { const [x, z, ry] = loopAt(i * 15 + t * 3); g.position.set(x, 0, z); g.rotation.y = ry; g.visible = true; }); P.forEach((p, k) => { const g = Math.floor(k / 8), c = [[-8, -18], [20, -20], [4, -2], [-26, -2], [-20, 8], [14, 8], [-2, 12], [26, -6]][g], [x, z] = tGrid(k % 8, c[0], c[1], 4, 1.3, g % 2 ? PI : PI * 0.8); tP(p, x + Math.sin(t * 0.4 + k) * 0.5, z, g % 2 ? PI : PI * 0.8, t > 15 ? tJ(t, k, 0.06, 3) : 0); }); },
+        cam: [[0, [0, 14, 34], [-4, 6, -30]], [8, [26, 8, 0], [20, 6, -36]], [15, [-2, 10, 32], [-12, 3, -4]], [24, [6, 18, 40], [0, 4, -16]]] },
+      { d: 1, tm: '14:30', title: '花花三輪車遊古城', sky: 'day', dur: 26, music: 'heritage', mv: 0.8, crowd: 0.3,
+        cap: [[0, '🛺 花花三輪車 Beca：插滿花、掛滿燈，還會放音樂'], [8, '🎶 車伕大叔把音樂開到最大聲，一路唱一路騎'], [16, '🔔 叮叮！兩人一台，繞古城一圈，路人都在拍我們']],
+        sfx: [[0.4, 'bell'], [8, 'cheer', 1.4, 0.6], [16, 'bell'], [16.3, 'bell']],
+        run(t, P, W) {
+          W.userData.mill.rotation.z = t * 0.8;
+          W.userData.tri.forEach((g, i) => { const [x, z, ry] = loopAt(i * 15 + t * 4.2); g.position.set(x, Math.abs(Math.sin(t * 6 + i)) * 0.05, z); g.rotation.y = ry; g.visible = true; });
+          P.forEach((p, k) => {
+            if (k < 28) { const g = W.userData.tri[k >> 1], ry = g.rotation.y, o = (k % 2 ? 0.5 : -0.5); tP(p, g.position.x + Math.cos(ry) * o + Math.sin(ry) * 0.6, g.position.z - Math.sin(ry) * o + Math.cos(ry) * 0.6, ry, 0.55 + tJ(t, k, 0.06, 6)); return; }
+            const [x, z] = tGrid(k - 28, 0, 34, 18, 1.2, PI); tP(p, x, z, PI, tJ(t, k, 0.05, 3));
+          });
+        },
+        cam: t => { const [x, z, ry] = loopAt(t * 4.2 + 1); return [[x - Math.sin(ry) * 17 + 9, 6.5, z - Math.cos(ry) * 17 + 9], [x + Math.sin(ry) * 6, 1.2, z + Math.cos(ry) * 6]]; } },
+      { d: 1, tm: '19:00', title: '雞場街夜市', sky: 'night', dur: 26, music: 'zapin', mv: 0.55, crowd: 1,
+        cap: [[0, '🏮 雞場街 Jonker Walk：週末晚上整條街變成夜市'], [8, '🍧 煎蕊 Cendol、榴槤泡芙、沙爹朱律、炸雲吞，一攤接一攤'], [16, '🎤 街角的露天卡拉 OK，生管跟廠長上去合唱了一首']],
+        sfx: [[16, 'cheer', 2, 0.8], [16.3, 'clap', 2, 0.8]],
+        run(t, P, W) { P.forEach((p, k) => { const lane = ((k % 4) - 1.5) * 1.3, x = 170 - 60 + Math.max(0, t - 0.5) * 3.6 - Math.floor(k / 4) * 1.6; const stop = 170 + 44 - Math.floor(k / 4) * 1.6; tP(p, Math.min(x, stop), lane + Math.sin(t * 0.7 + k) * 0.3, PI / 2, 0, x < stop ? Math.sin(t * 9 + k) * 0.6 : 0); }); },
+        cam: t => { const x = 170 - 64 + Math.max(0, t - 0.5) * 3.6; return [[Math.min(x, 200) - 14, 6, 3.5], [Math.min(x, 200) + 6, 3, 0]]; } },
+      { d: 1, tm: '20:30', title: '馬六甲河遊船夜景', sky: 'night', dur: 26, music: 'lunch', mv: 0.7, wave: 0, crowd: 0.2,
+        cap: [[0, '🚤 馬六甲河遊船：兩岸彩繪老屋、燈光倒映在河上'], [9, '🌉 經過一座座小橋，岸上的人跟我們揮手'], [17, '😊 越南同仁說：好像在會安！大家都說明年還要再來']],
+        sfx: [[9, 'cheer', 1.6, 0.6], [17, 'clap', 2, 0.6]],
+        run(t, P, W) { const bx = -150 + t * 9, b = W.userData.boat; b.position.set(bx, Math.sin(t * 1.4) * 0.08, 0); /* 船在河群組 rv（z 150）裡，用區域座標 */ P.forEach((p, k) => { if (k >= 24) { p.g.visible = false; return; } const [x, z] = [bx - 5.5 + (k % 8) * 1.5, 150 + (Math.floor(k / 8) - 1) * 1.3]; tP(p, x, z, (k % 2 ? 0 : PI), 0.9 + (t > 9 && t < 11 ? tJ(t, k, 0.2) : 0)); }); },
+        cam: t => { const bx = -150 + t * 9; return [[bx - 15, 3.2, 150 - 7 + Math.sin(t * 0.2) * 2.5], [bx + 4, 2.3, 150]]; } },
+      { d: 2, tm: '10:00', title: '紅屋廣場大合照・賦歸', sky: 'day', dur: 22, music: 'bus', mv: 0.6,
+        cap: [[0, '📸 在基督教堂前拍大合照'], [7, '📸 1、2、3…Terima kasih！'], [12, '🚌 帶著娘惹糕和鳳梨塔，遊覽車 4 小時回工廠']],
+        sfx: [[12, 'cheer', 2.5, 1], [12.2, 'clap', 2.5, 0.9]],
+        init(W) { W.userData.banner.visible = true; },
+        run(t, P, W) { W.userData.mill.rotation.z = t * 0.8; W.userData.tri.forEach((g, i) => { const [x, z, ry] = loopAt(i * 15 + t * 3); g.position.set(x, 0, z); g.rotation.y = ry; g.visible = !(z < -14 && Math.abs(x + 8) < 17); }); tPhoto(P, t, -8, -21, 0, 8); if ((t > 8 && t < 8.1) || (t > 9.6 && t < 9.7)) { if (!W.userData.fl) { W.userData.fl = 1; trFlash(); } } else W.userData.fl = 0; },
+        cam: [[0, [-8, 12, 18], [-8, 6, -28]], [6, [-8, 4, 4], [-8, 3, -22]], [14, [6, 7, 6], [-8, 5, -26]], [22, [-26, 12, 16], [-8, 6, -28]]] },
+    ];
+  },
+};
+
+/* ======================= 5. 沙巴 Sabah・Kota Kinabalu ======================= */
+TR_PLACES.sbh = {
+  build(W) {
+    // 海島區（原點）：清澈見底的海、沙底、珊瑚、魚群
+    tPlane(W, 640, 900, 0xe3d3a3, 0, -3.2, 0); tSea(W, 0, 0, 640, 900, 0x2ec4c4, 0.55, 0, 0.12);
+    tS(W, 44, 0x3f8f3a, 0, -18, -70, 1, 0.62, 0.8); tC(W, 50, 54, 3, 0xefe2b8, 0, -1.35, -62, 40); for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; tPalm(W, Math.cos(a) * 40, -62 + Math.sin(a) * 36, rnd(7, 10), 0.1); }
+    tB(W, 3.5, 0.5, 40, 0x8b6b47, 18, 0.6, -2); tTxt(W, 'Pulau Manukan 馬奴干島', 10, 1.3, 18, 2.4, -14, 0, '#0e7c86');
+    for (let i = 0; i < 40; i++) tS(W, rnd(0.6, 1.6), [0xff6f61, 0xffb347, 0xb084f5, 0x58d6a0, 0xff8fab][i % 5], rnd(-40, 60), -2.9, rnd(10, 60), 1, 0.6, 1);
+    const fg = new THREE.BoxGeometry(0.5, 0.25, 0.12), fish = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ color: 0xffffff }), 90); const c = new THREE.Color(); for (let i = 0; i < 90; i++) fish.setColorAt(i, c.setHex([0xffd23a, 0xff7a1a, 0x4fb3ff, 0xffffff][i % 4])); W.add(fish); W.userData.fish = fish;
+    for (let i = 0; i < 4; i++) { const b = tBoat(W, 9, [0xffffff, 0x2a9d8f][i % 2], false); b.position.set(24 + i * 5, 0, 12 + i * 3); b.rotation.y = 0.2; }
+    // 陸地區（x > 320）
+    tB(W, 1400, 4, 1800, 0x5f8f45, 1020, -1.95, 0);
+    // 長鼻猴河（x 560，河往 z 方向）：紅樹林、長鼻猴、螢火蟲
+    const rv = tG(W, 560, 0, 0); tSea(rv, 0, 0, 22, 420, 0x55684a, 1, 0.12, 0.05);
+    W.userData.mk = [];
+    for (let z = -200; z <= 200; z += 9) for (const s of [-1, 1]) { const x = s * (15 + rnd(0, 5)); for (let r = 0; r < 4; r++) { const root = tC(rv, 0.12, 0.12, 3, 0x4a3a2a, x + rnd(-1.5, 1.5), 1, z + rnd(-1.5, 1.5), 5); root.rotation.z = rnd(-.4, .4); } tC(rv, 0.35, 0.45, 6, 0x4a3a2a, x, 4, z, 6); tS(rv, 4.2, 0x2f5f2a, x, 8.5, z, 1.1, 0.7, 1.1); }
+    for (let i = 0; i < 12; i++) { const m = tG(rv); tS(m, 0.7, 0xc07a45, 0, 0.8, 0, 0.9, 1.2, 0.8); tS(m, 0.55, 0xf0e0c0, 0, 0.6, 0.35, 0.8, 0.9, 0.5); tS(m, 0.45, 0xc8854f, 0, 1.75, 0.15); tS(m, 0.22, 0xe89a7a, 0, 1.68, 0.62, 0.8, 1.4, 1); tC(m, 0.07, 0.05, 2.4, 0xc07a45, 0, 0.1, -0.9, 5).rotation.x = 0.4; W.userData.mk.push(m); }
+    const n = 420, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; pos.set([560 + s * rnd(12, 21), rnd(2.5, 11), rnd(20, 150)], i * 3); }
+    const ffG = new THREE.BufferGeometry(); ffG.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const ff = new THREE.Points(ffG, new THREE.PointsMaterial({ color: 0xc8ff6a, size: 1.6, map: AN_GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); ff.visible = false; W.add(ff); W.userData.ff = ff;
+    const bt = tG(W); W.userData.boat = bt; tBoat(bt, 14, 0x2a6fdb, false); tB(bt, 12, 0.15, 4, 0x2a9d8f, 0, 4.5, 0); for (const x of [-5.8, 5.8]) for (const z of [-1.8, 1.8]) tC(bt, 0.06, 0.06, 3.4, 0xdddddd, x, 2.8, z, 5);
+    // 神山公園（x 800, z -500）
+    const km = tG(W, 820, 0, -520); tMount(km, 0, 0, 260, 120, 0x3f7a3a, 12);
+    for (let i = 0; i < 9; i++) { const r = mesh(new THREE.ConeGeometry(rnd(14, 26), rnd(50, 90), 5), tFM(0x7d838c), rnd(-50, 50), 118 + rnd(0, 20), rnd(-30, 30), km, false); r.rotation.y = rnd(0, 3); }
+    W.userData.mist = []; for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: AN_GLOW, color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false })); s.scale.set(160, 50, 1); s.position.set(820 + rnd(-200, 200), rnd(60, 100), -520 + rnd(60, 220)); W.add(s); W.userData.mist.push(s); }
+    for (let i = 0; i < 60; i++) { const x = 820 + rnd(-140, 140), z = -260 + rnd(-60, 120); if (Math.abs(x - 820) < 22 && z > -230) continue; tK(W, rnd(2.5, 4), rnd(9, 15), 0x2f5a35, x, 6, z, 7); }
+    const dk = tG(W, 820, 0, -210); tB(dk, 26, 1, 14, 0x8b6b47, 0, 1.5, 0); for (const z of [-7, 7]) tB(dk, 26, 1.2, 0.2, 0x6b4a2c, 0, 2.6, z); tTxt(dk, 'Kinabalu Park 神山公園・京那巴魯山 4,095 m', 18, 1.6, 0, 4.2, 7.2, 0, '#2f5a35');
+    // 水上清真寺（x 800, z 420）
+    const lk = tG(W, 820, 0, 420); tSea(lk, 0, 0, 220, 140, 0x3a8fb5, 1, 0.12, 0.06);
+    const mq = tG(lk, 0, 0, -20); tB(mq, 46, 12, 30, 0xf4f2ee, 0, 6, 0); for (let x = -20; x <= 20; x += 5) tB(mq, 2.6, 6, 0.3, 0x2a4f8f, x, 5, 15.1); tC(mq, 9, 9, 6, 0xf4f2ee, 0, 15, 0, 24);
+    mesh(new THREE.SphereGeometry(10, 24, 14, 0, PI * 2, 0, PI / 2), cMat(0x1f4fa0), 0, 18, 0, mq, false); tC(mq, 0.3, 0.3, 4, 0xd4a017, 0, 30, 0, 6);
+    for (const [x, z] of [[-19, -12], [19, -12], [-19, 12], [19, 12]]) { mesh(new THREE.SphereGeometry(3, 16, 10, 0, PI * 2, 0, PI / 2), cMat(0x1f4fa0), x, 12, z, mq, false); }
+    tC(mq, 2, 2.4, 60, 0xf4f2ee, 30, 30, -6, 12); mesh(new THREE.SphereGeometry(2.4, 14, 8, 0, PI * 2, 0, PI / 2), cMat(0x1f4fa0), 30, 60, -6, mq, false);
+    tPlane(lk, 80, 16, 0xd8cfc0, 0, 0.2, 74); W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・沙巴 Sabah', 820, 1.6, 496.5, 0);
+  },
+  mk() {
+    return [
+      { d: 1, tm: '13:00', title: '東姑阿都拉曼海洋公園浮潛', sky: 'day', dur: 26, music: 'beach', mv: 0.8, wave: 1, crowd: 0.4,
+        cap: [[0, '🚤 從亞庇坐快艇 15 分鐘，到東姑阿都拉曼海洋公園的馬奴干島'], [7, '🤿 戴上面鏡浮潛，海水清到看得見珊瑚和熱帶魚'], [15, '🐠 魚群就在身邊游來游去，有人嚇到嗆水'], [21, '🏖 在白沙灘上曬太陽、吃椰子']],
+        sfx: [[7, 'splash'], [15, 'ooh'], [16, 'cheer', 1.6, 0.6]],
+        run(t, P, W) {
+          const F = W.userData.fish, o = new THREE.Object3D(); for (let i = 0; i < 90; i++) { const a = t * 0.5 + i * 0.37, r = 6 + (i % 7) * 1.6; o.position.set(10 + Math.cos(a) * r, -1.6 - (i % 3) * 0.4, 32 + Math.sin(a) * r * 0.7); o.rotation.y = -a; o.updateMatrix(); F.setMatrixAt(i, o.matrix); } F.instanceMatrix.needsUpdate = true;
+          P.forEach((p, k) => {
+            if (k < 30) { const [x, z] = tGrid(k, 10, 30, 6, 3, 0); tP(p, x + Math.sin(t * 0.4 + k) * 1.2, z + Math.cos(t * 0.3 + k), t * 0.2 + k, -0.05 + Math.sin(t * 2 + k) * 0.06, Math.sin(t * 5 + k) * 0.4, PI / 2); return; }
+            if (k < 46) { tSwim(p, -10 + (k - 30) % 8 * 3.5, 6 + Math.floor((k - 30) / 8) * 4, t, k); return; }
+            const i = k - 46, [x, z] = tGrid(i, -16, -28, 9, 1.6, PI * 0.2); tP(p, x, z, PI * 0.2, -0.3 + tJ(t, k, 0.04, 2));
+          });
+        },
+        cam: [[0, [40, 10, 70], [14, 0, 20]], [7, [26, 4, 46], [10, -1, 32]], [15, [12, 1.2, 46], [10, -1.5, 30]], [21, [-30, 9, 20], [-14, 1, -24]], [26, [36, 12, 60], [10, 0, 20]]] },
+      { d: 1, tm: '17:00', title: '克里亞斯河看長鼻猴', sky: t => trSky('day', 'sunset', Math.min(1, t / 22)), dur: 26, music: 'nature', mv: 0.6, crowd: 0.1,
+        cap: [[0, '🛶 克里亞斯 Klias 河：坐船進紅樹林，找婆羅洲特有的長鼻猴'], [8, '🐒 看到了！大鼻子、大肚子，公猴的鼻子越大越受歡迎'], [16, '🤫 導遊說要安靜，大家小小聲地「哇～」'], [21, '🌅 夕陽照在河面上，等天黑看螢火蟲']],
+        sfx: [[8, 'ooh'], [16, 'ooh']],
+        run(t, P, W) {
+          W.userData.mk.forEach((m, i) => { const s = i % 2 ? 1 : -1, z = -120 + i * 22, jump = (t * 0.3 + i * 0.37) % 1; m.visible = true; m.position.set(s * (12.2 + Math.sin(i) * 0.6), 0.2 + (jump < 0.15 ? Math.sin(jump / 0.15 * PI) * 1.6 : 0), z + (jump < 0.15 ? jump / 0.15 * 4 : 0)); m.rotation.y = s > 0 ? -PI / 2 : PI / 2; });
+          const bz = -150 + t * 9; W.userData.boat.position.set(560, 0.1, bz); W.userData.boat.rotation.y = -PI / 2;
+          P.forEach((p, k) => { if (k >= 24) { p.g.visible = false; return; } tP(p, 560 + ((k % 3) - 1) * 1.2, bz - 5.5 + Math.floor(k / 3) * 1.5, k % 2 ? PI / 2 : -PI / 2, 0.9); });
+        },
+        cam: t => { const bz = -150 + t * 9; return [[560, 4.2 + Math.sin(t * 0.2) * 0.4, bz - 18], [560 + (t % 12 < 6 ? 7 : -7), 2, bz + 12]]; } },
+      { d: 1, tm: '19:30', title: '螢火蟲之夜', sky: 'night', dur: 24, music: 'lunch', mv: 0.55, crowd: 0,
+        cap: [[0, '✨ 天黑了，紅樹林開始一閃一閃'], [7, '🌟 整棵樹的螢火蟲像聖誕燈一樣，跟著節奏一起閃'], [15, '💚 導遊用手電筒一照，螢火蟲飛到大家手上'], [20, '🍽 回亞庇吃海鮮晚餐，明天一早上神山']],
+        sfx: [[7, 'ooh'], [15, 'ooh']],
+        init(W) { W.userData.ff.visible = true; },
+        run(t, P, W) {
+          const ff = W.userData.ff; const fk = Math.max(0, Math.sin(t * 3.2)); ff.material.opacity = 0.55 + fk * 0.45; ff.material.size = 1.5 + fk * 1.1;
+          const bz = 40 + t * 1.2; W.userData.boat.position.set(560, 0.1, bz); W.userData.boat.rotation.y = -PI / 2;
+          W.userData.mk.forEach(m => m.visible = false);
+          P.forEach((p, k) => { if (k >= 24) { p.g.visible = false; return; } tP(p, 560 + ((k % 3) - 1) * 1.2, bz - 5.5 + Math.floor(k / 3) * 1.5, k % 2 ? PI / 2 : -PI / 2, 0.9); });
+        },
+        cam: [[0, [560, 4, 18], [560, 6, 60]], [8, [552, 3, 30], [570, 7, 60]], [16, [566, 3.5, 40], [550, 7, 70]], [24, [560, 9, 20], [560, 6, 80]]] },
+      { d: 2, tm: '08:30', title: '神山公園看京那巴魯山', sky: 'day', dur: 24, music: 'nature', mv: 0.65,
+        cap: [[0, '⛰ 神山公園：京那巴魯山 4,095 公尺，東南亞第一高峰（世界遺產）'], [8, '🧥 山上只有 15 度，熱帶長大的同仁第一次覺得冷'], [15, '☁ 雲霧散開的那一刻，花崗岩山頂整個露出來，全場「哇～」'], [20, '🌿 走森林步道，看豬籠草和蘭花']],
+        sfx: [[15, 'ooh'], [16, 'cheer', 2, 0.8]],
+        init(W) { W.userData.ff.visible = false; W.userData.mk.forEach(m => m.visible = true); },
+        run(t, P, W) {
+          W.userData.mist.forEach((s, i) => { s.material.opacity = 0.42 * (1 - sm((t - 12) / 4)) + 0.08; s.position.x += Math.sin(i) * 0.02; });
+          P.forEach((p, k) => { const [x, z] = tGrid(k, 820, -206, 16, 1.4, PI); tP(p, x, z, PI + Math.sin(k) * 0.3, 2 + (t > 15 && t < 18 ? tJ(t, k, 0.3) : 0)); });
+        },
+        cam: [[0, [820, 10, -150], [820, 70, -520]], [8, [836, 6, -196], [820, 3, -206]], [14, [820, 4.5, -184], [820, 58, -520]], [19.5, [822, 4.5, -182], [820, 62, -520]], [24, [790, 20, -160], [820, 100, -520]]] },
+      { d: 2, tm: '12:00', title: '水上清真寺前大合照・賦歸', sky: 'day', dur: 22, music: 'bus', mv: 0.6, wave: 0,
+        cap: [[0, '🕌 亞庇水上清真寺：建在人工湖上，倒影像漂在水面'], [7, '📸 大合照：1、2、3…Terima kasih！'], [13, '✈ 搭機回吉隆坡，遊覽車載大家回工廠，最遠的一次旅行']],
+        sfx: [[13, 'cheer', 2.5, 1], [13.2, 'clap', 2.5, 0.9]],
+        init(W) { W.userData.banner.visible = true; },
+        run(t, P, W) { tPhoto(P, t, 820, 491, 0, 9, 13, 0.2); if ((t > 9 && t < 9.1) || (t > 10.6 && t < 10.7)) { if (!W.userData.fl) { W.userData.fl = 1; trFlash(); } } else W.userData.fl = 0; },
+        cam: [[0, [820, 16, 540], [820, 12, 400]], [7, [820, 6.5, 514], [820, 2.5, 488]], [12, [820, 7, 513], [820, 3, 488]], [16, [836, 8, 516], [820, 12, 420]], [22, [800, 14, 530], [820, 14, 400]]] },
+    ];
+  },
+};
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
@@ -4554,7 +5542,7 @@ function stepLogic(dt) {
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
   walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); }
+function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updTripFX(); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   coffeeReset();
@@ -4597,7 +5585,8 @@ function animate() {
   requestAnimationFrame(animate);
   const rdt = Math.min(clock.getDelta(), 0.1);
   if (!S.paused) { let dt = rdt * S.speed; while (dt > 0) { const d = Math.min(dt, 0.05); step(d); dt -= d; } updSky(); }
-  updAnnivAudio();
+  updAnnivAudio(); updTripFrame();
+  if (TR.on) { trFrame(rdt); return; }   // 員工旅遊模式：畫另一個場景（78_staff_trip_scene.js）
   if (VIS.on) visUpdate(rdt);
   else if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
   if (tour.on && !VIS.on) { tour.t += rdt; if (tour.t > 8) { tour.t = 0; tour.idx = (tour.idx + 1) % AREAS.length; focusArea(tour.idx); } }
@@ -4608,7 +5597,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 $('loading').remove();
 if (location.hash === '#og') { document.querySelectorAll('.panel,#hint,#credit').forEach(e => e.style.display = 'none'); S.speed = 1; }
 animate();
-window.__site = { VIS, visUpdate, visEnter, visExit, visStart, vrun, reception, meal, findPath, vfree, HOTS, VNPC, CF, startCoffee, coffeeJob, render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, ANS, anSfx, get flagLevel() { return flagLevel; } };
+window.__site = { VIS, visUpdate, visEnter, visExit, visStart, vrun, reception, meal, findPath, vfree, HOTS, VNPC, CF, startCoffee, coffeeJob, render: () => { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); }, STAFF, showStaff, crew, updNames, warp, toNow, watch, EVENTS, walkers, officeW, lunarDay, cam: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, step, S, setView, focusArea, workers, TRUCKS, CATS, followCat, scene, camera, controls, renderer, flags, ANS, anSfx, TR, trOpen, trClose, trStop, tvOpen, tvVotes, tvDates, tvTally, TRS, TRC, get flagLevel() { return flagLevel; } };
 </script>
 </body>
 </html>
