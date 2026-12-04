@@ -7008,7 +7008,7 @@ window.__gm = { GMW, GMV, gmWant, gmWhere };   // 測試用
 const STY_S2 = officeW[16], STY_AS = officeW[13], STY_PC = officeW[18], STY_AUNT = kitchenW[0];
 STY_S2.st.note = '華人。家裡是種水果的（自家果園），想買柚子等水果可以找她；桌上放著一箱自家柚子。';
 STY_AS.st.note = '馬來人。每天都會幫駐地GM泡一杯咖啡，放到經理室（上班日約 08:20，週三集會後約 08:55）：用駐地GM專用的藍色馬克杯、黑咖啡不加糖，週一泡濃一點，週五多配一塊媽媽做的 Kuih Lapis；11:30 再去收杯、洗杯。';
-STY_PC.st.note = '華人。貼心善良：有一天駐地GM接到台北總公司催出貨的電話、心情不好，他問了行政助理主管愛喝什麼，特地去食堂買了一杯少糖拉茶，附上「加油」便利貼請主管喝。';
+STY_PC.st.note = '華人。貼心善良：有一天駐地GM接到台北總公司的電話（最近客訴比較多，台北在檢討）、心情不好，他問了行政助理主管愛喝什麼，特地去食堂買了一杯少糖拉茶，附上「加油」便利貼請主管喝。';
 STY_AS.st.btns = () => '<button id="styP">☕ 看泡咖啡給駐地GM</button>'; STY_AS.st.bind = () => { $('styP').onclick = styCoffeeWatch; };
 STY_S2.st.btns = () => '<button id="styP">🍊 看跟她買柚子</button>'; STY_S2.st.bind = () => { $('styP').onclick = frGo; };
 STY_PC.st.btns = () => '<button id="styP">🧋 看請駐地GM喝拉茶</button>'; STY_PC.st.bind = () => { $('styP').onclick = styDrinkGo; };
@@ -7205,9 +7205,9 @@ function styCoffeeWatch() {
 }
 
 /* ---- 🧋 看到駐地GM心情不好，請主管喝拉茶（2026-12-04 使用者要求強化） ----
-   駐地GM接到台北總公司電話（出貨被客訴、被催交期），心情不好 → 生管助理送生產日報，敲門只得到一句「放著就好」
+   駐地GM接到台北總公司電話（最近客訴比較多，台北那邊在檢討），心情不好 → 生管助理送生產日報，敲門只得到一句「放著就好」
    → 走去問行政助理「駐地GM平常喝什麼？」→ 下 1F 食堂向安娣買少糖拉茶，安娣多送一塊 Kuih
-   → 回經理室敲門，放上拉茶、Kuih 和「加油」便利貼 → 駐地GM笑了，說下午一起把出貨排好。 */
+   → 回經理室敲門，放上拉茶、Kuih 和「加油」便利貼 → 駐地GM笑了，說下午一起檢討客訴批次。 */
 function styTeaCup() {
   const g = new THREE.Group();
   cyl(0.085, 0.065, 0.24, M(0xc98a4b), 0, 0.12, 0, g, 12, false);
@@ -7244,7 +7244,7 @@ function styDrinkStart() {
     const g = w.g, A = STY_AUNT;
     switch (j.k) {
       case 'call':   // 經理室裡：駐地GM講電話
-        stySeq(j, [[0, 'g', '📞 是……台北那邊又在催出貨……'], [3.2, 'g', '📞 客訴的批次我們會加嚴檢驗……是……'], [6.4, 'g', '🌧 唉……']]);
+        stySeq(j, [[0, 'g', '📞 是……最近客訴比較多，台北那邊在檢討……'], [3.2, 'g', '📞 客訴的批次我們會加嚴檢驗……是……'], [6.4, 'g', '🌧 唉……']]);
         if (j.t > 7) { styGo(j, [sP2(h.x, 16.6), sP2(-1, 16.6), sP2(-1, 2.2), sP2(-6.1, 2.2), STY_DOOR]); j.k = 'go'; cfBubble(j, '📄 送生產日報給駐地GM'); }
         break;
       case 'go': if (j.pi > 1) cfBubble(j, ''); if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'knock'; j.t = 0; j.done.clear(); } break;
@@ -7277,7 +7277,7 @@ function styDrinkStart() {
       case 'enter': if (styWalk(j, dt)) { g.rotation.y = -Math.PI / 2; j.cup.removeFromParent(); j.cup = null; styTeaOn(j.kuih); j.k = 'give'; j.t = 0; j.done.clear(); } break;
       case 'give':
         stySeq(j, [[0, 'p', `駐地GM，辛苦了！請您喝杯拉茶${j.kuih ? '，安娣還送了一塊 Kuih' : ''} 😊`], [3.2, 'p', '📝 便利貼：「駐地GM加油！大家都在 💪」'],
-          [5.8, 'g', '……'], [7.2, 'g', '🌤 謝謝你……心情好多了！'], [10, 'p', '出貨的事，我們生管一起想辦法 💪'], [12.8, 'g', '好！下午把出貨排程拿來，我們一起排'], [15.6, 'p', '是！我馬上去準備 📋'], [17.8, 'p', ''], [17.8, 'g', '😊']]);
+          [5.8, 'g', '……'], [7.2, 'g', '🌤 謝謝你……心情好多了！'], [10, 'p', '客訴的問題，我們生管一起想辦法 💪'], [12.8, 'g', '好！下午把客訴批次的生產紀錄拿來，我們一起檢討'], [15.6, 'p', '是！我馬上去準備 📋'], [17.8, 'p', ''], [17.8, 'g', '😊']]);
         if (j.t > 7.2 && !j.toast) { j.toast = 1; cfToast(`💗 貼心的 ${w.st.name}：看到主管心情不好，特地買了一杯拉茶`); }
         if (j.t > 19) { styGo(j, styGmOut(w)); j.k = 'back'; }
         break;
