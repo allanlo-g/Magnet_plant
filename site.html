@@ -7001,18 +7001,17 @@ function gmShow(st) {
 window.__gm = { GMW, GMV, gmWant, gmWhere };   // 測試用
 /* ================= 員工小故事（2026-12-04 使用者設定） =================
    ・sales_2（業務助理，華人）：家裡是種水果的，買柚子等水果可以找她——桌上放一箱自家柚子。
-   ・admin_Assistant（行政助理，馬來人）：每天都幫駐地GM泡一杯咖啡，放到經理室。
-     上班日 08:20（週三集會後 08:55）從座位走到茶水間沖一杯，送進經理室放在桌上，再回座位；杯子 11:30 收走。
+   ・admin_Assistant（行政助理，馬來人）：每天都幫駐地GM泡一杯咖啡，放到經理室（詳見下方「每天幫駐地GM泡咖啡」）。
    ・admin_PC-Assistant（生管助理，華人）：有一天看到駐地GM心情不好，特地去 1F 食堂買拉茶請主管喝——貼心善良的員工。
      活動面板「💗 員工小故事」按鈕觸發（不在上班時段就跳到下一個上班日 14:10）。
    兩段都借用咖啡工作（CF.jobs）：期間時鐘自動放慢、跳時間／換日由 coffeeReset 收拾；人物移動另外處理（可跨樓層）。 */
 const STY_S2 = officeW[16], STY_AS = officeW[13], STY_PC = officeW[18], STY_AUNT = kitchenW[0];
 STY_S2.st.note = '華人。家裡是種水果的（自家果園），想買柚子等水果可以找她；桌上放著一箱自家柚子。';
-STY_AS.st.note = '馬來人。每天都會幫駐地GM泡一杯咖啡，放到經理室（上班日約 08:20，週三集會後約 08:55）。';
-STY_PC.st.note = '華人。貼心善良：有一天看到駐地GM心情不好，特地去食堂買了一杯拉茶請主管喝。';
+STY_AS.st.note = '馬來人。每天都會幫駐地GM泡一杯咖啡，放到經理室（上班日約 08:20，週三集會後約 08:55）：用駐地GM專用的藍色馬克杯、黑咖啡不加糖，週一泡濃一點，週五多配一塊媽媽做的 Kuih Lapis；11:30 再去收杯、洗杯。';
+STY_PC.st.note = '華人。貼心善良：有一天駐地GM接到台北總公司催出貨的電話、心情不好，他問了行政助理主管愛喝什麼，特地去食堂買了一杯少糖拉茶，附上「加油」便利貼請主管喝。';
 STY_AS.st.btns = () => '<button id="styP">☕ 看泡咖啡給駐地GM</button>'; STY_AS.st.bind = () => { $('styP').onclick = styCoffeeWatch; };
 STY_S2.st.btns = () => '<button id="styP">🍊 看跟她買柚子</button>'; STY_S2.st.bind = () => { $('styP').onclick = frGo; };
-STY_PC.st.btns = () => '<button id="styP">🧋 看請駐地GM喝飲料</button>'; STY_PC.st.bind = () => { $('styP').onclick = styDrinkGo; };
+STY_PC.st.btns = () => '<button id="styP">🧋 看請駐地GM喝拉茶</button>'; STY_PC.st.bind = () => { $('styP').onclick = styDrinkGo; };
 
 /* ---- sales_2 桌上：一箱自家柚子 ---- */
 {
@@ -7022,7 +7021,7 @@ STY_PC.st.btns = () => '<button id="styP">🧋 看請駐地GM喝飲料</button>'
   sign('自家柚子・水果找我', 0.9, 0.2, x, gw + 1.42, z - 0.2, Math.PI, b2, '#3f7f2f');
 }
 
-const STY = { day: '', cof: 0, cj: null, gmCup: null, tea: null, story: null, follow: false, aunt: null };
+const STY = { day: '', cof: 0, col: 0, mugAt: '', cj: null, tea: null, story: null, follow: false, aunt: null };
 const sP2 = (x, z) => ({ x, y: SU_Y2, z, fl: '2F' });
 const styFree = w => w.where === 'desk' && w.g.visible && !w.path && !w.coffee;
 const styGmIn = () => GMW.where === 'desk' && GMW.g.visible && !GMW.path && !GMW.coffee && !MTG_ON(dowOf(), S.min);
@@ -7053,56 +7052,144 @@ function styJob(w, where) {
   scene.attach(w.g); w.g.rotation.set(0, w.g.rotation.y, 0); w.g.position.y = SU_Y2;
   return j;
 }
+// 故事鏡頭：固定在人物斜上方俯瞰（2026-12-04 使用者：鏡頭太低，人和對話被牆擋住）
+const STY_O = { '2F': [2, 15, 6], '1F': [2, 15, 6], out: [10, 24, 16] };
 function styFrame(j) {
   j.w.g.visible = suShowFl(j.fl);
-  if (CF.cam && CF.cam.j === j) { const v = STY_VW[j.fl]; if (S.view !== v) setView(v); }
+  const c = CF.cam; if (!c || c.j !== j) return;
+  const v = STY_VW[j.fl]; if (S.view !== v) setView(v);
+  if (fly) return;   // 飛行中；被別的鏡頭動作打斷時 coffeeFollow 會停止跟拍
+  const f = styFocus(j); camera.position.copy(f.cam); controls.target.copy(f.tgt); c.last = f.me;
+}
+// 鏡頭位置：人物（對話中取兩人中間）斜上方，再往左右面板之間的空白處偏移
+function styFocus(j) {
+  const me = j.w.g.getWorldPosition(new V3()), p = me.clone(), o = STY_O[j.fl], pr = j.pairs && j.pairs[j.k];
+  if (pr) { const [obj, k] = Array.isArray(pr) ? pr : [pr, 0.5]; p.lerp(obj.getWorldPosition(new V3()), k); }
+  const sh = styShift(Math.hypot(o[0], o[1], o[2]));
+  return { me, tgt: new V3(p.x + sh, p.y + 1, p.z), cam: new V3(p.x + o[0] + sh, p.y + o[1], p.z + o[2]) };
+}
+// 把畫面主角移到左右面板之間的空白處（面板位置每 0.5 秒量一次）
+const STY_FREE = { t: 0, L: 0, R: 0 };
+function styShift(dist) {
+  const now = performance.now();
+  if (now - STY_FREE.t > 500) {
+    STY_FREE.t = now; let L = 0, R = innerWidth;
+    document.querySelectorAll('.panel').forEach(e => { if (e.id === 'ctrl' || e.id === 'evBanner' || !e.offsetParent) return; const r = e.getBoundingClientRect(); if (r.width < 1 || r.width > innerWidth * 0.6) return; if (r.left < innerWidth * 0.3) L = Math.max(L, r.right); else if (r.right > innerWidth * 0.7) R = Math.min(R, r.left); });
+    STY_FREE.L = L; STY_FREE.R = R;
+  }
+  const visW = 2 * dist * Math.tan(camera.fov * Math.PI / 360) * camera.aspect, off = (STY_FREE.L + STY_FREE.R) / 2 - innerWidth / 2;
+  return -off / innerWidth * visW;
 }
 const STY_VW = { '2F': 'in2', '1F': 'in1', out: 'ext' };
 function styCam(j) {
   setView(STY_VW[j.fl]);
-  const p = j.w.g.getWorldPosition(new V3()), o = j.fl === 'out' ? [16, 22, p.z > 35 ? -20 : 20] : [5, 7, 9];   // 戶外拉高拉遠（靠南側圍牆時從北邊看）
-  flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1.2, p.z], 1.2);
-  CF.cam = { j, fly, last: p };
+  const f = styFocus(j);
+  flyTo(f.cam.toArray(), f.tgt.toArray(), 1.2);
+  CF.cam = { j, fly, last: f.me };
 }
 function styNext(d) { do d = addDays(d, 1); while (!gmWorkDay(d)); return d; }
 function styClose() { setTour(false); closeInfo(); if (isMobile()) closeSheets(); }
 
-/* ---- ☕ 每天幫駐地GM泡咖啡 ---- */
-function styCupOn() {
-  if (STY.gmCup) return;
-  const c = STY.gmCup = cupMesh(); cupLevel(c, 0.85); c.position.set(-8.9, SU_Y2 + 0.9, 7.5); b2.add(c);
+/* ---- ☕ 每天幫駐地GM泡咖啡（2026-12-04 使用者要求強化） ----
+   駐地GM有一個自己的藍色馬克杯放在茶水間流理台；黑咖啡、不加糖。流程：
+   座位 → 茶水間拿馬克杯 → 咖啡機沖煮（週一幹部會議泡濃一點）→（週五順便帶一塊媽媽做的 Kuih Lapis）
+   → 經理室門口敲門「叩叩」→ 放到桌上、依星期幾聊兩句 → 回座位。
+   11:30 再去經理室收杯，拿到茶水間水槽洗乾淨放回流理台。 */
+const STY_MUG_REST = [41.15, CGW + 1.08, 1.0], STY_MUG_DESK = [-8.9, SU_Y2 + 0.9, 7.5], STY_SINK = [44.4, 2.2];
+function styMugMesh() {
+  const g = new THREE.Group(), blue = M(0x2f6fa8);
+  cyl(0.085, 0.085, 0.17, blue, 0, 0.085, 0, g, 12, false);
+  const lv = cyl(0.078, 0.078, 0.012, CF_BROWN, 0, 0.02, 0, g, 12, false); lv.visible = false;
+  box(0.03, 0.1, 0.06, blue, 0.1, 0.09, 0, g, false); box(0.12, 0.04, 0.006, MAT.white, 0, 0.11, 0.086, g, false);   // 把手、白色名條
+  g.userData.lv = lv; return g;
 }
+const STY_MUG = styMugMesh();
+function styMugAt(where, lv = 0) {   // 'rest' 流理台｜'desk' 經理室桌上｜'hand' 某人手上（另外處理）
+  const m = STY_MUG; m.rotation.set(0, 0, 0); m.scale.setScalar(1); cupLevel(m, lv); STY.mugAt = where;
+  if (where === 'rest') { b2.add(m); m.position.set(...STY_MUG_REST); }
+  if (where === 'desk') { b2.add(m); m.position.set(...STY_MUG_DESK); }
+}
+// 水槽（流理台東側）
+box(0.6, 0.05, 0.5, MAT.steel, STY_SINK[0], CGW + 1.09, 0.95, b2, false); cyl(0.025, 0.025, 0.35, MAT.steel, STY_SINK[0], CGW + 1.25, 0.72, b2, 6, false);
+const STY_KUIH = (() => { const g = new THREE.Group(); cyl(0.13, 0.13, 0.015, MAT.white, 0, 0.008, 0, g, 14, false); [0xd23b6a, 0xffffff, 0x3fa34d, 0xffffff, 0xd23b6a].forEach((c, k) => box(0.12, 0.016, 0.08, M(c), 0, 0.025 + k * 0.016, 0, g, false)); g.visible = false; b2.add(g); return g; })();
+const styKuihDesk = () => { STY_KUIH.removeFromParent(); b2.add(STY_KUIH); STY_KUIH.position.set(-9.35, SU_Y2 + 0.9, 7.55); STY_KUIH.visible = true; };
+const STY_DOOR = sP2(-6.1, 3.3);   // 經理室門口（敲門處）
+const STY_COF_TALK = [   // 依星期（週一～週六）：[她說, 駐地GM回]
+  ['Selamat pagi！今天幹部會議，咖啡泡濃一點 💪', 'Terima kasih！會議資料我再看一遍'],
+  ['Selamat pagi！黑咖啡不加糖，放桌上了 ☕', 'Terima kasih 🙏 今天也加油！'],
+  ['集會辛苦了！今天的咖啡 ☕', 'Terima kasih～剛剛講太久，口好渴 😅'],
+  ['Selamat pagi！今天下午有防災演練喔 🧯', 'Terima kasih，提醒得好！'],
+  ['今天有 Kuih Lapis，我媽媽做的 🍰', '哇！幫我謝謝妳媽媽 😋'],
+  ['週六還來上班，辛苦了 ☕', '妳也是！下午早點下班'],
+];
+function styCupOn() { if (STY.mugAt !== 'desk') styMugAt('desk', 0.85); if (dowOf() === 4) styKuihDesk(); }
 function styCoffeeStart() {
-  const w = STY_AS, j = STY.cj = styJob(w, '幫駐地GM泡咖啡（茶水間 → 經理室）');
-  const r = cfRoute(w).map(([x, z]) => sP2(x, z));
-  styGo(j, [...r, sP2(CF_MACH[0], CF_MACH[1] + 1.6)]); j.k = 'go'; cfBubble(j, '☕ 幫駐地GM泡咖啡');
-  j.onReset = () => { if (CF.machine === j) CF.machine = null; cfStream.visible = false; sayB(STY_GB, ''); };
+  const w = STY_AS, j = STY.cj = styJob(w, '幫駐地GM泡咖啡（茶水間 → 經理室）'), dow = dowOf(), fri = dow === 4;
+  j.pairs = { knock: GMW.g, enter: GMW.g, chat: GMW.g };
+  styGo(j, cfRoute(w).map(([x, z]) => sP2(x, z))); j.k = 'go';   // 到茶水間門口 cfBubble(j, '☕ 幫駐地GM泡咖啡');
+  j.onReset = () => { if (CF.machine === j) CF.machine = null; cfStream.visible = false; sayB(STY_GB, ''); styMugAt('rest'); };
   j.run = dt => {
     const g = w.g;
     switch (j.k) {
-      case 'go': if (styWalk(j, dt)) j.k = 'q'; break;
+      case 'go': if (j.pi > 2) cfBubble(j, ''); if (styWalk(j, dt)) { styGo(j, [sP2(40, 4.0), sP2(41.15, 4.0), sP2(41.15, 2.1)]); j.k = 'mug'; } break;
+      case 'mug': if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'take'; j.t = 0; cfBubble(j, '🔵 拿駐地GM專用的馬克杯'); } break;
+      case 'take': if (j.t > 1.4 && STY.mugAt !== 'hand') { STY.mugAt = 'hand'; g.add(STY_MUG); STY_MUG.position.copy(CF_HAND); STY_MUG.scale.setScalar(0.8); }
+        if (j.t > 2.2) { j.k = 'q'; cfBubble(j, ''); } break;
       case 'q': if (CF.machine && CF.machine !== j) { cfBubble(j, '⏳ 等咖啡機'); break; }
-        CF.machine = j; styGo(j, [sP2(CF_MACH[0], CF_MACH[1])]); j.k = 'm'; cfBubble(j, '☕'); break;
-      case 'm': if (styWalk(j, dt)) { j.k = 'brew'; j.t = 0; g.rotation.y = Math.PI; j.cup = cupMesh(); j.cup.position.set(39.4, CGW + 1.04, 1.32); b2.add(j.cup); cfBubble(j, '☕ 沖一杯給駐地GM'); } break;
+        CF.machine = j; styGo(j, [sP2(CF_MACH[0], CF_MACH[1])]); j.k = 'm'; cfBubble(j, ''); break;
+      case 'm': if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'brew'; j.t = 0; b2.add(STY_MUG); STY_MUG.scale.setScalar(1); STY_MUG.position.set(39.4, CGW + 1.04, 1.32); cfBubble(j, dow === 0 ? '☕ 黑咖啡、不加糖，週一泡濃一點' : '☕ 黑咖啡、不加糖（駐地GM的習慣）'); } break;
       case 'brew': {
         const on = j.t > 0.5 && j.t < 5.2; cfStream.visible = on; cfLed.material.emissiveIntensity = Math.sin(j.t * 8) > 0 ? 1.4 : 0.3;
-        cupLevel(j.cup, (j.t - 0.5) / 4.7); steamAt(j.cup.getWorldPosition(new V3()), 7, dt);
+        cupLevel(STY_MUG, (j.t - 0.5) / 4.7 * 0.85); steamAt(STY_MUG.getWorldPosition(new V3()), 7, dt);
         if (j.t >= 5.8) {
           cfStream.visible = false; cfLed.material.emissiveIntensity = 0; CF.machine = null;
-          g.add(j.cup); j.cup.position.copy(CF_HAND); j.cup.rotation.set(0, 0, 0); j.cup.scale.setScalar(0.8); cupLevel(j.cup, 0.85);
-          styGo(j, [sP2(CF_Q[0], CF_Q[1]), sP2(40, 11.3), sP2(35, 11.3), sP2(35, 16.6), ...STY_GMIN]); j.k = 'deliver'; cfBubble(j, '☕ 小心燙，送去經理室');
+          g.add(STY_MUG); STY_MUG.position.copy(CF_HAND); STY_MUG.scale.setScalar(0.8);
+          if (fri) { styGo(j, [sP2(CF_MACH[0], 3.9), sP2(CF_COOKIE[0], 3.9), sP2(CF_COOKIE[0], CF_COOKIE[1])]); j.k = 'kuih'; cfBubble(j, ''); }
+          else { styGo(j, [sP2(CF_MACH[0], 3.9), sP2(CF_Q[0], CF_Q[1]), sP2(40, 11.3), sP2(35, 11.3), sP2(35, 16.6), ...STY_GMIN.slice(0, 3), STY_DOOR]); j.k = 'deliver'; cfBubble(j, '☕ 小心燙，送去經理室'); }
         }
         break; }
-      case 'deliver': steamAt(j.cup.getWorldPosition(new V3()), 1.5, dt); if (j.pi > 4 && j.bub) cfBubble(j, '');
-        if (styWalk(j, dt)) {
-          g.rotation.y = -Math.PI / 2; j.cup.removeFromParent(); j.cup = null; styCupOn();
-          cfBubble(j, 'Selamat pagi！咖啡幫您放桌上了 ☕'); j.k = 'chat'; j.t = 0;
-        }
+      case 'kuih': if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'kuih2'; j.t = 0; cfBubble(j, '🍰 再配一塊媽媽做的 Kuih Lapis'); } break;
+      case 'kuih2': if (j.t > 1.4 && !j.kh) { j.kh = 1; STY_KUIH.removeFromParent(); g.add(STY_KUIH); STY_KUIH.position.set(-0.22, 1.02, 0.3); STY_KUIH.visible = true; }
+        if (j.t > 2.4) { styGo(j, [sP2(CF_COOKIE[0], 4.2), sP2(CF_COOKIE[0], 7.6), sP2(CF_Q[0], CF_Q[1]), sP2(40, 11.3), sP2(35, 11.3), sP2(35, 16.6), ...STY_GMIN.slice(0, 3), STY_DOOR]); j.k = 'deliver'; cfBubble(j, '☕🍰 送去經理室'); }
         break;
-      case 'chat': if (j.t > 1.6) sayB(STY_GB, 'Terima kasih 🙏 今天也加油！');
-        if (j.t > 4.4) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, styGmOut(w)); j.k = 'back'; }
+      case 'deliver': steamAt(STY_MUG.getWorldPosition(new V3()), 1.5, dt); if (j.pi > 4 && j.bub) cfBubble(j, '');
+        if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'knock'; j.t = 0; cfBubble(j, '叩叩 🚪 駐地GM早！'); }
+        break;
+      case 'knock': if (j.t > 1.6) sayB(STY_GB, '請進～');
+        if (j.t > 3.0) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, STY_GMIN.slice(3)); j.k = 'enter'; }
+        break;
+      case 'enter': if (styWalk(j, dt)) { g.rotation.y = -Math.PI / 2; styMugAt('desk', 0.85); if (j.kh) styKuihDesk(); cfBubble(j, STY_COF_TALK[dow][0]); j.k = 'chat'; j.t = 0; } break;
+      case 'chat': if (j.t > 2.6) sayB(STY_GB, STY_COF_TALK[dow][1]);
+        if (j.t > 5.4) { sayB(STY_GB, ''); cfBubble(j, '有事再叫我～ 😊'); }
+        if (j.t > 7.2) { cfBubble(j, ''); styGo(j, styGmOut(w)); j.k = 'back'; }
         break;
       case 'back': if (styWalk(j, dt)) { cfDone(j); STY.cj = null; STY.cof = 2; } break;
+    }
+    if (j.w.coffee === j) styFrame(j);
+  };
+  if (STY.follow) { STY.follow = false; styCam(j); }
+}
+// 11:30 收杯、洗杯
+function styCollectStart() {
+  const w = STY_AS, j = STY.cj = styJob(w, '到經理室收咖啡杯，拿去茶水間洗');
+  j.pairs = { knock: GMW.g, enter: GMW.g, take: GMW.g };
+  styGo(j, [...styDesk(w).slice().reverse(), ...STY_GMIN.slice(0, 3), STY_DOOR]); j.k = 'go';
+  j.onReset = () => { sayB(STY_GB, ''); styMugAt('rest'); STY_KUIH.visible = false; };
+  j.run = dt => {
+    const g = w.g, gm = styGmIn();
+    switch (j.k) {
+      case 'go': if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'knock'; j.t = 0; cfBubble(j, gm ? '叩叩 🚪 駐地GM，我來收杯子' : '叩叩 🚪（駐地GM不在，進去收杯子）'); } break;
+      case 'knock': if (j.t > 1.6 && gm) sayB(STY_GB, '請進～');
+        if (j.t > 2.8) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, STY_GMIN.slice(3)); j.k = 'enter'; } break;
+      case 'enter': if (styWalk(j, dt)) { g.rotation.y = -Math.PI / 2; j.k = 'take'; j.t = 0; STY.mugAt = 'hand'; cupLevel(STY_MUG, 0); g.add(STY_MUG); STY_MUG.position.copy(CF_HAND); STY_MUG.scale.setScalar(0.8); STY_KUIH.visible = false; cfBubble(j, '喝完了 👍 杯子我拿去洗'); } break;
+      case 'take': if (j.t > 2.2 && gm) sayB(STY_GB, '👍 謝謝，今天的咖啡很好喝');
+        if (j.t > 4.8) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, [...STY_GMIN.slice().reverse(), sP2(35, 16.6), sP2(35, 11.3), sP2(40, 11.3), sP2(CF_Q[0], CF_Q[1]), sP2(43.2, 7.6), sP2(STY_SINK[0], 4.2), sP2(...STY_SINK)]); j.k = 'sink'; } break;
+      case 'sink': if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'wash'; j.t = 0; cfBubble(j, '🧽 洗杯子'); } break;
+      case 'wash': STY_MUG.position.set(CF_HAND.x + Math.sin(j.t * 9) * 0.05, CF_HAND.y, CF_HAND.z);
+        if (j.t > 3.2) { cfBubble(j, '✨ 洗乾淨，放回流理台'); styGo(j, [sP2(41.15, 2.1)]); j.k = 'put'; } break;
+      case 'put': if (styWalk(j, dt)) { g.rotation.y = Math.PI; styMugAt('rest'); j.k = 'leave'; j.t = 0; } break;
+      case 'leave': if (j.t > 1.2) { cfBubble(j, ''); styGo(j, [sP2(41.15, 4.0), sP2(40, 4.0), sP2(CF_Q[0], CF_Q[1]), ...cfRoute(w).reverse().slice(1).map(([x, z]) => sP2(x, z))]); j.k = 'back'; } break;
+      case 'back': if (styWalk(j, dt)) { cfDone(j); STY.cj = null; STY.col = 2; } break;
     }
     if (j.w.coffee === j) styFrame(j);
   };
@@ -7113,11 +7200,14 @@ function styCoffeeWatch() {
   if (STY.cj) { styCam(STY.cj); cfToast(`☕ ${STY_AS.st.name} 正在幫駐地GM泡咖啡`); return; }
   let d = S.date; if (!(gmWorkDay(d) && STY.cof === 0 && S.min < styCofT(d) - 1)) d = styNext(d);
   warp(d, styCofT(d) - 1.5); STY.follow = true; setView('in2');
-  const p = STY_AS.g.getWorldPosition(new V3()); flyTo([p.x + 5, p.y + 7, p.z + 9], [p.x, p.y + 1.2, p.z], 1.2);
-  cfToast(`☕ ${fmtDate(d)} ${timeStr(styCofT(d))}：${STY_AS.st.name} 每天幫駐地GM泡一杯咖啡`);
+  const p = STY_AS.g.getWorldPosition(new V3()); flyTo([p.x + 2, p.y + 15, p.z + 6], [p.x, p.y + 1, p.z], 1.2);
+  cfToast(`☕ ${fmtDate(d)} ${timeStr(styCofT(d))}：${STY_AS.st.name} 每天幫駐地GM泡一杯咖啡（11:30 再去收杯、洗杯）`);
 }
 
-/* ---- 🧋 看到駐地GM心情不好，請主管喝拉茶 ---- */
+/* ---- 🧋 看到駐地GM心情不好，請主管喝拉茶（2026-12-04 使用者要求強化） ----
+   駐地GM接到台北總公司電話（出貨被客訴、被催交期），心情不好 → 生管助理送生產日報，敲門只得到一句「放著就好」
+   → 走去問行政助理「駐地GM平常喝什麼？」→ 下 1F 食堂向安娣買少糖拉茶，安娣多送一塊 Kuih
+   → 回經理室敲門，放上拉茶、Kuih 和「加油」便利貼 → 駐地GM笑了，說下午一起把出貨排好。 */
 function styTeaCup() {
   const g = new THREE.Group();
   cyl(0.085, 0.065, 0.24, M(0xc98a4b), 0, 0.12, 0, g, 12, false);
@@ -7125,6 +7215,8 @@ function styTeaCup() {
   cyl(0.012, 0.012, 0.2, M(0x2f8fdf), 0.03, 0.34, 0, g, 6, false);
   return g;
 }
+const STY_ASB = styBubble(STY_AS.g);
+const STY_RPT = box(0.3, 0.012, 0.4, MAT.white, -10.3, SU_Y2 + 0.91, 7.4, b2, false); STY_RPT.visible = false;   // 生產日報
 function styAuntBack() { const a = STY.aunt; if (!a) return; STY.aunt = null; sayB(STY_AB, ''); STY_AUNT.g.position.copy(a.p); STY_AUNT.g.rotation.y = a.ry; if (a.cup) a.cup.removeFromParent(); }
 function styDrinkGo() {
   styClose();
@@ -7134,56 +7226,81 @@ function styDrinkGo() {
   if (!ok()) { cfToast('🧋 現在不方便（主管或同仁不在座位），請稍後再試'); return; }
   styDrinkStart();
 }
+// 每段台詞：[秒, 誰（p 生管助理｜g 駐地GM｜a 行政助理｜k 安娣）, 內容]；空字串＝收起泡泡
+function stySeq(j, L) {
+  for (const [t, who, txt] of L) {
+    if (j.t < t || j.done.has(t + who)) continue; j.done.add(t + who);
+    if (who === 'p') cfBubble(j, txt); else sayB({ g: STY_GB, a: STY_ASB, k: STY_AB }[who], txt);
+  }
+}
 function styDrinkStart() {
-  const w = STY_PC, j = STY.story = styJob(w, '看到駐地GM心情不好，去食堂買拉茶請主管喝'), h = w.home.pos;
-  sayB(STY_GB, '🌧 ……（嘆氣）');
-  styGo(j, [sP2(h.x, 16.6), sP2(-1, 16.6), sP2(-1, 2.2), sP2(-6.1, 2.2), sP2(-6.1, 3.3)]); j.k = 'peek'; cfBubble(j, '📄 送生產日報給駐地GM');
-  j.onReset = () => { sayB(STY_GB, ''); styAuntBack(); STY.story = null; };
+  const w = STY_PC, j = STY.story = styJob(w, '看到駐地GM心情不好，去食堂買拉茶請主管喝'), h = w.home.pos, as = STY_AS, asOk = styFree(as);
+  j.done = new Set(); j.k = 'call'; j.t = 0;
+  j.pairs = { call: [GMW.g, 1], knock: GMW.g, put: GMW.g, think: [GMW.g, 0.3], knock2: GMW.g, out: [GMW.g, 0.3], askAs: STY_AS.g, buy: STY_AUNT.g, enter: GMW.g, give: GMW.g };
+  j.onReset = () => { sayB(STY_GB, ''); sayB(STY_ASB, ''); styAuntBack(); STY.story = null; };
+  // 問行政助理的位置：她座位旁的走道
+  const ah = as.home.pos, ask = ah.z < 12 ? [sP2(35, 16.6), sP2(35, 11.3), sP2(ah.x + 1.0, 11.3)] : [sP2(ah.x + 1.0, 16.6)];
   j.run = dt => {
     const g = w.g, A = STY_AUNT;
     switch (j.k) {
-      case 'peek': if (j.pi > 1) cfBubble(j, ''); if (styWalk(j, dt)) { g.rotation.y = 0; j.k = 'think'; j.t = 0; cfBubble(j, '……駐地GM今天好像心情不好'); } break;
-      case 'think': if (j.t > 3) cfBubble(j, '💡 去食堂買杯拉茶給他！');
-        if (j.t > 5.5) { cfBubble(j, ''); const L1 = WN.L1; styGo(j, [...suGP('K2', 'L1').pts, ...suF(L1.x, L1.z, 48.6, 8)]); j.k = 'down'; }
+      case 'call':   // 經理室裡：駐地GM講電話
+        stySeq(j, [[0, 'g', '📞 是……台北那邊又在催出貨……'], [3.2, 'g', '📞 客訴的批次我們會加嚴檢驗……是……'], [6.4, 'g', '🌧 唉……']]);
+        if (j.t > 7) { styGo(j, [sP2(h.x, 16.6), sP2(-1, 16.6), sP2(-1, 2.2), sP2(-6.1, 2.2), STY_DOOR]); j.k = 'go'; cfBubble(j, '📄 送生產日報給駐地GM'); }
+        break;
+      case 'go': if (j.pi > 1) cfBubble(j, ''); if (styWalk(j, dt)) { g.rotation.y = Math.PI; j.k = 'knock'; j.t = 0; j.done.clear(); } break;
+      case 'knock': stySeq(j, [[0, 'p', '叩叩 🚪 駐地GM，今天的生產日報'], [2, 'g', '……放著就好。'], [3.4, 'p', '']]);
+        if (j.t > 3.6) { sayB(STY_GB, ''); styGo(j, STY_GMIN.slice(3)); j.k = 'put'; } break;
+      case 'put': if (styWalk(j, dt)) { g.rotation.y = -Math.PI / 2; STY_RPT.visible = true; j.k = 'out'; j.t = 0; sayB(STY_GB, '🌧 ……'); styGo(j, [STY_GMIN[3], STY_DOOR]); } break;
+      case 'out': if (j.t > 1.2 && styWalk(j, dt)) { g.rotation.y = 0; j.k = 'think'; j.t = 0; j.done.clear(); } break;
+      case 'think': stySeq(j, [[0, 'p', '（駐地GM今天好像心情不好……）'], [3, 'p', '💡 請他喝杯飲料吧！先問問他喜歡喝什麼']]);
+        if (j.t > 5.6) { cfBubble(j, ''); sayB(STY_GB, ''); if (asOk && styFree(as)) { styGo(j, [STY_DOOR, sP2(-6.1, 2.2), sP2(-1, 2.2), sP2(-1, 16.6), ...ask]); j.k = 'toAs'; } else { styGo(j, [...suGP('K2', 'L1').pts, ...suF(WN.L1.x, WN.L1.z, 48.6, 8)]); j.k = 'down'; } }
+        break;
+      case 'toAs': if (styWalk(j, dt)) { g.rotation.y = Math.atan2(ah.x - g.position.x, ah.z - g.position.z); j.k = 'askAs'; j.t = 0; j.done.clear(); } break;
+      case 'askAs': stySeq(j, [[0, 'p', '駐地GM平常喝什麼？他今天心情不太好……'], [2.8, 'a', '早上黑咖啡，下午他喜歡拉茶少糖 😉'], [5.6, 'a', '食堂安娣拉的最好喝！'], [8, 'p', '謝啦！我去買 🏃'], [9.6, 'a', '']]);
+        if (j.t > 10) { cfBubble(j, ''); const back = ask.slice().reverse(); styGo(j, [...back, sP2(-1, 16.6), ...suGP('O3', 'L1').pts, ...suF(WN.L1.x, WN.L1.z, 48.6, 8)]); j.k = 'down'; }
         break;
       case 'down': if (styWalk(j, dt, 3.6)) {
-        g.rotation.y = Math.PI / 2; j.k = 'buy'; j.t = 0; cfBubble(j, 'Auntie，一杯 Teh Tarik 少糖，外帶！');
+        g.rotation.y = Math.PI / 2; j.k = 'buy'; j.t = 0; j.done.clear();
         if (A.where === 'kitchen' && !STY.aunt) { STY.aunt = { p: A.g.position.clone(), ry: A.g.rotation.y }; A.g.position.set(50.9, A.g.position.y, 8); A.g.rotation.y = -Math.PI / 2; }
       } break;
       case 'buy': {
         const au = !!STY.aunt;
-        if (j.t > 2.6 && j.t < 5.6) { cfBubble(j, ''); if (au) sayB(STY_AB, '好啦！要請老闆的齁？😄'); }
-        if (j.t > 5.6 && j.t < 8.6 && au) sayB(STY_AB, '🫖 拉高高～拉得香香給你');
-        if (j.t > 5.6 && au && !STY.aunt.cup) { const c = STY.aunt.cup = styTeaCup(); c.position.copy(CF_HAND); A.g.add(c); }
-        if (j.t > 8.6 && !j.cup) { if (STY.aunt && STY.aunt.cup) { STY.aunt.cup.removeFromParent(); STY.aunt.cup = null; } j.cup = styTeaCup(); j.cup.position.copy(CF_HAND); j.cup.scale.setScalar(0.85); g.add(j.cup); if (au) sayB(STY_AB, 'RM2.50～叫老闆加油哦！'); cfBubble(j, '謝謝 Auntie！'); }
-        if (j.t > 11.5) { styAuntBack(); cfBubble(j, ''); const L1 = WN.L1; styGo(j, [...suF(48.6, 8, L1.x, L1.z), ...suGP('L1', 'GM').pts, sP2(-6.1, 7.6), sP2(-7.6, 7.6)]); j.k = 'up'; }
+        stySeq(j, au ? [[0, 'p', 'Auntie，一杯 Teh Tarik 少糖，外帶！'], [2.6, 'p', ''], [2.6, 'k', '要請老闆的齁？他今天臉好臭 😄'], [5.4, 'p', '對呀，想讓他開心一點'], [7.8, 'p', ''], [7.8, 'k', '🫖 拉高高～拉得香香給你'], [10.6, 'k', '這塊 Kuih 送他，吃甜的心情會好 🍰'], [13.4, 'p', '謝謝 Auntie！RM2.50 給妳'], [15.6, 'k', '']]
+          : [[0, 'p', '（安娣不在，自己跟廚房點一杯拉茶）'], [3, 'p', '']]);
+        if (au && j.t > 7.8 && !STY.aunt.cup) { const c = STY.aunt.cup = styTeaCup(); c.position.copy(CF_HAND); A.g.add(c); }
+        if (j.t > (au ? 13.4 : 2) && !j.cup) { if (STY.aunt && STY.aunt.cup) { STY.aunt.cup.removeFromParent(); STY.aunt.cup = null; } j.cup = styTeaCup(); j.cup.position.copy(CF_HAND); j.cup.scale.setScalar(0.85); g.add(j.cup); }
+        if (j.t > (au ? 16 : 3.5)) { styAuntBack(); cfBubble(j, ''); styGo(j, [...suF(48.6, 8, WN.L1.x, WN.L1.z), ...suGP('L1', 'K2').pts, STY_DOOR]); j.k = 'up'; j.kuih = au; }
         break; }
-      case 'up': if (styWalk(j, dt, 3.6)) { g.rotation.y = -Math.PI / 2; j.cup.removeFromParent(); j.cup = null; styTeaOn(); j.k = 'give'; j.t = 0; cfBubble(j, '駐地GM，辛苦了！請您喝杯拉茶，休息一下 😊'); } break;
+      case 'up': if (styWalk(j, dt, 3.6)) { g.rotation.y = Math.PI; j.k = 'knock2'; j.t = 0; j.done.clear(); } break;
+      case 'knock2': stySeq(j, [[0, 'p', '叩叩 🚪'], [1.4, 'g', '進來。'], [2.6, 'p', '']]);
+        if (j.t > 2.8) { sayB(STY_GB, ''); styGo(j, STY_GMIN.slice(3)); j.k = 'enter'; } break;
+      case 'enter': if (styWalk(j, dt)) { g.rotation.y = -Math.PI / 2; j.cup.removeFromParent(); j.cup = null; styTeaOn(j.kuih); j.k = 'give'; j.t = 0; j.done.clear(); } break;
       case 'give':
-        if (j.t > 3.2 && j.t < 3.4) sayB(STY_GB, '');
-        if (j.t > 3.6) sayB(STY_GB, '🌤 謝謝你……心情好多了！');
-        if (j.t > 3.6 && !j.toast) { j.toast = 1; cfToast(`💗 貼心的 ${w.st.name}：看到主管心情不好，特地買了一杯拉茶`); }
-        if (j.t > 6.8) cfBubble(j, '不客氣！有事再交代我 💪');
-        if (j.t > 9.5) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, styGmOut(w)); j.k = 'back'; }
+        stySeq(j, [[0, 'p', `駐地GM，辛苦了！請您喝杯拉茶${j.kuih ? '，安娣還送了一塊 Kuih' : ''} 😊`], [3.2, 'p', '📝 便利貼：「駐地GM加油！大家都在 💪」'],
+          [5.8, 'g', '……'], [7.2, 'g', '🌤 謝謝你……心情好多了！'], [10, 'p', '出貨的事，我們生管一起想辦法 💪'], [12.8, 'g', '好！下午把出貨排程拿來，我們一起排'], [15.6, 'p', '是！我馬上去準備 📋'], [17.8, 'p', ''], [17.8, 'g', '😊']]);
+        if (j.t > 7.2 && !j.toast) { j.toast = 1; cfToast(`💗 貼心的 ${w.st.name}：看到主管心情不好，特地買了一杯拉茶`); }
+        if (j.t > 19) { styGo(j, styGmOut(w)); j.k = 'back'; }
         break;
-      case 'back': if (styWalk(j, dt)) { cfDone(j); STY.story = null; } break;
+      case 'back': if (j.pi > 2) sayB(STY_GB, ''); if (styWalk(j, dt)) { cfDone(j); STY.story = null; } break;
     }
     if (j.w.coffee === j) styFrame(j);
   };
-  styCam(j);
-  cfToast(`🧋 ${fmtDate(S.date)} 下午：${w.st.name} 拿生產日報去經理室……`);
+  // 開場鏡頭：先看經理室裡講電話的駐地GM，再跟著生管助理
+  styCam(j);   // 講電話時鏡頭停在經理室（pairs.call），之後跟著生管助理
+  cfToast(`🧋 ${fmtDate(S.date)} 下午：駐地GM在經理室接到台北總公司的電話……`);
 }
-function styTeaOn() {
+function styTeaOn(kuih) {
   if (STY.tea) return;
   const g = STY.tea = new THREE.Group(), c = styTeaCup(); c.position.set(-8.75, 0, 7.75); g.add(c);
   box(0.2, 0.01, 0.16, M(0xffe36b), -9.15, 0.006, 7.85, g, false);   // 便利貼「加油！」
+  if (kuih) { cyl(0.11, 0.11, 0.015, MAT.white, -9.5, 0.008, 7.6, g, 14, false); box(0.1, 0.06, 0.07, M(0x3fa34d), -9.5, 0.045, 7.6, g, false); }
   g.position.y = SU_Y2 + 0.9; b2.add(g);
 }
 
 /* ---- 每幀：觸發每日咖啡、收杯子；換日重設 ---- */
 function storyReset() {
   STY.day = String(+S.date); STY.cof = 0; STY.cj = null; STY.story = null; STY.follow = false;
-  if (STY.gmCup) { STY.gmCup.removeFromParent(); STY.gmCup = null; }
+  STY.col = 0; styMugAt('rest'); STY_KUIH.visible = false; STY_RPT.visible = false;
   if (STY.tea) { STY.tea.removeFromParent(); STY.tea = null; }
   sayB(STY_GB, ''); styAuntBack();
   frReset(); if (frGmF) { frGmF.removeFromParent(); frGmF = null; }
@@ -7196,7 +7313,12 @@ function updStories(dt) {
     if (m > 580) { STY.cof = 2; if (m < 690) styCupOn(); }   // 跳時間錯過送咖啡：杯子已經在桌上
     else if (styFree(STY_AS) && styGmIn()) { STY.cof = 1; styCoffeeStart(); }
   }
-  if (STY.gmCup && m >= 690) { STY.gmCup.removeFromParent(); STY.gmCup = null; }   // 11:30 收杯
+  // 11:30 行政助理去經理室收杯、拿到茶水間洗；跳時間錯過就直接放回流理台
+  if (STY.col === 0 && STY.mugAt === 'desk' && m >= 690 && !STY.cj) {
+    if (m > 740) { styMugAt('rest'); STY_KUIH.visible = false; STY.col = 2; }
+    else if (styFree(STY_AS)) { STY.col = 1; styCollectStart(); }
+  }
+  if (STY_RPT.visible && m >= 1110) STY_RPT.visible = false;
   if (frGmF && m >= 1110) { frGmF.removeFromParent(); frGmF = null; }
   if (STY.tea && m >= 1110) { STY.tea.removeFromParent(); STY.tea = null; }       // 駐地GM回宿舍時帶走
 }
@@ -7299,10 +7421,10 @@ function frPart1() {
 // ② 送貨、領貨、同事來拿
 function frPart2() {
   const day = S.date; warp(day, 958); frReset(); FRUIT.ph = 2; frSheetUpd();
-  const w = STY_S2, j = FRUIT.host = frHost('家裡送柚子到大門，去領貨'), T = FRUIT.truck, h0 = w.home.pos, L1 = WN.L1, LO = WN.LO;
+  const w = STY_S2, j = FRUIT.host = frHost('家裡送柚子到大門，去領貨'), _p = 0, T = FRUIT.truck, h0 = w.home.pos, L1 = WN.L1, LO = WN.LO;
   const op = (x, z) => ({ x, y: SU_FY.out, z, fl: 'out' });
   const toGate = [sP2(h0.x, 16.6), sP2(-2, 16.6), ...suGP('O3', 'L1').pts, ...suF(L1.x, L1.z, LO.x, LO.z), ...suGP('LO', 'GT').pts, op(GW, SW + 1.6), op(FR_STOP - 2.2, 60.0)];
-  j.k = 'wait'; j.t = 0; CF.cam = null; setView('ext'); flyTo([GW + 30, 22, 95], [GW + 6, 0, 58], 1.4);
+  j.k = 'wait'; j.t = 0; j.pairs = { meet: FRUIT.truck.dad }; CF.cam = null; setView('ext'); flyTo([GW + 30, 22, 95], [GW + 6, 0, 58], 1.4);
   cfToast(`🚚 16:00：${w.st.name} 的爸爸開小貨車送柚子來了`);
   frTruck('in', () => { T.dad.position.set(FR_STOP - 0.6, 0, 60.1); T.dad.rotation.y = -Math.PI / 2; T.dad.visible = true; sayB(T.bub, '📱 柚子送到大門囉！'); j.k = 'call'; j.t = 0; });
   j.onReset = () => { sayB(FR_SB, ''); frTruckOff(); };
@@ -7357,9 +7479,9 @@ let frGmF = null;
 function frGmFruit() { if (frGmF) return; frGmF = frFruit(1); frGmF.position.set(-11.2, SU_Y2 + 0.9, 7.0); b2.add(frGmF); }
 
 /* ---- 活動面板入口 ---- */
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡在怡保淡文（Tambun）種水果：早上同事到她座位訂柚子，下午家裡的小貨車送到大門，她去大門領貨，同事再來拿。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請喝飲料</button><button id="styA3">🍊 看買柚子</button></div></div>`);
+$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡在怡保淡文（Tambun）種水果：早上同事到她座位訂柚子，下午家裡的小貨車送到大門，她去大門領貨，同事再來拿。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請主管喝拉茶</button><button id="styA3">🍊 看買柚子</button></div></div>`);
 $('styA1').onclick = styCoffeeWatch; $('styA2').onclick = styDrinkGo; $('styA3').onclick = frGo;
-window.__sty = { STY, styCoffeeWatch, styDrinkGo, STY_AS, STY_PC, STY_S2 };   // 測試用
+window.__sty = { warp, STY, styCoffeeWatch, styDrinkGo, STY_AS, STY_PC, STY_S2 };   // 測試用
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); suPlan(S.date); gmPlan(); storyReset(); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
