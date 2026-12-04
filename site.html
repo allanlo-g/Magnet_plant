@@ -355,6 +355,7 @@ body.trip #trEnd.on{display:flex}
 #sfRes a small{color:var(--sub);font-size:10.5px;grid-column:2}
 .sfHint{font-size:11px;color:var(--sub);padding:3px 2px}
 .stNote{margin-top:6px;padding:5px 8px;border-radius:8px;background:rgba(255,227,107,.14);border-left:3px solid #f2c230;font-size:12.5px;line-height:1.55}
+.il.frO:empty{display:none}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -1336,7 +1337,7 @@ function updTruck(t, dt) {
 let gateOpen = 0;
 function updGate(dt) {
   const gx = (GATE.x1 + GATE.x2) / 2, nearP = o => Math.abs(o.x - gx) < 12 && Math.abs(o.z - GATE.z) < 14;
-  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || walkers.some(w => w.g.visible && w.path && nearP(w.g.position)) || suNearGate();
+  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || walkers.some(w => w.g.visible && w.path && nearP(w.g.position)) || suNearGate() || styNearGate();
   gateOpen = clamp(gateOpen + (near ? dt : -dt) * 0.5, 0, 1);
   gateLeaves.forEach(l => l.rotation.y = l.userData.dir * ease(gateOpen) * 1.45);
 }
@@ -7010,6 +7011,7 @@ STY_S2.st.note = '華人。家裡是種水果的（自家果園），想買柚�
 STY_AS.st.note = '馬來人。每天都會幫駐地GM泡一杯咖啡，放到經理室（上班日約 08:20，週三集會後約 08:55）。';
 STY_PC.st.note = '華人。貼心善良：有一天看到駐地GM心情不好，特地去食堂買了一杯拉茶請主管喝。';
 STY_AS.st.btns = () => '<button id="styP">☕ 看泡咖啡給駐地GM</button>'; STY_AS.st.bind = () => { $('styP').onclick = styCoffeeWatch; };
+STY_S2.st.btns = () => '<button id="styP">🍊 看跟她買柚子</button>'; STY_S2.st.bind = () => { $('styP').onclick = frGo; };
 STY_PC.st.btns = () => '<button id="styP">🧋 看請駐地GM喝飲料</button>'; STY_PC.st.bind = () => { $('styP').onclick = styDrinkGo; };
 
 /* ---- sales_2 桌上：一箱自家柚子 ---- */
@@ -7053,11 +7055,13 @@ function styJob(w, where) {
 }
 function styFrame(j) {
   j.w.g.visible = suShowFl(j.fl);
-  if (CF.cam && CF.cam.j === j) { const v = j.fl === '2F' ? 'in2' : 'in1'; if (S.view !== v) setView(v); }
+  if (CF.cam && CF.cam.j === j) { const v = STY_VW[j.fl]; if (S.view !== v) setView(v); }
 }
+const STY_VW = { '2F': 'in2', '1F': 'in1', out: 'ext' };
 function styCam(j) {
-  setView(j.fl === '2F' ? 'in2' : 'in1');
-  const p = j.w.g.getWorldPosition(new V3()); flyTo([p.x + 5, p.y + 7, p.z + 9], [p.x, p.y + 1.2, p.z], 1.2);
+  setView(STY_VW[j.fl]);
+  const p = j.w.g.getWorldPosition(new V3()), o = j.fl === 'out' ? [16, 22, p.z > 35 ? -20 : 20] : [5, 7, 9];   // 戶外拉高拉遠（靠南側圍牆時從北邊看）
+  flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1.2, p.z], 1.2);
   CF.cam = { j, fly, last: p };
 }
 function styNext(d) { do d = addDays(d, 1); while (!gmWorkDay(d)); return d; }
@@ -7182,21 +7186,179 @@ function storyReset() {
   if (STY.gmCup) { STY.gmCup.removeFromParent(); STY.gmCup = null; }
   if (STY.tea) { STY.tea.removeFromParent(); STY.tea = null; }
   sayB(STY_GB, ''); styAuntBack();
+  frReset(); if (frGmF) { frGmF.removeFromParent(); frGmF = null; }
 }
-function updStories() {
+function updStories(dt) {
   if (STY.day !== String(+S.date)) storyReset();
+  frTick(dt);
   const m = S.min;
   if (STY.cof === 0 && gmWorkDay(S.date) && m >= styCofT(S.date)) {
     if (m > 580) { STY.cof = 2; if (m < 690) styCupOn(); }   // 跳時間錯過送咖啡：杯子已經在桌上
     else if (styFree(STY_AS) && styGmIn()) { STY.cof = 1; styCoffeeStart(); }
   }
   if (STY.gmCup && m >= 690) { STY.gmCup.removeFromParent(); STY.gmCup = null; }   // 11:30 收杯
+  if (frGmF && m >= 1110) { frGmF.removeFromParent(); frGmF = null; }
   if (STY.tea && m >= 1110) { STY.tea.removeFromParent(); STY.tea = null; }       // 駐地GM回宿舍時帶走
 }
 
+/* ---- 🍊 跟 sales_2 買柚子（使用者 2026-12-04：照 sales_2 強化買水果情境） ----
+   家裡在怡保淡文（Tambun，以柚子出名）有果園。故事分兩段（活動面板「🍊 看買柚子」或 sales_2 資料卡觸發；週二～週六上班日）：
+   ① 10:35 訂貨：財會人員、人事、主管秘書輪流走到她座位訂柚子，她記在訂單上；
+   ② 16:00 送貨：爸爸開小貨車送到大門外，她走到大門領貨、抱回座位，同事來拿；主管秘書順便送一顆到經理室給駐地GM。 */
+const FRUIT = { busy: null, date: '', ph: 0, jobs: [], host: null, wait: -1, sold: 0, guava: 0, truck: null };
+const FR_BUY = [   // [同事, 出發時間（秒，故事內）, 訂貨對話, 柚子顆數, 番石榴袋數, 取貨對話]
+  [officeW[8], 0.5, [['c', 'sales_2，這週有柚子嗎？'], ['s', '有！我家淡文果園今天剛摘，一顆 RM8～'], ['c', '幫我留 2 顆，週末拜拜用 🙏'], ['s', '好～記下來了 ✍ 下午我爸送來']], 2, 0, [['c', '哇，好香！'], ['s', '2 顆 RM16，謝謝惠顧 😄']]],
+  [officeW[3], 9, [['c', '聽說妳家柚子很甜？我要 3 顆！'], ['s', '很甜喔！順便來一袋番石榴？'], ['c', '好啊，番石榴也一袋！'], ['s', '✍ 柚子 3 顆＋番石榴 1 袋']], 3, 1, [['c', '這麼大顆！'], ['s', 'RM29，番石榴送妳試吃 😉']]],
+  [officeW[17], 18, [['c', '幫駐地GM也訂 1 顆，他說上次的很好吃'], ['s', '沒問題！挑一顆最大的 👍'], ['c', '記在主管室帳上 😄'], ['s', '✍ 主管室 1 顆']], 1, 0, [['c', '我拿去經理室給駐地GM'], ['s', '最大顆的在這 👍']]],
+];
+const frDay = d => gmWorkDay(d) && dowOfDate(d) !== 0;   // 週一有幹部會議，不排
+// 桌上訂單牌（故事當天才顯示）
+const frSheet = label('', 'il frO', new V3(6, SU_Y2 + 2.0, 19.2), scene, 'r2');
+const frPaper = box(0.3, 0.01, 0.22, MAT.white, 5.6, SU_Y2 + 0.8, 18.75, b2, false); frPaper.visible = false;
+function frSheetUpd() { frSheet.innerHTML = FRUIT.ph ? `📝 sales_2 水果訂單：柚子 ${FRUIT.sold} 顆${FRUIT.guava ? `・番石榴 ${FRUIT.guava} 袋` : ''}` : ''; frPaper.visible = !!FRUIT.ph; }
+// 一顆柚子／一箱柚子
+const FR_PM = M(0xd6dc55);
+function frFruit(n) { const g = new THREE.Group(); for (let k = 0; k < n; k++) mesh(new THREE.SphereGeometry(0.12, 10, 8), FR_PM, (k % 3 - 1) * 0.2, 0.12 + Math.floor(k / 3) * 0.16, (k % 2) * 0.08, g, false); return g; }
+function frCrate() { const g = new THREE.Group(); box(0.62, 0.26, 0.42, MAT.woodL, 0, 0.13, 0, g, false); const f = frFruit(6); f.position.y = 0.16; f.scale.setScalar(0.85); g.add(f); return g; }
+// 小貨車（爸爸開來，停在大門外大馬路）
+{
+  const g = new THREE.Group(), T = FRUIT.truck = { g, x: 0, tx: 0, st: 'off', cb: null }; scene.add(g); g.visible = false;
+  box(1.9, 0.6, 4.2, M(0x2f7f3f), 0, 0.75, 0, g); box(1.8, 0.8, 1.6, M(0x2f7f3f), 0, 1.45, 1.1, g); box(1.7, 0.5, 0.05, MAT.winF, 0, 1.55, 1.92, g, false);
+  for (const z of [1.3, -1.3]) for (const s of [-1, 1]) cyl(0.38, 0.38, 0.3, MAT.rubber, s * 0.95, 0.38, z, g, 12).rotation.z = Math.PI / 2;
+  for (let k = 0; k < 4; k++) { const c = frCrate(); c.position.set((k % 2 - 0.5) * 0.8, 1.05, -0.4 - Math.floor(k / 2) * 0.9); g.add(c); }
+  sign('淡文自家果園 Tambun Pomelo', 1.8, 0.35, 0, 1.0, -2.12, Math.PI, g, '#3f7f2f');
+  const dad = T.dad = person({ suit: M(0x7a8b99), skin: NAT.cn.skin[0], hair: 's', female: false }); scene.add(dad); dad.visible = false;
+  T.bub = styBubble(dad);
+}
+const FR_STOP = GW + 7.5, FR_ROADZ = 61.6;
+function frTruck(dir, cb) {
+  const T = FRUIT.truck; T.g.visible = true; T.cb = cb || null; T.st = 'drive';
+  if (dir === 'in') { T.x = GW - 150; T.tx = FR_STOP; } else T.tx = GW + 160;
+  T.g.rotation.y = T.tx > T.x ? Math.PI / 2 : -Math.PI / 2; T.g.position.set(T.x, 0, FR_ROADZ);
+}
+function frTruckOff() { const T = FRUIT.truck; T.st = 'off'; T.g.visible = false; T.dad.visible = false; sayB(T.bub, ''); }
+function frTick(dt) {
+  const T = FRUIT.truck;
+  if (T.st === 'drive') { const d = T.tx - T.x, s = 16 * dt; if (Math.abs(d) <= s) { T.x = T.tx; T.st = 'park'; if (Math.abs(T.x - FR_STOP) > 1) frTruckOff(); const cb = T.cb; T.cb = null; if (cb) cb(); } else T.x += Math.sign(d) * s; T.g.position.x = T.x; }
+  if (FRUIT.wait >= 0) { FRUIT.wait -= dt; if (FRUIT.wait < 0) frPart2(); }   // 第一段結束：跳到 15:58 開始第二段（不在 updCoffee 迴圈裡跳時間）
+}
+function styNearGate() { const gx = (GATE.x1 + GATE.x2) / 2; return CF.jobs.some(j => j.st === 'story' && j.fl === 'out' && Math.abs(j.w.g.position.x - gx) < 12 && Math.abs(j.w.g.position.z - GATE.z) < 14); }
+// 換日：清掉訂單（同一天跳時間不清，兩段故事之間要保留訂單）
+function frReset() { if (FRUIT.date === String(+S.date)) return; FRUIT.date = String(+S.date); FRUIT.ph = 0; FRUIT.sold = 0; FRUIT.guava = 0; FRUIT.wait = -1; FRUIT.busy = null; FRUIT.host = null; FRUIT.jobs = []; frTruckOff(); frSheetUpd(); }
+const FR_SB = styBubble(STY_S2.g);
+// sales_2 坐在座位上當主人（不站起來）：借用咖啡工作，排程不會把她叫走
+function frHost(where) {
+  const w = STY_S2, j = coffeeJob(w); j.st = 'story'; j.k = 'host'; j.fl = '2F'; j.where = where; j.run = () => styFrame(j);
+  j.onReset = () => { sayB(FR_SB, ''); }; return j;
+}
+const frSay = (who, cj, t) => { if (who === 's') { sayB(FR_SB, t); cfBubble(cj, ''); } else { cfBubble(cj, t); sayB(FR_SB, ''); } };
+// 同事走到 sales_2 座位旁（東側），講完話回座位
+const FR_SPOT = [sP2(7.4, 16.6), sP2(7.4, 17.6)];
+function frVisit(w, k, lines, onTalk, onDone) {
+  const j = styJob(w, '到 sales_2 座位買水果'), out = styDesk(w).slice().reverse();
+  styGo(j, [...out, sP2(8.6 + k * 0.9, 16.6)]); j.k = 'go';   // 先走到她座位後方排隊（一次只跟一位同事講話）
+  j.run = dt => {
+    if (j.k === 'go') { if (styWalk(j, dt)) { j.k = 'queue'; w.g.rotation.y = -Math.PI / 2; } }
+    else if (j.k === 'queue') { if (FRUIT.busy && FRUIT.busy !== j) cfBubble(j, '⏳ 排隊'); else { FRUIT.busy = j; cfBubble(j, ''); styGo(j, FR_SPOT); j.k = 'step'; } }
+    else if (j.k === 'step') { if (styWalk(j, dt)) { j.k = 'talk'; j.t = 0; j.g0 = STY_S2.g.rotation.y; w.g.rotation.y = -Math.PI / 2; STY_S2.g.rotation.y = Math.PI / 2; } }
+    else if (j.k === 'talk') {
+      const n = Math.min(lines.length - 1, Math.floor(j.t / 2.6)); if (j.ln !== n) { j.ln = n; frSay(lines[n][0], j, lines[n][1]); if (onTalk) onTalk(j, n); }
+      if (j.t > lines.length * 2.6 + 0.6) { frSay('c', j, ''); STY_S2.g.rotation.y = STY_S2.home.ry; if (FRUIT.busy === j) FRUIT.busy = null; j.k = 'back'; styGo(j, [FR_SPOT[0], ...styDesk(w)]); }
+    } else if (j.k === 'back') { if (styWalk(j, dt)) { cfDone(j); if (onDone) onDone(j); } }
+    if (j.w.coffee === j) styFrame(j);
+  };
+  FRUIT.jobs.push(j); return j;
+}
+function frGo() {
+  styClose();
+  if (FRUIT.host && FRUIT.host.w.coffee === FRUIT.host) { styCam(FRUIT.host); cfToast('🍊 買柚子進行中'); return; }
+  let d = S.date; if (!(frDay(d) && S.min < 632)) { do d = styNext(d); while (!frDay(d)); }
+  warp(d, 633); frReset(); frPart1();
+}
+// ① 訂貨
+function frPart1() {
+  const h = FRUIT.host = frHost('同事來訂柚子（自家果園）'); FRUIT.ph = 1; frSheetUpd();
+  styCam(h); cfToast(`🍊 ${fmtDate(S.date)} 10:35：同事到 ${STY_S2.st.name} 座位訂柚子（家裡在怡保淡文種水果）`);
+  const left = new Set();
+  FR_BUY.forEach(([w, at, lines, n, gv], k) => left.add(k));
+  h.run = dt => {
+    styFrame(h);
+    FR_BUY.forEach(([w, at, lines, n, gv], k) => {
+      if (h.t < at || h['v' + k]) return;
+      if (!styFree(w)) { if (h.t > at + 20) { h['v' + k] = 1; left.delete(k); } return; }   // 同事不在座位：跳過
+      h['v' + k] = 1;
+      frVisit(w, k, lines, (j, i) => { if (i === lines.length - 1) { FRUIT.sold += n; FRUIT.guava += gv; frSheetUpd(); } }, () => left.delete(k));
+    });
+    if (!left.size && !h.end) {
+      h.end = 1; cfDone(h); FRUIT.host = null;
+      cfToast(`📝 今天的訂單：柚子 ${FRUIT.sold} 顆${FRUIT.guava ? `、番石榴 ${FRUIT.guava} 袋` : ''}，下午 16:00 家裡送貨 → 跳到下午`);
+      FRUIT.wait = 3;
+    }
+  };
+}
+// ② 送貨、領貨、同事來拿
+function frPart2() {
+  const day = S.date; warp(day, 958); frReset(); FRUIT.ph = 2; frSheetUpd();
+  const w = STY_S2, j = FRUIT.host = frHost('家裡送柚子到大門，去領貨'), T = FRUIT.truck, h0 = w.home.pos, L1 = WN.L1, LO = WN.LO;
+  const op = (x, z) => ({ x, y: SU_FY.out, z, fl: 'out' });
+  const toGate = [sP2(h0.x, 16.6), sP2(-2, 16.6), ...suGP('O3', 'L1').pts, ...suF(L1.x, L1.z, LO.x, LO.z), ...suGP('LO', 'GT').pts, op(GW, SW + 1.6), op(FR_STOP - 2.2, 60.0)];
+  j.k = 'wait'; j.t = 0; CF.cam = null; setView('ext'); flyTo([GW + 30, 22, 95], [GW + 6, 0, 58], 1.4);
+  cfToast(`🚚 16:00：${w.st.name} 的爸爸開小貨車送柚子來了`);
+  frTruck('in', () => { T.dad.position.set(FR_STOP - 0.6, 0, 60.1); T.dad.rotation.y = -Math.PI / 2; T.dad.visible = true; sayB(T.bub, '📱 柚子送到大門囉！'); j.k = 'call'; j.t = 0; });
+  j.onReset = () => { sayB(FR_SB, ''); frTruckOff(); };
+  j.run = dt => {
+    const g = w.g;
+    switch (j.k) {
+      case 'call': if (j.t > 0.3) sayB(FR_SB, '📱 爸，我馬上下去！');
+        if (j.t > 2.6) { sayB(FR_SB, ''); scene.attach(g); g.position.y = SU_Y2; styGo(j, toGate); j.k = 'out'; styCam(j); }
+        break;
+      case 'out': if (j.fl === 'out' && !j.oc && CF.cam && CF.cam.j === j) { j.oc = 1; styCam(j); }   // 走出大樓：鏡頭改成戶外視角
+        if (styWalk(j, dt, 3.8)) { g.rotation.y = Math.PI / 2; j.k = 'meet'; j.t = 0; sayB(T.bub, `柚子 ${FRUIT.sold} 顆${FRUIT.guava ? `、番石榴 ${FRUIT.guava} 袋` : ''}，都挑好的！`); } break;
+      case 'meet':
+        if (j.t > 2.8 && !j.crate) { j.crate = frCrate(); j.crate.position.set(0, 0.95, 0.38); g.add(j.crate); sayB(FR_SB, '謝謝爸！路上小心 ❤'); sayB(T.bub, ''); }
+        if (j.t > 5.2 && T.dad.visible) { sayB(FR_SB, ''); T.dad.visible = false; sayB(T.bub, ''); frTruck('out'); }
+        if (j.t > 5.6) { styGo(j, toGate.slice().reverse()); j.k = 'in'; }
+        break;
+      case 'in': if (styWalk(j, dt, 3.4)) {
+        g.position.set(h0.x, h0.y, h0.z); g.rotation.y = w.home.ry; j.crate.removeFromParent(); j.crate.position.set(6.55, SU_Y2 + 0.79, 18.25); b2.add(j.crate);
+        sayB(FR_SB, '🍊 訂的柚子到囉～來拿！'); j.k = 'hand'; j.t = 0; j.left = new Set(FR_BUY.map((b, k) => k));
+      } break;
+      case 'hand':
+        if (j.t > 2.5 && !j.c0) { j.c0 = 1; sayB(FR_SB, ''); }
+        FR_BUY.forEach(([cw, at, , n, gv, lines2], k) => {
+          if (j.t < 2 + at * 0.8 || j['v' + k]) return;
+          if (!styFree(cw)) { if (j.t > 25 + at) { j['v' + k] = 1; j.left.delete(k); } return; }
+          j['v' + k] = 1;
+          frVisit(cw, k, lines2, (cj, i) => { if (i === 0 && !cj.bag) { cj.bag = frFruit(Math.min(3, n)); cj.bag.scale.setScalar(0.8); cj.bag.position.copy(CF_HAND); cj.w.g.add(cj.bag); } }, cj => { if (cj.bag) cj.bag.removeFromParent(); if (k === 2) frToGM(cw); j.left.delete(k); });
+        });
+        if (!j.left.size && !j.end) { j.end = 1; j.k = 'done'; j.t = 0; sayB(FR_SB, '😊 全部送完！下次再跟我訂～'); }
+        break;
+      case 'done': if (j.t > 3) { sayB(FR_SB, ''); if (j.crate) j.crate.removeFromParent(); cfDone(j); FRUIT.host = null; cfToast(`🍊 今天 ${w.st.name} 幫家裡賣出柚子 ${FRUIT.sold} 顆${FRUIT.guava ? `、番石榴 ${FRUIT.guava} 袋` : ''}`); } break;
+    }
+    if (j.w.coffee === j) styFrame(j);
+  };
+  const cr = j.onReset; j.onReset = () => { cr(); if (j.crate) j.crate.removeFromParent(); };
+}
+// 主管秘書把駐地GM那顆送到經理室
+function frToGM(w) {
+  if (!styFree(w) || !styGmIn()) return;
+  const j = styJob(w, '把柚子送到經理室給駐地GM'), h = w.home.pos;
+  j.bag = frFruit(1); j.bag.position.copy(CF_HAND); w.g.add(j.bag);
+  styGo(j, [sP2(h.x, 16.6), ...STY_GMIN]); j.k = 'go';
+  j.onReset = () => sayB(STY_GB, '');
+  j.run = dt => {
+    if (j.k === 'go') { if (styWalk(j, dt)) { w.g.rotation.y = -Math.PI / 2; j.k = 'give'; j.t = 0; cfBubble(j, '駐地GM，sales_2 家的柚子，挑最大顆的！'); } }
+    else if (j.k === 'give') { if (j.t > 2.6) { cfBubble(j, ''); sayB(STY_GB, '🍊 謝謝！她家的柚子最甜'); } if (j.t > 5.4) { sayB(STY_GB, ''); j.bag.removeFromParent(); j.bag = null; frGmFruit(); styGo(j, styGmOut(w)); j.k = 'back'; } }
+    else if (j.k === 'back') { if (styWalk(j, dt)) cfDone(j); }
+    if (j.w.coffee === j) styFrame(j);
+  };
+}
+let frGmF = null;
+function frGmFruit() { if (frGmF) return; frGmF = frFruit(1); frGmF.position.set(-11.2, SU_Y2 + 0.9, 7.0); b2.add(frGmF); }
+
 /* ---- 活動面板入口 ---- */
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡種水果，想買柚子可以找她。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請喝飲料</button><button id="styA3">🍊 找 ${STY_S2.st.name}</button></div></div>`);
-$('styA1').onclick = styCoffeeWatch; $('styA2').onclick = styDrinkGo; $('styA3').onclick = () => sfGo(STY_S2.st);
+$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡在怡保淡文（Tambun）種水果：早上同事到她座位訂柚子，下午家裡的小貨車送到大門，她去大門領貨，同事再來拿。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請喝飲料</button><button id="styA3">🍊 看買柚子</button></div></div>`);
+$('styA1').onclick = styCoffeeWatch; $('styA2').onclick = styDrinkGo; $('styA3').onclick = frGo;
 window.__sty = { STY, styCoffeeWatch, styDrinkGo, STY_AS, STY_PC, STY_S2 };   // 測試用
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); suPlan(S.date); gmPlan(); storyReset(); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
