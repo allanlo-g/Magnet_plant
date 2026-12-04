@@ -354,6 +354,7 @@ body.trip #trEnd.on{display:flex}
 #sfRes a i{width:9px;height:9px;border-radius:50%;grid-row:span 2}
 #sfRes a small{color:var(--sub);font-size:10.5px;grid-column:2}
 .sfHint{font-size:11px;color:var(--sub);padding:3px 2px}
+.stNote{margin-top:6px;padding:5px 8px;border-radius:8px;background:rgba(255,227,107,.14);border-left:3px solid #f2c230;font-size:12.5px;line-height:1.55}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -1122,9 +1123,9 @@ const OFFICE = [
   ['cn', '駐地GM', 'M', 's', '駐地GM'], ['cn', 'admin_finance_1', 'F', 's', '財務主管'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'admin_HR', 'F', 't', '人事'],
   ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'admin_Buyer', 'F', 't', '採購'], ['in', 'sales_1', 'F', 'l', '業務員'],
   ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
-  ['in', 'Vijay Subramaniam', 'M', 's', '工程'], ['cn', 'admin_Assistant', 'F', 's', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
-  // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線各調 1 人（印度／華人／馬來），總數仍 230
-  ['in', 'sales_2', 'F', 'l', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['my', 'admin_PC-Assistant', 'M', 's', '生管助理'],
+  ['in', 'Vijay Subramaniam', 'M', 's', '工程'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
+  // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線調來，總數仍 230；同日情境設定：sales_2 華人（家裡種水果）、admin_Assistant 改馬來人、admin_PC-Assistant 華人
+  ['cn', 'sales_2', 'F', 'p', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['cn', 'admin_PC-Assistant', 'M', 's', '生管助理'],
 ];
 const KITCHEN = [['my', '安娣_auntie', 'F', 't', '主廚'], ['my', 'Kamal Yusof', 'M', 's', '廚師'], ['id', 'Sri Wahyuni', 'F', 't', '廚房助理']];
 const GUARDS = [['np', 'Dil Bahadur Gurung', 'M', 's', '警衛']];
@@ -1160,8 +1161,8 @@ const PROD_N = 29;
   for (const [k, n] of [['cn', 18], ['my', 69], ['in', 76], ['np', 13], ['vn', 5]]) for (let c = 0; c < n; c++) { let g, t = 0; do g = GEN[k](); while (used.has(g[0]) && ++t < 60); used.add(g[0]); list.push([k, g[0], g[1] ? 'F' : 'M', g[2]]); }
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   PROD.push(...list);
-  // 調 3 人到 2F 辦公室（sales_2 印度、admin_secretary 華人、admin_PC-Assistant 馬來）：各移除正常班區段最後一位同族群的產線員工，族群人數不變
-  for (const nat of ['in', 'cn', 'my']) { let j = 99; while (j >= PROD_N && PROD[j][0] !== nat) j--; PROD.splice(j, 1); }
+  // 辦公室族群異動（新增 3 席都是華人、admin_Assistant 華人→馬來）：從正常班區段尾端移除 2 位華人、1 位馬來產線員工，各族群人數不變
+  for (const nat of ['cn', 'cn', 'my']) { let j = 99; while (j >= PROD_N && PROD[j][0] !== nat) j--; PROD.splice(j, 1); }
 }
 
 const GEO = {
@@ -1600,7 +1601,7 @@ function startCoffee() {
   cfToast(`☕ ${w.st.name}（${w.st.role}）去茶水間喝咖啡`);
 }
 function coffeeReset() {
-  for (const j of CF.jobs) { if (j.cup) j.cup.removeFromParent(); if (j.cookie) j.cookie.removeFromParent(); if (j.bub) j.bub.removeFromParent(); j.w.coffee = null; placeHome(j.w); }
+  for (const j of CF.jobs) { if (j.onReset) j.onReset(); if (j.cup) j.cup.removeFromParent(); if (j.cookie) j.cookie.removeFromParent(); if (j.bub) j.bub.removeFromParent(); j.w.coffee = null; placeHome(j.w); }
   CF.jobs = []; CF.machine = null; CF.cam = null; cfStream.visible = false; cfCoin.visible = false; cfLed.material.emissiveIntensity = 0;
 }
 function cfDone(j) {
@@ -1649,6 +1650,7 @@ function updCoffee(dt) {
         if (j.t >= 3.2 * 3) { j.st = 'back'; const r = cfRoute(j.w).reverse(); cfGo(j, [[j.spot[0], j.spot[1]], CF_Q, ...r.slice(1)]); cfBubble(j, '💪 回去上班'); j.cup.rotation.x = 0; j.cup.position.copy(CF_HAND); }
         break; }
       case 'back': if (cfWalk(j, dt)) cfDone(j); else if (j.pi > 3 && j.bub) cfBubble(j, ''); break;
+      default: if (j.run) j.run(dt);   // 員工小故事（83_staff_stories.js）借用咖啡工作：活動期間時鐘放慢、換日／跳時間自動收拾
     }
   }
   const e1 = $('cfCnt'); if (e1) { e1.textContent = CF.cups; $('cfRm').textContent = CF.cups; }
@@ -1749,7 +1751,8 @@ const asmProp = prop(new THREE.Group(), onDow(2), 470, 545); scene.add(asmProp);
   standee([['品質・5S', 46, 90], ['Quality & 5S', 26, 150], ['首件檢查', 30, 230], ['不良不流出', 30, 280], ['整理整頓', 30, 350], ['🏅 本月之星', 32, 440]], 3.5, 25.6, 0, g, '#0f6a3a');
 }
 // 馬來式自助餐：棚子、餐台、圓桌
-const bufProp = prop(new THREE.Group(), onDow(4), 540, 960); scene.add(bufProp);
+const BUF_ON = d => dowOfDate(d) === 4 && !festOff(d) && !festCeleb(d) && !isAnniv(d) && !isTripD1(d) && !isTripD2(d);   // 有辦自助餐的週五（放假、節慶午宴、廠慶、旅遊不辦）
+const bufProp = prop(new THREE.Group(), BUF_ON, 680, 792); scene.add(bufProp);   // 只在週五自助餐前後出現：11:20 搭棚 → 約 13:06 散場 → 13:12 拆除（2026-12-04 使用者：沒活動時草地不該有帳篷）
 {
   const g = bufProp;
   tent(-6, 22, 28, 35.2, g); tent(26, 40.5, 30.5, 47.6, g); tent(40.5, 54.5, 30.5, 47.6, g);
@@ -1794,7 +1797,7 @@ evLabel([22, 17.4, 52], onDow(1, 2, 3, 4, 5, 6), 441, 460, [[441, '🌅 警衛�
 evLabel([22, 17.4, 52], onDow(...ALLD), 1066, 1092, [[1066, '🌇 警衛前往升旗台'], [1080, '⬇ 降旗中（三旗）'], [1085, '🧺 收旗、摺旗後送回警衛室']]);
 evLabel([-5, 5.4, 22.6], onDow(2), 484, 534, [[484, '📢 全體員工集會：至 1F 大門前集合'], [495, '🎤 駐地GM致詞：本月營運與生產目標'], [501, '🦺 工安宣導：PPE 穿戴、機台上鎖掛牌（LOTO）'], [507, '✅ 品質宣導：首件檢查、不良品不流出'], [513, '🧹 5S 與環境：整理整頓、垃圾分類'], [518, '🏅 表揚本月優秀員工與零災害班組'], [522, '🌐 新規定以中、英、馬來、越南、尼泊爾語宣達'], [525, '✅ 集會結束，回到工作崗位']]);
 evLabel([22, 6.8, 38], onDow(4), 712, 792, [[712, '⛺ 棚子已搭好，廚房準備餐點中'], [720, '🍛 開放取餐！Jemput makan～'], [735, '🗣 用餐交流：各國同事同桌'], [760, '🍰 甜點 Kuih 與 Teh Tarik 時間'], [776, '🧹 收拾桌面，準備回到工作崗位']]);
-evLabel([8, 2.6, 31], onDow(4), 600, 900, [[600, '🍛 Nasi Lemak・Rendang・Ayam Goreng・Sayur Lodeh・Satay・Kuih・Teh Tarik（Halal 清真）']], 'il');
+evLabel([8, 2.6, 31], BUF_ON, 680, 792, [[680, '🍛 Nasi Lemak・Rendang・Ayam Goreng・Sayur Lodeh・Satay・Kuih・Teh Tarik（Halal 清真）']], 'il');
 const TOPICS = [['🏠 宿舍生活', ['熱水供應時段想延長', '週末想辦廚藝交流', '洗衣機排隊時間長']], ['🦺 工作安全', ['研磨區耳塞需要補貨', '夜班走道照明可再加強', '新人訓練想多一次實作']], ['🎉 家鄉與節慶', ['開齋節、屠妖節、春節、Dashain 一起慶祝', '想念家鄉的味道', '想辦一場各國料理日']], ['💰 薪資福利 Q&A', ['加班費怎麼計算？', '匯款回家的手續', '年假如何申請？']]];
 TOPICS.forEach(([tp, ls], k) => { const c = talkC(k), lines = [[1028, `${tp}｜主持：${TALK_FAC[k].st.name}`]]; ls.forEach((l, n) => lines.push([1040 + n * 16, `${tp}｜💬 ${l}`])); lines.push([1090, `${tp}｜📝 人事彙整，下週回覆`]); evLabel([c[0], 3.4, c[1]], onDow(1), 1028, 1100, lines); });
 evLabel([FOUNT.x, 6.8, FOUNT.z], onDow(1), 1018, 1106, [[1018, '💬 員工談心：4 組圍坐，人事、廠長、品保、工安各帶一組'], [1092, '🙏 謝謝大家分享！意見列入改善追蹤']]);
@@ -3942,6 +3945,7 @@ function staffWhere(st) {
   if (st.su) return suWhere();
   if (st.gm && st.w.where === 'gmoff') return gmWhere();
   const w = st.w;
+  if (w.coffee && w.coffee.where) return w.coffee.where;   // 員工小故事進行中（83_staff_stories.js）
   if (w.where === 'evt') { const e = EVENTS.find(e => e.id === w.evt); return `參加活動：${e ? e.icon + ' ' + e.name : ''}`; }
   if (w.where === 'desk' && !st.g.visible) return '下班（自宅）';
   return { desk: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室', home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', trip: '🧳 員工旅遊中', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
@@ -3953,7 +3957,9 @@ function showStaff(st) {
   const N = NAT[st.nat];
   $('infoT').innerHTML = `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${N.c};margin-right:6px"></i>${st.name}`;
   $('infoB').innerHTML = `族群：${N.n}（${N.local ? '本地員工' : '外籍員工'}）<br>職務：${st.role}（${KIND_TXT[st.kind]}）<br>班別：${st.kind === 'prod' ? shiftDesc(st.w) : st.kind === 'guard' ? '警衛（日夜值勤）' : '正常班 08:00–17:00'}<br>住宿：${st.kind === 'prod' ? (st.local ? '自宅通勤，經大門進出' : '員工宿舍') : (N.local ? '自宅通勤' : '員工宿舍')}`;
-  $('infoA').innerHTML = ''; $('info').style.display = 'block'; $('infoL').textContent = '▶ ' + staffWhere(st);
+  if (st.note) $('infoB').insertAdjacentHTML('beforeend', `<div class="stNote">📒 ${st.note}</div>`);   // 員工小檔案（83_staff_stories.js）
+  $('infoA').innerHTML = st.btns ? st.btns() : ''; $('info').style.display = 'block'; $('infoL').textContent = '▶ ' + staffWhere(st);
+  if (st.bind) st.bind();
   updNames();
 }
 function updUI() {
@@ -6845,7 +6851,8 @@ function suFrame() {
 function suFollow() {
   if (SU.away) { cfToast('🇹🇼 Specialist Su 返台休假中，' + (SU.lv && SU.lv.v ? suMD(SU.lv.v.ret) + ' 晚上回廠' : '過幾天回廠')); return; }
   setTour(false); closeInfo(); const p = SU.g.position, want = SU.fl === '2F' ? 'in2' : SU.fl === '1F' || SU.fl === 'fac' ? 'in1' : null; if (want) setView(want);
-  const o = SU.fl === 'out' ? [16, 22, p.z > 35 ? -20 : 20] : [6, 14, 10]; flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1, p.z], 1.4);   // 靠南側圍牆時改從北邊看，避免鏡頭卡進警衛室 suCam = { fly, last: p.clone() };
+  const o = SU.fl === 'out' ? [16, 22, p.z > 35 ? -20 : 20] : [6, 14, 10]; flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1, p.z], 1.4);   // 靠南側圍牆時改從北邊看，避免鏡頭卡進警衛室
+  suCam = { fly, last: p.clone() };
   if (isMobile()) closeSheets();
 }
 controls.addEventListener('start', () => { suCam = null; });
@@ -6882,7 +6889,7 @@ window.__su = { SU, SUP, suPlan, suLeave, suLeaves, suPath, suShow, suFollow, su
    列出符合的人與目前位置，點一下：開資料卡＋鏡頭飛過去跟拍（看得到時）；在廠房內、宿舍、下班在家時改飛到該區並提示。
    Specialist Su 也搜得到（另計，不在 STAFF）。 */
 $('bNames').insertAdjacentHTML('afterend', '<button class="sm" id="bFind">🔍 找人</button>');
-$('crew').querySelector('h3').insertAdjacentHTML('afterend', '<div id="sfBox"><input id="sfIn" type="search" placeholder="輸入姓名或職稱，例如 Su、sales_1" autocomplete="off"><div id="sfRes"></div></div>');
+$('crew').querySelector('h3').insertAdjacentHTML('afterend', '<div id="sfBox"><input id="sfIn" type="search" placeholder="輸入姓名、職稱或關鍵字，例如 Su、sales_1、柚子" autocomplete="off"><div id="sfRes"></div></div>');
 const FIND = { open: false, cam: null };
 $('bFind').onclick = () => {
   FIND.open = !FIND.open; $('sfBox').classList.toggle('on', FIND.open); $('bFind').classList.toggle('act', FIND.open);
@@ -6895,7 +6902,7 @@ const sfRole = st => st.su ? '總公司派駐專員' : st.kind === 'prod' && st.
 function sfList() {
   const q = $('sfIn').value.trim().toLowerCase(), box = $('sfRes');
   if (!q) { box.innerHTML = '<div class="sfHint">可以搜尋姓名或職稱（共 230 位員工＋總公司派駐專員）</div>'; return; }
-  const sc = st => { const n = st.name.toLowerCase(); return n === q ? 0 : n.startsWith(q) || n.includes(' ' + q) ? 1 : n.includes(q) ? 2 : sfRole(st).toLowerCase().includes(q) ? 3 : 9; };   // 完全相符 → 字首相符 → 部分相符 → 職稱相符
+  const sc = st => { const n = st.name.toLowerCase(); return n === q ? 0 : n.startsWith(q) || n.includes(' ' + q) ? 1 : n.includes(q) ? 2 : sfRole(st).toLowerCase().includes(q) ? 3 : st.note && st.note.toLowerCase().includes(q) ? 4 : 9; };   // 完全相符 → 字首相符 → 部分相符 → 職稱相符 → 小檔案相符（例如「柚子」）
   const hit = sfAll().map(st => [sc(st), st]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || (a[1].kind === 'prod') - (b[1].kind === 'prod')).map(x => x[1]);
   FIND.hit = hit.slice(0, 12);
   box.innerHTML = hit.length ? FIND.hit.map((st, i) => `<a data-k="${i}"><i style="background:${st.su ? '#9cc3e6' : NAT[st.nat].c}"></i><b>${st.name}</b><small>${sfRole(st)}・${staffWhere(st)}</small></a>`).join('') + (hit.length > 12 ? `<div class="sfHint">還有 ${hit.length - 12} 位，請再多打幾個字</div>` : '')
@@ -6994,15 +7001,215 @@ function gmShow(st) {
   updNames();
 }
 window.__gm = { GMW, GMV, gmWant, gmWhere };   // 測試用
+/* ================= 員工小故事（2026-12-04 使用者設定） =================
+   ・sales_2（業務助理，華人）：家裡是種水果的，買柚子等水果可以找她——桌上放一箱自家柚子。
+   ・admin_Assistant（行政助理，馬來人）：每天都幫駐地GM泡一杯咖啡，放到經理室。
+     上班日 08:20（週三集會後 08:55）從座位走到茶水間沖一杯，送進經理室放在桌上，再回座位；杯子 11:30 收走。
+   ・admin_PC-Assistant（生管助理，華人）：有一天看到駐地GM心情不好，特地去 1F 食堂買拉茶請主管喝——貼心善良的員工。
+     活動面板「💗 員工小故事」按鈕觸發（不在上班時段就跳到下一個上班日 14:10）。
+   兩段都借用咖啡工作（CF.jobs）：期間時鐘自動放慢、跳時間／換日由 coffeeReset 收拾；人物移動另外處理（可跨樓層）。 */
+const STY_S2 = officeW[16], STY_AS = officeW[13], STY_PC = officeW[18], STY_AUNT = kitchenW[0];
+STY_S2.st.note = '華人。家裡是種水果的（自家果園），想買柚子等水果可以找她；桌上放著一箱自家柚子。';
+STY_AS.st.note = '馬來人。每天都會幫駐地GM泡一杯咖啡，放到經理室（上班日約 08:20，週三集會後約 08:55）。';
+STY_PC.st.note = '華人。貼心善良：有一天看到駐地GM心情不好，特地去食堂買了一杯拉茶請主管喝。';
+STY_AS.st.btns = () => '<button id="styP">☕ 看泡咖啡給駐地GM</button>'; STY_AS.st.bind = () => { $('styP').onclick = styCoffeeWatch; };
+STY_PC.st.btns = () => '<button id="styP">🧋 看請駐地GM喝飲料</button>'; STY_PC.st.bind = () => { $('styP').onclick = styDrinkGo; };
+
+/* ---- sales_2 桌上：一箱自家柚子 ---- */
+{
+  const gw = SU_Y2, x = 6.55, z = 18.75, pm = M(0xd6dc55);
+  box(0.62, 0.26, 0.42, MAT.woodL, x, gw + 0.92, z, b2, false);
+  for (const [dx, dz] of [[-0.15, -0.08], [0.15, -0.08], [0, 0.1]]) mesh(new THREE.SphereGeometry(0.13, 10, 8), pm, x + dx, gw + 1.12, z + dz, b2, false);
+  sign('自家柚子・水果找我', 0.9, 0.2, x, gw + 1.42, z - 0.2, Math.PI, b2, '#3f7f2f');
+}
+
+const STY = { day: '', cof: 0, cj: null, gmCup: null, tea: null, story: null, follow: false, aunt: null };
+const sP2 = (x, z) => ({ x, y: SU_Y2, z, fl: '2F' });
+const styFree = w => w.where === 'desk' && w.g.visible && !w.path && !w.coffee;
+const styGmIn = () => GMW.where === 'desk' && GMW.g.visible && !GMW.path && !GMW.coffee && !MTG_ON(dowOf(), S.min);
+const styCofT = d => dowOfDate(d) === 2 ? 535 : 500;
+function styBubble(g) { const d = document.createElement('div'); d.className = 'cfbub'; const o = new CSS2DObject(d); o.position.set(0, 2.55, 0); g.add(o); o.visible = false; return o; }
+const STY_GB = styBubble(GMW.g), STY_AB = styBubble(STY_AUNT.g);
+const sayB = (o, t) => { o.element.textContent = t || ''; o.visible = !!t; };
+// 座位 ↔ 2F 走道（z 16.6；座位在北排時經 x 35 繞到 z 11.3）
+function styDesk(w) { const h = w.home.pos; return h.z < 12 ? [sP2(35, 16.6), sP2(35, 11.3), sP2(h.x, 11.3), sP2(h.x, h.z)] : [sP2(h.x, 16.6), sP2(h.x, h.z)]; }
+const STY_GMIN = [sP2(-1, 16.6), sP2(-1, 2.2), sP2(-6.1, 2.2), sP2(-6.1, 7.6), sP2(-7.6, 7.6)];   // 走道 → 經理室門 → 辦公桌旁
+const styGmOut = w => [...STY_GMIN.slice().reverse(), ...styDesk(w)];
+// 走路（點可帶樓層，經樓梯上下）
+function styGo(j, pts) { j.path = pts; j.pi = 0; }
+function styWalk(j, dt, sp = 3.2) {
+  const g = j.w.g, pos = g.position, L = g.userData.legs; if (!j.path) return true;
+  let step = sp * dt;
+  while (step > 0 && j.path) {
+    const t = j.path[j.pi], dx = t.x - pos.x, dy = t.y - pos.y, dz = t.z - pos.z, d = Math.hypot(dx, dy, dz); j.fl = t.fl;
+    if (d <= step) { pos.set(t.x, t.y, t.z); step -= d; if (++j.pi >= j.path.length) j.path = null; }
+    else { pos.x += dx / d * step; pos.y += dy / d * step; pos.z += dz / d * step; if (Math.hypot(dx, dz) > 0.05) g.rotation.y = Math.atan2(dx, dz); step = 0; }
+  }
+  if (j.path) { j.ph += dt * 9; L[0].rotation.x = Math.sin(j.ph) * 0.55; L[1].rotation.x = -Math.sin(j.ph) * 0.55; } else L[0].rotation.x = L[1].rotation.x = 0;
+  return !j.path;
+}
+// 開始一段故事：借用咖啡工作，人物掛到場景上（可跨樓層）
+function styJob(w, where) {
+  const j = coffeeJob(w); j.st = 'story'; j.k = ''; j.fl = '2F'; j.where = where;
+  scene.attach(w.g); w.g.rotation.set(0, w.g.rotation.y, 0); w.g.position.y = SU_Y2;
+  return j;
+}
+function styFrame(j) {
+  j.w.g.visible = suShowFl(j.fl);
+  if (CF.cam && CF.cam.j === j) { const v = j.fl === '2F' ? 'in2' : 'in1'; if (S.view !== v) setView(v); }
+}
+function styCam(j) {
+  setView(j.fl === '2F' ? 'in2' : 'in1');
+  const p = j.w.g.getWorldPosition(new V3()); flyTo([p.x + 5, p.y + 7, p.z + 9], [p.x, p.y + 1.2, p.z], 1.2);
+  CF.cam = { j, fly, last: p };
+}
+function styNext(d) { do d = addDays(d, 1); while (!gmWorkDay(d)); return d; }
+function styClose() { setTour(false); closeInfo(); if (isMobile()) closeSheets(); }
+
+/* ---- ☕ 每天幫駐地GM泡咖啡 ---- */
+function styCupOn() {
+  if (STY.gmCup) return;
+  const c = STY.gmCup = cupMesh(); cupLevel(c, 0.85); c.position.set(-8.9, SU_Y2 + 0.9, 7.5); b2.add(c);
+}
+function styCoffeeStart() {
+  const w = STY_AS, j = STY.cj = styJob(w, '幫駐地GM泡咖啡（茶水間 → 經理室）');
+  const r = cfRoute(w).map(([x, z]) => sP2(x, z));
+  styGo(j, [...r, sP2(CF_MACH[0], CF_MACH[1] + 1.6)]); j.k = 'go'; cfBubble(j, '☕ 幫駐地GM泡咖啡');
+  j.onReset = () => { if (CF.machine === j) CF.machine = null; cfStream.visible = false; sayB(STY_GB, ''); };
+  j.run = dt => {
+    const g = w.g;
+    switch (j.k) {
+      case 'go': if (styWalk(j, dt)) j.k = 'q'; break;
+      case 'q': if (CF.machine && CF.machine !== j) { cfBubble(j, '⏳ 等咖啡機'); break; }
+        CF.machine = j; styGo(j, [sP2(CF_MACH[0], CF_MACH[1])]); j.k = 'm'; cfBubble(j, '☕'); break;
+      case 'm': if (styWalk(j, dt)) { j.k = 'brew'; j.t = 0; g.rotation.y = Math.PI; j.cup = cupMesh(); j.cup.position.set(39.4, CGW + 1.04, 1.32); b2.add(j.cup); cfBubble(j, '☕ 沖一杯給駐地GM'); } break;
+      case 'brew': {
+        const on = j.t > 0.5 && j.t < 5.2; cfStream.visible = on; cfLed.material.emissiveIntensity = Math.sin(j.t * 8) > 0 ? 1.4 : 0.3;
+        cupLevel(j.cup, (j.t - 0.5) / 4.7); steamAt(j.cup.getWorldPosition(new V3()), 7, dt);
+        if (j.t >= 5.8) {
+          cfStream.visible = false; cfLed.material.emissiveIntensity = 0; CF.machine = null;
+          g.add(j.cup); j.cup.position.copy(CF_HAND); j.cup.rotation.set(0, 0, 0); j.cup.scale.setScalar(0.8); cupLevel(j.cup, 0.85);
+          styGo(j, [sP2(CF_Q[0], CF_Q[1]), sP2(40, 11.3), sP2(35, 11.3), sP2(35, 16.6), ...STY_GMIN]); j.k = 'deliver'; cfBubble(j, '☕ 小心燙，送去經理室');
+        }
+        break; }
+      case 'deliver': steamAt(j.cup.getWorldPosition(new V3()), 1.5, dt); if (j.pi > 4 && j.bub) cfBubble(j, '');
+        if (styWalk(j, dt)) {
+          g.rotation.y = -Math.PI / 2; j.cup.removeFromParent(); j.cup = null; styCupOn();
+          cfBubble(j, 'Selamat pagi！咖啡幫您放桌上了 ☕'); j.k = 'chat'; j.t = 0;
+        }
+        break;
+      case 'chat': if (j.t > 1.6) sayB(STY_GB, 'Terima kasih 🙏 今天也加油！');
+        if (j.t > 4.4) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, styGmOut(w)); j.k = 'back'; }
+        break;
+      case 'back': if (styWalk(j, dt)) { cfDone(j); STY.cj = null; STY.cof = 2; } break;
+    }
+    if (j.w.coffee === j) styFrame(j);
+  };
+  if (STY.follow) { STY.follow = false; styCam(j); }
+}
+function styCoffeeWatch() {
+  styClose();
+  if (STY.cj) { styCam(STY.cj); cfToast(`☕ ${STY_AS.st.name} 正在幫駐地GM泡咖啡`); return; }
+  let d = S.date; if (!(gmWorkDay(d) && STY.cof === 0 && S.min < styCofT(d) - 1)) d = styNext(d);
+  warp(d, styCofT(d) - 1.5); STY.follow = true; setView('in2');
+  const p = STY_AS.g.getWorldPosition(new V3()); flyTo([p.x + 5, p.y + 7, p.z + 9], [p.x, p.y + 1.2, p.z], 1.2);
+  cfToast(`☕ ${fmtDate(d)} ${timeStr(styCofT(d))}：${STY_AS.st.name} 每天幫駐地GM泡一杯咖啡`);
+}
+
+/* ---- 🧋 看到駐地GM心情不好，請主管喝拉茶 ---- */
+function styTeaCup() {
+  const g = new THREE.Group();
+  cyl(0.085, 0.065, 0.24, M(0xc98a4b), 0, 0.12, 0, g, 12, false);
+  cyl(0.09, 0.09, 0.03, MAT.white, 0, 0.255, 0, g, 12, false);
+  cyl(0.012, 0.012, 0.2, M(0x2f8fdf), 0.03, 0.34, 0, g, 6, false);
+  return g;
+}
+function styAuntBack() { const a = STY.aunt; if (!a) return; STY.aunt = null; sayB(STY_AB, ''); STY_AUNT.g.position.copy(a.p); STY_AUNT.g.rotation.y = a.ry; if (a.cup) a.cup.removeFromParent(); }
+function styDrinkGo() {
+  styClose();
+  if (STY.story) { styCam(STY.story); cfToast('🧋 故事進行中'); return; }
+  const ok = () => gmWorkDay(S.date) && S.min >= 840 && S.min < 895 && styFree(STY_PC) && styGmIn();
+  if (!ok()) { let d = S.date; if (!(gmWorkDay(d) && S.min < 845)) d = styNext(d); warp(d, 850); }
+  if (!ok()) { cfToast('🧋 現在不方便（主管或同仁不在座位），請稍後再試'); return; }
+  styDrinkStart();
+}
+function styDrinkStart() {
+  const w = STY_PC, j = STY.story = styJob(w, '看到駐地GM心情不好，去食堂買拉茶請主管喝'), h = w.home.pos;
+  sayB(STY_GB, '🌧 ……（嘆氣）');
+  styGo(j, [sP2(h.x, 16.6), sP2(-1, 16.6), sP2(-1, 2.2), sP2(-6.1, 2.2), sP2(-6.1, 3.3)]); j.k = 'peek'; cfBubble(j, '📄 送生產日報給駐地GM');
+  j.onReset = () => { sayB(STY_GB, ''); styAuntBack(); STY.story = null; };
+  j.run = dt => {
+    const g = w.g, A = STY_AUNT;
+    switch (j.k) {
+      case 'peek': if (j.pi > 1) cfBubble(j, ''); if (styWalk(j, dt)) { g.rotation.y = 0; j.k = 'think'; j.t = 0; cfBubble(j, '……駐地GM今天好像心情不好'); } break;
+      case 'think': if (j.t > 3) cfBubble(j, '💡 去食堂買杯拉茶給他！');
+        if (j.t > 5.5) { cfBubble(j, ''); const L1 = WN.L1; styGo(j, [...suGP('K2', 'L1').pts, ...suF(L1.x, L1.z, 48.6, 8)]); j.k = 'down'; }
+        break;
+      case 'down': if (styWalk(j, dt, 3.6)) {
+        g.rotation.y = Math.PI / 2; j.k = 'buy'; j.t = 0; cfBubble(j, 'Auntie，一杯 Teh Tarik 少糖，外帶！');
+        if (A.where === 'kitchen' && !STY.aunt) { STY.aunt = { p: A.g.position.clone(), ry: A.g.rotation.y }; A.g.position.set(50.9, A.g.position.y, 8); A.g.rotation.y = -Math.PI / 2; }
+      } break;
+      case 'buy': {
+        const au = !!STY.aunt;
+        if (j.t > 2.6 && j.t < 5.6) { cfBubble(j, ''); if (au) sayB(STY_AB, '好啦！要請老闆的齁？😄'); }
+        if (j.t > 5.6 && j.t < 8.6 && au) sayB(STY_AB, '🫖 拉高高～拉得香香給你');
+        if (j.t > 5.6 && au && !STY.aunt.cup) { const c = STY.aunt.cup = styTeaCup(); c.position.copy(CF_HAND); A.g.add(c); }
+        if (j.t > 8.6 && !j.cup) { if (STY.aunt && STY.aunt.cup) { STY.aunt.cup.removeFromParent(); STY.aunt.cup = null; } j.cup = styTeaCup(); j.cup.position.copy(CF_HAND); j.cup.scale.setScalar(0.85); g.add(j.cup); if (au) sayB(STY_AB, 'RM2.50～叫老闆加油哦！'); cfBubble(j, '謝謝 Auntie！'); }
+        if (j.t > 11.5) { styAuntBack(); cfBubble(j, ''); const L1 = WN.L1; styGo(j, [...suF(48.6, 8, L1.x, L1.z), ...suGP('L1', 'GM').pts, sP2(-6.1, 7.6), sP2(-7.6, 7.6)]); j.k = 'up'; }
+        break; }
+      case 'up': if (styWalk(j, dt, 3.6)) { g.rotation.y = -Math.PI / 2; j.cup.removeFromParent(); j.cup = null; styTeaOn(); j.k = 'give'; j.t = 0; cfBubble(j, '駐地GM，辛苦了！請您喝杯拉茶，休息一下 😊'); } break;
+      case 'give':
+        if (j.t > 3.2 && j.t < 3.4) sayB(STY_GB, '');
+        if (j.t > 3.6) sayB(STY_GB, '🌤 謝謝你……心情好多了！');
+        if (j.t > 3.6 && !j.toast) { j.toast = 1; cfToast(`💗 貼心的 ${w.st.name}：看到主管心情不好，特地買了一杯拉茶`); }
+        if (j.t > 6.8) cfBubble(j, '不客氣！有事再交代我 💪');
+        if (j.t > 9.5) { sayB(STY_GB, ''); cfBubble(j, ''); styGo(j, styGmOut(w)); j.k = 'back'; }
+        break;
+      case 'back': if (styWalk(j, dt)) { cfDone(j); STY.story = null; } break;
+    }
+    if (j.w.coffee === j) styFrame(j);
+  };
+  styCam(j);
+  cfToast(`🧋 ${fmtDate(S.date)} 下午：${w.st.name} 拿生產日報去經理室……`);
+}
+function styTeaOn() {
+  if (STY.tea) return;
+  const g = STY.tea = new THREE.Group(), c = styTeaCup(); c.position.set(-8.75, 0, 7.75); g.add(c);
+  box(0.2, 0.01, 0.16, M(0xffe36b), -9.15, 0.006, 7.85, g, false);   // 便利貼「加油！」
+  g.position.y = SU_Y2 + 0.9; b2.add(g);
+}
+
+/* ---- 每幀：觸發每日咖啡、收杯子；換日重設 ---- */
+function storyReset() {
+  STY.day = String(+S.date); STY.cof = 0; STY.cj = null; STY.story = null; STY.follow = false;
+  if (STY.gmCup) { STY.gmCup.removeFromParent(); STY.gmCup = null; }
+  if (STY.tea) { STY.tea.removeFromParent(); STY.tea = null; }
+  sayB(STY_GB, ''); styAuntBack();
+}
+function updStories() {
+  if (STY.day !== String(+S.date)) storyReset();
+  const m = S.min;
+  if (STY.cof === 0 && gmWorkDay(S.date) && m >= styCofT(S.date)) {
+    if (m > 580) { STY.cof = 2; if (m < 690) styCupOn(); }   // 跳時間錯過送咖啡：杯子已經在桌上
+    else if (styFree(STY_AS) && styGmIn()) { STY.cof = 1; styCoffeeStart(); }
+  }
+  if (STY.gmCup && m >= 690) { STY.gmCup.removeFromParent(); STY.gmCup = null; }   // 11:30 收杯
+  if (STY.tea && m >= 1110) { STY.tea.removeFromParent(); STY.tea = null; }       // 駐地GM回宿舍時帶走
+}
+
+/* ---- 活動面板入口 ---- */
+$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡種水果，想買柚子可以找她。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請喝飲料</button><button id="styA3">🍊 找 ${STY_S2.st.name}</button></div></div>`);
+$('styA1').onclick = styCoffeeWatch; $('styA2').onclick = styDrinkGo; $('styA3').onclick = () => sfGo(STY_S2.st);
+window.__sty = { STY, styCoffeeWatch, styDrinkGo, STY_AS, STY_PC, STY_S2 };   // 測試用
 /* ================= 主迴圈 ================= */
-function newDay() { planDay(S.date); suPlan(S.date); gmPlan(); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
+function newDay() { planDay(S.date); suPlan(S.date); gmPlan(); storyReset(); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
   const dmin = dt * clockRate(); S.min += dmin;
   if (S.min >= 1440) { S.min -= 1440; S.date = addDays(S.date, 1); newDay(); }
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
   walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); updFest(); updFam(dt); updSu(dt); updGM(dt); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updFestFX(dt); updFamFX(dt); updTripFX(); }
+function step(dt) { stepLogic(dt); updStories(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updFestFX(dt); updFamFX(dt); updTripFX(); }
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
 function warp(date, min) {
   coffeeReset();
