@@ -114,6 +114,61 @@ button.sm{padding:4px 8px;font-size:12px}
 </script>
 </head>
 <body>
+<!--VF-GATE 通行碼關卡（正本 src/gate/vf_gate.html；site.html 由建置帶入，index/jobshop 由 套用通行碼.bat 寫入）-->
+<style>
+#vfGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 28%,#1f4470 0%,#0d1b2c 62%,#08111c 100%);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#fff}
+#vfGate .vg{width:100%;max-width:400px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:30px 26px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#vfGate .vgI{font-size:42px;line-height:1}
+#vfGate h1{margin:12px 0 2px;font-size:22px;letter-spacing:.5px}
+#vfGate .vgP{color:#9fc3e6;font-size:13.5px;margin-bottom:18px}
+#vfGate form{display:flex;gap:8px}
+#vfGate input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:16px;outline:none;text-align:center;letter-spacing:2px}
+#vfGate input:focus{border-color:#7fc0ff;box-shadow:0 0 0 3px rgba(127,192,255,.25)}
+#vfGate button{padding:0 18px;border:0;border-radius:10px;background:#2f8fdf;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+#vfGate button:hover{background:#3fa0f0}
+#vfGate .vgE{min-height:20px;margin-top:8px;color:#ff9b9b;font-size:13px}
+#vfGate.shake .vg{animation:vgShake .4s}
+@keyframes vgShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#vfGate .vgD{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);font-size:12.5px;line-height:1.7;color:#d7e3ef}
+#vfGate .vgS{margin-top:8px;font-size:12px;color:#8aa4bf}
+#vfGate.out{opacity:0;transition:opacity .45s;pointer-events:none}
+</style>
+<div id="vfGate" role="dialog" aria-modal="true" aria-labelledby="vgT">
+  <div class="vg">
+    <div class="vgI">🏭</div>
+    <h1 id="vgT">Virtual Factory @Nanyang</h1>
+    <div class="vgP" id="vgPage">請輸入通行碼開始</div>
+    <form id="vgF" autocomplete="off"><input id="vgIn" type="password" placeholder="通行碼" aria-label="通行碼" autocomplete="off"><button type="submit">進入</button></form>
+    <div class="vgE" id="vgE" aria-live="polite"></div>
+    <div class="vgD">本工廠活動為虛構，包含生產、業務、公司活動等全部內容由AI生成。</div>
+    <div class="vgS">Design by Allan Lo, 2026年12月</div>
+  </div>
+</div>
+<script>
+(function () {
+  // 通行碼 game（大小寫不限）。同一個瀏覽器分頁通過一次後，三個 3D 頁面互相切換不再詢問；關掉分頁重開要再輸入。
+  // #og（產生分享縮圖）不顯示關卡。注意：這是網頁端的簡易關卡，看原始碼仍可繞過，不是資安防護。
+  var g = document.getElementById('vfGate'), ok = false;
+  try { ok = sessionStorage.getItem('vfGate') === '1'; } catch (e) {}
+  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); return; }
+  var t = (document.title.split('-')[1] || '').trim();
+  if (t) document.getElementById('vgPage').textContent = t + '・請輸入通行碼開始';
+  var inp = document.getElementById('vgIn'), err = document.getElementById('vgE');
+  ['keydown', 'keyup', 'keypress'].forEach(function (k) { g.addEventListener(k, function (e) { e.stopPropagation(); }); });
+  ['pointerdown', 'pointerup', 'wheel', 'click'].forEach(function (k) { g.addEventListener(k, function (e) { e.stopPropagation(); }); });
+  document.getElementById('vgF').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (inp.value.trim().toLowerCase() === 'game') {
+      try { sessionStorage.setItem('vfGate', '1'); } catch (x) {}
+      g.classList.add('out'); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 500);
+    } else {
+      err.textContent = '通行碼不正確，請再試一次'; g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); inp.select();
+    }
+  });
+  setTimeout(function () { inp.focus(); }, 50);
+})();
+</script>
+<!--/VF-GATE-->
 <div id="loading">載入 3D 引擎中…（需連網載入 three.js）</div>
 <div id="app"></div>
 
