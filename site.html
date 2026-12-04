@@ -6879,10 +6879,7 @@ function suShow() {
   updNames();
 }
 
-/* ---- 活動面板入口（生產組織不在預設畫面顯示；組長職稱只在點人物時看得到） ---- */
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🧑‍🔧 總公司派駐專員 Specialist Su</div><div class="w">📍 廠房四段巡線・2F 技術支援席・2F 幹部宿舍 1 號房</div><div class="d">台北總公司派駐的技術幹部，負責生產技術的支援及督導：每天早上巡成型、燒結、研磨、包裝四段，和各段組長站在設備旁討論；下午做製程改善專題，傍晚寫督導日報（週五和台北總公司視訊）；週二、週四晚上巡夜班。住 2F 幹部宿舍 1 號房，每 3 個月返台休假一週。</div><div class="stt" id="suStt"></div><div class="row"><button id="suA1">🎥 跟拍</button><button id="suA2">📋 資料・今日行程</button></div></div>`);
-$('suA1').onclick = suFollow; $('suA2').onclick = () => { if (isMobile()) closeSheets(); suShow(); };
-setInterval(() => { const e = $('suStt'); if (e) e.textContent = '▶ ' + suWhere(); }, 1000);
+/* 2026-12-04 使用者指示：Specialist Su 不列在「廠區活動」面板；要找他用員工面板「🔍 找人」或直接點人物 */
 window.__su = { SU, SUP, suPlan, suLeave, suLeaves, suPath, suShow, suFollow, suWhere };   // 測試用
 /* ================= 找人：員工面板的搜尋框 =================
    員工面板標題列「🔍 找人」按鈕，平常收起來；輸入姓名或職稱（不分大小寫、部分符合），
