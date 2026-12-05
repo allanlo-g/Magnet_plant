@@ -4021,6 +4021,242 @@ addEvent({ id: 'health', icon: '🩺', name: '員工健康檢查（每年一次�
   desc: '每年 6 月第 2 個週二（虛構日期）上午，合作診所到廠服務：在草地廣場搭健檢帳篷、開來流動胸部 X 光車。白天班同仁依產線分批，走完 ① 報到 → ② 身高體重・血壓 → ③ 抽血・驗尿 → ④ 視力・聽力 → ⑤ 胸部 X 光 → ⑥ 醫師問診，每人約 10 分鐘就回崗位；外籍同仁同場完成 FOMEMA 體檢。夜班與警衛另排下週二場次，駐地GM另到診所做高階健檢。報告約兩週後由人事發放，有紅字的安排回診追蹤。',
   slots: [{ lab: '6 月第 2 個週二 08:25', on: isHC, s: 505, e: 700, lead: 500, win: [503, 532], next: hcNext }] }, 'drill');
 regScene({ id: 'health', day: hcDay, logic: hcLogic });
+/* ================= 廠慶之夜・無人機夜空表演（2026-12-05 使用者設定） =================
+   時間：年度廠慶當天（每年 12 月第 2 個週六，isAnniv）晚上 20:30，在辦公大樓後方上空（草地廣場往北看）。
+   開場：「Allan 謝謝每一位夥伴們」；中段（設計）：磁鐵與磁力線 → 我們的工廠 → 手牽手的夥伴 → 大紅花 Bunga Raya → 各國語言的謝謝 → 愛心；
+   最後：「Allan 感恩曾經生命中的緣分，想念在這個工廠遇見的人和發生的每一件事」。每段文字中文、馬來文各排一次，畫面下方另有雙語字幕。
+   做法：每個隊形畫在 1200 px 寬的 canvas 上，再取樣成 DS.N 架無人機的位置與燈色（THREE.Points）；
+         表演時間用「真實秒數」走（不受播放速度影響，字才看得清楚），音樂用 WebAudio 即時合成（沿用廠慶 🔊 開關 ANS.en）。 */
+const DS = { N: 4000, F: null, run: null, done: 0, out: null, mt: 0, mk: 0, cap: null, crowdOk: false };
+const DS_K = 0.08, DS_CX = 22, DS_CY = 60, DS_CZ = -10, DS_T0 = 1230, DS_TH = 8 * Math.PI / 180;   // 1 px＝0.08 m（隊形最寬 96 m）；中心在辦公大樓後方 60 m 高，往南（觀眾那邊）仰 20°
+const DS_FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+const dsNext = () => { for (let i = 0; i < 800; i++) { const d = addDays(S.date, i); if (isAnniv(d) && (i > 0 || S.min < DS_T0 - 2)) return { date: d, min: DS_T0 - 2 }; } return null; };
+
+/* ---------- 隊形 ---------- */
+function dsCv(h, draw) { const c = document.createElement('canvas'); c.width = 1200; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1200, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineCap = 'round'; x.lineJoin = 'round'; draw(x, 1200, h); return c; }
+function dsText(lines, h = 600) {   // lines：[文字, 顏色, 相對大小]
+  return dsCv(h, x => {
+    let fs = 400;
+    lines.forEach(([t, , r = 1]) => { x.font = `bold 100px ${DS_FONT}`; fs = Math.min(fs, 1130 / (x.measureText(t).width / 100) / r); });
+    fs = Math.min(fs, (h - 30) / lines.reduce((a, l) => a + (l[2] || 1) * 1.2, 0));
+    let y = (h - lines.reduce((a, l) => a + (l[2] || 1) * fs * 1.2, 0)) / 2;
+    lines.forEach(([t, c, r = 1]) => { const s = fs * r; x.font = `bold ${s}px ${DS_FONT}`; x.fillStyle = c; x.fillText(t, 600, y + s * 0.6); y += s * 1.2; });
+  });
+}
+const DS_DRAW = {
+  magnet: () => dsCv(600, x => {   // 馬蹄形磁鐵（左紅 N、右藍 S）＋磁力線
+    x.lineWidth = 92;
+    x.strokeStyle = '#ff3b3b'; x.beginPath(); x.moveTo(420, 230); x.lineTo(420, 380); x.arc(600, 380, 180, Math.PI, Math.PI / 2, true); x.stroke();
+    x.strokeStyle = '#3b82ff'; x.beginPath(); x.moveTo(780, 230); x.lineTo(780, 380); x.arc(600, 380, 180, 0, Math.PI / 2, false); x.stroke();
+    x.fillStyle = '#e8eef5'; x.fillRect(374, 170, 92, 70); x.fillRect(734, 170, 92, 70);
+    x.font = `bold 84px ${DS_FONT}`; x.fillStyle = '#ffffff'; x.fillText('N', 420, 112); x.fillText('S', 780, 112);
+    x.strokeStyle = '#7fe3ff'; x.lineWidth = 9; x.setLineDash([22, 18]);
+    [[160, 70], [300, 130], [440, 175]].forEach(([rx, ry]) => { x.beginPath(); x.ellipse(600, 190, rx + 40, ry, 0, Math.PI, 0); x.stroke(); });
+    x.setLineDash([]);
+    x.fillStyle = '#fff6b0'; [[150, 120], [1050, 140], [190, 470], [1010, 480], [90, 300], [1110, 300]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 12, 0, 7); x.fill(); });
+  }),
+  factory: () => dsCv(600, x => {   // 鋸齒屋頂廠房＋煙囪＋辦公大樓，下方寫廠名
+    x.strokeStyle = '#7fd4ff'; x.lineWidth = 12;
+    x.beginPath(); x.moveTo(140, 400); x.lineTo(140, 230); for (let k = 0; k < 5; k++) { const a = 140 + k * 110; x.lineTo(a + 110, 150); x.lineTo(a + 110, 230); } x.lineTo(690, 400); x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(720, 400); x.lineTo(720, 200); x.lineTo(1060, 200); x.lineTo(1060, 400); x.stroke();
+    x.beginPath(); x.moveTo(1000, 200); x.lineTo(1000, 90); x.lineTo(1040, 90); x.lineTo(1040, 200); x.stroke();
+    x.fillStyle = '#d8f4ff'; [70, 50, 30].forEach((r, k) => { x.globalAlpha = 0.85 - k * 0.2; x.beginPath(); x.arc(1030 + k * 30, 60 - k * 22, r * 0.5, 0, 7); x.fill(); }); x.globalAlpha = 1;
+    x.fillStyle = '#ffd36b'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) x.fillRect(760 + c * 75, 240 + r * 70, 42, 38);
+    for (let c = 0; c < 5; c++) x.fillRect(180 + c * 100, 300, 50, 50);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 8; x.beginPath(); x.moveTo(80, 410); x.lineTo(1120, 410); x.stroke();
+    x.font = `bold 92px ${DS_FONT}`; x.fillStyle = '#ffffff'; x.fillText('Virtual Factory @Nanyang', 600, 510);
+  }),
+  people: () => dsCv(600, x => {   // 7 位手牽手的夥伴（六種顏色＝六個族群）＋「230」
+    const col = ['#ff5c5c', '#ffb347', '#ffe066', '#6be37a', '#5cc2ff', '#b48cff', '#ff8fd0'], n = 7, gap = 150, x0 = 600 - gap * 3, y = 250;
+    x.lineWidth = 20;
+    for (let k = 0; k < n; k++) {
+      const cx = x0 + k * gap; x.strokeStyle = x.fillStyle = col[k];
+      x.beginPath(); x.arc(cx, y - 95, 40, 0, 7); x.fill();
+      x.beginPath(); x.moveTo(cx, y - 50); x.lineTo(cx, y + 70); x.moveTo(cx, y + 70); x.lineTo(cx - 38, y + 175); x.moveTo(cx, y + 70); x.lineTo(cx + 38, y + 175); x.stroke();
+      x.beginPath(); x.moveTo(cx, y - 20); x.lineTo(cx + gap / 2, y + 30); x.moveTo(cx, y - 20); x.lineTo(cx - gap / 2, y + 30); x.stroke();
+    }
+    x.font = `bold 96px ${DS_FONT}`; x.fillStyle = '#ffffff'; x.fillText('230 位夥伴・230 Rakan', 600, 530);
+  }),
+  hibiscus: () => dsCv(600, x => {   // 大紅花 Bunga Raya（馬來西亞國花）
+    x.fillStyle = '#2fbf5a'; [[-0.9, 330], [2.3, 330]].forEach(([a]) => { x.save(); x.translate(600, 300); x.rotate(a); x.beginPath(); x.ellipse(250, 0, 150, 52, 0, 0, 7); x.fill(); x.restore(); });
+    for (let k = 0; k < 5; k++) { x.save(); x.translate(600, 300); x.rotate(k * Math.PI * 2 / 5 - Math.PI / 2); x.fillStyle = '#ff2a3d'; x.beginPath(); x.ellipse(0, -140, 112, 150, 0, 0, 7); x.fill();
+      x.strokeStyle = '#ff9aa6'; x.lineWidth = 7; x.beginPath(); x.moveTo(0, -30); x.lineTo(0, -230); x.stroke(); x.restore(); }
+    x.fillStyle = '#ffe14d'; x.beginPath(); x.arc(600, 300, 34, 0, 7); x.fill();
+    x.strokeStyle = '#ffe14d'; x.lineWidth = 12; x.beginPath(); x.moveTo(600, 300); x.quadraticCurveTo(700, 180, 780, 120); x.stroke();
+    for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(770 + Math.cos(k * 1.3) * 34, 110 + Math.sin(k * 1.3) * 34, 14, 0, 7); x.fill(); }
+  }),
+  heart: () => dsCv(600, x => {   // 愛心
+    const g = x.createLinearGradient(0, 60, 0, 560); g.addColorStop(0, '#ff7aa8'); g.addColorStop(1, '#ff1f4b'); x.fillStyle = g;
+    x.beginPath(); x.moveTo(600, 545); x.bezierCurveTo(260, 330, 330, 40, 600, 175); x.bezierCurveTo(870, 40, 940, 330, 600, 545); x.fill();
+    x.fillStyle = '#ffffff'; x.font = `bold 120px ${DS_FONT}`; x.fillText('♥', 600, 300);
+  }),
+};
+const DS_GOLD = '#ffd36b', DS_WH = '#ffffff', DS_SKY = '#9fe6ff';
+const DS_FORMS = {
+  hi: () => dsText([['Allan', DS_GOLD, 0.85], ['謝謝每一位夥伴們', DS_WH]]),
+  hiM: () => dsText([['Allan', DS_GOLD, 0.9], ['Terima kasih kepada', DS_WH], ['setiap rakan sekerja', DS_WH]]),
+  magnet: DS_DRAW.magnet, factory: DS_DRAW.factory, people: DS_DRAW.people, hibiscus: DS_DRAW.hibiscus,
+  thanks: () => dsText([['謝謝', DS_GOLD], ['Terima kasih', DS_WH], ['Nandri・Dhanyabad・Cảm ơn', DS_SKY]]),
+  heart: DS_DRAW.heart,
+  end: () => dsText([['Allan 感恩', DS_GOLD, 0.9], ['曾經生命中的緣分，', DS_WH], ['想念在這個工廠遇見的人', DS_WH], ['和發生的每一件事', DS_WH]]),
+  endM1: () => dsText([['Allan bersyukur atas', DS_GOLD], ['jodoh pertemuan', DS_WH], ['dalam hidup ini,', DS_WH]]),
+  endM2: () => dsText([['merindui setiap insan', DS_WH], ['yang ditemui serta setiap', DS_WH], ['peristiwa di kilang ini.', DS_WH]]),
+};
+const DS_CAP_HI = ['Allan 謝謝每一位夥伴們', 'Allan mengucapkan terima kasih kepada setiap rakan sekerja'];
+const DS_CAP_END = ['Allan 感恩曾經生命中的緣分，想念在這個工廠遇見的人和發生的每一件事', 'Allan bersyukur atas jodoh pertemuan dalam hidup ini, dan merindui setiap insan yang ditemui serta setiap peristiwa di kilang ini.'];
+// f：隊形；mv：飛過去幾秒；hold：停留幾秒；cap：雙語字幕
+const DS_SEQ = [
+  { f: 'pad', mv: 0, hold: 3, cap: ['🌌 無人機起飛……', 'Dron sedang berlepas…'] },
+  { f: 'hi', mv: 6, hold: 7, cap: DS_CAP_HI },
+  { f: 'hiM', mv: 2.6, hold: 7, cap: DS_CAP_HI },
+  { f: 'magnet', mv: 3, hold: 6, cap: ['一顆小小的磁鐵，把我們吸在一起', 'Sebutir magnet kecil menyatukan kita semua'] },
+  { f: 'factory', mv: 3, hold: 6, cap: ['我們的工廠：Virtual Factory @Nanyang', 'Kilang kita: Virtual Factory @Nanyang'] },
+  { f: 'people', mv: 3, hold: 6, cap: ['230 位夥伴，六個族群，一個大家庭', '230 rakan, enam kaum, satu keluarga'] },
+  { f: 'hibiscus', mv: 3, hold: 6, cap: ['大紅花：馬來西亞國花', 'Bunga Raya, bunga kebangsaan Malaysia'] },
+  { f: 'thanks', mv: 3, hold: 6, cap: ['用大家家鄉的話說謝謝', 'Ucapan terima kasih dalam bahasa ibunda setiap rakan'] },
+  { f: 'heart', mv: 3, hold: 5, cap: ['把心意送給每一位夥伴', 'Dari hati, untuk setiap rakan'] },
+  { f: 'end', mv: 3.4, hold: 11, cap: DS_CAP_END },
+  { f: 'endM1', mv: 3, hold: 7, cap: DS_CAP_END },
+  { f: 'endM2', mv: 2.8, hold: 8, cap: DS_CAP_END },
+  { f: 'pad', mv: 7, hold: 2, fade: true, cap: ['🙏 謝謝觀賞', 'Terima kasih kerana menonton'] },
+];
+{ let t = 0; DS_SEQ.forEach(s => { s.t0 = t; t += s.mv + s.hold; }); DS.len = t; }
+function dsSample(c) {   // canvas → { P 位置, C 燈色 }；自動調整取樣間距，讓亮點數 ≤ N（依 x 排序，換隊形時才會順順地掃過去）
+  const N = DS.N, w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let L = [];
+  for (let s = 3; s < 40; s++) {
+    L = [];
+    for (let i = 0; i < w; i += s) { const off = (i / s) % 2 ? s >> 1 : 0; for (let j = off; j < h; j += s) { const k = (j * w + i) * 4; if (d[k] + d[k + 1] + d[k + 2] > 170) L.push(i, j, d[k], d[k + 1], d[k + 2]); } }
+    if (L.length / 5 <= N) break;
+  }
+  const n = L.length / 5, P = new Float32Array(N * 3), C = new Float32Array(N * 3);
+  if (!n) return { P, C, n };
+  for (let q = 0; q < N; q++) {
+    const m = Math.floor(q * n / N), on = q === 0 || Math.floor((q - 1) * n / N) !== m, b = m * 5;
+    const dy = -(L[b + 1] - h / 2) * DS_K; P[q * 3] = DS_CX + (L[b] - w / 2) * DS_K; P[q * 3 + 1] = DS_CY + dy * Math.cos(DS_TH); P[q * 3 + 2] = DS_CZ + dy * Math.sin(DS_TH) + ((q * 7919) % 13 - 6) * 0.07;
+    if (on) for (let a = 0; a < 3; a++) C[q * 3 + a] = Math.min(1, L[b + 2 + a] / 255 * 1.25);
+  }
+  return { P, C, n };
+}
+function dsPad() {   // 起降坪：辦公大樓前草地上的格子（160 × 25）
+  const N = DS.N, P = new Float32Array(N * 3), C = new Float32Array(N * 3), R = 25;
+  for (let q = 0; q < N; q++) { const c = Math.floor(q / R), r = q % R; P[q * 3] = 2 + c * 0.25; P[q * 3 + 1] = 0.25; P[q * 3 + 2] = 26 + r * 0.25; C[q * 3] = 0.35; C[q * 3 + 1] = 0.45; C[q * 3 + 2] = 0.6; }
+  return { P, C, n: N };
+}
+function dsBuild() {
+  if (DS.F) return;
+  DS.F = { pad: dsPad() }; for (const k in DS_FORMS) DS.F[k] = dsSample(DS_FORMS[k]());
+  DS.r = new Float32Array(DS.N); for (let q = 0; q < DS.N; q++) DS.r[q] = ((q * 2654435761) >>> 0) / 4294967296;
+}
+
+/* ---------- 3D：無人機燈點、觀眾、起降坪 ---------- */
+const DS_GEO = new THREE.BufferGeometry();
+DS_GEO.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DS.N * 3), 3).setUsage(THREE.DynamicDrawUsage));
+DS_GEO.setAttribute('color', new THREE.BufferAttribute(new Float32Array(DS.N * 3), 3).setUsage(THREE.DynamicDrawUsage));
+const DS_PTS = new THREE.Points(DS_GEO, new THREE.PointsMaterial({ size: 1.8, toneMapped: false, fog: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+  map: canvasTex(64, 64, (c, W, H) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }) }));
+DS_PTS.frustumCulled = false; DS_PTS.visible = false; DS_PTS.renderOrder = 5; scene.add(DS_PTS);
+const dsCrowd = prop(new THREE.Group(), d => isAnniv(d), DS_T0 - 8, DS_T0 + 32); scene.add(dsCrowd);
+function dsCrowdFill() {   // 觀眾：住宿舍的外籍同仁和留下來的同事，站在草地廣場往北看（裝飾用，點不到）
+  if (DS.crowdOk) return; DS.crowdOk = true;
+  const L = STAFF.filter((s, i) => s.look && i % 3 === 1).slice(0, 84);
+  L.forEach((st, k) => { const p = person(st.look); scene.remove(p); const r = Math.floor(k / 14), c = k % 14;
+    p.position.set(6 + c * 2.4 + (r % 2) * 1.1 + Math.sin(k * 7.3) * 0.35, 0, 39 + r * 1.9 + Math.cos(k * 3.1) * 0.3); p.rotation.y = Math.PI + Math.sin(k * 1.7) * 0.35; dsCrowd.add(p); });
+}
+evLabel([22, 7.5, 40], d => isAnniv(d), DS_T0 - 8, DS_T0 + 32, [[DS_T0 - 8, '🌌 廠慶之夜：20:30 無人機夜空表演'], [DS_T0, '🌌 無人機夜空表演 Pertunjukan Dron'], [DS_T0 + 28, '🙏 謝謝觀賞 Terima kasih']]);
+
+/* ---------- 字幕 ---------- */
+function dsCap(c) {
+  let e = document.getElementById('dsCap');
+  if (!c) { if (e) e.style.opacity = '0'; DS.cap = null; return; }
+  if (!e) { e = document.createElement('div'); e.id = 'dsCap'; e.style.cssText = 'position:fixed;left:50%;top:' + (DS.cine ? 12 : 78) + 'px;transform:translateX(-50%);z-index:40;pointer-events:none;max-width:min(860px,92vw);padding:8px 16px;border-radius:12px;background:rgba(5,10,25,.55);color:#fff;text-align:center;font:600 16px/1.45 "Microsoft JhengHei",sans-serif;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .6s'; document.body.appendChild(e); }
+  if (DS.cap === c) return; DS.cap = c;
+  e.innerHTML = `<div>${c[0]}</div><div style="color:#ffd36b;font-weight:500;font-size:.92em">${c[1]}</div>`; e.style.opacity = '1';
+}
+
+/* ---------- 音樂（原創，和弦鋪底＋鐘琴琶音；ANS.en 開關、#og／暫停時不出聲） ---------- */
+const DS_CH = [[261.63, [0, 4, 7]], [196, [0, 4, 7]], [220, [0, 3, 7]], [174.61, [0, 4, 7]]];   // C → G → Am → F
+function dsMusTick() {
+  if (!DS.run || DS.run.t > DS.len - 4 || S.paused || location.hash === '#og' || !ANS.en) { dsMusStop(); return; }
+  const ac = anAC(); if (!ac || ac.state !== 'running') return;
+  if (!DS.out) { DS.out = ac.createGain(); DS.out.gain.value = 0.85; DS.out.connect(ac.destination); DS.mt = ac.currentTime + 0.1; }
+  while (DS.mt < ac.currentTime + 1.2) {
+    const B = 4, [f, iv] = DS_CH[DS.mk % 4], t = DS.mt, o = DS.out;
+    iv.forEach(s => anTone(ac, t, f * 2 ** (s / 12), B * 1.05, 0.028, 'triangle', o, null, 1.1));
+    anTone(ac, t, f / 2, B, 0.05, 'sine', o, null, 0.4);
+    [0, 1, 2, 1, 2, 3, 2, 1].forEach((p, i) => { const s = p === 3 ? 12 : iv[p]; AN_INST.bell(ac, t + i * 0.5, f * 2 * 2 ** (s / 12), 0, 0.022, o); });
+    DS.mt += B; DS.mk++;
+  }
+}
+function dsMusStop() { const o = DS.out; if (!o) return; DS.out = null; try { o.gain.setTargetAtTime(0, ANS.ac.currentTime, 0.4); } catch (e) { } setTimeout(() => { try { o.disconnect(); } catch (e) { } }, 2500); }
+
+/* ---------- 流程 ---------- */
+function dsStart() { dsBuild(); dsCrowdFill(); DS.run = { t: 0 }; DS.mk = 0; DS_PTS.visible = true; }
+function dsStop(done) { DS.run = null; DS_PTS.visible = false; dsCap(null); dsMusStop(); if (done) DS.done = 1; dsRelax(false, done); }
+// 看表演時暫時放寬鏡頭仰角（平常 0.48π 不能往上看）；結束後飛回草地廣場再恢復
+function dsRelax(on, fly) {
+  dsCine(on);
+  if (on) { DS.relax = true; controls.maxPolarAngle = Math.PI * 0.62; return; }
+  if (!DS.relax) return; DS.relax = false;
+  if (fly) { flyTo([22, 30, 85], [22, 0, 37], 2); setTimeout(() => { if (!DS.relax) controls.maxPolarAngle = Math.PI * 0.48; }, 2300); } else controls.maxPolarAngle = Math.PI * 0.48;
+}
+function dsDay(d) { dsStop(false); DS.done = 0; if (isAnniv(d)) dsCrowdFill(); }
+function dsStep(dt) {
+  if (!DS.run) { if (!DS.done && isAnniv(S.date) && S.min >= DS_T0 && S.min < DS_T0 + 20) dsStart(); return; }
+  DS.run.t += dt / Math.max(S.speed, 0.05);   // 真實秒數
+  if (DS.run.t >= DS.len) dsStop(true);
+}
+const dsEase = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+function dsFrame() {
+  if (!DS.run) return;
+  dsMusTick();
+  const t = DS.run.t; let k = 0; while (k + 1 < DS_SEQ.length && t >= DS_SEQ[k + 1].t0) k++;
+  const s = DS_SEQ[k], A = DS.F[k ? DS_SEQ[k - 1].f : 'pad'], B = DS.F[s.f], u = s.mv ? Math.min(1, (t - s.t0) / s.mv) : 1;
+  const P = DS_GEO.attributes.position.array, C = DS_GEO.attributes.color.array, r = DS.r, N = DS.N;
+  const fade = s.fade ? 1 - Math.max(0, (t - s.t0 - s.mv * 0.6) / (s.mv * 0.4 + s.hold)) : 1, rise = k === 1;
+  for (let q = 0; q < N; q++) {
+    const e = dsEase(Math.min(1, Math.max(0, u * 1.35 - r[q] * 0.35))), i = q * 3;
+    let lift = Math.sin(Math.PI * e) * (2 + r[q] * 4);
+    if (rise) { const up = Math.min(1, e * 2.2); P[i] = A.P[i] + (B.P[i] - A.P[i]) * dsEase(Math.max(0, e * 1.6 - 0.6)); P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * dsEase(up); P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * dsEase(Math.max(0, e * 1.6 - 0.6)); lift = 0; }
+    else { P[i] = A.P[i] + (B.P[i] - A.P[i]) * e; P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * e + lift; P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * e; }
+    const tw = (0.82 + 0.18 * Math.sin(t * (2 + r[q] * 3) + q)) * fade;
+    for (let a = 0; a < 3; a++) { const ca = A.C[i + a], cb = B.C[i + a]; C[i + a] = (ca + (cb - ca) * e) * tw; }
+  }
+  DS_GEO.attributes.position.needsUpdate = true; DS_GEO.attributes.color.needsUpdate = true;
+  dsCap(k === 0 ? s.cap : null);   // 2026-12-05 使用者指定：只有開頭「無人機起飛」有字幕，表演中不加文字說明（其餘 cap 保留當隊形註解）
+}
+// 觀看：依螢幕長寬算鏡頭距離，讓整個隊形都看得到
+// 構圖：從廠區南邊稍高處往北看——下半部是辦公大樓與工廠、上半部是星空與無人機，頂端留一條給字幕
+//   寬螢幕：隊形頂端放在畫面上方 78%；直式（手機）：草地廣場貼齊畫面底部，多出來的高度留給星空與字幕
+function dsCam() {
+  const h = 21 * Math.PI / 180, tv = Math.tan(h), th = tv * innerWidth / innerHeight;
+  const D = Math.min(430, Math.max(58 / th, 60 / tv)), y = 18 + D * 0.07, cz = DS_CZ + D;
+  const aTop = Math.atan2(DS_CY + 26 - y, D), aBot = Math.atan2(-y, cz - 50), a = Math.max(aBot + 0.9 * h, aTop - 0.78 * h);
+  return [[DS_CX, y, cz], [DS_CX, y + Math.tan(a) * D, DS_CZ]];
+}
+// 觀看模式：藏起地名／人名標籤與上方「進行中」橫幅，字幕移到最上方；表演結束（或換日）恢復
+function dsCine(on) {
+  DS.cine = !!on; labelR.domElement.style.visibility = on ? 'hidden' : '';
+  document.body.classList.toggle('dsCine', !!on);
+  if (!document.getElementById('dsCineCss')) { const st = document.createElement('style'); st.id = 'dsCineCss'; st.textContent = 'body.dsCine #evBanner,body.dsCine #areas,body.dsCine #crew,body.dsCine #views,body.dsCine #info,body.dsCine #mtabs,body.dsCine #hint{display:none!important}'; document.head.appendChild(st); }
+  let b = document.getElementById('dsShowUI');   // 觀看中隨時可以叫回面板與標籤（表演照常進行）
+  if (on && !b) { b = document.createElement('button'); b.id = 'dsShowUI'; b.textContent = '🎛 顯示面板'; b.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:41;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(13,21,33,.7);color:#e8eef5;font:600 13px "Microsoft JhengHei",sans-serif;cursor:pointer'; b.onclick = () => dsCine(false); document.body.appendChild(b); }
+  if (b) b.style.display = on ? '' : 'none';
+  const e = document.getElementById('dsCap'); if (e) e.style.top = (on ? 12 : 78) + 'px';
+}
+function dsWatch(sl) {
+  setTour(false); closeInfo(); if (isMobile()) closeSheets();
+  if (activeSlot() !== sl) { const o = nextOcc(sl); if (o) warp(o.date, o.min); }
+  setView('ext'); dsRelax(true); const [p, t] = dsCam();
+  fly = { t: 0, dur: 1.8, p0: camera.position.clone(), t0: controls.target.clone(), p1: new V3(...p), t1: new V3(...t) };   // 不用 flyTo：它在直式螢幕會再拉遠（fitPos），dsCam 已經依長寬算好了
+  cfToast(`🌌 ${fmtDate(S.date)} 廠慶之夜：20:30 無人機夜空表演`);
+}
+
+addEvent({ id: 'drone', icon: '🌌', name: '廠慶之夜・無人機夜空表演', place: '辦公大樓後方上空（草地廣場往北看）', view: 'ext', cam: [22, 78, 150], tgt: [22, 70, -10],
+  desc: '年度廠慶當天（每年 12 月第 2 個週六）晚上 20:30，約 4,000 架無人機點亮工廠夜空（虛構）。開場：「Allan 謝謝每一位夥伴們」；中段：磁鐵與磁力線、我們的工廠、手牽手的 230 位夥伴、大紅花 Bunga Raya、用大家家鄉的話說謝謝、愛心；最後：「Allan 感恩曾經生命中的緣分，想念在這個工廠遇見的人和發生的每一件事」。文字隊形中文、馬來文各排一次（只有起飛時有一行字幕，表演中不加文字）；約 2 分鐘，播放速度不影響表演節奏。',
+  slots: [{ lab: '廠慶當晚 20:30', on: d => isAnniv(d), s: DS_T0, e: DS_T0 + 30, lead: DS_T0 - 2, win: [DS_T0 - 2, DS_T0 + 30], next: dsNext, act() { dsWatch(this); } }] }, 'anniv');
+regScene({ id: 'drone', day: dsDay, step: dsStep, frame: dsFrame });
+window.__ds = { DS, DS_SEQ, go: () => EVENTS.find(e => e.id === 'drone').slots[0].act(), st: () => [String(S.date), S.min, DS.run && DS.run.t, S.view], seek: t => { if (DS.run) DS.run.t = t; }, spd: v => { S.speed = v; } };   // 測試用
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
