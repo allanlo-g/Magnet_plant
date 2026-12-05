@@ -3895,6 +3895,132 @@ FD_EV.slots.forEach(sl => sl.ev = FD_EV);
 { const n = famNext(0)(); if (n) FD_EV.desc += `（下一次：${n.date.getFullYear()}/${n.date.getMonth() + 1}/${n.date.getDate()}）`; }
 EVENTS.splice(EVENTS.findIndex(e => e.id === 'f_dv') + 1, 0, FD_EV);
 regScene({ id: 'famday', logic: updFam, step: updFamFX });
+/* ================= 員工健康檢查（每年一次・2026-12-05 新增） =================
+   日期（虛構）：每年 6 月第 2 個週二（遇國定假日停工就不辦）。上午 08:25 起，在草地廣場東側搭健檢帳篷＋流動 X 光車。
+   流程：① 報到 → ② 身高體重・血壓 → ③ 抽血・驗尿 → ④ 視力・聽力 → ⑤ 胸部 X 光（流動 X 光車）→ ⑥ 醫師問診 → 回崗位
+   參加：當天上白天班的產線（正常班＋日班）、辦公室（駐地GM 另日到診所做高階健檢）、廚房（備餐空檔 10:00 過來）；
+         夜班同仁與警衛另排下週二場次（只寫在說明裡，不另外模擬）。
+   外籍同仁同場完成工作准證續期需要的 FOMEMA 體檢。
+   做法：換日時（regScene day）在每個人的行程 w.plan 插入「去健檢區 → 各站移動 → 回崗位」；健檢區道具用 prop() 只在當天上午出現。 */
+const HC = { month: 5, nth: 2, dow: 1, done: 0, list: [] };   // 6 月（0 起算）・第 2 個・週二（dowOfDate：週一＝0）
+const isHC = dayMemo(d => d.getMonth() === HC.month && dowOfDate(d) === HC.dow && Math.ceil(d.getDate() / 7) === HC.nth && !festOff(d));
+function hcNext() { for (let i = 0; i < 400; i++) { const d = addDays(S.date, i); if (isHC(d) && (i > 0 || S.min < 500)) return { date: d, min: 500 }; } return null; }
+
+/* ---------- 站位 ---------- */
+const HC_Z = 36.5, HC_NZ = 34.3;   // 受檢者站在帳篷南側（草地廣場那邊，鏡頭看得到）、護理師站北側面向南
+const HC_ST = [
+  { n: '① 報到 Pendaftaran', x: 29, dw: 1.0 },
+  { n: '② 身高體重・血壓', x: 33, dw: 1.6 },
+  { n: '③ 抽血・驗尿', x: 37, dw: 1.8 },
+  { n: '④ 視力・聽力', x: 41, dw: 1.4 },
+  { n: '⑤ 胸部 X 光', x: 49.3, z: 31.4, dw: 1.9, bus: true },
+  { n: '⑥ 醫師問診', x: 45, dw: 1.6 },
+];
+const hcSpot = (k, r) => { const s = HC_ST[k], o = (r % 2 ? 0.8 : -0.8); return s.bus ? [s.x - 0.6, s.z + o] : [s.x + o, HC_Z]; };
+const hcLook = k => { const s = HC_ST[k]; return s.bus ? [s.x + 3, s.z] : [s.x, HC_NZ]; };
+
+/* ---------- 道具：帳篷、各站桌子與器材、流動 X 光車、醫護人員 ---------- */
+const hcProp = prop(new THREE.Group(), isHC, 470, 720); scene.add(hcProp);
+{
+  const g = hcProp, W = MAT.white, red = M(0xd62839), cloth = M(0xf4f7fb), dark = MAT.dark, steel = MAT.steel;
+  // 帳篷（白頂、紅邊）
+  box(20.4, 0.14, 5.4, M(0xffffff, { transparent: true, opacity: 0.45, depthWrite: false }), 37, 3.25, 33.5, g, false);   // 半透明頂棚：從上面也看得到人 box(20.5, 0.3, 0.05, red, 37, 3.05, 30.8, g, false); box(20.5, 0.3, 0.05, red, 37, 3.05, 36.2, g, false);
+  for (const x of [27, 32, 37, 42, 47]) for (const z of [30.9, 36.1]) cyl(0.05, 0.05, 3.2, steel, x, 1.6, z, g, 6);
+  sign('🩺 年度員工健康檢查 Pemeriksaan Kesihatan Tahunan', 12, 0.75, 37, 3.75, 30.85, Math.PI, g, '#b00020', '#ffffff');
+  sign('🩺 年度員工健康檢查 Annual Health Screening', 12, 0.75, 37, 3.75, 36.15, 0, g, '#b00020', '#ffffff');
+  // 各站：桌子＋站名牌
+  HC_ST.forEach((s, k) => {
+    if (s.bus) return;
+    box(1.8, 0.76, 0.75, cloth, s.x, 0.38, 35.4, g);
+    sign(s.n, 2.6, 0.42, s.x, 2.75, 30.95, Math.PI, g, '#16365a', '#ffffff');
+    sign(s.n, 2.6, 0.42, s.x, 2.75, 36.3, 0, g, '#16365a', '#ffffff');
+  });
+  // ① 報到：筆電、名冊
+  box(0.45, 0.03, 0.32, dark, 29, 0.78, 35.4, g, false); { const s = box(0.45, 0.3, 0.02, dark, 29, 0.94, 35.22, g, false); s.rotation.x = -0.25; }
+  box(0.3, 0.02, 0.4, M(0xfff3c4), 28.4, 0.78, 35.4, g, false);
+  // ② 體重計＋身高尺、血壓計
+  box(0.5, 0.08, 0.5, MAT.white, 34.4, 0.04, 36.9, g); cyl(0.025, 0.025, 2.1, steel, 34.4, 1.05, 37.2, g, 6, false); box(0.3, 0.03, 0.05, steel, 34.4, 1.75, 37.05, g, false);
+  box(0.28, 0.16, 0.2, M(0x2a7fd4), 33, 0.84, 35.4, g, false);
+  // ③ 抽血椅（扶手）＋試管架
+  box(0.6, 0.45, 0.6, M(0x5b8bd4), 37.8, 0.23, 36.9, g); box(0.15, 0.08, 0.6, M(0x5b8bd4), 38.15, 0.72, 36.9, g, false);
+  for (let i = 0; i < 6; i++) cyl(0.018, 0.018, 0.12, i % 2 ? red : M(0x7b2cbf), 36.6 + i * 0.06, 0.84, 35.4, g, 6, false);
+  // ④ 視力表（E 字表）＋聽力耳機
+  { const t = canvasTex(256, 384, (c, Wd, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, Wd, H); c.fillStyle = '#111'; c.textAlign = 'center';
+      [[110, 70], [76, 150], [56, 215], [42, 268], [32, 310], [24, 345]].forEach(([sz, y], i) => { c.font = `bold ${sz}px Arial`; c.fillText(['E', 'Ш E', 'E Ш Э', 'Ш E Э E', 'E Ш E Э Ш', 'Э E Ш E Э E'][i], Wd / 2, y); }); });
+    mesh(new THREE.PlaneGeometry(0.8, 1.2), new THREE.MeshStandardMaterial({ map: t, roughness: .8 }), 41, 1.7, 33.4, g, false);
+    cyl(0.03, 0.03, 1.1, steel, 41, 0.55, 33.38, g, 6, false); }
+  box(0.22, 0.1, 0.18, dark, 41.6, 0.82, 35.4, g, false);
+  // ⑥ 醫師：屏風＋聽診器（小）
+  for (const dx of [-1.1, 1.1]) box(0.04, 1.7, 1.6, M(0xdff1ea), 45 + dx, 0.85, 35.0, g);
+  // 等候椅（帳篷西側）
+  for (let i = 0; i < 8; i++) box(0.45, 0.45, 0.45, M(0x3b6fb6), 25.2, 0.23, 30.6 + i * 0.7, g);
+  // 流動 X 光車（停在帳篷東側，車門朝西）
+  const bx = 51.6, bz = 33.5;
+  box(2.6, 2.9, 11, W, bx, 1.75, bz, g); box(2.62, 0.35, 11.02, M(0x1f6fb2), bx, 1.2, bz, g, false); box(2.62, 0.12, 11.02, red, bx, 1.5, bz, g, false);
+  box(2.4, 0.9, 0.05, M(0x223344), bx, 2.4, bz - 5.52, g, false);   // 擋風玻璃
+  for (const z of [bz - 3.8, bz - 3.0, bz + 3.6]) box(0.04, 0.55, 0.6, M(0x33475b), bx - 1.31, 2.4, z, g, false);
+  for (const z of [bz - 3.8, bz + 3.6]) for (const dx of [-1.2, 1.2]) cyl(0.45, 0.45, 0.3, dark, bx + dx, 0.45, z, g, 14).rotation.z = Math.PI / 2;
+  box(0.05, 2.1, 0.95, M(0x9fb4c8), bx - 1.31, 1.45, 31.4, g, false);   // 車門
+  for (let i = 0; i < 3; i++) box(0.3, 0.12, 0.9, steel, bx - 1.45 - i * 0.28, 0.08 + i * 0.22, 31.4, g, false);   // 踏階
+  { const t = canvasTex(1024, 256, (c, Wd, H) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, Wd, H); c.fillStyle = '#1f6fb2'; c.textAlign = 'center';
+      c.font = 'bold 84px "Microsoft JhengHei",sans-serif'; c.fillText('🩻 流動胸部 X 光車', Wd / 2, 100); c.font = 'bold 52px Arial'; c.fillStyle = '#b00020'; c.fillText('MOBILE X-RAY UNIT', Wd / 2, 180); c.font = '34px Arial'; c.fillStyle = '#555'; c.fillText('Klinik Nanyang (fiktif)', Wd / 2, 232); });
+    mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshStandardMaterial({ map: t, roughness: .6 }), bx - 1.32, 2.45, bz + 1.6, g, false).rotation.y = -Math.PI / 2; }
+  { const t = canvasTex(256, 256, (c, Wd, H) => { c.fillStyle = '#ffd400'; c.beginPath(); c.moveTo(Wd / 2, 12); c.lineTo(Wd - 12, H - 20); c.lineTo(12, H - 20); c.fill(); c.fillStyle = '#111'; c.font = 'bold 120px Arial'; c.textAlign = 'center'; c.fillText('☢', Wd / 2, H - 50); });
+    mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .6 }), bx - 1.32, 2.55, 30.4, g, false).rotation.y = -Math.PI / 2; }
+  // 醫護人員（白袍；報到台是人事）
+  [[29, 'my', 't', true, M(0xc8558a)], [33, 'cn', 'p', true, W], [37, 'in', 'b', true, W], [41, 'my', 't', true, W], [45, 'cn', 's', false, W]].forEach(([x, nat, hair, f, suit], i) => {
+    const p = person({ suit, skin: NAT[nat].skin[i % 3], hair, female: f, hat: null }); scene.remove(p); p.position.set(x, 0.05, HC_NZ); p.rotation.y = 0; g.add(p);
+  });
+  { const p = person({ suit: W, skin: NAT.in.skin[1], hair: 's', female: false, hat: null }); scene.remove(p); p.position.set(bx - 1.9, 0.05, 30.2); p.rotation.y = Math.PI / 2; g.add(p); }   // X 光放射師（車門旁）
+}
+
+/* ---------- 排行程：換日時插入每個人的健檢行程 ---------- */
+function hcDay(d) {
+  HC.done = 0; HC.list.forEach(w => w.hc = null); HC.list = [];
+  if (!isHC(d)) return;
+  const prevD = addDays(d, -1), dayP = workers.filter(w => { const c = shiftOf(w, d), pv = festOff(prevD) ? null : shiftOf(w, prevD); return (c === 'N' || c === 'D') && pv !== 'Nt'; });
+  const ppl = [...officeW.filter(w => w !== GMW_HC()), ...dayP];
+  const start = (w, r, t, back) => {   // 只排「出發去 ① 報到」；之後各站停多久由 hcLogic 依到站時間決定
+    w.hc = { r, k: 0, at: null, back }; HC.list.push(w);
+    w.plan.push([t, w => goTo(w, 'south', hcSpot(0, r), { stay: 'evt', evt: 'health', look: hcLook(0) })]);
+  };
+  ppl.forEach((w, r) => start(w, r, 506 + r * 0.95 - (w.kind === 'prod' ? 3 : 1.5), w.kind === 'prod' ? w => goBack(w, 'fac', { hide: 'fac' }) : w => goBack(w, 'desk', { home: true })));
+  kitchenW.forEach((w, i) => start(w, i, 600 + i * 1.3, w => goBack(w, 'kitchen', { home: true })));   // 廚房：備餐空檔
+  walkers.forEach(w => w.plan.sort((a, b) => a[0] - b[0]));
+}
+// 每一步：站在某一站滿 dw 分鐘就往下一站；最後一站結束回崗位（被其他行程叫走的人就不管）
+function hcLogic() {
+  if (!HC.list.length || S.min < 500 || S.min > 760) return;
+  for (const w of HC.list) {
+    const h = w.hc; if (!h || h.k < 0 || w.path || w.evt !== 'health' || w.where !== 'evt') continue;
+    if (h.at == null) { h.at = S.min; continue; }
+    if (S.min - h.at < HC_ST[h.k].dw) continue;
+    h.at = null; h.k++;
+    if (h.k < HC_ST.length) go(w, [w.cur, hcSpot(h.k, h.r)], { stay: 'evt', evt: 'health', look: hcLook(h.k), area: 'south' });
+    else { h.k = -1; HC.done++; h.back(w); }
+  }
+}
+const GMW_HC = () => officeW[0];   // 駐地GM（82）另日做高階健檢，不排
+
+/* ---------- 看板文字 ---------- */
+evLabel([37, 5.0, 33.5], isHC, 478, 712, [
+  [478, '🚐 合作診所 Klinik Nanyang（虛構）健檢團隊抵達，搭帳篷、X 光車就位'],
+  [500, '📣 今天年度健康檢查！各線依序到草地廣場，抽血要空腹，早餐等抽完再吃'],
+  [512, () => `🩺 健檢進行中｜已完成 ${HC.done} 人｜現場 ${nEvt('health')} 人`],
+  [692, () => `✅ 今年健檢結束：共 ${HC.done} 人完成，報告約兩週後由人事發放`],
+]);
+evLabel([47, 4.3, 28.5], isHC, 520, 690, [
+  [520, '🩻 X 光車：「吸氣～憋住～好，可以了！」'], [545, '💉 抽血站：「不痛不痛，看旁邊就好」'],
+  [570, '🌏 外籍同仁同場做 FOMEMA 體檢（工作准證續期用）'], [595, '👁 視力站：看不懂字的用 E 字表，手指方向就好'],
+  [620, '🍳 廚房阿姨們趁備餐空檔來報到'], [632, '🚶 駐地GM巡廠經過：「報告有紅字的，一定要回診喔！」'],
+  [650, '🩺 醫師：「血壓偏高，teh tarik 少糖喔 😅」'], [672, '🥪 抽完血的同仁到食堂領早餐補給包'],
+]);
+
+addEvent({ id: 'health', icon: '🩺', name: '員工健康檢查（每年一次）', place: '草地廣場東側（健檢帳篷・流動 X 光車）', view: 'ext',
+  cam: [41, 14, 48], tgt: [41, 0.5, 33.5],
+  desc: '每年 6 月第 2 個週二（虛構日期）上午，合作診所到廠服務：在草地廣場搭健檢帳篷、開來流動胸部 X 光車。白天班同仁依產線分批，走完 ① 報到 → ② 身高體重・血壓 → ③ 抽血・驗尿 → ④ 視力・聽力 → ⑤ 胸部 X 光 → ⑥ 醫師問診，每人約 10 分鐘就回崗位；外籍同仁同場完成 FOMEMA 體檢。夜班與警衛另排下週二場次，駐地GM另到診所做高階健檢。報告約兩週後由人事發放，有紅字的安排回診追蹤。',
+  slots: [{ lab: '6 月第 2 個週二 08:25', on: isHC, s: 505, e: 700, lead: 500, win: [503, 532], next: hcNext }] }, 'drill');
+regScene({ id: 'health', day: hcDay, logic: hcLogic });
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
