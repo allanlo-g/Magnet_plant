@@ -76,6 +76,24 @@ button.sm{padding:4px 8px;font-size:12px}
 .il.arr small{font-size:10.5px;opacity:.9}
 .il.armx{background:rgba(47,111,168,.9);text-align:center;line-height:1.3}
 .il.armx small{font-size:10.5px;opacity:.9}
+/* MES 構想示意模式 */
+#mesPanel{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(450px,92vw);z-index:40;display:none;padding:10px 12px;font-size:12.5px;border:1px solid rgba(46,200,255,.65)!important;box-sizing:border-box}
+body.mesOn #mesPanel{display:block}
+#mesPanel .mh{display:flex;align-items:center;gap:8px}#mesPanel .mh b{font-size:14px;color:#7fd3ff}
+#mesPanel .mtag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:9px;background:#e8792b;color:#fff}
+#mesPanel #mesX{margin-left:auto;background:none;border:none;color:inherit;font-size:15px;cursor:pointer}
+#mesPanel .ms{margin:6px 0 4px}#mesPanel .ms b{color:#7fd3ff}#mesPanel .mute{opacity:.6}
+#mesPanel .mf div{display:grid;grid-template-columns:40px 1fr auto;gap:6px;padding:2px 0;border-top:1px solid rgba(255,255,255,.08)}
+#mesPanel .mf span{opacity:.6;font-variant-numeric:tabular-nums}#mesPanel .mf em{font-style:normal;color:#7fd3ff;font-variant-numeric:tabular-nums}
+#mesPanel .ml{margin-top:8px;font-weight:700;opacity:.8}
+#mesPanel .mc{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
+#mesPanel .mc span{padding:2px 6px;border-radius:6px;background:rgba(46,200,255,.15);font-variant-numeric:tabular-nums}#mesPanel .mc small{display:block;font-size:10px;opacity:.7}
+#mesPanel .mc i{font-style:normal;color:#e8792b;font-weight:900}
+#mesPanel .mn{margin-top:8px;font-size:11px;opacity:.75;line-height:1.5}#mesPanel .mn a{color:#7fd3ff;margin-left:4px}
+.il.mespt{background:rgba(20,90,150,.88)}
+.il.mestag{background:rgba(46,200,255,.92);color:#062033;font-weight:700}
+@media (max-width:760px){#mesPanel{top:auto;bottom:118px;max-height:42vh;overflow:auto}}
+
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
 #swLink{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
 #swLink:hover{background:rgba(255,176,32,.3)}
@@ -223,6 +241,7 @@ button.sm{padding:4px 8px;font-size:12px}
   <button class="spd" data-s="2">2×</button>
   <button class="spd" data-s="4">4×</button>
   <div class="sep"></div>
+  <button id="bMes" title="MES 導入構想示意（尚未導入）">🧭 MES 構想</button>
   <button id="bTour">🎥 自動導覽</button>
   <button id="bOverview">🗺 全廠總覽</button>
 </div>
@@ -1445,6 +1464,82 @@ $('loading').remove();
 animate();
 setTimeout(() => { if (!fly && selStage < 0) setTour(true); }, 2500);
 window.__sim = { step, renderer, scene, camera, controls, labelR, trays, stations, F, P, stats, ware, inT, outT, W, hopper };
+/* ================= MES 導入構想・示意模式（尚未導入，待經營層拍板；簡報 mes_plan.html）=================
+   按「🧭 MES 構想」開啟：每個料盤掛上生產批號（料盤＝生產批，追溯主鍵）；工段完成時自動報工（藍色脈衝）；
+   面板顯示即時報工流與最近一箱的履歷鏈 原料批→生產批→爐次→箱號→出貨。只聽事件紀錄（log），不改生產邏輯。 */
+{
+  const ENT = '料盤', UNIT = '盤';
+  const LIST = () => trays;
+  const inFurnace = () => trays.filter(insideF).map(t => t.id);
+  const POINTS = STAGES.map(s => new V3(s.at[0], 6, s.at[2]));
+  const isEmpty = e => false;            // 生產批結束（台車回空車）就解除批號
+  const pad = (n, k = 2) => String(n).padStart(k, '0');
+  // lots：料盤 id → 生產批號；info：生產批號 → 原料批／爐次
+  const lots = {}, info = {}; let lotSeq = 0, rawLot = 1, furn = 0, lastQC = null, nRep = 0, chain = null, on = false;
+  const feed = [], tags = new Map(), pulses = [];
+  const lotOf = id => id == null ? '—' : (lots[id] || (lots[id] = `L2612-${pad(++lotSeq, 4)}`));
+  // 3D：各工段的自動報工點（感應門／終端示意）
+  const pts = POINTS.map(p => { const d = document.createElement('div'); d.className = 'il mespt'; d.textContent = '📡 自動報工點'; const o = new CSS2DObject(d); o.position.copy(p); o.visible = false; scene.add(o); return o; });
+  const RG = new THREE.RingGeometry(0.9, 1.15, 36);
+  function pulse(id) {
+    if (!on) return; const e = LIST().find(x => x.id === id); if (!e) return;
+    const p = e.g.getWorldPosition(new V3());
+    const r = new THREE.Mesh(RG, new THREE.MeshBasicMaterial({ color: 0x2ec8ff, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }));
+    r.rotation.x = -Math.PI / 2; r.position.set(p.x, p.y + 1.7, p.z); scene.add(r); pulses.push({ r, t: 0 });
+  }
+  // 面板
+  const pn = document.createElement('div'); pn.id = 'mesPanel'; pn.className = 'panel'; document.body.appendChild(pn);
+  function render() {
+    if (!on) return;
+    const ch = chain ? [['原料批', chain.raw], [ENT, chain.lot], ['爐次', chain.furn], ['箱號', chain.box], ['出貨', chain.ship || '待出貨']].map(c => `<span><small>${c[0]}</small>${c[1] || '—'}</span>`).join('<i>→</i>') : '<span class="mute">第一箱封箱後顯示</span>';
+    pn.innerHTML = `<div class="mh"><b>🧭 MES 導入構想・示意</b><span class="mtag">尚未導入</span><button id="mesX" title="關閉">✕</button></div>
+      <div class="ms">已自動報工 <b>${nRep}</b> 筆・報工延遲 <b>0 分</b><span class="mute">（現況：紙本抄寫、隔天輸入）</span></div>
+      <div class="mf">${feed.map(f => `<div><span>${f.t}</span><b>${f.k}</b><em>${f.v}</em></div>`).join('') || '<div class="mute">等待第一筆報工…</div>'}</div>
+      <div class="ml">最近一箱履歷鏈（追溯）</div><div class="mc">${ch}</div>
+      <div class="mn">${ENT}＝生產批（追溯主鍵）；ERP 維持 Tiptop，經中介表／API 介接。本模式為構想示意，MES 待經營層拍板，預計 2027/01–09 分階段導入。<a href="mes_plan.html" target="_blank">▶ 構想簡報</a></div>`;
+    $('mesX').onclick = () => setMes(false);
+  }
+  function report(k, v, id) { nRep++; feed.unshift({ t: clockStr().slice(-5), k, v }); if (feed.length > 6) feed.length = 6; if (id != null) pulse(id); render(); }
+  // 聽事件紀錄：把既有的工段事件翻成「自動報工」
+  const _log = log;
+  log = (msg, type = '') => { _log(msg, type); try { onLog(String(msg).replace(/<[^>]+>/g, ''), type); } catch (e) { } };
+  function onLog(m) {
+    const mm = m.match(new RegExp(ENT + ' #(\\d+)')), id = mm ? +mm[1] : null;
+    if (/卸貨完成/.test(m)) { rawLot++; report('原料批入庫', `RM-2612${pad(rawLot)}`); }
+    else if (/成型完成/.test(m)) { lots[id] = `L2612-${pad(++lotSeq, 4)}`; info[lots[id]] = { raw: `RM-2612${pad(rawLot)}` }; report('成型報工・感應門＋PLC', lots[id], id); }
+    else if (/燒結爐關門升溫/.test(m)) { const n = m.match(/第 (\d+) 批/); furn = n ? +n[1] : furn + 1; const ids = inFurnace(); ids.forEach(i => { const L = lotOf(i); (info[L] = info[L] || {}).furn = `F-${pad(furn, 3)}`; pulse(i); }); report('爐次綁定生產批', `F-${pad(furn, 3)}・${ids.length} ${UNIT}`); }
+    else if (/燒結完成/.test(m)) report('出爐報工・爐溫曲線存檔', `F-${pad(furn, 3)}`);
+    else if (/尺寸檢查/.test(m)) { lastQC = id; report('量測數據自動上傳', lotOf(id), id); }
+    else if (/磁性檢查/.test(m)) { lastQC = id; report('磁通數據自動上傳', lotOf(id), id); }
+    else if (/剔除不良品/.test(m)) report('不良碼（AI 拍照判讀）', (m.match(/（(.+)）/) || [])[1] || '');
+    else if (/封箱完成/.test(m)) { const b = (m.match(/成品箱 #(\d+)/) || [])[1]; const L = lotOf(lastQC); chain = { raw: info[L]?.raw || `RM-2612${pad(rawLot)}`, lot: L, furn: info[L]?.furn || '前批（模擬開始前）', box: `BX-${pad(b, 4)}` }; report('包裝報工・箱號綁定', chain.box); }
+    else if (/出貨完成/.test(m)) { if (chain) chain.ship = '已出貨'; report('出貨綁箱號・回寫 Tiptop', m.replace('出貨完成：', '')); }
+    else if (id != null && /→/.test(m)) report('台車移動・感應門', lotOf(id), id);
+  }
+  function setMes(v) {
+    on = v; document.body.classList.toggle('mesOn', on); $('bMes').classList.toggle('act', on);
+    pts.forEach(o => o.visible = on); tags.forEach(t => t.o.visible = on);
+    if (on) { render(); _log('🧭 MES 構想示意模式開啟：生產批號、自動報工、履歷追溯（尚未導入）', 'ok'); }
+  }
+  $('bMes').onclick = () => setMes(!on);
+  // 生產批標籤與脈衝（自己的畫面迴圈，不影響模擬）
+  let last = performance.now();
+  (function tick(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    const list = LIST();
+    for (const e of list) {
+      if (isEmpty(e) && lots[e.id]) delete lots[e.id];
+      const lot = lots[e.id]; let t = tags.get(e);
+      if (lot && !t) { const d = document.createElement('div'); d.className = 'il mestag'; const o = new CSS2DObject(d); o.position.set(0, 2.3, 0); o.visible = on; e.g.add(o); t = { o, d, lot: '' }; tags.set(e, t); }
+      if (t && t.lot !== lot) { t.lot = lot; t.d.textContent = lot ? `🏷 ${lot}` : ''; t.o.visible = on && !!lot; }
+    }
+    for (const [e, t] of tags) if (!list.includes(e)) { t.d.remove(); t.o.parent && t.o.parent.remove(t.o); tags.delete(e); }
+    for (let i = pulses.length - 1; i >= 0; i--) { const p = pulses[i]; p.t += dt; const k = p.t / 1.2; p.r.scale.setScalar(1 + 2.2 * k); p.r.material.opacity = .9 * (1 - k); if (k >= 1) { scene.remove(p.r); p.r.material.dispose(); pulses.splice(i, 1); } }
+    requestAnimationFrame(tick);
+  })(last);
+  window.__mes = { set: setMes, get on() { return on; }, lots, info, feed };
+}
+
 </script>
 </body>
 </html>
