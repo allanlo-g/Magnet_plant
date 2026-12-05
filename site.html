@@ -7961,6 +7961,7 @@ function gmNowTick() { const now = performance.now(); if (now - (GMR.nt || 0) < 
 window.__gmr = { GMR, isVC, gmWatch, mtgKind };   // 測試用
 /* ================= 員工溫馨故事（2026-12-05 使用者設定） =================
    置換的 8 位員工（20_people_trucks.js 名單）在這裡補上說明；四則故事都登記在 🎭 事件情境：
+   （第 5 則）🤗 尼泊爾同仁想家（虛構：每年 3 月第 3 個週三）：駐地GM上午巡廠到研磨區，發現 Bikash Tamang 在角落哭，給他一個大大的擁抱
    1. 🎂 駐地GM生日（虛構日期：每年 12/18）：op_Baizura、op_Vasantha、OP_Selvaraju、op_Ct 下班後帶蛋糕到 2F 幹部宿舍 2 號房門口唱生日快樂歌
    2. 🪔 屠妖節前一個上班日：全體印度同仁穿傳統服上班；上午巡廠到包裝區，op_Dashni 鼓起勇氣邀駐地GM和當班的印度同仁合照（op_Ganga 幫忙拍）
    3. 🍛 幹部大廚請假（虛構：單數月第 3 個週二起連 3 個上班日，第一天）：OP_Selvaraju 帶家裡煮的雞肉咖哩到經理室，說「呷！」
@@ -8276,11 +8277,70 @@ function wsShirtRun(dt) {
   } else if (wsWalk(a, dt) || a.fl === 'fac') { wsFree(a, false); WS.done.shirt = 1; WS.on = null; }
 }
 
+/* ---- 5. 🤗 尼泊爾同仁想家（虛構：每年 3 月第 3 個週三；「尼泊爾大地震」為虛構情境，與真實事件無關）
+   駐地GM上午巡廠到研磨區時，發現 Bikash Tamang 蹲在研磨機台後面的角落哭；聽完家裡被地震震倒、回不去的事，給他一個大大的擁抱 ---- */
+const WS_BIK = wsW('Bikash Tamang');
+{ const w = WS_BIK; if (w) w.st.note = '尼泊爾人，正常班作業員，家在尼泊爾山區。某年家鄉大地震（虛構），房子倒了、回不去，在工廠角落偷偷哭，駐地GM巡廠時發現，給了他一個大大的擁抱。'; }
+const wsIsCry = dayMemo(d => {   // 每年 3 月第 3 個週三（遇假日順延到下一個上班日）
+  if (d.getMonth() !== 2) return false;
+  let t = new Date(d.getFullYear(), 2, 1); while (dowOfDate(t) !== 2) t = addDays(t, 1); t = addDays(t, 14);
+  while (!gmWorkDay(t)) t = addDays(t, 1); return +t === +midnight(d);
+});
+const WS_CRY_OFF = [11.4, -8.6];   // 研磨站點 → 研磨機台東端後面的角落（相對 SUP.gmS2.end）
+const WS_CRY_BOX = wsG(g => { box(0.7, 0.5, 0.6, M(0x8a6a44), 0, 0.25, 0, g); box(0.9, 0.12, 0.9, M(0x9c7b52), 0.05, 0.06, -1.05, g); box(0.6, 0.45, 0.5, M(0xb08d5e), 0.05, 0.35, -1.05, g); });
+const WS_HUG = [0, 1].map(() => wsG(g => { [-1, 1].forEach(s => { const a = box(0.11, 0.11, 0.5, M(0x2f6fb0), s * 0.27, 1.42, 0.2, g, false); a.rotation.y = -s * 0.5; }); }));
+GM_STOP_HOOKS.push((stop, P) => {
+  if (stop !== 'gmS2' || P.key !== 'am' || !wsIsCry(S.date) || WS.done.cry || !WS_BIK) return;
+  const w = WS_BIK; if (w.where !== 'fac' || w.path || w.coffee) return;
+  P.extra = 6.6; P.hold = true; WS.done.cry = 1; WS.cry = { t0: S.min, k: 0, set: false };
+  P.leave = wsCryEnd;
+});
+const WS_CRY_L = [[0.1, 'B', '（縮在角落，肩膀一抽一抽的……）😢'], [0.9, 'G', '……Bikash？你還好嗎？怎麼了？'], [1.7, 'G', ''], [1.7, 'B', 'Boss……尼泊爾大地震，我家……全部倒了 😭'],
+  [2.6, 'B', ''], [2.6, 'G', '天啊……家人都平安嗎？'], [3.3, 'G', ''], [3.3, 'B', '媽媽和妹妹住在帳篷……可是我回不去，好想他們……'],
+  [4.3, 'B', ''], [4.3, 'G', '來 🤗'], [5.0, 'G', '不要怕，你不是一個人，公司會幫你'], [5.9, 'G', '先打電話給家人；請假、機票、捐款，我們一起想辦法。我請 Ganga 陪你'],
+  [6.9, 'G', ''], [6.9, 'B', 'Dhanyabad, Boss…… 🙏'], [7.8, 'B', '']];
+function wsCryPose(w, sit) { const L = w.g.userData.legs; L.forEach(l => l.rotation.x = sit ? -1.35 : 0); }
+function wsCryTick() {
+  const c = WS.cry; if (!c || c.end) return;
+  const P = GMV.pat; if (!P || !P.hold) return;
+  const dt = S.min - c.t0, C = SUP.gmS2.end, y = SU_FY.fac, bx = C[0] + WS_CRY_OFF[0], bz = C[1] + WS_CRY_OFF[1];
+  const g = GMW.g, b = WS_BIK.g;
+  if (!c.set) {
+    c.set = true; c.a = wsTake(WS_BIK, '😢 家鄉大地震，躲在角落哭'); c.gm0 = [g.position.x, g.position.z];
+    WS_CRY_BOX.position.set(bx, y, bz); scene.add(WS_CRY_BOX); WS_CRY_BOX.visible = true;
+    b.position.set(bx, y - 0.32, bz); b.rotation.set(0.32, -Math.PI / 2, 0);   /* 面向研磨機台側面、背對走道 */ wsCryPose(WS_BIK, true);
+    if (GMR.cam) { GMR.cam = null; flyTo([bx + 3.4, y + 3.4, bz + 6.4], [bx + 0.9, y + 1.1, bz], 1.4); }   // 正在跟拍駐地GM → 換成角落近景
+  }
+  const ang = -Math.PI / 2, ux = -1, uz = 0;   // 駐地GM沿走道繞到東側，面向西走過去（直線走會穿過研磨機台）
+  if (dt >= 0.9 && dt < 1.7) {   // 駐地GM走過去
+    const f = Math.min(1, (dt - 0.9) / 0.7), tx = bx - ux * 1.6, tz = bz - uz * 1.6, mx = tx, mz = c.gm0[1];   // 先往東、再往北
+    const k1 = Math.abs(mx - c.gm0[0]), k2 = Math.abs(tz - mz), d = f * (k1 + k2);
+    if (d < k1) { g.position.set(c.gm0[0] + Math.sign(mx - c.gm0[0]) * d, y, c.gm0[1]); g.rotation.set(0, Math.atan2(mx - c.gm0[0], 0), 0); }
+    else { g.position.set(mx, y, mz + Math.sign(tz - mz) * (d - k1)); g.rotation.set(0, f < 1 ? Math.atan2(0, tz - mz) : ang, 0); }
+    const L = g.userData.legs, s = Math.sin(dt * 60) * 0.5; L[0].rotation.x = f < 1 ? s : 0; L[1].rotation.x = f < 1 ? -s : 0;
+  }
+  if (dt >= 1.7 && !c.up) { c.up = 1; g.userData.legs.forEach(l => l.rotation.x = 0); b.position.set(bx - ux * 0.5, y, bz - uz * 0.5); b.rotation.set(0.12, ang + Math.PI, 0); wsCryPose(WS_BIK, false); g.position.set(bx - ux * 1.6, y, bz - uz * 1.6); }   // 站起來、往前一步離開箱子
+  if (dt >= 4.3 && !c.hug) {   // 大大的擁抱
+    c.hug = 1; g.position.set(bx - ux * 1.05, y, bz - uz * 1.05); g.rotation.set(0, ang, 0); b.rotation.set(0.08, ang + Math.PI, 0);
+    WS_HUG.forEach((h, i) => { const p = i ? b : g; p.add(h); h.position.set(0, i ? -0.06 : 0, 0); h.visible = true; });
+  }
+  if (dt >= 6.9 && !c.off) { c.off = 1; WS_HUG.forEach(h => { h.removeFromParent(); h.visible = false; }); g.position.set(bx - ux * 1.4, y, bz - uz * 1.4); b.rotation.set(0, ang + Math.PI, 0); }
+  while (c.k < WS_CRY_L.length && dt >= WS_CRY_L[c.k][0]) { const [, k, t] = WS_CRY_L[c.k++]; wsSay(k === 'G' ? GMW : WS_BIK, t); }
+}
+function wsCryEnd() {
+  const c = WS.cry; if (!c) return; c.end = true;
+  WS_HUG.forEach(h => { h.removeFromParent(); h.visible = false; }); WS_CRY_BOX.removeFromParent(); WS_CRY_BOX.visible = false;
+  if (c.a) { WS_BIK.g.rotation.set(0, 0, 0); wsCryPose(WS_BIK, false); wsFree(c.a, false); }
+  if (c.gm0) { GMW.g.position.set(c.gm0[0], SU_FY.fac, c.gm0[1]); GMW.g.userData.legs.forEach(l => l.rotation.x = 0); }
+  wsSay(GMW, '');
+}
+
 /* ---- 換日、每一步、鏡頭 ---- */
 function wsReset(d) {
+  if (WS.cry && !WS.cry.end) wsCryEnd();
   if (WS.on || WS.acts.length) { WS.acts.slice().forEach(a => wsFree(a, a.w.where === 'home')); }
-  WS.on = null; WS.acts = []; WS.done = {}; WS.photo = null; WS.cam = null;  wsShirtCard(false); { const pe = document.getElementById('wsPolaroid'); if (pe) pe.remove(); }
-  [WS_CAKE, WS_TIFFIN, WS_SHIRT, WS_BAG].forEach(p => { p.removeFromParent(); p.visible = false; });
+  WS.on = null; WS.acts = []; WS.done = {}; WS.photo = null; WS.cry = null; WS.cam = null;  wsShirtCard(false); { const pe = document.getElementById('wsPolaroid'); if (pe) pe.remove(); }
+  [WS_CAKE, WS_TIFFIN, WS_SHIRT, WS_BAG, WS_CRY_BOX, ...WS_HUG].forEach(p => { p.removeFromParent(); p.visible = false; });
   WS.bub.forEach(o => sayB(o, ''));
   wsDvDress(d);
 }
@@ -8301,7 +8361,7 @@ function wsStep(dt) {
     }
   }
   if (WS.on) ({ bday: wsBdayRun, curry: wsCurryRun, shirt: wsShirtRun })[WS.on.id](dt);
-  wsPhotoTick();
+  wsPhotoTick(); wsCryTick();
 }
 const WS_BD_CAM = { p: [56.6, 11.5, 13.4], t: [54.8, 0.5, 10.7] };   // 門口俯拍（走廊窄，斜角會被牆擋）
 function wsFrame() {
@@ -8319,6 +8379,7 @@ function wsFrame() {
 function wsWatch(sl, id) {
   setTour(false); closeInfo(); if (isMobile()) closeSheets();
   if (activeSlot() !== sl) { const o = nextOcc(sl); if (o) warp(o.date, o.min); }
+  if (id === 'cry') { gmFollow(`🤗 ${fmtDate(S.date)} 駐地GM上午巡廠到研磨區，發現角落有人在哭`); return; }
   if (id === 'photo') { gmFollow(`🪔 ${fmtDate(S.date)} 屠妖節前一天：上午巡廠到包裝區時，op_Dashni 邀駐地GM合照`); return; }
   const tick = () => { if (WS.on && WS.on.id === id) { const a = WS.on.A ? WS.on.A[1] : WS.on.a, p = a.w.g.getWorldPosition(new V3()), fl = a.fl, o = fl === 'out' ? [10, 24, 16] : [2, 15, 6]; setView(fl === '2F' ? 'in2' : fl === 'out' ? 'ext' : 'in1'); flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1, p.z], 1.2); WS.cam = { fly }; } else if (activeSlot() === sl) setTimeout(tick, 250); };
   tick();
@@ -8339,8 +8400,11 @@ addEvent({ id: 'ws_shirt', cat: 'scene', last: true, icon: '👕', name: '馬六
   desc: '員工旅遊投票結果是馬六甲的那一年，旅遊回來後第一個上班日上午 11:10，op_Baizura 特地帶著在馬六甲買的紀念 T-shirt 到經理室送給駐地GM。',
   slots: [{ lab: '旅遊回來 11:10', on: wsIsShirt, s: 670, e: 700, lead: 669, win: [668, 700], next: () => wsNext(wsIsShirt, 669), act() { wsWatch(this, 'shirt'); } }] });
 
+addEvent({ id: 'ws_cry', cat: 'scene', last: true, icon: '🤗', name: '尼泊爾同仁想家・大大的擁抱', place: '廠房・研磨區角落', view: 'in1', cam: [53, 9, -50], tgt: [48, 0.5, -60.5],
+  desc: '駐地GM上午巡廠到研磨區時，發現尼泊爾同仁 Bikash Tamang 蹲在研磨機台後面的角落哭。一問才知道家鄉大地震，家裡房子全倒了，媽媽和妹妹住帳篷，他卻回不去，非常想家。駐地GM給他一個大大的擁抱：「你不是一個人，公司會幫你。」（上午約 10:55；虛構情境：每年 3 月第 3 個週三；地震為虛構，與真實事件無關）',
+  slots: [{ lab: '3 月第 3 個週三 10:30', on: wsIsCry, s: 630, e: 668, lead: 629, win: [650, 668], next: () => wsNext(wsIsCry, 629), act() { wsWatch(this, 'cry'); } }] });
 regScene({ id: 'warm', day: wsReset, step: wsStep, frame: wsFrame, nearGate: () => WS.acts.some(a => a.fl === 'out' && a.path && Math.abs(a.w.g.position.x - GW) < 14 && Math.abs(a.w.g.position.z - GATE.z) < 14) });
-window.__ws = { WS_BD_CAM, snd: () => !!WS_OUT && ANS.ac.state, cam: () => [camera.position.toArray(), controls.target.toArray(), S.view],  WS, wsIsBday, wsIsDvEve, wsIsCurry, wsIsShirt, wsChefLeave, tvWinner, tvDates };   // 測試用
+window.__ws = { WS_BD_CAM, wsIsCry, WS_CRY_OFF, warp: (d, m) => warp(d, m), spd: v => { S.speed = v; }, fly: (p, t) => flyTo(p, t, 0.3), pos: () => [GMW.g.position.toArray(), WS_BIK.g.position.toArray(), SUP.gmS2.end, SU_FY.fac], go: id => EVENTS.find(e => e.id === id).slots[0].act(), st: () => [String(S.date), S.min, S.speed, GMV.at, !!WS.cry], snd: () => !!WS_OUT && ANS.ac.state, cam: () => [camera.position.toArray(), controls.target.toArray(), S.view],  WS, wsIsBday, wsIsDvEve, wsIsCurry, wsIsShirt, wsChefLeave, tvWinner, tvDates };   // 測試用
 /* ================= 主迴圈 ================= */
 function newDay() { planDay(S.date); sceneDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
