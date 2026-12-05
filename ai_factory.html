@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/ai_factory.html">
 <meta property="og:title" content="Virtual Factory AI 智慧工廠建構構想">
-<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-aifactory.png">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-aifactory.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AI 智慧工廠 2030：會思考，也懂得保護自己">
@@ -482,15 +482,15 @@ const LV = { 1: ['lv1', '自主執行・可回復'], 2: ['lv2', '建議 → 人�
 
 const S = [
 /* 1 封面 */
-{ k: '封面', d: 14, t: 'Nanyang AI 智慧工廠 2030：會思考，也懂得保護自己',
-  n: '這是一份構想規劃，還沒有立案。我們想像 2030 年的 Nanyang 工廠：AI 代理人在產線旁看、聽、預測、建議，人負責判斷與核准；整座工廠的資料彼此相通，而且從第一天起就把資訊安全當成地基，而不是事後補上的外掛。這份簡報說明現況、願景、架構、資安設計、路線圖，以及明天就能開始的第一步。',
+{ k: '封面', d: 14, t: 'Virtual Factory AI 智慧工廠 2030：會思考，也懂得保護自己',
+  n: '這是一份構想規劃，還沒有立案。我們想像 2030 年的 Virtual Factory：AI 代理人在產線旁看、聽、預測、建議，人負責判斷與核准；整座工廠的資料彼此相通，而且從第一天起就把資訊安全當成地基，而不是事後補上的外掛。這份簡報說明現況、願景、架構、資安設計、路線圖，以及明天就能開始的第一步。',
   p: ['狀態：構想規劃，待經營層討論立案', '期程：2027–2030 四階段，每階段有門檻', '核心：AI 做苦工、人做決定、安全是地基', '金額與數據均為示意'],
   html: () => {
     const cx = 972, cy = 345;
     const ring = AG.map((a, i) => { const t = -Math.PI / 2 + i * Math.PI * 2 / AG.length, r = 232; return T(cx + r * Math.cos(t) - 52, cy + r * Math.sin(t) - 22, `<span class="chip" style="border-color:var(--ai);font-weight:700">${a[0]} ${a[1]}</span>`, '', 1.4 + i * .25, 'pop'); }).join('');
     return `
   ${T(64, 92, '構想規劃｜經營決策看板・新專案', 'kick', .1)}
-  ${T(60, 132, 'Nanyang<br><span class="hl2">AI 智慧工廠 2030</span>', 'hero', .3, 'up')}
+  ${T(60, 132, 'Virtual Factory<br><span class="hl2">AI 智慧工廠 2030</span>', 'hero', .3, 'up')}
   ${T(64, 334, '一座會思考、會學習，也懂得保護自己的工廠。AI 做苦工、人做決定；資訊安全不是外掛，而是地基。', 'lead', 1, 'fade', 'width:590px')}
   ${T(64, 468, `<div class="chips" style="width:640px"><span class="chip c-ai" style="border-color:var(--ai)">◇ 構想・待立案</span><span class="chip c-erp" style="border-color:var(--erp)">2027–2030 四階段</span><span class="chip c-sec" style="border-color:var(--sec)">AI 時代資安架構</span><span class="chip" style="border-color:var(--line)">ISO 42001 × 27001 × IEC 62443</span></div>`, '', 1.6, 'up')}
   <div class="orb a-fade" style="left:${cx - 140}px;top:${cy - 140}px;width:280px;height:280px;--t:18s;--d:.6s"><i></i></div>
