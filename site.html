@@ -26,8 +26,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1520;font-family:"M
 #hdr .sub{font-size:12px;color:var(--sub);margin-top:3px}
 #clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--acc);margin-top:6px}
 #evt{font-size:12px;color:#ffd58a;margin-top:2px;min-height:16px}
-.tabs{display:flex;gap:4px;margin-bottom:6px;position:sticky;top:-6px;background:rgba(13,21,33,.96);padding:2px 0;z-index:1}
-.tabs button{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;position:sticky;top:-6px;background:rgba(13,21,33,.96);padding:2px 0;z-index:1}
+.tabs button{flex:1 1 40%;padding:5px 3px;white-space:nowrap}
 .ai{padding:8px 9px;border-radius:9px;border:1px solid var(--line);margin-bottom:6px}
 .ai.on{border-color:var(--ok);background:rgba(61,220,132,.1)}
 .ai .t{font-weight:700;font-size:14px}.ai .w{font-size:12px;color:var(--sub);margin:2px 0}
@@ -396,9 +396,11 @@ body.trip #trEnd.on{display:flex}
 (function () {
   // 通行碼 game（大小寫不限）。同一個瀏覽器分頁通過一次後，三個 3D 頁面互相切換不再詢問；關掉分頁重開要再輸入。
   // #og（產生分享縮圖）不顯示關卡。注意：這是網頁端的簡易關卡，看原始碼仍可繞過，不是資安防護。
+  // 3D 頁面的主程式會 await window.vfGateReady：通行碼通過（或免輸入）才開始建場景，打字才不會卡
+  var done; window.vfGateReady = new Promise(function (r) { done = r; });
   var g = document.getElementById('vfGate'), ok = false;
   try { ok = sessionStorage.getItem('vfGate') === '1'; } catch (e) {}
-  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); return; }
+  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); done(); return; }
   var t = (document.title.split('-')[1] || '').trim();
   if (t) document.getElementById('vgPage').textContent = t + '・請輸入通行碼開始';
   var inp = document.getElementById('vgIn'), err = document.getElementById('vgE');
@@ -409,6 +411,7 @@ body.trip #trEnd.on{display:flex}
     if (inp.value.trim().toLowerCase() === 'game') {
       try { sessionStorage.setItem('vfGate', '1'); } catch (x) {}
       g.classList.add('out'); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 500);
+      setTimeout(done, 80);   // 讓淡出動畫先開始，再開始建場景
     } else {
       err.textContent = '通行碼不正確，請再試一次'; g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); inp.select();
     }
@@ -427,7 +430,7 @@ body.trip #trEnd.on{display:flex}
   <div id="evt"></div>
   <a class="lnk" href="jobshop.html" title="進入工廠區：工段動線模擬"><span class="full">🏭 進入工廠區（工段動線）→</span><span class="short">工廠區 →</span></a>
 </div>
-<div id="areas" class="panel"><div class="tabs"><button class="tb act" data-t="areaList">📋 區域</button><button class="tb" data-t="actList">🎉 廠區活動</button></div><div id="areaList"></div><div id="actList" style="display:none"></div></div>
+<div id="areas" class="panel"><div class="tabs"><button class="tb act" data-t="areaList">📋 區域</button><button class="tb" data-t="actList">🎉 廠區活動</button><button class="tb" data-t="mgmtList">🏛 經營管理</button><button class="tb" data-t="sceneList">🎭 事件情境</button></div><div id="areaList"></div><div id="actList" style="display:none"></div><div id="mgmtList" style="display:none"></div><div id="sceneList" style="display:none"></div></div>
 <div id="evBanner" class="panel"><span id="evTxt"></span><button id="evGo">🎥 觀看</button></div>
 
 <div id="views" class="panel">
@@ -447,7 +450,7 @@ body.trip #trEnd.on{display:flex}
   <div id="crewLeg"></div>
   <div class="note">班別：正常班約 120 人（08:00–17:00，含辦公室）＋輪班 A／B 組各 55 人（日班 08:00–20:00、夜班 20:00–08:00，每週一輪替），週日休息。本地員工（華人、馬來人、印度人）每天經大門通勤；外籍員工（越南、尼泊爾、印尼）住員工宿舍。點族群可只顯示該族群姓名，點人物看個人事料。</div>
 </div>
-<div id="mtabs" class="panel"><button data-p="areas" data-t="areaList">📋 區域</button><button data-p="areas" data-t="actList">🎉 活動</button><button data-p="crew">👥 員工</button><button id="mLbl">🏷 標籤</button></div>
+<div id="mtabs" class="panel"><button data-p="areas" data-t="areaList">📋 區域</button><button data-p="areas" data-t="actList">🎉 活動</button><button data-p="areas" data-t="mgmtList">🏛 經管</button><button data-p="areas" data-t="sceneList">🎭 情境</button><button data-p="crew">👥 員工</button><button id="mLbl">🏷 標籤</button></div>
 <div id="ctrl" class="panel">
   <button id="bPause">⏸ 暫停</button>
   <div class="sep"></div>
@@ -500,6 +503,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// 等通行碼通過才開始建 3D 場景（2026-12-05：建場景會卡住主執行緒，關卡打字要停 3 秒）
+if (window.vfGateReady) await window.vfGateReady;
 
 const V3 = THREE.Vector3;
 const $ = id => document.getElementById(id);
@@ -588,6 +593,45 @@ function sign(text, w, h, x, y, z, ry = 0, parent = scene, bg = '#16365a', fg = 
 }
 
 const lamps = [];
+/* ================= 情境登錄（2026-12-05 重構） =================
+   每個情境／人物模組用 regScene({...}) 登記自己，主迴圈（90）與面板（50）不必再為新情境改程式。
+   欄位（全部選填）：
+     id      識別名稱
+     day(d)  換日／跳時間時重設（newDay 呼叫，順序＝登記順序）
+     logic(dt)  邏輯更新：時鐘每一步都跑，「跳時間」快轉時也會跑 → 只放會影響後續狀態的東西，
+                不在自己時段內請先 return（快轉一天約 1.8 萬步，每一步都要便宜）
+     step(dt)   畫面上的動作（泡泡、特效、動畫）：只在正常播放時跑，快轉時不跑
+     frame(rdt) 每一畫格（鏡頭跟拍、可見度）：訪客第一人稱模式時不跑
+     nearGate() 回傳 true＝有人／車要經過大門，警衛要開門
+     card      面板卡片 { tab: 'act'｜'mgmt'｜'scene', top: true 放最上面, html, bind() }
+   新增活動（有時段、出現在活動清單）用 addEvent({...})：與 30 的 EVENTS 同格式，cat 決定放哪一頁；last: true 排在該頁最後面。
+   只寫在這裡、不直接碰別人的檔案。 */
+const SCENES = [];
+// 依日期快取（判斷式每一步都會被呼叫：快轉一天約 1.8 萬次）
+function dayMemo(f) { const C = new Map(); return d => { const k = +d; let v = C.get(k); if (v === undefined) { if (C.size > 800) C.clear(); v = f(d); C.set(k, v); } return v; }; }
+function regScene(s) { SCENES.push(s); return s; }
+const TAB_OF = { act: 'actList', mgmt: 'mgmtList', scene: 'sceneList' };
+function addEvent(e, after) {   // after：插在哪個活動 id 後面（不給就放最後）
+  const k = after ? EVENTS.findIndex(x => x.id === after) : -1;
+  if (k >= 0) EVENTS.splice(k + 1, 0, e); else EVENTS.push(e);
+  e.slots.forEach(sl => sl.ev = e); return e;
+}
+const sceneDay = d => { for (const s of SCENES) if (s.day) s.day(d); };
+const sceneLogic = dt => { for (const s of SCENES) if (s.logic) s.logic(dt); };
+const sceneStep = dt => { for (const s of SCENES) if (s.step) s.step(dt); };
+const sceneFrame = rdt => { for (const s of SCENES) if (s.frame) s.frame(rdt); };
+const sceneNearGate = () => SCENES.some(s => s.nearGate && s.nearGate());
+// 全部模組載入後（90）才掛上面板：先畫活動清單，再放各情境卡片
+function sceneMount() {
+  renderActs();
+  for (const s of SCENES) {
+    const c = s.card; if (!c) continue;
+    $(TAB_OF[c.tab || 'scene']).insertAdjacentHTML(c.top ? 'afterbegin' : 'beforeend', c.html);
+    if (c.bind) c.bind();
+  }
+  // last: true 的活動排到該頁最後面（在情境卡片之後）
+  EVENTS.forEach((e, ei) => { const el = e.last && $('ai' + ei); if (el) el.parentElement.appendChild(el); });
+}
 /* ================= 配置座標（公尺，北 = -z） ================= */
 const SITE = { x1: -120, x2: 120, z1: -88, z2: 57.6 };
 const FAC = { x1: -50, x2: 94, z1: -72, z2: -18, h: 9 };
@@ -1114,17 +1158,17 @@ const NAT_ORDER = ['cn', 'my', 'in', 'vn', 'np', 'id'];
 // [族群, 姓名, 性別, 髮型]  s 短髮、p 馬尾、l 長辮、b 髮髻、t 頭巾
 const PROD = [
   ['cn', '陳偉強', 'M', 's'], ['cn', '林美玲', 'F', 'p'], ['cn', '黃志明', 'M', 's'], ['cn', '李嘉欣', 'F', 's'], ['cn', '張國華', 'M', 's'],
-  ['my', 'Ahmad Faizal', 'M', 's'], ['my', 'Nor Syuhada', 'F', 't'], ['my', 'Muhammad Hafiz', 'M', 's'], ['my', 'Siti Aishah', 'F', 't'], ['my', 'Mohd Azlan', 'M', 's'], ['my', 'Nur Izzati', 'F', 't'],
-  ['in', 'Ravi Kumar', 'M', 's'], ['in', 'Priya Devi', 'F', 'l'], ['in', 'Suresh Muthu', 'M', 's'], ['in', 'Kavitha Rajan', 'F', 'l'],
+  ['my', 'Ahmad Faizal', 'M', 's'], ['my', 'Nor Syuhada', 'F', 't'], ['my', 'Muhammad Hafiz', 'M', 's'], ['my', 'op_Baizura', 'F', 't'], ['my', 'Mohd Azlan', 'M', 's'], ['my', 'op_Ct', 'F', 't'],
+  ['in', 'Ravi Kumar', 'M', 's'], ['in', 'op_Umadevi', 'F', 'b'], ['in', 'Suresh Muthu', 'M', 's'], ['in', 'OP_Selvaraju', 'F', 'l'],
   ['vn', 'Nguyễn Văn An', 'M', 's'], ['vn', 'Trần Thị Mai', 'F', 'p'], ['vn', 'Lê Minh Tuấn', 'M', 's'], ['vn', 'Phạm Thị Hoa', 'F', 'l'], ['vn', 'Hoàng Văn Nam', 'M', 's'],
-  ['np', 'Ram Bahadur Thapa', 'M', 's'], ['np', 'Sita Gurung', 'F', 'b'], ['np', 'Bikash Tamang', 'M', 's'], ['np', 'Hari Magar', 'M', 's'], ['np', 'Krishna Rai', 'M', 's'], ['np', 'Suman Shrestha', 'M', 's'],
+  ['np', 'Ram Bahadur Thapa', 'M', 's'], ['np', 'Sita Gurung', 'F', 'b'], ['np', 'Bikash Tamang', 'M', 's'], ['np', 'op_Ganga', 'M', 's'], ['np', 'Krishna Rai', 'M', 's'], ['np', 'Suman Shrestha', 'M', 's'],
   ['id', 'Budi Santoso', 'M', 's'], ['id', 'Siti Rahayu', 'F', 't'], ['id', 'Agus Setiawan', 'M', 's'],
 ];
 const OFFICE = [
   ['cn', '駐地GM', 'M', 's', '駐地GM'], ['cn', 'admin_finance_1', 'F', 's', '財務主管'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'admin_HR', 'F', 't', '人事'],
   ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'admin_Buyer', 'F', 't', '採購'], ['in', 'sales_1', 'F', 'l', '業務員'],
   ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
-  ['in', 'Vijay Subramaniam', 'M', 's', '工程'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
+  ['in', 'ad_Rengasamy', 'M', 's', '生技幹部'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
   // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線調來，總數仍 230；同日情境設定：sales_2 華人（家裡種水果）、admin_Assistant 改馬來人、admin_PC-Assistant 華人
   ['cn', 'sales_2', 'F', 'p', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['cn', 'admin_PC-Assistant', 'M', 's', '生管助理'],
 ];
@@ -1164,6 +1208,8 @@ const PROD_N = 29;
   PROD.push(...list);
   // 辦公室族群異動（新增 3 席都是華人、admin_Assistant 華人→馬來）：從正常班區段尾端移除 2 位華人、1 位馬來產線員工，各族群人數不變
   for (const nat of ['cn', 'cn', 'my']) { let j = 99; while (j >= PROD_N && PROD[j][0] !== nat) j--; PROD.splice(j, 1); }
+  // 2026-12-05 使用者指定置換員工（族群、性別不變，各族群人數不變）：正常班前兩位印度女性改為 op_Vasantha、op_Dashni（其餘 6 位直接改在上方名單）
+  { const nn = PROD.length - 110; let k = 0; for (let i = PROD_N; i < nn && k < 2; i++) if (PROD[i][0] === 'in' && PROD[i][2] === 'F') PROD[i] = ['in', ['op_Vasantha', 'op_Dashni'][k++], 'F', 'l']; }
 }
 
 const GEO = {
@@ -1337,7 +1383,7 @@ function updTruck(t, dt) {
 let gateOpen = 0;
 function updGate(dt) {
   const gx = (GATE.x1 + GATE.x2) / 2, nearP = o => Math.abs(o.x - gx) < 12 && Math.abs(o.z - GATE.z) < 14;
-  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || walkers.some(w => w.g.visible && w.path && nearP(w.g.position)) || suNearGate() || styNearGate();
+  const near = TRUCKS.some(t => t.st !== 'away' && Math.abs(t.g.position.x - gx) < 14 && Math.abs(t.g.position.z - GATE.z) < 26) || walkers.some(w => w.g.visible && w.path && nearP(w.g.position)) || sceneNearGate();
   gateOpen = clamp(gateOpen + (near ? dt : -dt) * 0.5, 0, 1);
   gateLeaves.forEach(l => l.rotation.y = l.userData.dir * ease(gateOpen) * 1.45);
 }
@@ -1409,8 +1455,21 @@ const EVENTS = [
             { lab: '11:55 才藝表演', on: d => isAnniv(d), s: 716, e: 756, lead: 715, win: [713, 758], cam: [14, 11, 48], tgt: [19, 2.2, 29] },
             { lab: '12:35 摸彩', on: d => isAnniv(d), s: 756, e: 797, lead: 755, win: [753, 799], cam: [14, 11, 48], tgt: [19, 2.2, 29] },
             { lab: '13:16 感謝・大合照', on: d => isAnniv(d), s: 797, e: 826, lead: 796, win: [794, 830], cam: [22, 9, 53], tgt: [22, 2, 33] }] },
-  { id: 'mtg', icon: '🌺', name: '幹部會議・經營決策', place: '辦公大樓 2F 大紅花會議室', view: 'in2', desc: '每週一 10:00 駐地GM召集廠長、品保、生管、財務、人事、工安、IT 在 2F 大紅花會議室開會（總公司派駐專員 Specialist Su 列席報告技術議題），對著「經營決策看板」逐項追蹤導入專案（MES、排列自動化、機器手臂…）、例行檢討與戰情看板，需拍板的事當場決議。', cam: [-14, 13, 25], tgt: [-6, 5.5, 15.5],
-    slots: [{ lab: '週一 10:00', on: onDow(0), s: 600, e: 660, lead: 598, win: [597, 664] }] },
+  // ── 駐地GM常態活動（2026-12-05 使用者設定）：大門迎接、每日幹部早會、週一週會、上下午巡廠、每月初總公司視訊（84_gm_routine.js） ──
+  { id: 'greet', cat: 'mgmt', icon: '🤝', name: '駐地GM大門迎接上班同仁', place: '大門・警衛室旁', view: 'ext', desc: '上班日 07:30–07:50（週一升旗日提早到 07:15–07:35），駐地GM站在警衛室大門口旁，用馬來語、華語、英語、淡米爾語、尼泊爾語、越南語跟陸續來上早班的同仁打招呼，同仁也一一回禮。', cam: [-92, 15, 74], tgt: [-106, 1, 50],
+    slots: [{ lab: '週二～週六 07:30', on: d => gmWorkDay(d) && dowOfDate(d) !== 0, s: 450, e: 470, lead: 447, win: [446, 472], act() { gmWatch(this); } },
+            { lab: '週一 07:15', on: d => gmWorkDay(d) && dowOfDate(d) === 0, s: 435, e: 455, lead: 432, win: [431, 457], act() { gmWatch(this); } }] },
+  { id: 'mtgd', cat: 'mgmt', icon: '🌅', name: '幹部早會', place: '辦公大樓 2F 大紅花會議室', view: 'in2', desc: '每個上班日 08:00，駐地GM在 2F 大紅花會議室召集廠長、品保、生管、財務、人事、工安、IT 與總公司派駐專員 Specialist Su 開簡短早會：各自報告今天的人力、品質、出貨、安全重點，15 分鐘內結束（週三全體集會前只開 7 分鐘；週一升旗後 08:05 開，接著開週會）。', cam: [-9, H1 + 12.3, 25], tgt: [-10, H1 + 1.3, 15.5],
+    slots: [{ lab: '週二、四、五、六 08:00', on: d => gmWorkDay(d) && [1, 3, 4, 5].includes(dowOfDate(d)), s: 480, e: 495, lead: 479, win: [478, 497] },
+            { lab: '週三 08:00（集會前・簡短）', on: d => gmWorkDay(d) && dowOfDate(d) === 2, s: 480, e: 487, lead: 479, win: [478, 488] },
+            { lab: '週一 08:05（升旗後）', on: d => gmWorkDay(d) && dowOfDate(d) === 0, s: 485, e: 500, lead: 484, win: [483, 500] }] },
+  { id: 'mtg', cat: 'mgmt', icon: '🌺', name: '週會・部門工作報告／經營決策', place: '辦公大樓 2F 大紅花會議室', view: 'in2', desc: '每週一幹部早會後（08:20–09:30）接著開週會：廠長、品保、生管、財務、人事、工安、IT 依序報告上週部門工作，總公司派駐專員 Specialist Su 報告技術議題；最後由駐地GM對著「經營決策看板」逐項追蹤導入專案（MES、排列自動化、機器手臂…），需拍板的事當場決議。', cam: [-9, H1 + 12.3, 25], tgt: [-10, H1 + 1.3, 15.5],
+    slots: [{ lab: '週一 08:20', on: d => gmWorkDay(d) && dowOfDate(d) === 0, s: 500, e: 570, lead: 499, win: [498, 506] }] },
+  { id: 'patrol', cat: 'mgmt', icon: '🚶', name: '駐地GM巡廠', place: '全廠區（大門・草地廣場・產線・食堂・員工休息區）', view: 'ext', desc: '駐地GM每個上班日抽空巡廠兩次：上午 10:30 從大門警衛室、草地廣場一路巡到廠房，成型、燒結、研磨、包裝四段都和組長在設備旁確認；下午 16:20 先巡四段產線，再看 1F 食堂廚房與員工休息區。進廠房戴白色安全帽。', cam: [30, 60, 70], tgt: [10, 0, -10],
+    slots: [{ lab: '上午 10:30', on: d => gmWorkDay(d), s: 630, e: 660, lead: 629, win: [628, 662], act() { gmWatch(this); } },
+            { lab: '下午 16:20', on: d => gmWorkDay(d), s: 980, e: 1005, lead: 979, win: [978, 1006], act() { gmWatch(this); } }] },
+  { id: 'hqvc', cat: 'mgmt', icon: '📹', name: '總公司視訊會議（每月初）', place: '辦公大樓 2F 大紅花會議室', view: 'in2', desc: '每月第一個上班日（遇週四防災演練順延一天）13:30，駐地GM帶廠長、品保、生管、財務與 Specialist Su 在 2F 大紅花會議室，透過大螢幕和台北總公司視訊：報告工廠業務（出貨、營收、費用）並做品質檢討（客訴、對策進度），總公司的裁示列入下週一週會追蹤。', cam: [-21, H1 + 11, 21.5], tgt: [-6, H1 + 1.4, 16],
+    slots: [{ lab: '每月初 13:30', on: d => isVC(d), s: 810, e: 895, lead: 808, win: [806, 816] }] },
 ];
 EVENTS.forEach(e => e.slots.forEach(sl => sl.ev = e));
 function setShrineT(t0) { const sl = EVENTS[0].slots[0]; SH.t0 = t0; sl.s = t0 + 11; sl.e = t0 + 25; sl.lead = t0 - 1; sl.win = [t0 - 3, t0 + 32]; }
@@ -1471,8 +1530,9 @@ function planDay(date) {
   let restK = 0, dinK = 0;
   dayP.forEach((w, r) => {
     const i = w.i, j = (i % 8) * 1.2 + Math.random() * 3, L = w.local, D = SHF.get(w)[1] === 'D';
-    if (dow === 0) { P(w, (L ? 410 : 430) + j, R(L ? 'toPlazaL' : 'toPlaza')); P(w, 486 + (i % 8) * 0.5, R(L ? 'plazaToFacL' : 'plazaToFac')); }
-    else P(w, (L ? 385 : 445) + j * 1.3, R(L ? 'toFacL' : 'toFac'));
+    // 本地員工經大門上班的時間對齊駐地GM在大門迎接（週一 07:11 起、其他日 07:26 起）
+    if (dow === 0) { P(w, (L ? 431 : 430) + j, R(L ? 'toPlazaL' : 'toPlaza')); P(w, 486 + (i % 8) * 0.5, R(L ? 'plazaToFacL' : 'plazaToFac')); }
+    else P(w, 446 + j * 1.3, R(L ? 'toFacL' : 'toFac'));
     if (dow === 2) { P(w, 487 + r * 0.05, w => goTo(w, 'south', frontSpot(20 + r), { stay: 'evt', evt: 'assembly', face: Math.PI })); P(w, 527 + r * 0.04, w => goBack(w, 'fac', { hide: 'fac' })); }
     if (shrineDay) shrineGo(w, 'fac');
     if (dow === 2) P(w, 901.5 + Math.floor(r / 16) * 4.4 + (r % 16) * 0.09, drinkJoin); // 公司請喝飲料：各線分批抽空到食堂排隊
@@ -1500,7 +1560,7 @@ function planDay(date) {
   // 辦公室
   officeW.forEach(w => {
     const i = w.i;
-    if (dow === 0) { const sp = i === 9 ? [17.5, 48.2] : i === 11 ? [26.5, 48.2] : cerRow(OFF_RANK([9, 11], i)); P(w, 433 + i * 0.4, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'flag', face: 0 }, 1, 'home')); P(w, 480 + i * 0.15, w => goBack(w, 'desk', { home: true })); }
+    if (dow === 0 && !w.gmDorm) { const sp = i === 9 ? [17.5, 48.2] : i === 11 ? [26.5, 48.2] : cerRow(OFF_RANK([9, 11], i)); P(w, 433 + i * 0.4, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'flag', face: 0 }, 1, 'home')); P(w, 480 + i * 0.15, w => goBack(w, 'desk', { home: true })); }
     if (dow === 2) { const sp = i === 0 ? [-5, 22.6] : i === 3 ? [-1.6, 22.6] : frontSpot(OFF_RANK([0, 3], i)); P(w, 488 + i * 0.15, w => goTo(w, 'south', sp, { stay: 'evt', evt: 'assembly', face: i === 0 || i === 3 ? 0 : Math.PI })); P(w, 526.5 + i * 0.1, w => goBack(w, 'desk', { home: true })); }
     if (shrineDay) shrineGo(w, 'desk');
     if (dow === 2) P(w, 903.5 + i * 2.5, drinkJoin);
@@ -1593,7 +1653,7 @@ function cfToast(t) { const e = $('cfToast'); e.textContent = t; e.style.display
 /* 「☕ 喝咖啡」：請一位在座位上的同事去喝一杯 */
 function startCoffee() {
   const mtg = MTG_ON(dowOf(), S.min);
-  const free = officeW.filter(w => w.where === 'desk' && w.g.visible && !w.path && !w.coffee && !(mtg && MTG.includes(w.i)));
+  const free = officeW.filter(w => w.where === 'desk' && w.g.visible && !w.path && !w.coffee && !mtgIn(w));
   if (!free.length) { cfToast('☕ 現在辦公室沒有人（上班時間 08:00–17:00、週一至週六），按「⏱ 現在」或快轉到上班時間再試'); return; }
   const fresh = free.filter(w => !CF.had.has(w.i)), pool = fresh.length ? fresh : free, w = pool[Math.floor(Math.random() * pool.length)];
   setTour(false); closeInfo(); if (isMobile()) closeSheets(); setView('in2');
@@ -1668,12 +1728,24 @@ controls.addEventListener('start', () => { CF.cam = null; });
 label('<span>☕ 今日 <b id="cfCnt">0</b> 杯・收入 RM <b id="cfRm">0</b></span>', 'il', new V3(41.2, CGW + 3.0, 0.8), scene, 'r2');
 { const d = label('☕ 喝咖啡 RM1', 'zl coffee', new V3(41.5, H1 + 5.0, 5), scene, 'r2'); d.onclick = e => { e.stopPropagation(); startCoffee(); }; }
 
-/* 幹部會議座位：駐地GM坐主位，簡報者（IT）站在決策看板螢幕旁 */
+/* 大紅花會議座位（幹部早會／週會／總公司視訊）：駐地GM坐主位，IT 站在決策看板螢幕旁 */
 const MTG = [0, 2, 4, 5, 1, 3, 9, 10];  // 駐地GM、廠長、品保、生管、財務、人事、工安、IT
 const MSEAT = [[-14.6, 15.5, Math.PI / 2], [-12.5, 13.9, 0], [-10.5, 13.9, 0], [-8.5, 13.9, 0], [-12.5, 17.1, Math.PI], [-10.5, 17.1, Math.PI], [-8.5, 17.1, Math.PI], [-5.4, 13.6, -Math.PI / 2]];
 const TEA = [[6, [39.6, 2.3, Math.PI]], [13, [42.8, 2.3, Math.PI]], [7, [41.5, 4.5, 0]]];
-const MTG_ON = (dow, m) => dow === 0 && m >= 600 && m < 660;
+// 會議時段（2026-12-05 使用者設定）：每個上班日 08:00 幹部早會（週三 7 分鐘、週一升旗後 08:05）、週一 08:20–09:30 週會、每月初 13:30–14:55 總公司視訊
+const VC_MEM = [0, 2, 4, 5, 1];   // 視訊會議：駐地GM、廠長、品保、生管、財務（＋Specialist Su）
+function mtgKind(m = S.min, dow = dowOf(), d = S.date) {
+  if (!gmWorkDay(d)) return null;
+  if (dow === 0) { if (m >= 485 && m < 500) return 'am'; if (m >= 500 && m < 570) return 'wk'; }
+  else if (m >= 480 && m < (dow === 2 ? 487 : 495)) return 'am';
+  if (m >= 810 && m < 895 && isVC(d)) return 'vc';
+  return null;
+}
+const MTG_ON = (dow, m) => !!mtgKind(m, dow);
+const mtgIn = (w, kind = mtgKind()) => !!kind && MTG.includes(w.i) && (kind !== 'vc' || VC_MEM.includes(w.i));
+let SCHED_K = -1;
 function updSchedule() {
+  if (S.warping) { const k = Math.floor(S.min) + +S.date; if (k === SCHED_K) return; SCHED_K = k; }   // 快轉時每遊戲分鐘算一次就好（結束時 warp 會再算一次）
   const m = S.min, dow = dowOf();
   flagTarget = (dow === 0 ? m >= 466 : m >= 452) && m < 1080 ? 1 : 0;
   const work = m >= 480 && m < 1050 && dow < 6 && !festOff(S.date);
@@ -1681,11 +1753,11 @@ function updSchedule() {
   // 茶水間咖啡時間（10:15、15:00）：TEA 名單的同事依序走去喝咖啡
   const teaKey = work && ((m >= 615 && m < 618) || (m >= 900 && m < 903)) ? `${+S.date}-${m < 700 ? 'a' : 'p'}` : null;
   if (teaKey && CF.auto !== teaKey) { CF.auto = teaKey; TEA.forEach((t, k) => { const w = officeW[t[0]]; if (w && w.where === 'desk' && w.g.visible && !w.path && !w.coffee) coffeeJob(w, k * 5); }); }
-  // 幹部會議（週一 10:00–11:00，大紅花）：在 2F 內就地換到會議室座位
-  const mtg = MTG_ON(dow, m), tea = work && ((m >= 615 && m < 630) || (m >= 900 && m < 915));
+  // 大紅花會議（早會／週會／視訊）：在 2F 內就地換到會議室座位
+  const mkind = mtgKind(m, dow), tea = work && ((m >= 615 && m < 630) || (m >= 900 && m < 915));
   officeW.forEach(w => {
     if (w.where !== 'desk' || w.path || w.coffee) return;
-    const k = MTG.indexOf(w.i), s = mtg && k >= 0 ? MSEAT[k] : null;
+    const k = MTG.indexOf(w.i), s = mtgIn(w, mkind) ? MSEAT[k] : null;
     if (s) { w.g.position.set(s[0], w.home.pos.y, s[1]); w.g.rotation.y = s[2]; } else { w.g.position.copy(w.home.pos); w.g.rotation.y = w.home.ry; }
   });
   kitchenW.forEach(w => { if (w.where === 'kitchen') w.g.visible = m >= 390 && m < 1200; });
@@ -2004,6 +2076,7 @@ function updDrink() {
 
 evLabel([DQ_CART[0], 4.2, DQ_CART[1]], DK.on, 893, 970, [[893, '🧋 飲料小販 Pak Din & Mak Yah 進駐食堂，擺好 Air Balang'], [900, '📣 公司請喝飲料！各線輪流抽空，到食堂排隊'], [903, () => `🧋 已送出 ${DQ.served} 袋｜排隊中 ${DQ.q.length} 人`], [962, () => `✅ 今天一共送出 ${DQ.served} 袋飲料，謝謝大家！`]]);
 evLabel([36, 4.0, 11], DK.on, 902, 968, [[902, '💬「天氣這麼熱，來一袋冰的剛剛好！」'], [908, '🧓 駐地GM 也下樓排隊：「大家辛苦了，品質和交期都靠你們」'], [914, '🙏 Terima kasih, boss！謝謝公司！'], [921, '🛡 人事 admin_HR 多拿一袋，走去警衛室送給 Dil'], [928, '🤝「上次你幫我顧機台，這袋算我謝你」'], [934, '🌏 謝謝・Terima kasih・Nandri・Cảm ơn・Dhanyabad・Makasih'], [940, '📝 有人在「互相感謝牆」貼上便利貼'], [944, '🍳 Pak Din 從取餐窗口把飲料遞給廚房阿姨'], [957, '♻ 喝完的塑膠袋、吸管請丟回收桶・謝謝大家！']]);
+regScene({ id: 'drink', logic: updDrink });
 /* ================= 年度廠慶・運動會（每年 12 月第 2 個週六・草地廣場） =================
    全廠停工一天、全員參加，分紅 Merah／藍 Biru／綠 Hijau／黃 Kuning 四隊（戴隊伍帽）。流程（分鐘＝當天 0 點起算）：
    07:20 入場 → 08:00 開幕・駐地GM致詞・聖火傳遞 → 08:16 熱身操 Senamrobik
@@ -2464,8 +2537,8 @@ function updAnniv() {
   if (!AN.on) return;
   const m = S.min;
   while (AN.k < AN.cues.length && m >= AN.cues[AN.k][0]) AN.cues[AN.k++][1]();
-  if (m < 430 || m > 860) { if (m > 860 && AN.all.some(w => w.g.userData.an && Object.keys(w.g.userData.an).length)) annivCleanup(); return; }
-  AN.all.forEach(w => {
+  if (m < 430 || m > 860) { if (m > 860 && AN.clD !== +S.date) { AN.clD = +S.date; if (AN.all.some(w => w.g.userData.an && Object.keys(w.g.userData.an).length)) annivCleanup(); } return; }
+  if (!S.warping) AN.all.forEach(w => {   // 跳躍、拍手、做操的上下動作只影響畫面：快轉時略過
     if (!anIn(w) || w.path) return;
     const p = w.g.position; let y = anInStg(p.x, p.z) ? AN_STG.h : 0;
     if (!AN.busy.has(w) && !w.path && AN.sp !== 'idle') {
@@ -2477,7 +2550,7 @@ function updAnniv() {
     p.y = y;
   });
   AN.anims.forEach(a => { if (m >= a.a && m < a.b) a.f(m); });
-  anBoardDraw();
+  if (!S.warping) anBoardDraw();
   if (m > 826) AN.all.forEach(w => { if (!anIn(w) && !w.path && w.g.userData.an && w.g.userData.an.cap && (!w.g.visible || w.where === 'kitchen')) annivCleanupW(w); });
 }
 function annivCleanupW(w) { const u = w.g.userData.an; if (u) Object.keys(u).forEach(k => anDetach(w, k)); w.g.rotation.x = w.g.rotation.z = 0; }
@@ -2505,6 +2578,7 @@ evLabel([22, 7.8, 27.4], isAnniv, 440, 828, [
   [804.2, '🧧 每人一個感謝紅包＋廠慶紀念 T 恤，下午放假半天！'], [805, '📸 大合照：大家到司令台前排好，前排蹲下'], [816, '📸 1、2、3…Terima kasih！感謝有你！'], [820, '👋 散會：人事在大門口發紅包和 T 恤，週末愉快！']]);
 evLabel([TK.cx, 5.2, TK.cz], isAnniv, 485, 614, [[485, anT('field')], [485.6, '🔥 聖火傳遞繞場一圈'], [496, '💃 熱身操 Senamrobik'], [505, anT('field')]]);
 EVENTS.find(e => e.id === 'anniv').slots.forEach(sl => sl.next = () => annivNext(sl.lead));
+regScene({ id: 'anniv', logic: updAnniv, step: updAnnivFX });
 /* ================= 年度廠慶音效：歡呼聲、掌聲、背景音樂（WebAudio 即時合成，不需音檔） =================
    - 只在廠慶當天、時間正在走（非暫停、非快轉跳時間）時發聲；鏡頭離草地廣場越遠越小聲，進大樓內也會變小聲
    - 活動橫幅上有「🔊 音效／🔇 靜音」切換鈕（記在瀏覽器 localStorage）
@@ -2713,9 +2787,15 @@ function tvYear(d = S.date) { const Y = d.getFullYear(); return tvKey(d) > tvDat
 const tvMD = k => { const d = new Date(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
 /* ---------- 投票結果（以年份為亂數種子，可重現） ---------- */
 const TV_V = {};
+// 指定某年的投票結果（2026-12-05 使用者故事：op_Baizura 員工旅遊去馬六甲回來送駐地GM紀念 T-shirt → 2027 年定為馬六甲）
+const TV_FORCE = { 2027: 'mlk' };
 function tvVotes(Y) {
   if (TV_V[Y]) return TV_V[Y];
-  const R = anRng(Y * 3571 + 7), appeal = TRIP_DEST.map(t => t.base * (0.82 + R() * 0.4)), list = [];
+  // 指定年份：同一組亂數，逐步提高該地點的吸引力直到勝出（票數分布仍然自然）
+  for (let boost = 1; ; boost += 0.1) { const v = tvVotesRaw(Y, boost); if (!TV_FORCE[Y] || TRIP_DEST[v.win].id === TV_FORCE[Y] || boost > 5) return TV_V[Y] = v; }
+}
+function tvVotesRaw(Y, boost) {
+  const R = anRng(Y * 3571 + 7), appeal = TRIP_DEST.map(t => t.base * (0.82 + R() * 0.4) * (t.id === TV_FORCE[Y] ? boost : 1)), list = [];
   walkers.forEach(w => {
     if (R() < 0.05) return;   // 約 95% 投票率
     const b = TV_BIAS[w.st.nat] || {}, wt = TRIP_DEST.map((t, i) => appeal[i] * (b[t.id] || 1) * (0.6 + R() * 0.8));
@@ -2724,7 +2804,7 @@ function tvVotes(Y) {
   });
   const tot = [0, 0, 0, 0, 0]; list.forEach(v => tot[v.di]++);
   const win = tot.indexOf(Math.max(...tot));
-  return TV_V[Y] = { list, tot, win, n: walkers.length };
+  return { list, tot, win, n: walkers.length };
 }
 // 某時刻的累計票數
 function tvTally(Y, d = S.date, m = S.min) {
@@ -2889,6 +2969,7 @@ function tvOpen() {
   $('tvBoard').onclick = () => { tvClose(); setTour(false); closeInfo(); if (!tvSeason(S.date)) { const o = tvNext(D => D.vote, 719)(); if (o) warp(o.date, o.min); } setView('in1'); flyTo([30, 6.5, 12], [29.6, 2.3, 0.3]); };
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && tvP.classList.contains('on')) tvClose(); });
+regScene({ id: 'tripFX', step: updTripFX });
 /* ================= 三大種族節慶：農曆新年（華人）、開齋節（馬來人）、屠妖節（印度人） =================
    2026-12-04 使用者需求：為三大種族的重要節慶幫員工慶祝。設計：
    - 日期自動推算：農曆新年＝正月初一（對照表＋瀏覽器中國曆備援）；開齋節＝回曆 10 月 1 日（瀏覽器烏姆庫拉曆＋1 天，
@@ -3390,6 +3471,7 @@ const FE_EVS = [
 ];
 FE_EVS.forEach(e => { e.slots.forEach(sl => sl.ev = e); e.desc += `（下一次：${e.id === 'f_cny' ? '農曆新年 ' + feUp('cny') : e.id === 'f_raya' ? '開齋節 ' + feUp('raya') : '屠妖節 ' + feUp('dv')}）`; });
 EVENTS.splice(EVENTS.findIndex(e => e.id === 'trip') + 1, 0, ...FE_EVS);
+regScene({ id: 'fest', logic: updFest, step: updFestFX });
 /* ================= 員工家庭日（半年一次，週日） =================
    2026-12-04 使用者需求：設計「員工家庭日」的相關活動，半年一次，安排在星期天。設計：
    - 日期：每年 5 月、11 月的第 2 個週日；若碰到節慶假期（前後 3 天）、齋戒月、員工旅遊、廠慶，順延一週。
@@ -3788,6 +3870,7 @@ const FD_EV = { id: 'family', icon: '👨‍👩‍👧', name: '員工家庭日
 FD_EV.slots.forEach(sl => sl.ev = FD_EV);
 { const n = famNext(0)(); if (n) FD_EV.desc += `（下一次：${n.date.getFullYear()}/${n.date.getMonth() + 1}/${n.date.getDate()}）`; }
 EVENTS.splice(EVENTS.findIndex(e => e.id === 'f_dv') + 1, 0, FD_EV);
+regScene({ id: 'famday', logic: updFam, step: updFamFX });
 /* ================= 區域資料 ================= */
 const AREAS = [
   { id: 'gate', name: '大門', tgt: [-110, 2, 58], cam: [-88, 22, 92], desc: '廠區唯一車輛與人員出入口，位於南側圍牆西端、緊鄰警衛室，正前方是大馬路。雙扇鐵門向內開，貨車與通勤員工進出時開啟，入廠後沿西側車道通往原料口與出貨口。' },
@@ -3798,7 +3881,7 @@ const AREAS = [
   { id: 'bldg', name: '辦公大樓（2F）', tgt: [22, 4, 10], cam: [22, 55, 75], desc: '中央 2 層樓建築。1F：大廳、會議室、食堂、廚房；2F：經理室、大紅花會議室、行政部、置物室、茶水間，以及以門分隔的幹部宿舍。可用下方按鈕切換樓層檢視。', floors: true },
   { id: 'r1', name: '1F 大廳・會議室・食堂・廚房', tgt: [22, 1, 10], cam: [22, 48, 52], view: 'in1', desc: '1F 由西到東：大廳（接待櫃台、沙發區、上 2F 樓梯）→ 會議室 → 食堂（4 排長桌）→ 廚房。午餐時員工由工廠走北側門進食堂。可按「🚶 訪客體驗」以訪客身分走進大廳、向櫃台說明來意，進會議室、到食堂用餐。' },
   { id: 'r2', name: '2F 辦公區｜幹部宿舍', tgt: [22, 5, 10], cam: [22, 52, 55], view: 'in2', desc: '2F 由西到東：大廳上來的樓梯 → 經理室與「大紅花」會議室（幹部開會）→ 行政部開放式座位（北側置物室、北牆生產戰情看板）→ 茶水間（咖啡機自助投幣 RM1／杯，旁邊餅乾免費）→ 分隔門（橘色門框）→ 幹部宿舍（5 間房，西南角專用樓梯直通 1F）。' },
-  { id: 'mtg', name: '大紅花會議室・經營決策', tgt: [-6, 5.5, 15.5], cam: [-14, 13, 25], view: 'in2', desc: '「大紅花」（Bunga Raya，馬來西亞國花）是幹部開會的地方。牆上的「經營決策看板」列出要經營層追蹤、拍板的事項，分三類：導入專案、例行檢討、戰情看板。已有簡報的可直接點開；標示「規劃中」的尚未製作。每週一 10:00 幹部會議。' },
+  { id: 'mtg', name: '大紅花會議室・經營決策', tgt: [-6, 5.5, 15.5], cam: [-14, 13, 25], view: 'in2', desc: '「大紅花」（Bunga Raya，馬來西亞國花）是幹部開會的地方。牆上的「經營決策看板」列出要經營層追蹤、拍板的事項，分三類：導入專案、例行檢討、戰情看板。已有簡報的可直接點開；標示「規劃中」的尚未製作。每天 08:00 幹部早會、每週一 08:20 週會（看板逐項追蹤拍板），每月初 13:30 在這裡和台北總公司視訊。' },
   { id: 'tea', name: '2F 茶水間・咖啡機', tgt: [41, 5, 4], cam: [47, 12, 17], view: 'in2', desc: '咖啡機員工自助，投幣 RM1 一杯；旁邊的餅乾免費取用。每天 10:15、15:00 是咖啡時間，同事會走過來投幣、等咖啡、拿塊餅乾，在小圓桌邊喝完再回座位。按「☕ 喝咖啡」可隨時請一位同事去喝一杯（上班時間）。' },
   { id: 'dorm', name: '員工宿舍', tgt: [103, 4, 14], cam: [70, 40, 60], desc: '位於廠區東側（示意為 3 層樓），每層 8 間房、每間 2 張上下鋪，西側外走廊、北端外梯。員工每天步行到工廠上班。' },
   { id: 'fountain', name: '噴水池・員工休息區', tgt: [-40, 1, 12], cam: [-22, 26, 40], desc: '大樓西側的圓形噴水池，四周有長椅、樹蔭與遮陽涼亭，作為員工休息區。下班後部分員工會在這裡休息。' },
@@ -3828,7 +3911,7 @@ function areaLive(id) {
     case 'bldg': case 'r1': return `食堂 ${cnt('lunch')} 人｜辦公室 ${officeP.filter(g => g.visible).length} 人`;
     case 'r2': return `辦公室 ${officeP.filter(g => g.visible).length} 人`;
     case 'tea': { const n = CF.jobs.length; return (n ? `☕ 正在喝咖啡 ${n} 人｜` : '') + `今日 ${CF.cups} 杯・收入 RM ${CF.cups}`; }
-    case 'mtg': return MTG_ON(dowOf(), m) ? '🌺 幹部會議進行中（8 人）' : `決策看板 ${DECISIONS.length} 項｜待拍板 ${DECISIONS.filter(d => d.status === '待拍板').length} 項`;
+    case 'mtg': { const k = mtgKind(); if (k) return k === 'am' ? '🌅 幹部早會進行中（8 人＋Specialist Su）' : k === 'wk' ? '🌺 週會進行中：部門工作報告／經營決策' : '📹 台北總公司視訊會議進行中'; } return `決策看板 ${DECISIONS.length} 項｜待拍板 ${DECISIONS.filter(d => d.status === '待拍板').length} 項`;
     case 'dorm': return `宿舍內 ${cnt('dorm')} 人（外籍員工）｜步行中 ${walking} 人`;
     case 'fountain': return `休息區 ${cnt('toRest') + nEvt('talk')} 人`;
     case 'plaza': { const n = cnt('toPlaza') + nEvt('flag') + nEvt('buffet') + nEvt('drill'); return n ? `廣場上 ${n} 人` : ''; }
@@ -3975,7 +4058,9 @@ function updUI() {
 }
 
 /* ================= 廠區活動面板 ================= */
-function setTab(t) { document.querySelectorAll('.tb').forEach(b => b.classList.toggle('act', b.dataset.t === t)); $('areaList').style.display = t === 'areaList' ? '' : 'none'; $('actList').style.display = t === 'actList' ? '' : 'none'; }
+// 左側面板四個分頁（2026-12-05 使用者：廠區活動、經營管理活動、事件情境三者分開）
+const TABS = ['areaList', 'actList', 'mgmtList', 'sceneList'];
+function setTab(t) { document.querySelectorAll('.tb').forEach(b => b.classList.toggle('act', b.dataset.t === t)); TABS.forEach(id => $(id).style.display = t === id ? '' : 'none'); }
 document.querySelectorAll('.tb').forEach(b => b.onclick = () => setTab(b.dataset.t));
 function nextOcc(sl) {
   if (sl.next) return sl.next();
@@ -3984,10 +4069,15 @@ function nextOcc(sl) {
   return null;
 }
 const occTxt = o => o ? `${o.date.getMonth() + 1}/${o.date.getDate()}（週${DOW[dowOfDate(o.date)]}）` : '—';
-$('actList').innerHTML = EVENTS.map((e, ei) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${ei + 1}. ${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}${e.id === 'mtg' ? '<button data-area="mtg">📋 決策看板</button>' : ''}${e.id === 'tvote' || e.id === 'trip' ? '<button data-tv="1">🧳 旅遊調查看板</button>' : ''}</div></div>`).join('');
-document.querySelectorAll('#actList button[data-area]').forEach(b => b.onclick = () => { setTour(false); focusArea(AIDX[b.dataset.area]); if (isMobile()) closeSheets(); });
-document.querySelectorAll('#actList button[data-tv]').forEach(b => b.onclick = () => { if (isMobile()) closeSheets(); tvOpen(); });
-document.querySelectorAll('#actList button[data-e]').forEach(b => b.onclick = () => watch(+b.dataset.e, +b.dataset.s));
+const evCard = (e, ei, n) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${n ? n + '. ' : ''}${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}${e.id === 'mtg' ? '<button data-area="mtg">📋 決策看板</button>' : ''}${e.id === 'tvote' || e.id === 'trip' ? '<button data-tv="1">🧳 旅遊調查看板</button>' : ''}</div></div>`;
+// 活動清單：全部模組載入後由 sceneMount()（05）呼叫；cat 決定分頁（無＝廠區活動、mgmt＝經營管理、scene＝事件情境），各頁各自編號
+function renderActs() {
+  EVENTS.forEach(e => e.slots.forEach(sl => sl.ev = e));
+  [['actList', e => !e.cat], ['mgmtList', e => e.cat === 'mgmt'], ['sceneList', e => e.cat === 'scene']].forEach(([id, f]) => { let n = 0; $(id).innerHTML = EVENTS.map((e, ei) => f(e) ? evCard(e, ei, id === 'sceneList' ? 0 : ++n) : '').join(''); });
+  document.querySelectorAll('#areas button[data-area]').forEach(b => b.onclick = () => { setTour(false); focusArea(AIDX[b.dataset.area]); if (isMobile()) closeSheets(); });
+  document.querySelectorAll('#areas button[data-tv]').forEach(b => b.onclick = () => { if (isMobile()) closeSheets(); tvOpen(); });
+  document.querySelectorAll('#areas button[data-e]').forEach(b => b.onclick = () => watch(+b.dataset.e, +b.dataset.s));
+}
 function updActs() {
   const cur = activeSlot();
   EVENTS.forEach((e, ei) => {
@@ -4141,8 +4231,8 @@ function catFollow() {
   const d = c.g.position.clone().sub(catCam.last); camera.position.add(d); controls.target.add(d); catCam.last.copy(c.g.position);
 }
 controls.addEventListener('start', () => { if (catCam) { catCam = null; CATS.forEach(x => x.el.classList.remove('on')); } });
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🐈 廠貓三兄妹</div><div class="w">📍 全廠區自由走動</div><div class="d">${CATS.map(c => `${c.zh} ${c.ms}（${c.kind}）`).join('、')}，每天在廠區閒晃：散步、曬太陽、舔毛、打盹，看到員工會過去蹭一蹭；中午會跑到食堂門口等開飯，晚上多半在睡覺。點按鈕或 3D 圖上貓咪名牌可跟拍。</div><div class="row">${CATS.map((c, i) => `<button data-cat="${i}">🐾 跟拍${c.zh}</button>`).join('')}</div></div>`);
-document.querySelectorAll('#actList button[data-cat]').forEach(b => b.onclick = () => followCat(CATS[+b.dataset.cat]));
+regScene({ id: 'cats', step: updCats, frame: catFollow, card: { tab: 'act', html: `<div class="ai"><div class="t">🐈 廠貓三兄妹</div><div class="w">📍 全廠區自由走動</div><div class="d">${CATS.map(c => `${c.zh} ${c.ms}（${c.kind}）`).join('、')}，每天在廠區閒晃：散步、曬太陽、舔毛、打盹，看到員工會過去蹭一蹭；中午會跑到食堂門口等開飯，晚上多半在睡覺。點按鈕或 3D 圖上貓咪名牌可跟拍。</div><div class="row">${CATS.map((c, i) => `<button data-cat="${i}">🐾 跟拍${c.zh}</button>`).join('')}</div></div>`,
+  bind: () => document.querySelectorAll('#actList button[data-cat]').forEach(b => b.onclick = () => followCat(CATS[+b.dataset.cat])) } });
 
 /* ================= 1F 訪客模式（第一人稱）：逛大廳 → 向櫃台說明來意 → 會議室 → 食堂用餐 =================
    來意五種：①供應商找採購 ②面試 ③新人報到 ④第三方稽核 ⑤其他（客戶來訪／送件／未預約找人／洽公）
@@ -4841,8 +4931,7 @@ document.querySelectorAll('#visHud button[data-vg]').forEach(b => b.onclick = ()
   if (v === 'mtg') return vrun(async () => { const h = HOTI.mscreen; await gotoHot(h); showCard(h); });
   if (v === 'eat') return vrun(() => meal(null));
 });
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">🛎 1F 訪客接待</div><div class="w">📍 辦公大樓 1F 大廳・會議室・食堂</div><div class="d">以訪客身分第一人稱走進大廳：看產品展示櫃、證書牆、公司沿革、廠區模型，再到櫃台說明來意——供應商找採購、面試、新人報到、第三方稽核、<b>客戶稽核</b>（最大客戶日本 M 公司每年 1～2 次：訪客扮演客戶稽核員，自己判定符合／觀察／不符合）或其他。受訪同仁會從 2F 下樓接待、帶到 1F 會議室，也可以到食堂點餐用餐。<b>集團出差人員</b>（台北總公司、越南、美國、墨西哥、斯洛伐克…）會由主管陪同上 2F 大紅花會議室、辦公室、經理室，進生產區參觀，並入住幹部宿舍。</div><div class="row"><button data-visgo="1">🚶 開始訪客體驗</button></div></div>`);
-document.querySelector('#actList button[data-visgo]').onclick = visEnter;
+regScene({ id: 'visitor', card: { tab: 'scene', html: `<div class="ai"><div class="t">🛎 1F 訪客接待</div><div class="w">📍 辦公大樓 1F 大廳・會議室・食堂</div><div class="d">以訪客身分第一人稱走進大廳：看產品展示櫃、證書牆、公司沿革、廠區模型，再到櫃台說明來意——供應商找採購、面試、新人報到、第三方稽核、<b>客戶稽核</b>（最大客戶日本 M 公司每年 1～2 次：訪客扮演客戶稽核員，自己判定符合／觀察／不符合）或其他。受訪同仁會從 2F 下樓接待、帶到 1F 會議室，也可以到食堂點餐用餐。<b>集團出差人員</b>（台北總公司、越南、美國、墨西哥、斯洛伐克…）會由主管陪同上 2F 大紅花會議室、辦公室、經理室，進生產區參觀，並入住幹部宿舍。</div><div class="row"><button data-visgo="1">🚶 開始訪客體驗</button></div></div>`, bind: () => document.querySelector('#sceneList button[data-visgo]').onclick = visEnter } });
 if (location.hash === '#visit') setTimeout(visEnter, 300);
 
 /* ---------- 陪同移動：2F 辦公區、幹部宿舍、戶外、生產廠房 ----------
@@ -5028,7 +5117,7 @@ const GROLE = [
   ], fac: '業務最常被問：<b>產能和交期</b>。燒結爐是瓶頸，排程決定交期。' },
   { t: '🧭 管理（主管）', n: '管理', h: () => VH.fm, topics: [
     ['📊 KPI 月報（12 項指標・紅黃綠燈）', '品質、交期、成本、安全、士氣、管理六個構面，這個月有 2 項黃燈：燒結爐稼動率、搬運等待時間。', '聽取 KPI 月報（2 項黃燈）'],
-    ['🧭 MES 導入構想（待拍板）', '「台車＝生產批」當追溯主鍵，2027/01 起分階段導入；下週一幹部會議要拍板試點範圍。', '討論 MES 導入構想'],
+    ['🧭 MES 導入構想（待拍板）', '「台車＝生產批」當追溯主鍵，2027/01 起分階段導入；下週一週會要拍板試點範圍。', '討論 MES 導入構想'],
     ['🦺 安全與稽核（ISO 45001／27001）', '今年零失能傷害；資安方面，訪客進出、門禁與帳號盤點都有紀錄，外部稽核排在 12 月。', '確認安全與稽核狀況'],
   ], fac: '主管看三件事：<b>安全、瓶頸、追溯</b>。全廠動線是西進東出。', links: [['📊 KPI 固定檢討簡報 →', 'kpi_review.html'], ['🧭 MES 導入構想 →', 'mes_plan.html']] },
   { t: '🔧 工程師', n: '工程師', h: () => VH.eng, topics: [
@@ -5163,7 +5252,7 @@ async function stOffice(T) {
 async function stGM(T) {
   const h = T.h; await escort(h, 'GM', { aside: [-4.9, 7.8] }); lookAtP(-10, Y2F + 1.5, 8.6);
   await say(h, '駐地GM，這位是從' + T.o.n + '來的' + VIS.name + '。', ['您好']);
-  const line = T.role.n === '管理' ? '總公司很重視 MES，下週一幹部會議要拍板，你這趟的意見很重要。' : T.egg === 'xh' ? '小黑啊，Allan 一直提到你，這幾天好好玩、也好好看看我們的產線！' : '歡迎！這幾天有任何需要，直接跟' + h.r + '說。';
+  const line = T.role.n === '管理' ? '總公司很重視 MES，下週一週會要拍板，你這趟的意見很重要。' : T.egg === 'xh' ? '小黑啊，Allan 一直提到你，這幾天好好玩、也好好看看我們的產線！' : '歡迎！這幾天有任何需要，直接跟' + h.r + '說。';
   await say(GMAN, line, ['謝謝駐地GM']); vlog('2F 經理室拜會駐地GM');
 }
 async function stFactory(T) {
@@ -5224,7 +5313,7 @@ async function endDay(T) {
   if (T.links) $('vsA').insertAdjacentHTML('afterbegin', T.links.map(e => `<a class="lnk" href="${e[1]}">${e[0]}</a>`).join(''));
 }
 async function eggBye(T, stay) {
-  if (T.egg === 'jeff') await say(GMAN, '副總，今天辛苦了！您交代的事項，我們<b>下週一幹部會議逐項追蹤</b>，每週回報進度。', ['👍 辛苦大家了']);
+  if (T.egg === 'jeff') await say(GMAN, '副總，今天辛苦了！您交代的事項，我們<b>下週一週會逐項追蹤</b>，每週回報進度。', ['👍 辛苦大家了']);
   if (T.egg === 'xh') await say(ALLAN, stay ? '小黑，今天玩得開心嗎？明天還有更多精彩的，好好休息 🖤' : '小黑，今天玩得開心嗎？下次再來，我再安排更多精彩的 🖤', ['🖤 謝謝 Allan！']);
   if (T.egg === 'sally') await say(SALLYW, stay ? 'Sally，今天辛苦了！ERP 明天繼續，<b>週末的怡保行程</b>已經訂好車，好好休息 🎉' : 'Sally，謝謝你這趟幫忙 ERP！檳城、怡保、吉隆坡的行程玩得開心 🎉', ['🥳 謝謝大家！']);
 }
@@ -5513,12 +5602,12 @@ async function stBrief(T) {
   ].map(([q, who, a, l]) => [q, async () => { await sayAt(who, a, ['了解']); vlog(l); }]), '✅ 簡報聽完了', '還想聽哪一項？');
   await sayAt(GMAN, '簡報到這裡。有三件事要請<b>副總裁示</b>：', ['好，說吧']);
   const JD = [
-    ['🚚 準交率 94.5% 落後目標，副總的指示是？', [['📈 本季拉到 97%，生管每週回報', '準交率本季提升至 97%（每週回報）', '吳俊傑（生管）', '本季末'], ['🔍 先找燒結爐排程的根本原因，月底提報', '準交率落後：燒結爐排程根因分析', 'Vijay（工程）', '本月底']]],
+    ['🚚 準交率 94.5% 落後目標，副總的指示是？', [['📈 本季拉到 97%，生管每週回報', '準交率本季提升至 97%（每週回報）', '吳俊傑（生管）', '本季末'], ['🔍 先找燒結爐排程的根本原因，月底提報', '準交率落後：燒結爐排程根因分析', 'ad_Rengasamy（生技）', '本月底']]],
     ['🔥 3 號燒結爐要不要投資？', [['✅ 原則同意，下個月提報董事會', '3 號燒結爐投資案提報董事會', 'admin_finance_1（財務主管）', '下月董事會'], ['🤝 先和集團其他廠調配產能，半年後再評估', '跨廠產能調配方案', 'sales_1（業務員）', '1 個月內']]],
     ['🧭 MES 試點範圍怎麼定？', [['🏭 2027/01 先試點「燒結 → 充磁」', 'MES 試點：燒結→充磁（2027/01 啟動）', 'Azman（廠長）', '2027/01'], ['📊 先補投資效益分析再拍板', 'MES 投資效益分析', '駐地GM', '2 週內']]],
   ];
   for (const [q, ops] of JD) { const k = await sayAt(GMAN, q, ops.map(o => o[0])); jDir(T, ops[k]); }
-  await sayAt(GMAN, `謝謝副總！三項裁示都記下來了，<b>下週一幹部會議</b>開始逐項追蹤。`, ['👍']);
+  await sayAt(GMAN, `謝謝副總！三項裁示都記下來了，<b>下週一週會</b>開始逐項追蹤。`, ['👍']);
   standUp(); vlog('2F 經營績效簡報結束・副總裁示 3 項');
 }
 
@@ -5534,7 +5623,7 @@ async function stGemba(T) {
     ['🌡 爐溫怎麼確認？', '每 2 小時看一次爐溫曲線，偏差超過 ±5°C 就停爐通報；紀錄在這本點檢表，MES 上線後會自動上傳。'],
     ['⚠ 上次異常怎麼處理？', '上個月 2 號爐熱電偶故障：先把那一批 3 台車<b>隔離</b>、通知品保，換件後重新驗證才復機，矯正單已結案。'],
     ['🙋 有什麼需要公司幫忙？', '新人越來越多，我想把燒結爐的操作和安全做成<b>教學影片</b>，大家用手機就能看。', true],
-  ].map(([q, a, d]) => [q, async () => { VIS.track = op; await say(op, a, ['👍 很清楚']); if (d) jDir(T, [, '燒結爐操作與安全教學影片', 'Vijay（工程）', '2 個月內']); }]), '✅ 問完了', '還想問什麼？');
+  ].map(([q, a, d]) => [q, async () => { VIS.track = op; await say(op, a, ['👍 很清楚']); if (d) jDir(T, [, '燒結爐操作與安全教學影片', 'ad_Rengasamy（生技）', '2 個月內']); }]), '✅ 問完了', '還想問什麼？');
   const aw = await say(h, '副總要不要給 Selvam 一點鼓勵？', ['🏅 頒發「現場之星」', '🤝 握手：辛苦了！']);
   jHop([op], 1.6, 0.16, aw ? '🤝' : '🏅'); jSnd('cheer'); await say(op, aw ? '謝謝副總！' : '（不好意思地笑）謝謝副總，這是大家的功勞！', ['😊']);
   vlog(aw ? '副總和燒結爐領班 Selvam 握手致意' : '🏅 副總頒發「現場之星」給燒結爐領班 Selvam');
@@ -5636,7 +5725,7 @@ async function stGMJ(T) {
   ].map(([q, a]) => [q, async () => { await say(GMAN, a, ['了解']); }]), '✅ 今天先談到這裡', '還有哪一項？');
   const E = ['把人留住、把人養大', '做集團的標竿工廠', '安全和資安，一次都不能出事'];
   const k = await say(GMAN, '最後……副總對我們廠有什麼期許？', E.map((e, i) => ['🌱 ', '🏆 ', '🛡 '][i] + e));
-  await say(GMAN, `「${E[k]}」——我會在幹部會議上轉達給大家。謝謝副總！`, ['🤝']); vlog(`經理室閉門會談結論：副總期許「${E[k]}」`);
+  await say(GMAN, `「${E[k]}」——我會在週會上轉達給大家。謝謝副總！`, ['🤝']); vlog(`經理室閉門會談結論：副總期許「${E[k]}」`);
 }
 
 /* ---- ⑥ 傍晚：涼亭沙爹晚宴（宴請幹部）---- */
@@ -5720,11 +5809,11 @@ async function stBanquet(T) {
   await jeffReport(T);
   standUp();
 }
-// 督導紀錄：裁示事項（負責人・期限）→ 幹部會議追蹤、管理審查輸入
+// 督導紀錄：裁示事項（負責人・期限）→ 週會追蹤、管理審查輸入
 function jeffReport(T) {
   const ds = T.dirs, o = document.createElement('div'); o.id = 'vipGift';
-  o.innerHTML = `<div class="open jrep"><div style="font-size:40px">📋</div><h3>副總督導紀錄</h3><div class="jsum">裁示事項 <b>${ds.length}</b> 項・員工心聲 <b>${T.voices}</b> 則・現場發現 <b>${T.finds}</b> 項</div>${ds.map((d, i) => `<div class="it"><b>${i + 1}</b><span>${d.t}<br><small>負責：${d.o}｜期限：${d.d}</small></span></div>`).join('') || '<div class="it"><span>（今天沒有裁示事項）</span></div>'}<p class="jnote">🔒 噴水池談心的個別內容保密，只記錄改善事項。<br>本紀錄列入<b>下週一幹部會議</b>逐項追蹤，並作為<b>管理審查輸入</b>。</p><div class="row"><button class="vip-go" id="vgOk">✅ 列入追蹤</button></div></div>`;
-  document.body.appendChild(o); vlog(`📋 副總督導紀錄：裁示 ${ds.length} 項（列入幹部會議追蹤・管理審查輸入）`);
+  o.innerHTML = `<div class="open jrep"><div style="font-size:40px">📋</div><h3>副總督導紀錄</h3><div class="jsum">裁示事項 <b>${ds.length}</b> 項・員工心聲 <b>${T.voices}</b> 則・現場發現 <b>${T.finds}</b> 項</div>${ds.map((d, i) => `<div class="it"><b>${i + 1}</b><span>${d.t}<br><small>負責：${d.o}｜期限：${d.d}</small></span></div>`).join('') || '<div class="it"><span>（今天沒有裁示事項）</span></div>'}<p class="jnote">🔒 噴水池談心的個別內容保密，只記錄改善事項。<br>本紀錄列入<b>下週一週會</b>逐項追蹤，並作為<b>管理審查輸入</b>。</p><div class="row"><button class="vip-go" id="vgOk">✅ 列入追蹤</button></div></div>`;
+  document.body.appendChild(o); vlog(`📋 副總督導紀錄：裁示 ${ds.length} 項（列入週會追蹤・管理審查輸入）`);
   return new Promise(res => { $('vgOk').onclick = () => { o.remove(); res(); }; });
 }
 /* ---------- 客戶稽核（第二方稽核）：最大客戶日本 M 公司每年至少 1～2 次，其他客戶不定期 ----------
@@ -6795,15 +6884,17 @@ function suPlan(date) {
   const st = (k, txt) => `🏭 巡線・${SU_LEAD[k][0]}：${txt}`, fk = SU_FOCUS[dow];
   A(390, 'room', '🌅 起床，看台北總公司 email、昨晚夜班報表');
   A(412, 'cant', '🍳 食堂早餐');
-  if (dow === 0) {   // 週一：升旗 → 會前準備 → 幹部會議 → 巡線
+  if (dow === 0) {   // 週一：升旗 → 幹部早會＋週會 → 巡線
     A(432, 'flag', '🇲🇾 週一升旗典禮');
-    A(482, 'desk', '📑 幹部會議前準備：技術議題、上週異常統計');
-    A(582, 'mtg', '🌺 列席幹部會議：報告技術議題');
-    A(662, 'st1', st(1, '確認週末停爐後的升溫'));
+    A(474, 'mtg', '🌺 幹部早會＋週會：報告技術議題、上週異常統計');
+    A(572, 'st1', st(1, '確認週末停爐後的升溫'));
+    A(615, 'st2', st(2, '尺寸與外觀抽檢'));
+    A(648, 'desk', '💻 技術支援席：週會決議事項、回覆台北總公司');
   } else {
     A(436, 'st0', st(0, '開線前確認，與成型組長看首件'));
-    if (dow === 2) { A(470, 'asm', '📢 週三全體集會（站在前排）'); A(530, 'st1', st(1, '爐溫曲線、裝爐量')); }
-    else A(500, 'st1', st(1, '爐溫曲線、裝爐量'));
+    A(460, 'mtg', '🌅 幹部早會：報告今天技術重點');
+    if (dow === 2) { A(487.5, 'asm', '📢 週三全體集會（站在前排）'); A(530, 'st1', st(1, '爐溫曲線、裝爐量')); }
+    else A(496, 'st1', st(1, '爐溫曲線、裝爐量'));
     A(dow === 2 ? 558 : 530, 'st2', st(2, '尺寸與外觀抽檢'));
     A(dow === 2 ? 584 : 560, 'st3', st(3, '包裝與追溯標籤'));
     A(608, 'desk', '💻 技術支援席：SOP 修訂、回覆台北總公司');
@@ -6811,7 +6902,8 @@ function suPlan(date) {
   if (festCeleb(date)) A(700, 'fest', '🎊 參加節慶慶祝午宴');
   else if (dow === 4) A(706, 'buf', '🍛 週五草地廣場自助餐');
   else A(705, 'cant', '🍱 食堂午餐');
-  A(775, 'st' + fk, `🔧 製程改善：與${SU_LEAD[fk][0]}組長現場對策`);
+  if (isVC(date)) { A(795, 'mtg', '📹 總公司視訊會議：技術與品質檢討報告'); A(898, 'st' + fk, `🔧 製程改善：與${SU_LEAD[fk][0]}組長現場對策（視訊後）`); }
+  else A(775, 'st' + fk, `🔧 製程改善：與${SU_LEAD[fk][0]}組長現場對策`);
   if (dow === 3) { A(882, 'flag', '🧯 防災演練：到草地廣場集合點名'); A(944, 'st' + fk, `🔧 製程改善：與${SU_LEAD[fk][0]}組長現場對策（續）`); }
   const k2 = (fk + 2) % 4; if (dow !== 3) A(925, 'st' + k2, st(k2, '下午抽檢'));
   if (dow === 4) A(990, 'vmeet', '🎥 與台北總公司視訊：每週技術報告');
@@ -6868,7 +6960,7 @@ function suShow() {
   crew.pick = SU.st; selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel'));
   const nx = suNextLeave(), cur = SU.lv && SU.lv.v && SU.lv.st ? SU.lv.v : null, v = cur || nx;
   $('infoT').innerHTML = '<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2f6fa8;margin-right:6px"></i>Specialist Su';
-  $('infoB').innerHTML = `身分：台北總公司派駐的技術幹部（不計入廠內 230 人編制）<br>職責：生產技術的支援及督導——成型、燒結、研磨、包裝四段巡線，技術議題列席週一幹部會議<br>`
+  $('infoB').innerHTML = `身分：台北總公司派駐的技術幹部（不計入廠內 230 人編制）<br>職責：生產技術的支援及督導——成型、燒結、研磨、包裝四段巡線，每天列席 08:00 幹部早會、週一週會報告技術議題，每月初陪同駐地GM與台北總公司視訊<br>`
     + `工作對口：廠長、各工段組長<br>`
     + `住宿：2F 幹部宿舍 1 號房（5 號房留給集團出差同仁）<br>辦公：2F 行政部東側「總公司技術支援席」<br>`
     + `休假：每 3 個月返台休假一週（週日早上出發、下週日晚上回廠）<br>${v ? `${cur ? '本次' : '下次'}返台：${v.q} ${suMD(v.dep)} 出發 → ${suMD(v.ret)} 回廠` : ''}`
@@ -6882,6 +6974,7 @@ function suShow() {
 
 /* 2026-12-04 使用者指示：Specialist Su 不列在「廠區活動」面板；要找他用員工面板「🔍 找人」或直接點人物 */
 window.__su = { SU, SUP, suPlan, suLeave, suLeaves, suPath, suShow, suFollow, suWhere };   // 測試用
+regScene({ id: 'su', day: suPlan, logic: updSu, frame: suFrame, nearGate: suNearGate });
 /* ================= 找人：員工面板的搜尋框 =================
    員工面板標題列「🔍 找人」按鈕，平常收起來；輸入姓名或職稱（不分大小寫、部分符合），
    列出符合的人與目前位置，點一下：開資料卡＋鏡頭飛過去跟拍（看得到時）；在廠房內、宿舍、下班在家時改飛到該區並提示。
@@ -6939,6 +7032,7 @@ function sfFollow() {
 }
 controls.addEventListener('start', () => { FIND.cam = null; });
 setInterval(() => { if (FIND.open && $('sfIn').value.trim()) { const k = document.activeElement; sfList(); if (k === $('sfIn')) $('sfIn').focus(); } }, 2000);   // 位置每 2 秒更新
+regScene({ id: 'search', frame: sfFollow });
 /* ================= 駐地GM：總公司派駐的工廠最高主管，住幹部宿舍 =================
    使用者設定（2026-12-04）：總公司派駐工廠最高主管、住幹部宿舍、管理整個工廠的運作。只寫職稱，不寫姓名。
    上班時間仍是原本的辦公室員工（officeW[0]，坐 2F 經理室，參加升旗、集會、會議、各項活動）；
@@ -6954,32 +7048,45 @@ const gmLampM = new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xff
 mesh(new THREE.ConeGeometry(0.22, 0.25, 12), gmLampM, 57.0, SU_Y2 + 1.15, 7.1, b2, false); box(0.04, 0.35, 0.04, MAT.dark, 57.0, SU_Y2 + 0.95, 7.1, b2, false);
 box(0.9, 0.12, 0.5, MAT.white, 53.4, SU_Y2 + 0.72, 1.15, b2, false);   // 枕頭
 
-const GMV = { at: 'gmBed', path: null, pi: 0, to: null, speed: 7 };
-const gmWorkDay = d => dowOfDate(d) < 6 && !festOff(d) && !isAnniv(d) && !isTripD1(d) && !isTripD2(d);
-// 想去哪裡：平日 06:40–18:30 經理室；其他時間宿舍（22:30–06:40 床上，其餘坐房間書桌）
-function gmWant() { const m = S.min; if (gmWorkDay(S.date) && m >= 400 && m < 1110) return 'gmDesk'; return m >= 1350 || m < 400 ? 'gmBed' : 'gmRoom'; }
-function gmPose(pl) {
-  const g = GMW.g, P = SUP[pl], [x, z] = P.end; if (g.parent !== b2) b2.attach(g);
-  g.rotation.set(0, P.ry, 0); g.userData.legs.forEach(l => l.rotation.x = 0);
-  if (P.pose === 'lie') { g.position.set(x, SU_Y2 + 0.98, z); g.rotation.set(-Math.PI / 2, 0, 0); } else g.position.set(x, SU_Y2 - 0.25, z);
+const GMV = { at: 'gmBed', path: null, pi: 0, to: null, speed: 7, fl: '2F', pat: null, patDone: {}, lead: null };
+const gmWorkDay = dayMemo(d => dowOfDate(d) < 6 && !festOff(d) && !isAnniv(d) && !isTripD1(d) && !isTripD2(d));
+// 想去哪裡：平日 06:40–18:30 經理室（07:30 先到大門迎接同仁、上下午巡廠，見 84_gm_routine.js）；其他時間宿舍（22:30–06:40 床上，其餘坐房間書桌）
+function gmWant() {
+  const m = S.min;
+  if (gmWorkDay(S.date)) {
+    const mon = dowOf() === 0;
+    if (mon ? m >= 433 && m < 455 : m >= 448 && m < 468) return 'gmGate';   // 大門迎接（週一提早，接著升旗）
+    if (mon && m >= 455 && m < 478) return 'gmFlag';
+    if (GMV.pat) return GMV.pat.stops[GMV.pat.k];
+    if (m >= 400 && m < 1110) return 'gmDesk';
+  }
+  return m >= 1350 || m < 400 ? 'gmBed' : 'gmRoom';
 }
-function gmStart(from, to) { if (GMW.g.parent !== b2) b2.attach(GMW.g); GMW.where = 'gmoff'; GMV.at = from; GMV.to = to; GMV.path = suPath(from, to); GMV.pi = 1; const p = GMV.path[0]; GMW.g.rotation.set(0, GMW.g.rotation.y, 0); GMW.g.position.set(p.x, p.y, p.z); GMW.g.visible = true; }
+function gmPose(pl) {
+  const g = GMW.g, P = SUP[pl], [x, z] = P.end, y = SU_FY[P.fl]; if (g.parent !== scene) scene.attach(g);
+  g.rotation.set(0, P.ry, 0); g.userData.legs.forEach(l => l.rotation.x = 0); GMV.fl = P.fl;
+  if (P.pose === 'lie') { g.position.set(x, SU_Y2 + 0.98, z); g.rotation.set(-Math.PI / 2, 0, 0); }
+  else if (P.pose === 'sit') g.position.set(x, y - 0.25, z);
+  else { g.position.set(x, y, z); if (P.look) g.lookAt(P.look[0], y, P.look[1]); }
+}
+function gmStart(from, to) { if (GMW.g.parent !== scene) scene.attach(GMW.g); GMW.where = 'gmoff'; GMV.at = from; GMV.to = to; GMV.path = suPath(from, to); GMV.pi = 1; GMV.speed = GMV.pat || from === 'gmGate' || to === 'gmGate' ? 9 : 7; /* 巡廠、往返大門走快一點（08:00 要開早會） */ const p = GMV.path[0]; GMV.fl = p.fl; GMW.g.rotation.set(0, GMW.g.rotation.y, 0); GMW.g.position.set(p.x, p.y, p.z); GMW.g.visible = true; }
 function gmSnap(pl) { GMV.path = null; GMV.at = pl; GMW.where = 'gmoff'; GMW.path = null; GMW.g.visible = true; gmPose(pl); }
 // 換日：從床上開始
-function gmPlan() { gmSnap('gmBed'); }
+function gmPlan() { gmRoutineReset(); gmSnap('gmBed'); }
 function updGM(dt) {
   const w = GMW;
   if (GMV.path && w.where !== 'gmoff') GMV.path = null;   // 被活動排程叫走（升旗等）
   if (GMV.path) {
     const g = w.g, pos = g.position; let step = GMV.speed * dt;
     while (step > 0 && GMV.path) {
-      const t = GMV.path[GMV.pi], dx = t.x - pos.x, dy = t.y - pos.y, dz = t.z - pos.z, d = Math.hypot(dx, dy, dz);
+      const t = GMV.path[GMV.pi]; GMV.fl = t.fl; const dx = t.x - pos.x, dy = t.y - pos.y, dz = t.z - pos.z, d = Math.hypot(dx, dy, dz);
       if (d <= step) { pos.set(t.x, t.y, t.z); step -= d; GMV.pi++; if (GMV.pi >= GMV.path.length) { const to = GMV.to; GMV.path = null; GMV.at = to; if (to === 'gmDesk') placeHome(w); else gmPose(to); return; } }
       else { pos.x += dx / d * step; pos.y += dy / d * step; pos.z += dz / d * step; if (Math.hypot(dx, dz) > 0.05) g.rotation.y = Math.atan2(dx, dz); step = 0; }
     }
     GMV.ph = (GMV.ph || 0) + dt * 9; const L = w.g.userData.legs; L[0].rotation.x = Math.sin(GMV.ph) * 0.6; L[1].rotation.x = -Math.sin(GMV.ph) * 0.6;
     return;
   }
+  gmPatTick();
   if (w.path || w.coffee) return;
   const want = gmWant();
   if (w.where === 'home') { if (want === 'gmDesk') placeHome(w); else gmSnap(want); return; }   // 活動結束從大門散場（員工旅遊回廠）：直接回到該在的地方
@@ -6989,16 +7096,17 @@ function updGM(dt) {
   } else if (w.where === 'desk') gmStart('gmDesk', want);
   else if (w.where === 'gmoff' && GMV.at !== want) gmStart(GMV.at, want);
 }
-function gmWhere() { return GMV.path ? `步行中 → ${SUP[GMV.to].w}` : GMV.at === 'gmBed' ? '2F 幹部宿舍 2 號房（就寢）' : '2F 幹部宿舍 2 號房（休息）'; }
-function gmFrame() { const h = S.min / 60; gmLampM.emissiveIntensity = GMW.where === 'gmoff' && !GMV.path && GMV.at === 'gmRoom' && (h >= 18 || h < 7) ? 2.2 : 0; }
+function gmWhere() { const P = GMV.pat; if (P) return `🚶 巡廠中（${P.key === 'am' ? '上午' : '下午'} ${P.k + 1}/${P.stops.length}）→ ${SUP[P.stops[P.k]].w}`; if (GMV.at === 'gmGate' && !GMV.path) return '🤝 大門・警衛室旁，迎接上班同仁'; return GMV.path ? `步行中 → ${SUP[GMV.to].w}` : GMV.at === 'gmFlag' ? '🇲🇾 草地廣場・升旗典禮' : GMV.at === 'gmBed' ? '2F 幹部宿舍 2 號房（就寢）' : '2F 幹部宿舍 2 號房（休息）'; }
+function gmFrame() { if (GMW.where === 'gmoff') GMW.g.visible = suShowFl(GMV.fl); gmTalkTick(); const h = S.min / 60; gmLampM.emissiveIntensity = GMW.where === 'gmoff' && !GMV.path && GMV.at === 'gmRoom' && (h >= 18 || h < 7) ? 2.2 : 0; }
 function gmShow(st) {
   crew.pick = st; selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel'));
   $('infoT').innerHTML = `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${NAT[st.nat].c};margin-right:6px"></i>駐地GM`;
-  $('infoB').innerHTML = '身分：台北總公司派駐，工廠最高主管<br>職責：管理整個工廠的運作；週一主持幹部會議，對經營決策拍板<br>辦公：2F 經理室<br>住宿：2F 幹部宿舍 2 號房（下班穿過 2F 分隔門回宿舍，不經大門）<br>作息：平日 06:40 起床進經理室，18:30 回宿舍；假日在宿舍';
-  $('infoA').innerHTML = ''; $('info').style.display = 'block'; $('infoL').textContent = '▶ ' + staffWhere(st);
+  $('infoB').innerHTML = '身分：台北總公司派駐，工廠最高主管<br>職責：管理整個工廠的運作；主持每日幹部早會、週一週會，對經營決策拍板<br>辦公：2F 經理室<br>住宿：2F 幹部宿舍 2 號房（下班穿過 2F 分隔門回宿舍，不經大門）<br>作息：平日 06:40 起床；07:30–07:50 大門迎接上班同仁（週一 07:15，之後升旗）→ 08:00 幹部早會（週一 08:05 早會＋08:20 週會）→ 10:30、16:20 巡廠 → 18:30 回宿舍；每月初 13:30 和台北總公司視訊；假日在宿舍' + (isVC(S.date) ? '<br>📹 今天是每月初總公司視訊日' : '');
+  $('infoA').innerHTML = '<button id="gmF">🎥 跟拍駐地GM</button>'; $('gmF').onclick = () => gmFollow('🎥 鏡頭跟著駐地GM（拖曳或點別處即停止）'); $('info').style.display = 'block'; $('infoL').textContent = '▶ ' + staffWhere(st);
   updNames();
 }
 window.__gm = { GMW, GMV, gmWant, gmWhere };   // 測試用
+regScene({ id: 'gm', day: gmPlan, logic: updGM, frame: gmFrame });
 /* ================= 員工小故事（2026-12-04 使用者設定） =================
    ・sales_2（業務助理，華人）：家裡是種水果的，買柚子等水果可以找她——桌上放一箱自家柚子。
    ・admin_Assistant（行政助理，馬來人）：每天都幫駐地GM泡一杯咖啡，放到經理室（詳見下方「每天幫駐地GM泡咖啡」）。
@@ -7025,7 +7133,7 @@ const STY = { day: '', cof: 0, col: 0, mugAt: '', cj: null, tea: null, story: nu
 const sP2 = (x, z) => ({ x, y: SU_Y2, z, fl: '2F' });
 const styFree = w => w.where === 'desk' && w.g.visible && !w.path && !w.coffee;
 const styGmIn = () => GMW.where === 'desk' && GMW.g.visible && !GMW.path && !GMW.coffee && !MTG_ON(dowOf(), S.min);
-const styCofT = d => dowOfDate(d) === 2 ? 535 : 500;
+const styCofT = d => dowOfDate(d) === 2 ? 535 : dowOfDate(d) === 0 ? 572 : 500;   // 週一週會 09:30 結束後
 function styBubble(g) { const d = document.createElement('div'); d.className = 'cfbub'; const o = new CSS2DObject(d); o.position.set(0, 2.55, 0); g.add(o); o.visible = false; return o; }
 const STY_GB = styBubble(GMW.g), STY_AB = styBubble(STY_AUNT.g);
 const sayB = (o, t) => { o.element.textContent = t || ''; o.visible = !!t; };
@@ -7092,7 +7200,7 @@ function styClose() { setTour(false); closeInfo(); if (isMobile()) closeSheets()
 
 /* ---- ☕ 每天幫駐地GM泡咖啡（2026-12-04 使用者要求強化） ----
    駐地GM有一個自己的藍色馬克杯放在茶水間流理台；黑咖啡、不加糖。流程：
-   座位 → 茶水間拿馬克杯 → 咖啡機沖煮（週一幹部會議泡濃一點）→（週五順便帶一塊媽媽做的 Kuih Lapis）
+   座位 → 茶水間拿馬克杯 → 咖啡機沖煮（週一週會後泡濃一點）→（週五順便帶一塊媽媽做的 Kuih Lapis）
    → 經理室門口敲門「叩叩」→ 放到桌上、依星期幾聊兩句 → 回座位。
    11:30 再去經理室收杯，拿到茶水間水槽洗乾淨放回流理台。 */
 const STY_MUG_REST = [41.15, CGW + 1.08, 1.0], STY_MUG_DESK = [-8.9, SU_Y2 + 0.9, 7.5], STY_SINK = [44.4, 2.2];
@@ -7115,7 +7223,7 @@ const STY_KUIH = (() => { const g = new THREE.Group(); cyl(0.13, 0.13, 0.015, MA
 const styKuihDesk = () => { STY_KUIH.removeFromParent(); b2.add(STY_KUIH); STY_KUIH.position.set(-9.35, SU_Y2 + 0.9, 7.55); STY_KUIH.visible = true; };
 const STY_DOOR = sP2(-6.1, 3.3);   // 經理室門口（敲門處）
 const STY_COF_TALK = [   // 依星期（週一～週六）：[她說, 駐地GM回]
-  ['Selamat pagi！今天幹部會議，咖啡泡濃一點 💪', 'Terima kasih！會議資料我再看一遍'],
+  ['週會辛苦了！咖啡泡濃一點 💪', 'Terima kasih！剛開完週會，正需要 ☕'],
   ['Selamat pagi！黑咖啡不加糖，放桌上了 ☕', 'Terima kasih 🙏 今天也加油！'],
   ['集會辛苦了！今天的咖啡 ☕', 'Terima kasih～剛剛講太久，口好渴 😅'],
   ['Selamat pagi！今天下午有防災演練喔 🧯', 'Terima kasih，提醒得好！'],
@@ -7221,8 +7329,8 @@ function styAuntBack() { const a = STY.aunt; if (!a) return; STY.aunt = null; sa
 function styDrinkGo() {
   styClose();
   if (STY.story) { styCam(STY.story); cfToast('🧋 故事進行中'); return; }
-  const ok = () => gmWorkDay(S.date) && S.min >= 840 && S.min < 895 && styFree(STY_PC) && styGmIn();
-  if (!ok()) { let d = S.date; if (!(gmWorkDay(d) && S.min < 845)) d = styNext(d); warp(d, 850); }
+  const ok = () => gmWorkDay(S.date) && !isVC(S.date) && S.min >= 840 && S.min < 895 && styFree(STY_PC) && styGmIn();
+  if (!ok()) { let d = S.date; if (!(gmWorkDay(d) && !isVC(d) && S.min < 845)) do d = styNext(d); while (isVC(d)); warp(d, 850); }   // 每月初視訊日下午在開會，不排
   if (!ok()) { cfToast('🧋 現在不方便（主管或同仁不在座位），請稍後再試'); return; }
   styDrinkStart();
 }
@@ -7310,7 +7418,7 @@ function updStories(dt) {
   frTick(dt);
   const m = S.min;
   if (STY.cof === 0 && gmWorkDay(S.date) && m >= styCofT(S.date)) {
-    if (m > 580) { STY.cof = 2; if (m < 690) styCupOn(); }   // 跳時間錯過送咖啡：杯子已經在桌上
+    if (m > styCofT(S.date) + 50) { STY.cof = 2; if (m < 690) styCupOn(); }   // 跳時間錯過送咖啡：杯子已經在桌上
     else if (styFree(STY_AS) && styGmIn()) { STY.cof = 1; styCoffeeStart(); }
   }
   // 11:30 行政助理去經理室收杯、拿到茶水間洗；跳時間錯過就直接放回流理台
@@ -7333,7 +7441,7 @@ const FR_BUY = [   // [同事, 出發時間（秒，故事內）, 訂貨對話, 
   [officeW[3], 9, [['c', '聽說妳家柚子很甜？我要 3 顆！'], ['s', '很甜喔！順便來一袋番石榴？'], ['c', '好啊，番石榴也一袋！'], ['s', '✍ 柚子 3 顆＋番石榴 1 袋']], 3, 1, [['c', '這麼大顆！'], ['s', 'RM29，番石榴送妳試吃 😉']]],
   [officeW[17], 18, [['c', '幫駐地GM也訂 1 顆，他說上次的很好吃'], ['s', '沒問題！挑一顆最大的 👍'], ['c', '記在主管室帳上 😄'], ['s', '✍ 主管室 1 顆']], 1, 0, [['c', '我拿去經理室給駐地GM'], ['s', '最大顆的在這 👍']]],
 ];
-const frDay = d => gmWorkDay(d) && dowOfDate(d) !== 0;   // 週一有幹部會議，不排
+const frDay = d => gmWorkDay(d) && dowOfDate(d) !== 0;   // 週一有週會，不排
 // 桌上訂單牌（故事當天才顯示）
 const frSheet = label('', 'il frO', new V3(6, SU_Y2 + 2.0, 19.2), scene, 'r2');
 const frPaper = box(0.3, 0.01, 0.22, MAT.white, 5.6, SU_Y2 + 0.8, 18.75, b2, false); frPaper.visible = false;
@@ -7463,14 +7571,14 @@ function frPart2() {
 }
 // 主管秘書把駐地GM那顆送到經理室
 function frToGM(w) {
-  if (!styFree(w) || !styGmIn()) return;
+  if (!styFree(w)) return;
   const j = styJob(w, '把柚子送到經理室給駐地GM'), h = w.home.pos;
   j.bag = frFruit(1); j.bag.position.copy(CF_HAND); w.g.add(j.bag);
   styGo(j, [sP2(h.x, 16.6), ...STY_GMIN]); j.k = 'go';
   j.onReset = () => sayB(STY_GB, '');
   j.run = dt => {
-    if (j.k === 'go') { if (styWalk(j, dt)) { w.g.rotation.y = -Math.PI / 2; j.k = 'give'; j.t = 0; cfBubble(j, '駐地GM，sales_2 家的柚子，挑最大顆的！'); } }
-    else if (j.k === 'give') { if (j.t > 2.6) { cfBubble(j, ''); sayB(STY_GB, '🍊 謝謝！她家的柚子最甜'); } if (j.t > 5.4) { sayB(STY_GB, ''); j.bag.removeFromParent(); j.bag = null; frGmFruit(); styGo(j, styGmOut(w)); j.k = 'back'; } }
+    if (j.k === 'go') { if (styWalk(j, dt)) { w.g.rotation.y = -Math.PI / 2; j.k = 'give'; j.t = 0; j.gm = styGmIn(); cfBubble(j, j.gm ? '駐地GM，sales_2 家的柚子，挑最大顆的！' : '駐地GM去巡廠了，柚子先放桌上 🍊'); } }
+    else if (j.k === 'give') { if (j.t > 2.6) { cfBubble(j, ''); if (j.gm) sayB(STY_GB, '🍊 謝謝！她家的柚子最甜'); } if (j.t > 5.4) { sayB(STY_GB, ''); j.bag.removeFromParent(); j.bag = null; frGmFruit(); styGo(j, styGmOut(w)); j.k = 'back'; } }
     else if (j.k === 'back') { if (styWalk(j, dt)) cfDone(j); }
     if (j.w.coffee === j) styFrame(j);
   };
@@ -7479,32 +7587,607 @@ let frGmF = null;
 function frGmFruit() { if (frGmF) return; frGmF = frFruit(1); frGmF.position.set(-11.2, SU_Y2 + 0.9, 7.0); b2.add(frGmF); }
 
 /* ---- 活動面板入口 ---- */
-$('actList').insertAdjacentHTML('beforeend', `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡在怡保淡文（Tambun）種水果：早上同事到她座位訂柚子，下午家裡的小貨車送到大門，她去大門領貨，同事再來拿。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請主管喝拉茶</button><button id="styA3">🍊 看買柚子</button></div></div>`);
-$('styA1').onclick = styCoffeeWatch; $('styA2').onclick = styDrinkGo; $('styA3').onclick = frGo;
+regScene({ id: 'stories', day: storyReset, step: updStories, nearGate: styNearGate, card: { tab: 'scene', html: `<div class="ai"><div class="t">💗 員工小故事</div><div class="w">📍 2F 辦公區・經理室・1F 食堂</div><div class="d">${STY_AS.st.name}（行政助理）每天早上幫駐地GM泡一杯咖啡，放到經理室；有一天 ${STY_PC.st.name}（生管助理）看到駐地GM心情不好，特地去食堂買拉茶請主管喝；${STY_S2.st.name}（業務助理）家裡在怡保淡文（Tambun）種水果：早上同事到她座位訂柚子，下午家裡的小貨車送到大門，她去大門領貨，同事再來拿。</div><div class="row"><button id="styA1">☕ 看泡咖啡</button><button id="styA2">🧋 看請主管喝拉茶</button><button id="styA3">🍊 看買柚子</button></div></div>`,
+  bind: () => { $('styA1').onclick = styCoffeeWatch; $('styA2').onclick = styDrinkGo; $('styA3').onclick = frGo; } } });
 window.__sty = { warp, STY, styCoffeeWatch, styDrinkGo, STY_AS, STY_PC, STY_S2 };   // 測試用
+/* ================= 駐地GM常態作息（2026-12-05 使用者設定） =================
+   1. 上班日 07:30–07:50 在大門警衛室旁迎接陸續來上早班的同仁（週一升旗日提早到 07:15–07:35，之後到草地廣場升旗）
+   2. 每天巡廠兩次：上午 10:30（大門 → 草地廣場 → 成型 → 燒結 → 研磨 → 包裝）、下午 16:20（包裝 → … → 成型 → 食堂廚房 → 員工休息區）
+   3. 每個上班日 08:00 在 2F 大紅花會議室開「幹部早會」；週一早會後接著開週會（部門工作報告＋經營決策看板）
+   4. 每月第一個上班日 13:30 在大紅花會議室和台北總公司視訊（工廠業務報告、品質檢討）；遇週四防災演練順延一天
+   只寫職稱，不寫姓名（總公司人員也只寫單位）。 */
+
+// 每月初視訊日：當月第一個上班日（避開週四防災演練）
+const isVC = dayMemo(d => {
+  const ok = x => gmWorkDay(x) && dowOfDate(x) !== 3;
+  if (!ok(d)) return false;
+  for (let x = new Date(d.getFullYear(), d.getMonth(), 1); +x < +midnight(d); x = addDays(x, 1)) if (ok(x)) return false;
+  return true;
+});
+
+/* ---- 地點（沿用 Specialist Su 的路網與 suPath） ---- */
+SUP.gmGate = { fl: 'out', node: 'GW1', pts: [[GW, 50]], end: [-106.6, 51.5], ry: -0.8, pose: 'stand', w: '大門・警衛室旁' };
+SUP.gmFlag = { fl: 'out', node: 'PLZ', pts: [], end: cerRow(0), ry: 0, pose: 'stand', w: '草地廣場・升旗典禮' };
+SUP.gmPlz = { fl: 'out', node: 'PLZ', pts: [], end: [22, 35.5], ry: Math.PI, pose: 'stand', w: '草地廣場' };
+SU_ST.forEach((s, k) => SUP['gmS' + k] = { fl: 'fac', node: s.node, pts: s.pts, end: [s.end[0] - 1.6, s.end[1] + 0.4], ry: s.ry, pose: 'stand', w: `廠房・${SU_LEAD[k][0]}工段`, st: k });
+SUP.gmCant = { fl: '1F', pts: [[46.5, 19.0]], end: [46.5, 17.6], ry: Math.PI, pose: 'stand', w: '1F 食堂・廚房' };
+{ const e = [FOUNT.x + Math.cos(2.7) * 9.2, FOUNT.z + Math.sin(2.7) * 9.2]; SUP.gmFount = { fl: 'out', node: 'FT', pts: arcTo([-28.2, 14.2], e).slice(1), end: e, ry: 0, look: [FOUNT.x, FOUNT.z], pose: 'stand', w: '噴水池・員工休息區' }; }
+const GM_PAT_R = { am: ['gmGate', 'gmPlz', 'gmS0', 'gmS1', 'gmS2', 'gmS3'], pm: ['gmS3', 'gmS2', 'gmS1', 'gmS0', 'gmCant', 'gmFount'] };
+const GM_PAT_DW = 1.6;   // 每站停留（遊戲分鐘）
+// 巡廠停站掛勾（給其他情境用）：f(stop, P) 可設 P.extra 多停幾分鐘、P.hold＝true 由情境自己控制對話、P.leave() 離站時收尾
+const GM_STOP_HOOKS = [];
+
+/* ---- 安全帽、影像會議畫面、總公司發言泡泡 ---- */
+GMV.helmet = mesh(GEO.hat, M(0xf7f7f2), 0, 1.98, 0, GMW.g, false); GMV.helmet.visible = false;
+const GM_VC = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 288; const x = c.getContext('2d');
+  x.fillStyle = '#10243e'; x.fillRect(0, 0, 512, 288);
+  x.fillStyle = '#e8f0ff'; x.font = 'bold 24px sans-serif'; x.fillText('📹 台北總公司・視訊會議', 16, 34);
+  const T = ['總經理室', '品保處', '業務處', '財會處'];
+  T.forEach((t, k) => {
+    const X = 16 + (k % 2) * 244, Y = 50 + Math.floor(k / 2) * 106;
+    x.fillStyle = '#2c4a72'; x.fillRect(X, Y, 236, 98);
+    x.fillStyle = '#c9d6ea'; x.beginPath(); x.arc(X + 118, Y + 40, 18, 0, Math.PI * 2); x.fill(); x.fillRect(X + 90, Y + 62, 56, 30);
+    x.fillStyle = '#fff'; x.font = '16px sans-serif'; x.fillText(t, X + 8, Y + 20);
+  });
+  x.fillStyle = '#ffd36b'; x.font = 'bold 18px sans-serif'; x.fillText('議程：工廠業務報告 ／ 品質檢討', 16, 276);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = mesh(new THREE.PlaneGeometry(5.2, 2.92), new THREE.MeshBasicMaterial({ map: tex }), -4.27, SU_Y2 + 1.9, 16.6, b2, false);
+  m.rotation.y = -Math.PI / 2; m.visible = false; return m;
+})();
+const GM_HQB = label('', 'cfbub', new V3(-4.6, SU_Y2 + 3.7, 16.6), scene, 'r2'); GM_HQB.style.display = 'none';
+
+/* ---- 台詞 ---- */
+const GM_HELLO = { my: ['Selamat pagi! ☀', 'Selamat pagi, Boss!'], cn: ['早安！', '老闆早！'], in: ['Vanakkam! 🙏', 'Vanakkam, Boss 🙏'], vn: ['Xin chào! 👋', 'Chào sếp ạ!'], np: ['Namaste! 🙏', 'Namaste, Boss 🙏'], id: ['Selamat pagi! ☀', 'Pagi, Pak!'] };
+const GM_IDLE = ['Selamat pagi! ☀', '早安，路上小心 🛵', 'Good morning! 👋', '今天也一起加油 💪'];
+const GM_PAT_TALK = {   // [上午駐地GM, 回話, 下午駐地GM, 回話]；回話者：大門＝警衛、產線＝組長
+  gmGate: ['門禁登記、訪客證都 OK？', 'Ya Boss, semua OK 👍'],
+  gmPlz: ['草地、旗台整理得很乾淨 👍', ''],
+  gmS0: ['成型：首件和模具狀況？', '首件 OK，已簽核；模具週六保養', '成型：下午產量追得上嗎？', '追得上，晚上交接前達標'],
+  gmS1: ['燒結：爐溫曲線穩定嗎？', '穩定，氧含量都在規格內', '燒結：明天裝爐計畫？', '排好了，3 號爐保養後恢復'],
+  gmS2: ['研磨：尺寸 Cpk 多少？', 'Cpk 1.45，毛邊已改善', '研磨：砂輪修整做了嗎？', '下午做了，紀錄在這'],
+  gmS3: ['包裝：客訴批次加嚴了嗎？', '有，全檢＋加貼追溯標籤', '包裝：今天出貨都備齊？', '2 櫃都封好了 ✅'],
+  gmCant: ['', '', '廚房衛生、冷藏溫度紀錄 OK？', '都 OK，晚餐有 Ayam Masak Merah'],
+  gmFount: ['', '', '休息區很乾淨，大家辛苦了 😊', ''],
+};
+// 會議台詞：[誰（officeW 索引｜'su'｜'hq'）, 內容]
+const GM_MTG = {
+  am: [[0, '早！各單位今天的重點？'], [2, '出勤 96%，燒結 3 號爐上午保養'], [4, '客訴批次加嚴檢驗中，無新增異常'], [5, '今天出貨 2 櫃，09:30 裝櫃'], [9, '昨日零工安事故 ✅'], [3, '新進 3 位今天報到'], ['su', '研磨砂輪修整週期，我下午去看'], [0, '好，散會！注意安全 💪']],
+  wk: [[0, '開始週會，各部門依序報告'], [2, '廠長：上週產量達成 102%，OEE 81%'], [4, '品保：客訴 2 件，8D 對策進行中'], [5, '生管：本週排程 18 批，交期全數 OK'], [1, '財務：上月費用比預算低 3%'], [3, '人事：出勤率 97%，新進 5 位'], [9, '工安：虛驚事件 1 件，已加裝護欄'], [10, 'IT：MES 導入進度 60%，下週測試'], ['su', '技術：燒結升溫曲線修正後，良率 +1.2%'], [0, '看決策看板：排列自動化，本週拍板 ✅'], [0, '機器手臂：再評估一週，下週一決議'], [0, '好，各部門辛苦了！']],
+  vc: [['hq', '台北：各位好，開始本月工廠報告'], [0, '上月出貨 42 櫃，營收達成 104%'], [1, '費用率 11.8%，比預算低 0.5%'], [5, '交期達成率 98.6%'], ['hq', '台北：客訴批次的檢討呢？'], [4, '品保：2 件客訴，根因是充磁強度偏低'], ['su', '技術：已修正配向參數，追蹤 3 批全數合格'], [2, '廠長：加嚴檢驗持續到月底'], ['hq', '台北：好，下個月持續追蹤'], [0, '收到，裁示列入下週一週會追蹤 👍']],
+};
+const GM_MTG_T = { am: [480, 495], wk: [500, 570], vc: [810, 895] };
+
+/* ---- 狀態 ---- */
+const GMR = { said: '', greet: null, done: new Set(), reps: [], guard: 0, idle: 0, mb: {}, cam: null };
+function gmBub(w) { return w.gmb || (w.gmb = styBubble(w.g)); }
+function gmSay(t) { t = t || ''; if (t === GMR.said) return; GMR.said = t; sayB(STY_GB, t); }
+const gmPos = () => GMW.g.getWorldPosition(new V3());
+function gmFl() { const w = GMW; return w.where === 'gmoff' ? GMV.fl || '2F' : w.where === 'desk' ? '2F' : w.g.getWorldPosition(new V3()).y > 3 ? '2F' : 'out'; }
+
+/* ---- 巡廠（邏輯：由 updGM 呼叫，快轉時也會跑） ---- */
+function gmPatTick() {
+  const w = GMW, m = S.min, P = GMV.pat;
+  if (P) {
+    if (w.where !== 'gmoff' && w.where !== 'desk') { gmPatEnd(); return; }   // 被別的活動叫走
+    const stop = P.stops[P.k];
+    if (w.where === 'gmoff' && !GMV.path && GMV.at === stop) {
+      if (P.t0 == null) { P.t0 = m; P.extra = 0; P.hold = false; P.leave = null; for (const f of GM_STOP_HOOKS) f(stop, P); if (!P.hold) gmPatArrive(stop); }
+      else if (m - P.t0 >= GM_PAT_DW + P.extra) { if (P.leave) { const f = P.leave; P.leave = null; f(); } P.hold = false; gmLeadOff(); P.k++; P.t0 = null; if (P.k >= P.stops.length) gmPatEnd(); }
+    }
+    return;
+  }
+  if (!gmWorkDay(S.date) || w.where !== 'desk' || w.path || w.coffee || mtgKind()) return;
+  const key = m >= 630 && m < 690 ? 'am' : m >= 980 && m < 1040 ? 'pm' : null;
+  if (key && !GMV.patDone[key]) { GMV.patDone[key] = true; GMV.pat = { key, stops: GM_PAT_R[key], k: 0, t0: null }; }
+}
+function gmPatArrive(stop) {
+  const st = SUP[stop].st; if (st == null) return;
+  const s = SU_ST[st], L = workers[SU_LEAD[st][1]];
+  if (SU.lead === L) { GMV.lead = L; return; }   // 專員正好在這站和組長討論：一起聽
+  if (L.where === 'fac' && !L.path) { if (L.g.parent !== scene) scene.attach(L.g); L.g.position.set(s.lp[0], SU_FY.fac, s.lp[1]); L.g.rotation.set(0, s.lry, 0); L.g.visible = true; GMV.lead = L; }
+}
+function gmLeadOff() { const L = GMV.lead; GMV.lead = null; if (!L) return; if (L.gmb) sayB(L.gmb, ''); if (L !== SU.lead && L.where === 'fac' && !L.path) L.g.visible = false; }
+function gmPatEnd() { const P = GMV.pat; if (P && P.leave) { const f = P.leave; P.leave = null; f(); } gmLeadOff(); GMV.pat = null; }
+
+/* ---- 畫面：對話泡泡、安全帽、視訊畫面、跟拍（每一幀，由 gmFrame 呼叫） ---- */
+function gmTalkTick() {
+  const w = GMW, m = S.min, P = GMV.pat, stop = !GMV.path && w.where === 'gmoff' ? GMV.at : null;
+  GMV.helmet.visible = w.where === 'gmoff' && GMV.fl === 'fac';
+  const kind = mtgKind(); GM_VC.visible = kind === 'vc';
+  const gb = guardW.gmb;
+  // 1) 會議
+  let gm = '', spk = null, txt = '';
+  if (kind) {
+    const L = GM_MTG[kind], [a, b] = GM_MTG_T[kind], i = Math.min(L.length - 1, Math.floor((m - (kind === 'am' && dowOf() === 0 ? 485 : a)) / ((b - a) / L.length)));
+    if (i >= 0) [spk, txt] = L[i];
+    if (spk === 0) { if (w.where === 'desk' && mtgIn(w, kind)) gm = txt; spk = null; }
+  }
+  gmMtgSay(spk, txt, kind);
+  // 2) 巡廠
+  if (P && P.hold) { /* 情境接手（例：屠妖節合照） */ }
+  else if (P && stop === P.stops[P.k] && P.t0 != null) {
+    const T = GM_PAT_TALK[stop] || [], o = P.key === 'pm' ? 2 : 0, dt = m - P.t0;
+    gm = T[o] || '';
+    const rep = dt > 0.55 ? T[o + 1] || '' : '';
+    if (stop === 'gmGate') { if (guardW.where === 'guard' && !guardW.path) sayB(gmBub(guardW), rep); }
+    else if (GMV.lead) sayB(gmBub(GMV.lead), rep);
+  } else if (gb && gb.visible && !(stop === 'gmGate' && GMR.guard && m - GMR.guard < 1.2)) sayB(gb, '');
+  // 3) 大門迎接
+  if (!P && stop === 'gmGate') gm = gmGreetTick(m) || gm;
+  else if (GMR.greet || GMR.reps.length) gmGreetEnd();
+  if (!S.warping) gmSay(gm);
+  gmCamTick(); gmNowTick();
+}
+function gmMtgSay(spk, txt, kind) {
+  for (const k in GMR.mb) if (+k !== spk) sayB(GMR.mb[k], '');
+  if (spk !== 'su' && GMR.suB) sayB(GMR.suB, '');
+  if (spk !== 'hq' && GM_HQB.style.display !== 'none') GM_HQB.style.display = 'none';
+  if (spk == null) return;
+  if (spk === 'hq') { if (GM_HQB.textContent !== txt) GM_HQB.textContent = txt; GM_HQB.style.display = ''; return; }
+  if (spk === 'su') { if (SU.at === 'mtg' && !SU.path && SU.g.visible) sayB(GMR.suB || (GMR.suB = styBubble(SU.g)), txt); return; }
+  const p = officeW[spk]; if (p && p.where === 'desk' && !p.coffee && mtgIn(p, kind)) { const o = GMR.mb[spk] || (GMR.mb[spk] = styBubble(p.g)); if (o.element.textContent !== txt || !o.visible) sayB(o, txt); }
+}
+function gmGreetTick(m) {
+  const gp = gmPos();
+  // 警衛：見面先互道 Namaste（只一次）
+  if (!GMR.guard && guardW.where === 'guard' && !guardW.path && guardW.g.position.distanceTo(gp) < 7) GMR.guard = m;
+  if (GMR.guard && m - GMR.guard < 1.2) { sayB(gmBub(guardW), m - GMR.guard > 0.35 ? 'Namaste, Boss 🙏 早安！' : ''); return 'Namaste！今天也辛苦了 🙏'; }
+  // 經過的同仁：依國籍打招呼、同仁回禮
+  GMR.reps = GMR.reps.filter(r => { if (m - r.t > 1.3 || !r.w.path) { sayB(r.o, ''); return false; } if (m - r.t > 0.3) sayB(r.o, r.txt); return true; });
+  if (!GMR.greet || m - GMR.greet.t > 0.7) {
+    GMR.greet = null;
+    for (const L of [officeW, workers, kitchenW]) for (const w of L) {
+      if (!w.path || !w.g.visible || w === GMW || GMR.done.has(w) || w.g.parent !== scene) continue;
+      if (Math.hypot(w.g.position.x - gp.x, w.g.position.z - gp.z) > 6) continue;
+      const H = GM_HELLO[w.st.nat] || GM_HELLO.my; GMR.done.add(w);
+      GMR.greet = { w, t: m, txt: H[0] }; GMR.reps.push({ w, t: m, o: gmBub(w), txt: H[1] }); break;
+    }
+  }
+  if (GMR.greet) return GMR.greet.txt;
+  return GM_IDLE[Math.floor(m / 1.5) % GM_IDLE.length];
+}
+function gmGreetEnd() { GMR.greet = null; GMR.reps.forEach(r => sayB(r.o, '')); GMR.reps = []; }
+// 換日
+function gmRoutineReset() { GMV.pat = null; GMV.patDone = {}; gmLeadOff(); GMR.done.clear(); GMR.guard = 0; gmGreetEnd(); gmSay(''); }
+
+/* ---- 跟拍 ---- */
+const GM_O = { '2F': [2, 15, 6], '1F': [3, 16, 8], fac: [5, 26, 13], out: [10, 24, 16] };
+function gmFollow(toast) {
+  setTour(false); closeInfo(); if (isMobile()) closeSheets();
+  const fl = gmFl(); setView(fl === '2F' ? 'in2' : fl === 'out' ? 'ext' : 'in1');
+  const p = gmPos(), o = GM_O[fl], sh = styShift(Math.hypot(o[0], o[1], o[2]));
+  flyTo([p.x + o[0] + sh, p.y + o[1], p.z + o[2]], [p.x + sh, p.y + 1, p.z], 1.3);
+  GMR.cam = { fly, last: p };
+  if (toast) cfToast(toast);
+}
+function gmCamTick() {
+  const c = GMR.cam; if (!c) return;
+  if (fly && fly !== c.fly) { GMR.cam = null; return; }
+  const fl = gmFl(), want = fl === '2F' ? 'in2' : fl === '1F' || fl === 'fac' ? 'in1' : null;
+  if (want && S.view !== want) setView(want);
+  const p = gmPos();
+  if (fly) { c.last.copy(p); return; }
+  const d = p.clone().sub(c.last); if (d.lengthSq() > 900) { GMR.cam = null; gmFollow(); return; }   // 瞬移（換場）：重新取景
+  camera.position.add(d); controls.target.add(d); c.last.copy(p);
+}
+// 活動清單「觀看」：跳到下一次（或現在），跟拍駐地GM
+function gmWatch(sl) {
+  if (activeSlot() !== sl) { const o = nextOcc(sl); if (o) warp(o.date, o.min); }
+  gmFollow(`${sl.ev.icon} ${fmtDate(S.date)} ${timeStr(sl.s)}：${sl.ev.name}，鏡頭跟著駐地GM`);
+}
+/* ---- 🏛 經營管理分頁：駐地GM卡片（放在最上面） ---- */
+regScene({ id: 'gmCard', card: { tab: 'mgmt', top: true, html: `<div class="ai"><div class="t">🧑‍💼 駐地GM・常態作息</div><div class="w">📍 經理室・大門・大紅花會議室・全廠區</div><div class="d">台北總公司派駐的工廠最高主管。上班日 07:30 在大門迎接同仁 → 08:00 幹部早會 → 10:30、16:20 巡廠兩次 → 18:30 回幹部宿舍；週一升旗後開週會，每月初和台北總公司視訊。</div><div class="stt" id="gmNow"></div><div class="row"><button id="gmFol">🎥 跟拍駐地GM</button></div></div>`, bind: () => $('gmFol').onclick = () => gmFollow('🎥 鏡頭跟著駐地GM（拖曳或點別處即停止）') } });
+function gmNowTick() { const now = performance.now(); if (now - (GMR.nt || 0) < 700) return; GMR.nt = now; const t = '▶ ' + staffWhere(GMW.st); if ($('gmNow').textContent !== t) $('gmNow').textContent = t; }
+window.__gmr = { GMR, isVC, gmWatch, mtgKind };   // 測試用
+/* ================= 員工溫馨故事（2026-12-05 使用者設定） =================
+   置換的 8 位員工（20_people_trucks.js 名單）在這裡補上說明；四則故事都登記在 🎭 事件情境：
+   1. 🎂 駐地GM生日（虛構日期：每年 12/18）：op_Baizura、op_Vasantha、OP_Selvaraju、op_Ct 下班後帶蛋糕到 2F 幹部宿舍 2 號房門口唱生日快樂歌
+   2. 🪔 屠妖節前一個上班日：全體印度同仁穿傳統服上班；上午巡廠到燒結段，op_Dashni 鼓起勇氣邀駐地GM和當班的印度同仁合照（op_Ganga 幫忙拍）
+   3. 🍛 幹部大廚請假（虛構：單數月第 3 個週二起連 3 個上班日，第一天）：OP_Selvaraju 帶家裡煮的雞肉咖哩到經理室，說「呷！」
+   4. 👕 員工旅遊去馬六甲（投票結果是馬六甲的那一年）回來後的第一個上班日：op_Baizura 送駐地GM一件馬六甲紀念 T-shirt
+   只寫職稱、不寫駐地GM姓名。 */
+const wsW = n => walkers.find(w => w.st.name === n);
+const WS_BAI = wsW('op_Baizura'), WS_VAS = wsW('op_Vasantha'), WS_SEL = wsW('OP_Selvaraju'), WS_CT = wsW('op_Ct'), WS_DAS = wsW('op_Dashni'), WS_GAN = wsW('op_Ganga');
+{
+  const N = (n, t) => { const w = wsW(n); if (w) w.st.note = t; };
+  N('op_Baizura', '馬來人，正常班作業員。駐地GM生日那天，和 op_Vasantha、OP_Selvaraju、op_Ct 下班後帶蛋糕到幹部宿舍祝壽；員工旅遊去馬六甲回來，特地買了一件紀念 T-shirt 送駐地GM。');
+  N('op_Umadevi', '印度人，正常班作業員。');
+  N('op_Vasantha', '印度人，正常班作業員。送駐地GM生日蛋糕的四位 OP 之一；後來嫁人了 💐');
+  N('OP_Selvaraju', '印度人，正常班作業員。送駐地GM生日蛋糕的四位 OP 之一；幹部大廚請假那幾天，從家裡帶雞肉咖哩請駐地GM，還用台語說「呷！」');
+  N('op_Ct', '馬來人，正常班作業員。送駐地GM生日蛋糕的四位 OP 之一。');
+  N('op_Dashni', '印度人，正常班作業員，大家口中可愛的印度妹妹。屠妖節前一天鼓起勇氣，邀駐地GM和穿傳統服的印度同仁合照；後來嫁給廠裡的小電工 💍');
+  N('op_Ganga', '尼泊爾人，在工廠超過 10 年的資深外籍員工，尼泊爾同仁的意見領袖：宿舍、工作上的事，大家都先找他商量。');
+  N('ad_Rengasamy', '印度人，生技幹部（生產技術）。');
+}
+
+/* ---- 日期 ---- */
+const WS_BDAY = [12, 18];   // 駐地GM生日（虛構，可改）
+const wsIsBday = d => d.getMonth() + 1 === WS_BDAY[0] && d.getDate() === WS_BDAY[1];
+const wsIsDvEve = d => { const f = feCelebOf(d); return !!f && f.id === 'dv'; };   // 屠妖節前最後一個工作天（49b 的慶祝日）
+const wsChefLeave = dayMemo(d => {   // 幹部大廚請假：單數月第 3 個週二起，連 3 個上班日（回傳第幾天 1–3，0＝沒請假）
+  if (d.getMonth() % 2) return 0;
+  let t = new Date(d.getFullYear(), d.getMonth(), 1); while (dowOfDate(t) !== 1) t = addDays(t, 1); t = addDays(t, 14);
+  for (let n = 1, x = t, k = 0; n <= 3 && k < 10; x = addDays(x, 1), k++) { if (!gmWorkDay(x)) continue; if (+x === +midnight(d)) return n; n++; }
+  return 0;
+});
+const wsIsCurry = d => wsChefLeave(d) === 1;
+const wsIsShirt = dayMemo(d => {   // 馬六甲旅遊回來後第一個上班日
+  const Y = d.getFullYear(), T = tvDates(Y); if (!T.d2 || tvWinner(Y).id !== 'mlk' || +midnight(d) <= T.d2) return false;
+  let x = addDays(new Date(T.d2), 1); while (!gmWorkDay(x)) x = addDays(x, 1); return +x === +midnight(d);
+});
+function wsNext(on, lead) { for (let i = 0; i < 800; i++) { const d = addDays(S.date, i); if (on(d) && (i > 0 || S.min < lead)) return { date: d, min: lead }; } return null; }
+
+/* ---- 小道具 ---- */
+const wsG = f => { const g = new THREE.Group(); f(g); g.visible = false; return g; };
+const WS_CAKE = wsG(g => {
+  cyl(0.24, 0.24, 0.16, M(0xfff4e6), 0, 0.08, 0, g, 18, false); cyl(0.245, 0.245, 0.04, M(0xf29ab8), 0, 0.17, 0, g, 18, false);
+  for (const a of [0, 2.1, 4.2]) { cyl(0.012, 0.012, 0.1, M(0xffffff), Math.cos(a) * 0.12, 0.24, Math.sin(a) * 0.12, g, 6, false); mesh(new THREE.SphereGeometry(0.022, 6, 5), M(0xffc040, { emissive: 0xff9020, emissiveIntensity: 2 }), Math.cos(a) * 0.12, 0.31, Math.sin(a) * 0.12, g, false); }
+});
+const WS_TIFFIN = wsG(g => { for (let k = 0; k < 3; k++) cyl(0.11, 0.11, 0.09, MAT.steel, 0, 0.05 + k * 0.1, 0, g, 14, false); box(0.02, 0.36, 0.02, MAT.steel, 0.12, 0.2, 0, g, false); box(0.02, 0.36, 0.02, MAT.steel, -0.12, 0.2, 0, g, false); });
+/* 馬六甲紀念 T-shirt 圖樣（canvas 手繪）：I ♥ MELAKA、紅屋（荷蘭紅屋＋基督教堂＋鐘樓）、馬六甲河、花花三輪車、椰子樹
+   3D 小道具與「打開禮物」時的特寫卡片共用同一張圖 */
+function wsShirtArt(x, W, H) {
+  const k = W / 512; x.save(); x.scale(k, k); x.clearRect(0, 0, 512, 512);
+  // 衣服輪廓
+  x.beginPath(); x.moveTo(196, 40); x.lineTo(110, 62); x.lineTo(20, 150); x.lineTo(78, 204); x.lineTo(132, 172); x.lineTo(134, 492); x.lineTo(378, 492); x.lineTo(380, 172);
+  x.lineTo(434, 204); x.lineTo(492, 150); x.lineTo(402, 62); x.lineTo(316, 40); x.quadraticCurveTo(256, 104, 196, 40); x.closePath();
+  x.fillStyle = '#fbfbf8'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#c9c9c0'; x.stroke();
+  x.beginPath(); x.moveTo(196, 40); x.quadraticCurveTo(256, 104, 316, 40); x.lineWidth = 9; x.strokeStyle = '#d8344a'; x.stroke();
+  [[20, 150, 78, 204], [492, 150, 434, 204]].forEach(([a, b, c, d]) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.lineWidth = 8; x.stroke(); });
+  // I ♥ MELAKA
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 40px Arial Black, Arial, sans-serif';
+  x.fillStyle = '#1b2a4a'; x.fillText('I', 186, 146); x.fillText('MELAKA', 256, 192); x.fillStyle = '#d8344a'; x.font = 'bold 46px Arial, sans-serif'; x.fillText('♥', 240, 146);
+  // 夕陽
+  x.fillStyle = '#ffb347'; x.beginPath(); x.arc(256, 300, 70, Math.PI, 0); x.fill();
+  // 紅屋：基督教堂立面（三角山牆＋小鐘亭）
+  const R = '#b8352d', Rd = '#82261f', Wt = '#fff6ec';
+  x.fillStyle = R; x.fillRect(196, 262, 120, 98);
+  x.fillStyle = Rd; x.beginPath(); x.moveTo(188, 264); x.lineTo(256, 222); x.lineTo(324, 264); x.closePath(); x.fill();
+  x.fillStyle = R; x.fillRect(246, 200, 20, 26); x.fillStyle = Rd; x.beginPath(); x.moveTo(242, 202); x.lineTo(256, 188); x.lineTo(270, 202); x.fill();
+  x.fillStyle = Wt; x.beginPath(); x.arc(256, 246, 7, 0, 7); x.fill();
+  [212, 236, 276, 300].forEach(wx => { x.fillStyle = Wt; x.fillRect(wx - 7, 284, 14, 22); x.beginPath(); x.arc(wx, 284, 7, Math.PI, 0); x.fill(); });
+  x.fillStyle = '#5a1a14'; x.fillRect(246, 322, 20, 38); x.beginPath(); x.arc(256, 322, 10, Math.PI, 0); x.fill();
+  // 鐘樓（紅屋廣場）
+  x.fillStyle = R; x.fillRect(326, 232, 24, 128); x.fillStyle = Rd; x.beginPath(); x.moveTo(322, 234); x.lineTo(338, 210); x.lineTo(354, 234); x.fill();
+  x.fillStyle = Wt; x.beginPath(); x.arc(338, 252, 8, 0, 7); x.fill(); x.strokeStyle = '#333'; x.lineWidth = 2; x.beginPath(); x.moveTo(338, 252); x.lineTo(338, 246); x.moveTo(338, 252); x.lineTo(342, 254); x.stroke();
+  // 椰子樹
+  x.strokeStyle = '#7a5530'; x.lineWidth = 6; x.beginPath(); x.moveTo(176, 362); x.quadraticCurveTo(168, 300, 178, 262); x.stroke();
+  x.strokeStyle = '#2f8a3e'; x.lineWidth = 6; [[-34, 10], [-22, -14], [4, -22], [28, -6], [30, 16]].forEach(([dx, dy]) => { x.beginPath(); x.moveTo(178, 262); x.quadraticCurveTo(178 + dx * 0.5, 262 + dy - 10, 178 + dx, 262 + dy + 8); x.stroke(); });
+  // 馬六甲河
+  x.fillStyle = '#3d8fd1'; x.fillRect(150, 362, 212, 26); x.strokeStyle = '#bfe3ff'; x.lineWidth = 3;
+  for (let i = 0; i < 4; i++) { x.beginPath(); for (let t = 0; t <= 200; t += 4) x.lineTo(156 + t, 372 + (i % 2) * 8 + Math.sin(t / 10 + i) * 2.5); x.stroke(); }
+  // 花花三輪車（Beca）
+  const bx = 300, by = 412;
+  x.strokeStyle = '#333'; x.lineWidth = 4; [[bx - 34, by + 12], [bx + 30, by + 12]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 13, 0, 7); x.stroke(); });
+  x.fillStyle = '#ff5fa2'; x.fillRect(bx - 50, by - 16, 46, 20); x.fillStyle = '#ffd23f'; x.beginPath(); x.moveTo(bx - 54, by - 16); x.quadraticCurveTo(bx - 28, by - 52, bx - 2, by - 16); x.fill();
+  x.strokeStyle = '#333'; x.beginPath(); x.moveTo(bx - 4, by); x.lineTo(bx + 30, by + 12); x.moveTo(bx + 12, by - 22); x.lineTo(bx + 20, by + 4); x.stroke();
+  ['#ff3b6b', '#ffd23f', '#7b61ff', '#25c26e', '#ff8a00'].forEach((c, i) => { x.fillStyle = c; for (let j = 0; j < 3; j++) { x.beginPath(); x.arc(bx - 50 + i * 10 + j * 3, by - 18 - (j % 2) * 6, 4, 0, 7); x.fill(); } });
+  // 底部字
+  x.fillStyle = '#1b2a4a'; x.font = 'bold 19px Arial, sans-serif'; x.fillText('Bandaraya Bersejarah', 220, 452); x.font = '15px Arial, sans-serif'; x.fillStyle = '#666'; x.fillText('MALAYSIA · 1957', 220, 474);
+  x.restore();
+}
+const WS_SHIRT = wsG(g => { const t = canvasTex(256, 256, wsShirtArt); mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 }), 0, 0.28, 0, g, false); });
+// 打開禮物時的特寫卡片（畫面上方，幾秒後自動收起）
+function wsShirtCard(on) {
+  let e = document.getElementById('wsShirtCard');
+  if (!on) { if (e) e.remove(); return; }
+  if (e) return;
+  e = document.createElement('div'); e.id = 'wsShirtCard';
+  e.style.cssText = 'position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:40;background:rgba(255,255,255,.96);border-radius:14px;padding:10px 14px 8px;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center;font:13px sans-serif;color:#333;pointer-events:none';
+  const c = document.createElement('canvas'); c.width = c.height = 300; c.style.cssText = 'width:min(300px,60vw);height:auto;display:block;margin:0 auto'; wsShirtArt(c.getContext('2d'), 300, 300);
+  e.appendChild(c); e.insertAdjacentHTML('beforeend', '<div>🎁 Baizura 送的馬六甲紀念 T-shirt</div>'); document.body.appendChild(e);
+}
+const WS_BAG = wsG(g => { box(0.28, 0.24, 0.12, M(0xc8a165), 0, 0.12, 0, g, false); });
+const wsHold = (prop, w) => { prop.removeFromParent(); w.g.add(prop); prop.position.copy(CF_HAND); prop.rotation.set(0, 0, 0); prop.scale.setScalar(0.8); prop.visible = true; };
+const wsPut = (prop, x, y, z, ry = 0) => { prop.removeFromParent(); scene.add(prop); prop.position.set(x, y, z); prop.rotation.set(0, ry, 0); prop.scale.setScalar(1); prop.visible = true; };
+const WS_ROOM_DESK = [56.2, SU_Y2 + 0.78, 7.3], WS_GM_DESK = [-9.6, SU_Y2 + 0.9, 7.2];
+
+/* ---- 地點（suPath 路網） ---- */
+SUP.wsCar = { fl: 'out', node: 'GT', pts: [[GW, SW + 1.6]], end: [GW + 2.4, 60.3], ry: -Math.PI / 2, pose: 'stand', w: '大門外' };
+[53.1, 54.1, 55.1, 56.1].forEach((x, k) => SUP['wsCk' + k] = { fl: '2F', node: 'GR2', pts: [], end: [x, 11.5], ry: Math.PI, pose: 'stand', w: '2F 幹部宿舍 2 號房門口' });
+SUP.wsGmDoor = { fl: '2F', node: 'GR2', pts: [], end: [54.5, 9.7], ry: 0, pose: 'stand', w: '2F 幹部宿舍 2 號房' };
+SUP.wsFac = { fl: 'fac', node: 'A12', pts: [], end: [13.5, -49.5], ry: 0, pose: 'stand', w: '廠房' };
+SUP.wsGmV = { fl: '2F', node: 'GM', pts: [[-6.1, 7.6]], end: [-7.6, 7.6], ry: -Math.PI / 2, pose: 'stand', w: '2F 經理室' };
+
+/* ---- 演員：借用一位員工（w.coffee 讓原本排程暫停），用 suPath 走動 ---- */
+const WS = { day: '', on: null, done: {}, acts: [], cam: null, bub: new Map(), photo: null };
+function wsTake(w, where) {
+  const a = { w, path: null, pi: 0, fl: 'out', sp: 4.8, to: null, ph: 0, save: { where: w.where, cur: w.cur, area: w.area } };
+  if (w.g.parent !== scene) scene.attach(w.g); w.g.rotation.set(0, w.g.rotation.y, 0); w.coffee = { where, ws: true }; w.path = null; w.g.visible = true;
+  WS.acts.push(a); return a;
+}
+function wsGo(a, from, to) { const P = suPath(from, to); a.path = P; a.pi = 1; a.to = to; const p = P[0]; a.w.g.position.set(p.x, p.y, p.z); a.fl = p.fl; }
+function wsWalk(a, dt) {
+  if (!a.path) return true;
+  const g = a.w.g, pos = g.position, L = g.userData.legs; let step = a.sp * dt;
+  while (step > 0 && a.path) {
+    const t = a.path[a.pi], dx = t.x - pos.x, dy = t.y - pos.y, dz = t.z - pos.z, d = Math.hypot(dx, dy, dz); a.fl = t.fl;
+    if (d <= step) { pos.set(t.x, t.y, t.z); step -= d; if (++a.pi >= a.path.length) { a.path = null; g.rotation.y = SUP[a.to].ry; } }
+    else { pos.x += dx / d * step; pos.y += dy / d * step; pos.z += dz / d * step; if (Math.hypot(dx, dz) > 0.05) g.rotation.y = Math.atan2(dx, dz); step = 0; }
+  }
+  if (a.path) { a.ph += dt * 9; L[0].rotation.x = Math.sin(a.ph) * 0.55; L[1].rotation.x = -Math.sin(a.ph) * 0.55; } else L[0].rotation.x = L[1].rotation.x = 0;
+  return !a.path;
+}
+function wsFree(a, home) {   // home：true＝下班回家；false＝回廠房工作
+  wsSay(a.w, ''); const w = a.w; w.coffee = null; w.path = null; w.g.userData.legs.forEach(l => l.rotation.x = 0);
+  if (home) placeHome(w); else { w.where = a.save.where === 'fac' ? 'fac' : 'fac'; w.cur = a.save.cur; w.area = a.save.area; w.g.visible = false; }
+  WS.acts = WS.acts.filter(x => x !== a);
+}
+function wsSay(w, t) { t = t || ''; let o = w === GMW ? STY_GB : WS.bub.get(w); if (!o) { if (!t) return; o = styBubble(w.g); WS.bub.set(w, o); } if (o.element.textContent !== t || o.visible !== !!t) sayB(o, t); }
+// 依時間軸說話：L＝[[秒, 人, 台詞]]，同一人新台詞覆蓋舊的，'' 收起
+function wsLines(st, L) { while (st.k < L.length && st.t >= L[st.k][0]) { const [, w, t] = L[st.k++]; wsSay(w, t); } }
+const wsGmIn = () => GMW.where === 'desk' && GMW.g.visible && !GMW.path && !GMW.coffee && !mtgKind() && !GMV.pat && !CF.jobs.some(j => j.st === 'story');
+
+/* ---- 1. 🎂 生日蛋糕 ---- */
+const WS_BD_OP = [WS_VAS, WS_BAI, WS_SEL, WS_CT];   // 站位由西到東：Baizura 捧蛋糕站在門口正前方
+function wsBdayStart() {
+  const st = WS.on = { id: 'bday', t: 0, k: 0, ph: 'walk', A: [] };
+  WS_BD_OP.forEach((w, k) => { const a = wsTake(w, '🎂 下班後帶蛋糕到幹部宿舍，祝駐地GM生日快樂'); wsGo(a, 'wsCar', 'wsCk' + k); a.delay = k * 0.8 + 0.05; a.path0 = a.path; a.path = null; a.w.g.visible = false; st.A.push(a); });
+  wsHold(WS_CAKE, WS_BAI); WS_CAKE.scale.setScalar(0.8);
+  wsSay(WS_BAI, '噓～小聲一點，別讓 Boss 發現 🤫');
+}
+const WS_BD_L = [   // 3.6～11.8 秒：瀏覽器同步播〈生日快樂歌〉旋律（wsSong）
+  [0, WS_BAI, '叩叩叩 ✊'], [1.6, GMW, '來了～ 這麼晚，誰呀？'], [3.4, WS_BAI, ''], [3.4, GMW, ''],
+  [3.6, WS_VAS, '🎵 Happy birthday to you～'], [3.6, WS_SEL, '🎵 Happy birthday to you～'], [3.6, WS_CT, '🎵 Happy birthday to you～'], [3.6, WS_BAI, '🎵 Happy birthday to you～'],
+  [7.7, WS_VAS, '🎵 Happy birthday dear Boss～'], [7.7, WS_SEL, '🎵 Happy birthday dear Boss～'], [7.7, WS_CT, '🎵 Happy birthday dear Boss～'], [7.7, WS_BAI, '🎵 Happy birthday dear Boss～'],
+  [11.8, WS_VAS, ''], [11.8, WS_SEL, ''], [11.8, WS_CT, ''], [11.8, WS_BAI, 'Selamat Hari Jadi, Boss！🎂'],
+  [13.4, GMW, '哇……妳們怎麼知道今天是我生日？😳'], [15.6, WS_CT, '我們偷偷問人事的 😆'], [17.2, WS_SEL, '四個人一起合買的蛋糕！'],
+  [18.8, WS_BAI, ''], [18.8, WS_CT, ''], [18.8, WS_SEL, ''], [18.8, GMW, '真的……謝謝妳們，好感動 🥹'], [21.2, WS_VAS, '許個願吧，Boss 🕯'],
+  [23, GMW, '希望大家都平平安安、健健康康 🙏'], [25.2, WS_VAS, ''], [25.2, GMW, '來，蛋糕一起吃一塊再回家！'], [27.2, WS_BAI, '不用啦，Boss 自己慢慢吃 😄'],
+  [29, GMW, '那路上小心，明天見 👋'], [29, WS_BAI, 'Bye Boss！生日快樂 🎉'], [31, GMW, ''],
+];
+/* 🎵 生日快樂歌（旋律為公共領域，瀏覽器 WebAudio 即時合成、不需音檔）
+   音效開關沿用廠慶的 ANS.en（廠慶橫幅上的 🔊／🔇）；跳時間、暫停、#og 不出聲；瀏覽器規定使用者點過／按過鍵後才能出聲 */
+let WS_OUT = null;
+function wsOut() {
+  if (location.hash === '#og' || !ANS.en || S.warping || S.paused) return null;
+  const ac = anAC(); if (!ac || ac.state !== 'running') return null;
+  if (!WS_OUT) { WS_OUT = ac.createGain(); WS_OUT.gain.value = 0.9; WS_OUT.connect(ac.destination); }
+  return WS_OUT;
+}
+// [相對 C5 的半音, 拍數]：3/4 拍，弱起
+const WS_SONG = [[-5, .75], [-5, .25], [-3, 1], [-5, 1], [0, 1], [-1, 2], [-5, .75], [-5, .25], [-3, 1], [-5, 1], [2, 1], [0, 2],
+  [-5, .75], [-5, .25], [7, 1], [4, 1], [0, 1], [-1, 1], [-3, 2.6], [5, .75], [5, .25], [4, 1], [0, 1], [2, 1], [0, 3]];
+const WS_SONG_BASS = [[0, 1, 0], [1, 3, -5], [4, 3, -12], [7, 3, -5], [10, 3, -12], [13, 3, -12], [16, 3, -7], [19.6, 1, -12], [20.6, 3, -5], [23.6, 3, -12]];   // [拍, 長, 半音]
+function wsSong() {
+  const o = wsOut(); if (!o) return;
+  try {
+    const ac = ANS.ac, B = 0.3, t0 = ac.currentTime + 0.05, C5 = 523.25, hz = n => C5 * 2 ** (n / 12);
+    let b = 0;
+    WS_SONG.forEach(([n, d]) => { const t = t0 + b * B; AN_INST.flute(ac, t, hz(n), d * B * 0.92, 0.16, o); AN_INST.bell(ac, t, hz(n + 12), 0, 0.025, o); b += d; });
+    WS_SONG_BASS.forEach(([s, d, n]) => { if (s) AN_INST.pad(ac, t0 + s * B, hz(n - 12), d * B, 0.035, o); });
+    AN_INST.bell(ac, t0 + b * B, hz(0), 0, 0.06, o); AN_INST.bell(ac, t0 + b * B, hz(4), 0, 0.05, o); AN_INST.bell(ac, t0 + b * B, hz(7), 0, 0.05, o);
+  } catch (e) { }
+}
+function wsShutter() { const o = wsOut(); if (!o) return; try { const ac = ANS.ac, t = ac.currentTime + 0.02; anNz(ac, t, 0.03, 'highpass', 3000, 0.7, 0.5, o); anNz(ac, t + 0.09, 0.04, 'highpass', 2500, 0.7, 0.4, o); } catch (e) { } }
+function wsBdayRun(dt) {
+  const st = WS.on, g = GMW.g;
+  if (st.ph === 'walk') {
+    let all = true;
+    st.A.forEach(a => { if (a.delay > 0) { a.delay -= dt; all = false; if (a.delay <= 0) { a.path = a.path0; a.w.g.visible = true; } return; } if (!wsWalk(a, dt)) all = false; });
+    if (st.A[1] && !st.A[1].path && st.A[1].delay <= 0) wsSay(WS_BAI, '');
+    if (all) { st.ph = 'door'; st.t = 0; st.k = 0; }
+  } else if (st.ph === 'door') {
+    st.t += st.song && st.t < 11.8 ? dt / Math.max(1, S.speed) : dt; wsLines(st, WS_BD_L);   // 唱歌那 8 秒跟著真實時間走，泡泡才會和歌對得上
+    if (st.t >= 3.6 && !st.song) { st.song = 1; wsSong(); }
+    if (st.t > 2.4 && !st.gm) { st.gm = 1; const P = SUP.wsGmDoor; g.position.set(P.end[0], SU_Y2, P.end[1]); g.rotation.set(0, 0, 0); g.userData.legs.forEach(l => l.rotation.x = 0); }
+    if (st.t > 18.8 && !st.give) { st.give = 1; wsHold(WS_CAKE, GMW); }
+    if (st.t > 31.6) { st.ph = 'back'; st.A.forEach((a, k) => { wsGo(a, 'wsCk' + k, 'wsCar'); a.path0 = a.path; a.path = null; a.delay = k * 0.6 + 0.05; }); gmPose('gmRoom'); wsPut(WS_CAKE, ...WS_ROOM_DESK); }
+  } else if (st.ph === 'back') {
+    st.t += dt; if (st.t > 34.6 && !st.clr) { st.clr = 1; WS_BD_OP.forEach(w => wsSay(w, '')); }
+    let all = true;
+    st.A.slice().forEach(a => { if (a.delay > 0) { a.delay -= dt; all = false; if (a.delay <= 0) a.path = a.path0; return; } if (!wsWalk(a, dt)) all = false; else if (!a.gone) { a.gone = 1; wsFree(a, true); } });
+    if (all) { WS.done.bday = 1; WS.on = null; }
+  }
+}
+
+/* ---- 2. 🪔 屠妖節前一天：穿傳統服上班＋合照（駐地GM上午巡廠到燒結段時） ---- */
+GM_STOP_HOOKS.push((stop, P) => {
+  if (stop !== 'gmS1' || P.key !== 'am' || !wsIsDvEve(S.date) || WS.done.photo) return;
+  P.extra = 4.6; P.hold = true; WS.done.photo = 1; WS.photo = { t0: S.min, k: 0, set: false, grp: [] };
+  P.leave = wsPhotoEnd;
+});
+const WS_PH_L = [[0.15, 'D', 'Boss……可以跟我們拍一張照嗎？🙏'], [0.75, 'G', '當然好！大家今天都好漂亮 😄'], [1.3, 'D', '大家快過來～ 📸'], [1.3, 'G', ''],
+  [2.0, 'D', ''], [2.0, 'P', 'Ready？ Satu, dua, tiga…'], [2.9, 'F', ''], [2.9, 'P', '📸 咔嚓！'], [3.1, 'ALL', 'Happy Deepavali! 🪔'], [3.1, 'G', 'Happy Deepavali！明天好好過節 🪔'],
+  [3.9, 'ALL', ''], [3.9, 'P', ''], [3.9, 'D', 'Nandri, Boss! 🙏'], [4.5, 'D', ''], [4.5, 'G', '']];
+function wsPhotoTick() {
+  const ph = WS.photo; if (!ph || ph.end) return;
+  const P = GMV.pat; if (!P || !P.hold) return;
+  const dt = S.min - ph.t0, C = SUP.gmS1.end, cx = C[0], cz = C[1] + 0.8, y = SU_FY.fac;
+  if (!ph.set) {
+    ph.set = true; GMW.g.position.set(cx, y, cz); GMW.g.rotation.set(0, 0, 0);
+    if (GMR.cam) { GMR.cam = null; flyTo([cx + 3.6, y + 4.3, cz + 10], [cx + 0.2, y + 1.1, cz - 0.4], 1.4); }   // 正在跟拍駐地GM → 換成合照正面視角（看得到大家的臉）
+    const ind = workers.filter(w => w.st.nat === 'in' && w !== WS_DAS && w.where === 'fac' && !w.path && !w.coffee).slice(0, 11);
+    const spots = []; [-0.95, 1.9, -1.9, 2.85, -2.85].forEach(dx => spots.push([cx + dx, cz])); [0, -0.95, 0.95, -1.9, 1.9, -2.85].forEach(dx => spots.push([cx + dx, cz - 1.05]));
+    ph.dash = WS_DAS.where === 'fac' && !WS_DAS.path && !WS_DAS.coffee ? wsTake(WS_DAS, '🪔 邀駐地GM和印度同仁合照') : null;
+    if (ph.dash) { WS_DAS.g.position.set(cx + 0.95, y, cz + 0.3); WS_DAS.g.rotation.set(0, -Math.PI / 2, 0); }
+    ind.forEach((w, k) => { const s = spots[k]; if (!s) return; const a = wsTake(w, '🪔 和駐地GM合照'); a.spot = s; w.g.visible = false; ph.grp.push(a); });
+    ph.cam = WS_GAN.where === 'fac' && !WS_GAN.path && !WS_GAN.coffee ? wsTake(WS_GAN, '📸 幫大家拍合照') : null;
+    if (ph.cam) { WS_GAN.g.position.set(cx, y, cz + 5); WS_GAN.g.rotation.set(0, Math.PI, 0); WS_GAN.g.visible = false; }
+  }
+  if (dt > 1.3 && !ph.gather) {   // 大家過來站好
+    ph.gather = true;
+    ph.grp.forEach(a => { a.w.g.position.set(a.spot[0], y, a.spot[1]); a.w.g.rotation.set(0, 0, 0); a.w.g.visible = true; });
+    if (ph.dash) { WS_DAS.g.position.set(cx + 0.95, y, cz); WS_DAS.g.rotation.set(0, 0, 0); }
+    if (ph.cam) WS_GAN.g.visible = true;
+  }
+  const who = { G: [GMW], D: ph.dash ? [WS_DAS] : [], P: ph.cam ? [WS_GAN] : [], ALL: ph.grp.map(a => a.w) };
+  while (ph.k < WS_PH_L.length && dt >= WS_PH_L[ph.k][0]) {
+    const [, k, t] = WS_PH_L[ph.k++];
+    if (k === 'F') { wsSnap(cx, y, cz); wsFlash(); wsShutter(); continue; }
+    (who[k] || []).forEach((w, i) => wsSay(w, k === 'ALL' && i % 3 ? '' : t));
+  }
+}
+function wsFlash() { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.85;z-index:50;pointer-events:none;transition:opacity .45s'; document.body.appendChild(e); requestAnimationFrame(() => { e.style.opacity = '0'; }); setTimeout(() => e.remove(), 600); }
+/* 📸 按下快門：從 op_Ganga 的位置另外拍一張（3D 畫面截圖，不含對話泡泡），用拍立得卡片秀出來 */
+const WS_PCAM = new THREE.PerspectiveCamera(40, 4 / 3, 0.3, 300);
+function wsSnap(cx, y, cz) {
+  try {
+    const cv = renderer.domElement, W = cv.width, H = cv.height;
+    const sw = Math.min(W, H * 4 / 3), sh = sw * 3 / 4, th = Math.tan(27 * Math.PI / 180) * W / sw;   // 裁成 4:3 後水平視角固定 54°（直式螢幕也拍得到全部人）
+    WS_PCAM.aspect = W / H; WS_PCAM.fov = 2 * Math.atan(th * H / W) * 180 / Math.PI; WS_PCAM.updateProjectionMatrix();
+    WS_PCAM.position.set(cx + 0.2, y + 1.7, cz + 7.6); WS_PCAM.lookAt(cx, y + 1.0, cz - 0.5);
+    const gv = WS_GAN.g.visible; WS_GAN.g.visible = false;
+    renderer.render(scene, WS_PCAM); WS_GAN.g.visible = gv;
+    const ow = 480, oh = 360, c = document.createElement('canvas'); c.width = ow; c.height = oh;
+    const x = c.getContext('2d'); x.drawImage(cv, (W - sw) / 2, (H - sh) / 2, sw, sh, 0, 0, ow, oh);
+    x.fillStyle = 'rgba(255,140,0,.9)'; x.font = 'bold 15px monospace'; x.textAlign = 'right'; x.fillText(`'${String(S.date.getFullYear()).slice(2)} ${S.date.getMonth() + 1} ${S.date.getDate()}`, ow - 12, oh - 12);
+    renderer.render(scene, camera);
+    wsPolaroid(c.toDataURL('image/jpeg', 0.9));
+  } catch (e) { }
+}
+function wsPolaroid(src) {
+  let e = document.getElementById('wsPolaroid'); if (e) e.remove();
+  e = document.createElement('div'); e.id = 'wsPolaroid'; e.title = '點一下關閉';
+  e.style.cssText = 'position:fixed;left:50%;top:84px;z-index:45;background:#fff;padding:10px 10px 6px;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateX(-50%) rotate(-2.5deg) scale(.6);opacity:0;transition:transform .5s,opacity .5s;cursor:pointer;text-align:center;font:14px sans-serif;color:#333';
+  e.innerHTML = `<img src="${src}" style="display:block;width:min(360px,70vw);height:auto;border:1px solid #ddd"><div style="padding:7px 0 2px">🪔 Happy Deepavali ${S.date.getFullYear()}・燒結段合照</div>`;
+  e.onclick = () => e.remove(); document.body.appendChild(e);
+  setTimeout(() => { e.style.opacity = '1'; e.style.transform = 'translateX(-50%) rotate(-2.5deg) scale(1)'; }, 500);
+  setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 600); }, 9000);
+}
+function wsPhotoEnd() {
+  const ph = WS.photo; if (!ph) return; ph.end = true;
+  [...ph.grp, ph.dash, ph.cam].forEach(a => { if (a) wsFree(a, false); });
+  wsSay(GMW, '');
+}
+// 屠妖節前一天：全體印度同仁一早就穿紗麗／Kurta 來上班（49b 的 feDress；中午慶祝會尼泊爾同仁也換上）
+function wsDvDress(d) { if (!wsIsDvEve(d)) return; STAFF.forEach(st => { if (st.nat === 'in' && st.w) feDress(st.w, 'dv'); }); }
+
+/* ---- 3. 🍛 雞肉咖哩「呷！」 ---- */
+function wsCurryStart() {
+  const a = wsTake(WS_SEL, '🍛 帶家裡煮的雞肉咖哩到經理室給駐地GM'); wsGo(a, 'wsFac', 'wsGmV');
+  wsHold(WS_TIFFIN, WS_SEL);
+  WS.on = { id: 'curry', t: 0, k: 0, ph: 'walk', a };
+}
+const WS_CU_L = [
+  [0, WS_SEL, '叩叩～ Boss？'], [1.2, GMW, '請進～'], [2.4, WS_SEL, '聽說大廚請假，沒人幫您煮飯……'], [2.4, GMW, ''],
+  [4.6, WS_SEL, '我媽媽的雞肉咖哩，呷！🍛'], [6.6, GMW, '哈哈哈！妳怎麼會講台語？😂'], [8.6, WS_SEL, 'Specialist Su 教的 😆'],
+  [10.4, WS_SEL, ''], [10.4, GMW, '好香……（吃一口）有一點辣 🔥'], [12.6, GMW, '好吃！Nandri，謝謝妳和妳媽媽 🙏'], [15, WS_SEL, '大廚請假這幾天，我再帶來喔！👋'], [15, GMW, ''], [17, WS_SEL, ''],
+];
+function wsCurryRun(dt) {
+  const st = WS.on, a = st.a;
+  if (st.ph === 'walk') { if (wsWalk(a, dt)) { st.ph = 'talk'; st.t = 0; } }
+  else if (st.ph === 'talk') {
+    st.t += dt; wsLines(st, WS_CU_L);
+    if (st.t > 3.8 && !st.put) { st.put = 1; wsPut(WS_TIFFIN, ...WS_GM_DESK); }
+    if (st.t > 17) { st.ph = 'back'; wsGo(a, 'wsGmV', 'wsFac'); }
+  } else if (wsWalk(a, dt) || a.fl === 'fac') { wsFree(a, false); WS.done.curry = 1; WS.on = null; }
+}
+
+/* ---- 4. 👕 馬六甲紀念 T-shirt ---- */
+function wsShirtStart() {
+  const a = wsTake(WS_BAI, '👕 送駐地GM馬六甲紀念 T-shirt'); wsGo(a, 'wsFac', 'wsGmV');
+  wsHold(WS_BAG, WS_BAI);
+  WS.on = { id: 'shirt', t: 0, k: 0, ph: 'walk', a };
+}
+const WS_SH_L = [
+  [0, WS_BAI, '叩叩～ Boss！'], [1.2, GMW, '請進～ 咦，Baizura？'], [2.6, WS_BAI, '員工旅遊去馬六甲，買了這個給您 🎁'], [2.6, GMW, ''],
+  [5, WS_BAI, ''], [5, GMW, '（打開）哇！I ♥ Melaka 😆'], [7.2, WS_BAI, '紅屋廣場那邊買的，Boss 穿一定好看！'],
+  [9.6, WS_BAI, ''], [9.6, GMW, 'Terima kasih！週五自助餐我就穿這件 👕'], [12, WS_BAI, 'Yeay！大家看到一定很開心 😄'], [12, GMW, ''], [14.2, WS_BAI, ''],
+];
+function wsShirtRun(dt) {
+  const st = WS.on, a = st.a;
+  if (st.ph === 'walk') { if (wsWalk(a, dt)) { st.ph = 'talk'; st.t = 0; } }
+  else if (st.ph === 'talk') {
+    st.t += dt; wsLines(st, WS_SH_L);
+    wsShirtCard(st.t > 5 && st.t < 11.6);
+    if (st.t > 4.2 && !st.give) { st.give = 1; WS_BAG.visible = false; wsHold(WS_SHIRT, GMW); WS_SHIRT.rotation.y = Math.PI; }
+    if (st.t > 14.2) { st.ph = 'back'; wsPut(WS_SHIRT, ...WS_GM_DESK, 0.3); WS_SHIRT.rotation.x = -Math.PI / 2; wsGo(a, 'wsGmV', 'wsFac'); }
+  } else if (wsWalk(a, dt) || a.fl === 'fac') { wsFree(a, false); WS.done.shirt = 1; WS.on = null; }
+}
+
+/* ---- 換日、每一步、鏡頭 ---- */
+function wsReset(d) {
+  if (WS.on || WS.acts.length) { WS.acts.slice().forEach(a => wsFree(a, a.w.where === 'home')); }
+  WS.on = null; WS.acts = []; WS.done = {}; WS.photo = null; WS.cam = null;  wsShirtCard(false); { const pe = document.getElementById('wsPolaroid'); if (pe) pe.remove(); }
+  [WS_CAKE, WS_TIFFIN, WS_SHIRT, WS_BAG].forEach(p => { p.removeFromParent(); p.visible = false; });
+  WS.bub.forEach(o => sayB(o, ''));
+  wsDvDress(d);
+}
+function wsStep(dt) {
+  const m = S.min, d = S.date;
+  if (!WS.on) {
+    if (wsIsBday(d) && !WS.done.bday) {
+      if (m >= 1115 && m < 1140 && GMW.where === 'gmoff' && !GMV.path && GMV.at === 'gmRoom') wsBdayStart();
+      else if (m >= 1140) { WS.done.bday = 1; wsPut(WS_CAKE, ...WS_ROOM_DESK); }   // 跳時間錯過：蛋糕已經在房間桌上
+    }
+    if (!WS.on && wsIsCurry(d) && !WS.done.curry) {
+      if (m >= 670 && m < 700 && wsGmIn() && WS_SEL.where === 'fac' && !WS_SEL.path && !WS_SEL.coffee) wsCurryStart();
+      else if (m >= 700) { WS.done.curry = 1; if (m < 780) wsPut(WS_TIFFIN, ...WS_GM_DESK); }
+    }
+    if (!WS.on && wsIsShirt(d) && !WS.done.shirt) {
+      if (m >= 670 && m < 700 && wsGmIn() && WS_BAI.where === 'fac' && !WS_BAI.path && !WS_BAI.coffee) wsShirtStart();
+      else if (m >= 700) { WS.done.shirt = 1; wsPut(WS_SHIRT, ...WS_GM_DESK, 0.3); WS_SHIRT.rotation.x = -Math.PI / 2; }
+    }
+  }
+  if (WS.on) ({ bday: wsBdayRun, curry: wsCurryRun, shirt: wsShirtRun })[WS.on.id](dt);
+  wsPhotoTick();
+}
+const WS_BD_CAM = { p: [56.6, 11.5, 13.4], t: [54.8, 0.5, 10.7] };   // 門口俯拍（走廊窄，斜角會被牆擋）
+function wsFrame() {
+  WS.acts.forEach(a => { if (!(WS.photo && WS.photo.set && !WS.photo.gather && WS.photo.grp.includes(a))) a.w.g.visible = suShowFl(a.fl === 'out' ? 'out' : a.fl) && (a.delay == null || a.delay <= 0 || !!a.path); });
+  const c = WS.cam; if (!c) return;
+  if (fly && fly !== c.fly) { WS.cam = null; return; }
+  const a = WS.on && WS.on.A ? WS.on.A[1] : WS.on && WS.on.a; if (!a) { WS.cam = null; return; }
+  const fl = a.fl, v = fl === '2F' ? 'in2' : fl === 'out' ? 'ext' : 'in1'; if (S.view !== v) setView(v);
+  if (fly) return;
+  if (WS.on.id === 'bday' && WS.on.ph !== 'walk' && fl === '2F') { const B = WS_BD_CAM; camera.position.set(B.p[0], SU_Y2 + B.p[1], B.p[2]); controls.target.set(B.t[0], SU_Y2 + B.t[1], B.t[2]); return; }   // 門口：沿走廊看過去，牆才不會擋住
+  const p = a.w.g.getWorldPosition(new V3()), o = fl === 'out' ? [10, 24, 16] : [2, 15, 6], sh = styShift(Math.hypot(...o));
+  camera.position.set(p.x + o[0] + sh, p.y + o[1], p.z + o[2]); controls.target.set(p.x + sh, p.y + 1, p.z);
+}
+// 活動清單「觀看」
+function wsWatch(sl, id) {
+  setTour(false); closeInfo(); if (isMobile()) closeSheets();
+  if (activeSlot() !== sl) { const o = nextOcc(sl); if (o) warp(o.date, o.min); }
+  if (id === 'photo') { gmFollow(`🪔 ${fmtDate(S.date)} 屠妖節前一天：上午巡廠到燒結段時，op_Dashni 邀駐地GM合照`); return; }
+  const tick = () => { if (WS.on && WS.on.id === id) { const a = WS.on.A ? WS.on.A[1] : WS.on.a, p = a.w.g.getWorldPosition(new V3()), fl = a.fl, o = fl === 'out' ? [10, 24, 16] : [2, 15, 6]; setView(fl === '2F' ? 'in2' : fl === 'out' ? 'ext' : 'in1'); flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1, p.z], 1.2); WS.cam = { fly }; } else if (activeSlot() === sl) setTimeout(tick, 250); };
+  tick();
+  cfToast(`${sl.ev.icon} ${fmtDate(S.date)}：${sl.ev.name}`);
+}
+
+/* ---- 🎭 事件情境：四則溫馨故事 ---- */
+addEvent({ id: 'ws_bday', cat: 'scene', last: true, icon: '🎂', name: '駐地GM生日・四位 OP 送蛋糕', place: '2F 幹部宿舍 2 號房門口', view: 'in2', cam: [56, H1 + 16, 18], tgt: [54.5, H1 + 1, 10.5],
+  desc: '駐地GM生日（虛構日期：每年 12/18）那天，op_Baizura、op_Vasantha、OP_Selvaraju、op_Ct 下班回家後又帶著合買的蛋糕回到工廠，18:35 到 2F 幹部宿舍敲門，唱生日快樂歌。駐地GM又驚喜又感動。',
+  slots: [{ lab: '生日 18:35', on: wsIsBday, s: 1115, e: 1145, lead: 1114, win: [1113, 1146], next: () => wsNext(wsIsBday, 1114), act() { wsWatch(this, 'bday'); } }] });
+addEvent({ id: 'ws_dv', cat: 'scene', last: true, icon: '🪔', name: '屠妖節前一天・穿傳統服合照', place: '廠房・燒結段', view: 'in1', cam: [16, 22, -40], tgt: [10.4, 0, -51.6],
+  desc: '屠妖節前最後一個上班日，全體印度同仁穿紗麗、Kurta 來上班。駐地GM上午巡廠到燒結段時，可愛的印度妹妹 op_Dashni 鼓起勇氣，邀駐地GM和當班 10 多位穿傳統服的印度同仁一起合照，資深的 op_Ganga 幫忙拍。',
+  slots: [{ lab: '節前一天 10:30', on: wsIsDvEve, s: 630, e: 668, lead: 629, win: [654, 668], next: () => wsNext(wsIsDvEve, 629), act() { wsWatch(this, 'photo'); } }] });
+addEvent({ id: 'ws_curry', cat: 'scene', last: true, icon: '🍛', name: '大廚請假・雞肉咖哩「呷！」', place: '2F 經理室', view: 'in2', cam: [-6, H1 + 14, 13], tgt: [-8.5, H1 + 1, 7.5],
+  desc: '幹部大廚請假沒煮飯的那幾天（虛構：單數月第 3 個週二起連 3 個上班日），OP_Selvaraju 第一天上午 11:10 突然提著家裡煮的雞肉咖哩到經理室，對著駐地GM說：「呷！」',
+  slots: [{ lab: '大廚請假第一天 11:10', on: wsIsCurry, s: 670, e: 700, lead: 669, win: [668, 700], next: () => wsNext(wsIsCurry, 669), act() { wsWatch(this, 'curry'); } }] });
+addEvent({ id: 'ws_shirt', cat: 'scene', last: true, icon: '👕', name: '馬六甲紀念 T-shirt', place: '2F 經理室', view: 'in2', cam: [-6, H1 + 14, 13], tgt: [-8.5, H1 + 1, 7.5],
+  desc: '員工旅遊投票結果是馬六甲的那一年，旅遊回來後第一個上班日上午 11:10，op_Baizura 特地帶著在馬六甲買的紀念 T-shirt 到經理室送給駐地GM。',
+  slots: [{ lab: '旅遊回來 11:10', on: wsIsShirt, s: 670, e: 700, lead: 669, win: [668, 700], next: () => wsNext(wsIsShirt, 669), act() { wsWatch(this, 'shirt'); } }] });
+
+regScene({ id: 'warm', day: wsReset, step: wsStep, frame: wsFrame, nearGate: () => WS.acts.some(a => a.fl === 'out' && a.path && Math.abs(a.w.g.position.x - GW) < 14 && Math.abs(a.w.g.position.z - GATE.z) < 14) });
+window.__ws = { WS_BD_CAM, snd: () => !!WS_OUT && ANS.ac.state, cam: () => [camera.position.toArray(), controls.target.toArray(), S.view],  WS, wsIsBday, wsIsDvEve, wsIsCurry, wsIsShirt, wsChefLeave, tvWinner, tvDates };   // 測試用
 /* ================= 主迴圈 ================= */
-function newDay() { planDay(S.date); suPlan(S.date); gmPlan(); storyReset(); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
+function newDay() { planDay(S.date); sceneDay(S.date); TRUCKS.forEach(t => { t.done = false; t.st = 'away'; t.g.visible = false; }); }
 function stepLogic(dt) {
   const dmin = dt * clockRate(); S.min += dmin;
   if (S.min >= 1440) { S.min -= 1440; S.date = addDays(S.date, 1); newDay(); }
   updSchedule(); flagLevel += clamp(flagTarget - flagLevel, -dmin / 4, dmin / 4);
-  walkers.forEach(w => updWalker(w, dt)); updDrink(); updAnniv(); updFest(); updFam(dt); updSu(dt); updGM(dt); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
+  walkers.forEach(w => updWalker(w, dt)); sceneLogic(dt); TRUCKS.forEach(t => updTruck(t, dt)); updGate(dt);
 }
-function step(dt) { stepLogic(dt); updStories(dt); updCoffee(dt); updCats(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); updAnnivFX(dt); updFestFX(dt); updFamFX(dt); updTripFX(); }
+function step(dt) { stepLogic(dt); sceneStep(dt); updCoffee(dt); updFountain(Math.min(dt, 0.05)); updFlags(dt); updSmoke(dt); updFX(dt); }   // 情境的邏輯／畫面更新見 05_scene_registry.js
 /* 跳到指定日期時間：從當天 00:00 快速模擬到該時刻 */
+const WARP_DT = 0.4;
 function warp(date, min) {
   coffeeReset();
   S.date = midnight(date); S.min = 0; S.warping = true; newDay(); flagLevel = 0; gateOpen = 0;
-  let n = 0; try { while (S.min < min && n++ < 300000) stepLogic(0.2); } finally { S.warping = false; }
+  // 快轉步長 0.4 秒（2026-12-05 由 0.2 加大，速度約快一倍、結果幾乎相同）；最後一步縮短，剛好停在目標時刻
+  let n = 0; try { while (S.min < min - 1e-9 && n++ < 300000) stepLogic(Math.min(WARP_DT, (min - S.min) / clockRate() + 1e-9)); } finally { S.warping = false; }
   updSchedule(); updEvents(); updSky(); updNames(); updUI();
 }
 function toNow() { const n = new Date(); warp(n, n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60); }
+sceneMount();   // 面板：活動清單＋各情境卡片
 $('bNow').onclick = () => { setTour(false); toNow(); };
 setView('ext');   // 預設外觀（2026-12-03 使用者指定）；右上「建築檢視」可切 2F／1F
 if (location.hash === '#og') warp(addDays(S.date, -dowOf()), 472); else toNow();
 
 /* ================= 大紅花會議室模式：決策卡片＋會議室投影 ================= */
-function nextMtgTxt() { const sl = EVENTS.find(e => e.id === 'mtg').slots[0]; if (MTG_ON(dowOf(), S.min)) return '🟢 幹部會議進行中（駐地GM、廠長、品保、生管、財務、人事、工安、IT）'; const o = nextOcc(sl); return `每週一 10:00 幹部會議｜下一次：${occTxt(o)} 10:00`; }
+function nextMtgTxt() { const sl = EVENTS.find(e => e.id === 'mtg').slots[0]; const k = mtgKind(); if (k) return k === 'am' ? '🟢 幹部早會進行中（駐地GM、廠長、品保、生管、財務、人事、工安、IT、Specialist Su）' : k === 'wk' ? '🟢 週會進行中：部門工作報告，最後看經營決策看板' : '🟢 台北總公司視訊會議進行中（業務報告／品質檢討）'; const o = nextOcc(sl); return `每天 08:00 幹部早會；每週一 08:20 週會（經營決策看板）｜下一次週會：${occTxt(o)} 08:20`; }
 function renderMtg() {
   $('mrSub').textContent = `${nextMtgTxt()}｜共 ${DECISIONS.length} 項，待拍板 ${DECISIONS.filter(d => d.status === '待拍板').length} 項`;
   $('mrList').innerHTML = Object.keys(DTYPE).filter(t => DECISIONS.some(d => d.type === t)).map(t => `<div class="mr-grp">${DTYPE[t]}</div><div class="mr-cards">` + DECISIONS.map((d, k) => d.type !== t ? '' : d.url
@@ -7539,7 +8222,7 @@ function animate() {
   else if (fly) { fly.t += rdt; const k = ease(Math.min(1, fly.t / fly.dur)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= fly.dur) fly = null; }
   if (tour.on && !VIS.on) { tour.t += rdt; if (tour.t > 8) { tour.t = 0; tour.idx = (tour.idx + 1) % AREAS.length; focusArea(tour.idx); } }
   uiT -= rdt; if (uiT <= 0) { uiT = 0.25; updUI(); }
-  updDoor(rdt); if (!VIS.on) { catFollow(); coffeeFollow(); suFrame(); gmFrame(); sfFollow(); controls.update(); } renderer.render(scene, camera); labelR.render(scene, camera);
+  updDoor(rdt); if (!VIS.on) { coffeeFollow(); sceneFrame(rdt); controls.update(); } renderer.render(scene, camera); labelR.render(scene, camera);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); });
 $('loading').remove();
