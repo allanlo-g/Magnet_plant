@@ -4021,17 +4021,13 @@ addEvent({ id: 'health', icon: '🩺', name: '員工健康檢查（每年一次�
   desc: '每年 6 月第 2 個週二（虛構日期）上午，合作診所到廠服務：在草地廣場搭健檢帳篷、開來流動胸部 X 光車。白天班同仁依產線分批，走完 ① 報到 → ② 身高體重・血壓 → ③ 抽血・驗尿 → ④ 視力・聽力 → ⑤ 胸部 X 光 → ⑥ 醫師問診，每人約 10 分鐘就回崗位；外籍同仁同場完成 FOMEMA 體檢。夜班與警衛另排下週二場次，駐地GM另到診所做高階健檢。報告約兩週後由人事發放，有紅字的安排回診追蹤。',
   slots: [{ lab: '6 月第 2 個週二 08:25', on: isHC, s: 505, e: 700, lead: 500, win: [503, 532], next: hcNext }] }, 'drill');
 regScene({ id: 'health', day: hcDay, logic: hcLogic });
-/* ================= 廠慶之夜・無人機夜空表演（2026-12-05 使用者設定） =================
-   時間：年度廠慶當天（每年 12 月第 2 個週六，isAnniv）晚上 20:30，在辦公大樓後方上空（草地廣場往北看）。
-   開場：「Allan 謝謝每一位夥伴們」；中段（設計）：磁鐵與磁力線 → 我們的工廠 → 手牽手的夥伴 → 大紅花 Bunga Raya → 各國語言的謝謝 → 愛心；
-   最後：「Allan 感恩曾經生命中的緣分，想念在這個工廠遇見的人和發生的每一件事」。每段文字中文、馬來文各排一次，畫面下方另有雙語字幕。
-   做法：每個隊形畫在 1200 px 寬的 canvas 上，再取樣成 DS.N 架無人機的位置與燈色（THREE.Points）；
-         表演時間用「真實秒數」走（不受播放速度影響，字才看得清楚），音樂用 WebAudio 即時合成（沿用廠慶 🔊 開關 ANS.en）。 */
-const DS = { N: 4000, F: null, run: null, done: 0, out: null, mt: 0, mk: 0, cap: null, crowdOk: false };
-const DS_K = 0.08, DS_CX = 22, DS_CY = 60, DS_CZ = -10, DS_T0 = 1230, DS_TH = 8 * Math.PI / 180;   // 1 px＝0.08 m（隊形最寬 96 m）；中心在辦公大樓後方 60 m 高，往南（觀眾那邊）仰 20°
+/* ================= 無人機夜空表演・共用核心（2026-12-05） =================
+   正本 src/shared/ds_core.js：site.html（49e_drone_show.js，廠慶之夜活動）與 drone_show.html（獨立分享頁）共用，
+   改隊形／順序／配樂只要改這裡，再跑「建置廠區配置.bat」兩頁一起更新。
+   隊形畫在 1200 px 寬的 canvas 上 → 取樣成 DS.N 架無人機的位置與燈色；座標沿用廠區（辦公大樓後方上空）。 */
+const DS = { N: 4000, F: null, len: 0, r: null };
+const DS_K = 0.08, DS_CX = 22, DS_CY = 60, DS_CZ = -10, DS_TH = 8 * Math.PI / 180;   // 1 px＝0.08 m（隊形最寬 96 m）；中心在辦公大樓後方 60 m 高，往南（觀眾那邊）仰 8°
 const DS_FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
-const dsNext = () => { for (let i = 0; i < 800; i++) { const d = addDays(S.date, i); if (isAnniv(d) && (i > 0 || S.min < DS_T0 - 2)) return { date: d, min: DS_T0 - 2 }; } return null; };
-
 /* ---------- 隊形 ---------- */
 function dsCv(h, draw) { const c = document.createElement('canvas'); c.width = 1200; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1200, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineCap = 'round'; x.lineJoin = 'round'; draw(x, 1200, h); return c; }
 function dsText(lines, h = 600) {   // lines：[文字, 顏色, 相對大小]
@@ -4149,12 +4145,52 @@ function dsBuild() {
   DS.r = new Float32Array(DS.N); for (let q = 0; q < DS.N; q++) DS.r[q] = ((q * 2654435761) >>> 0) / 4294967296;
 }
 
+const dsEase = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+// 第 t 秒的隊形：把每架無人機的位置／燈色寫進 P、C（Float32Array，3×N），回傳目前是第幾段
+function dsPose(t, P, C) {
+  let k = 0; while (k + 1 < DS_SEQ.length && t >= DS_SEQ[k + 1].t0) k++;
+  const s = DS_SEQ[k], A = DS.F[k ? DS_SEQ[k - 1].f : 'pad'], B = DS.F[s.f], u = s.mv ? Math.min(1, (t - s.t0) / s.mv) : 1;
+  const r = DS.r, N = DS.N;
+  const fade = s.fade ? 1 - Math.max(0, (t - s.t0 - s.mv * 0.6) / (s.mv * 0.4 + s.hold)) : 1, rise = k === 1;
+  for (let q = 0; q < N; q++) {
+    const e = dsEase(Math.min(1, Math.max(0, u * 1.35 - r[q] * 0.35))), i = q * 3;
+    let lift = Math.sin(Math.PI * e) * (2 + r[q] * 4);
+    if (rise) { const up = Math.min(1, e * 2.2); P[i] = A.P[i] + (B.P[i] - A.P[i]) * dsEase(Math.max(0, e * 1.6 - 0.6)); P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * dsEase(up); P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * dsEase(Math.max(0, e * 1.6 - 0.6)); lift = 0; }
+    else { P[i] = A.P[i] + (B.P[i] - A.P[i]) * e; P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * e + lift; P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * e; }
+    const tw = (0.82 + 0.18 * Math.sin(t * (2 + r[q] * 3) + q)) * fade;
+    for (let a = 0; a < 3; a++) { const ca = A.C[i + a], cb = B.C[i + a]; C[i + a] = (ca + (cb - ca) * e) * tw; }
+  }
+  return k;
+}
+// 燈點貼圖（圓形柔光）
+function dsSprite() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
+
+/* ---------- 配樂（原創：和弦鋪底＋鐘琴琶音，WebAudio 即時合成） ---------- */
+const DS_CH = [[261.63, [0, 4, 7]], [196, [0, 4, 7]], [220, [0, 3, 7]], [174.61, [0, 4, 7]]];   // C → G → Am → F
+function dsTone(ac, t, f, dur, vol, type, o, att = 0.005) { const os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); os.connect(g).connect(o); os.start(t); os.stop(t + dur + 0.05); }
+function dsBar(ac, o, t, k) {   // 第 k 小節（4 秒）
+  const B = 4, [f, iv] = DS_CH[k % 4];
+  iv.forEach(s => dsTone(ac, t, f * 2 ** (s / 12), B * 1.05, 0.028, 'triangle', o, 1.1));
+  dsTone(ac, t, f / 2, B, 0.05, 'sine', o, 0.4);
+  [0, 1, 2, 1, 2, 3, 2, 1].forEach((p, i) => { const s = p === 3 ? 12 : iv[p], tt = t + i * 0.5, hz = f * 2 * 2 ** (s / 12); dsTone(ac, tt, hz, 1.2, 0.022, 'sine', o); dsTone(ac, tt, hz * 2.76, 0.5, 0.0066, 'sine', o); });
+  return B;
+}
+/* ================= 廠慶之夜・無人機夜空表演（2026-12-05 使用者設定） =================
+   時間：年度廠慶當天（每年 12 月第 2 個週六，isAnniv）晚上 20:30，在辦公大樓後方上空（草地廣場往北看）。
+   開場：「Allan 謝謝每一位夥伴們」；中段（設計）：磁鐵與磁力線 → 我們的工廠 → 手牽手的夥伴 → 大紅花 Bunga Raya → 各國語言的謝謝 → 愛心；
+   最後：「Allan 感恩曾經生命中的緣分，想念在這個工廠遇見的人和發生的每一件事」。每段文字中文、馬來文各排一次，畫面下方另有雙語字幕。
+   做法：每個隊形畫在 1200 px 寬的 canvas 上，再取樣成 DS.N 架無人機的位置與燈色（THREE.Points）；
+         表演時間用「真實秒數」走（不受播放速度影響，字才看得清楚），音樂用 WebAudio 即時合成（沿用廠慶 🔊 開關 ANS.en）。 */
+Object.assign(DS, { run: null, done: 0, out: null, mt: 0, mk: 0, cap: null, crowdOk: false });   // DS、隊形、配樂在 ../shared/ds_core.js
+const DS_T0 = 1230;   // 20:30 開演
+const dsNext = () => { for (let i = 0; i < 800; i++) { const d = addDays(S.date, i); if (isAnniv(d) && (i > 0 || S.min < DS_T0 - 2)) return { date: d, min: DS_T0 - 2 }; } return null; };
+
 /* ---------- 3D：無人機燈點、觀眾、起降坪 ---------- */
 const DS_GEO = new THREE.BufferGeometry();
 DS_GEO.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DS.N * 3), 3).setUsage(THREE.DynamicDrawUsage));
 DS_GEO.setAttribute('color', new THREE.BufferAttribute(new Float32Array(DS.N * 3), 3).setUsage(THREE.DynamicDrawUsage));
 const DS_PTS = new THREE.Points(DS_GEO, new THREE.PointsMaterial({ size: 1.8, toneMapped: false, fog: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
-  map: canvasTex(64, 64, (c, W, H) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }) }));
+  map: new THREE.CanvasTexture(dsSprite()) }));
 DS_PTS.frustumCulled = false; DS_PTS.visible = false; DS_PTS.renderOrder = 5; scene.add(DS_PTS);
 const dsCrowd = prop(new THREE.Group(), d => isAnniv(d), DS_T0 - 8, DS_T0 + 32); scene.add(dsCrowd);
 function dsCrowdFill() {   // 觀眾：住宿舍的外籍同仁和留下來的同事，站在草地廣場往北看（裝飾用，點不到）
@@ -4175,18 +4211,12 @@ function dsCap(c) {
 }
 
 /* ---------- 音樂（原創，和弦鋪底＋鐘琴琶音；ANS.en 開關、#og／暫停時不出聲） ---------- */
-const DS_CH = [[261.63, [0, 4, 7]], [196, [0, 4, 7]], [220, [0, 3, 7]], [174.61, [0, 4, 7]]];   // C → G → Am → F
 function dsMusTick() {
   if (!DS.run || DS.run.t > DS.len - 4 || S.paused || location.hash === '#og' || !ANS.en) { dsMusStop(); return; }
   const ac = anAC(); if (!ac || ac.state !== 'running') return;
   if (!DS.out) { DS.out = ac.createGain(); DS.out.gain.value = 0.85; DS.out.connect(ac.destination); DS.mt = ac.currentTime + 0.1; }
-  while (DS.mt < ac.currentTime + 1.2) {
-    const B = 4, [f, iv] = DS_CH[DS.mk % 4], t = DS.mt, o = DS.out;
-    iv.forEach(s => anTone(ac, t, f * 2 ** (s / 12), B * 1.05, 0.028, 'triangle', o, null, 1.1));
-    anTone(ac, t, f / 2, B, 0.05, 'sine', o, null, 0.4);
-    [0, 1, 2, 1, 2, 3, 2, 1].forEach((p, i) => { const s = p === 3 ? 12 : iv[p]; AN_INST.bell(ac, t + i * 0.5, f * 2 * 2 ** (s / 12), 0, 0.022, o); });
-    DS.mt += B; DS.mk++;
-  }
+  while (DS.mt < ac.currentTime + 1.2) DS.mt += dsBar(ac, DS.out, DS.mt, DS.mk++);
+
 }
 function dsMusStop() { const o = DS.out; if (!o) return; DS.out = null; try { o.gain.setTargetAtTime(0, ANS.ac.currentTime, 0.4); } catch (e) { } setTimeout(() => { try { o.disconnect(); } catch (e) { } }, 2500); }
 
@@ -4206,24 +4236,12 @@ function dsStep(dt) {
   DS.run.t += dt / Math.max(S.speed, 0.05);   // 真實秒數
   if (DS.run.t >= DS.len) dsStop(true);
 }
-const dsEase = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
 function dsFrame() {
   if (!DS.run) return;
   dsMusTick();
-  const t = DS.run.t; let k = 0; while (k + 1 < DS_SEQ.length && t >= DS_SEQ[k + 1].t0) k++;
-  const s = DS_SEQ[k], A = DS.F[k ? DS_SEQ[k - 1].f : 'pad'], B = DS.F[s.f], u = s.mv ? Math.min(1, (t - s.t0) / s.mv) : 1;
-  const P = DS_GEO.attributes.position.array, C = DS_GEO.attributes.color.array, r = DS.r, N = DS.N;
-  const fade = s.fade ? 1 - Math.max(0, (t - s.t0 - s.mv * 0.6) / (s.mv * 0.4 + s.hold)) : 1, rise = k === 1;
-  for (let q = 0; q < N; q++) {
-    const e = dsEase(Math.min(1, Math.max(0, u * 1.35 - r[q] * 0.35))), i = q * 3;
-    let lift = Math.sin(Math.PI * e) * (2 + r[q] * 4);
-    if (rise) { const up = Math.min(1, e * 2.2); P[i] = A.P[i] + (B.P[i] - A.P[i]) * dsEase(Math.max(0, e * 1.6 - 0.6)); P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * dsEase(up); P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * dsEase(Math.max(0, e * 1.6 - 0.6)); lift = 0; }
-    else { P[i] = A.P[i] + (B.P[i] - A.P[i]) * e; P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * e + lift; P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * e; }
-    const tw = (0.82 + 0.18 * Math.sin(t * (2 + r[q] * 3) + q)) * fade;
-    for (let a = 0; a < 3; a++) { const ca = A.C[i + a], cb = B.C[i + a]; C[i + a] = (ca + (cb - ca) * e) * tw; }
-  }
+  const k = dsPose(DS.run.t, DS_GEO.attributes.position.array, DS_GEO.attributes.color.array);
   DS_GEO.attributes.position.needsUpdate = true; DS_GEO.attributes.color.needsUpdate = true;
-  dsCap(k === 0 ? s.cap : null);   // 2026-12-05 使用者指定：只有開頭「無人機起飛」有字幕，表演中不加文字說明（其餘 cap 保留當隊形註解）
+  dsCap(k === 0 ? DS_SEQ[0].cap : null);   // 2026-12-05 使用者指定：只有開頭「無人機起飛」有字幕，表演中不加文字說明（其餘 cap 保留當隊形註解）
 }
 // 觀看：依螢幕長寬算鏡頭距離，讓整個隊形都看得到
 // 構圖：從廠區南邊稍高處往北看——下半部是辦公大樓與工廠、上半部是星空與無人機，頂端留一條給字幕
@@ -4460,7 +4478,7 @@ function nextOcc(sl) {
   return null;
 }
 const occTxt = o => o ? `${o.date.getMonth() + 1}/${o.date.getDate()}（週${DOW[dowOfDate(o.date)]}）` : '—';
-const evCard = (e, ei, n) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${n ? n + '. ' : ''}${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}${e.id === 'mtg' ? '<button data-area="mtg">📋 決策看板</button>' : ''}${e.id === 'tvote' || e.id === 'trip' ? '<button data-tv="1">🧳 旅遊調查看板</button>' : ''}</div></div>`;
+const evCard = (e, ei, n) => `<div class="ai" id="ai${ei}"><div class="t">${e.icon} ${n ? n + '. ' : ''}${e.name}</div><div class="w">📍 ${e.place}</div><div class="d">${e.desc}</div><div class="stt" id="ais${ei}"></div><div class="row">${e.slots.map((sl, si) => `<button data-e="${ei}" data-s="${si}">▶ ${sl.lab}</button>`).join('')}${e.id === 'shrine' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="blessing.html" target="_blank" rel="noopener">✍ 寫祈福卡</a>' : ''}${e.id === 'drone' ? '<a class="lnk" style="margin:0 0 0 4px;font-size:12px;padding:4px 8px" href="drone_show.html" target="_blank" rel="noopener" title="獨立播放頁，可以直接分享給朋友">🌌 獨立播放頁（可分享）</a>' : ''}${e.id === 'mtg' ? '<button data-area="mtg">📋 決策看板</button>' : ''}${e.id === 'tvote' || e.id === 'trip' ? '<button data-tv="1">🧳 旅遊調查看板</button>' : ''}</div></div>`;
 // 活動清單：全部模組載入後由 sceneMount()（05）呼叫；cat 決定分頁（無＝廠區活動、mgmt＝經營管理、scene＝事件情境），各頁各自編號
 function renderActs() {
   EVENTS.forEach(e => e.slots.forEach(sl => sl.ev = e));
