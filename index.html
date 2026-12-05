@@ -72,6 +72,10 @@ button.sm{padding:4px 8px;font-size:12px}
 .il.hot{background:rgba(120,30,0,.8);color:#ffd2b0}
 .il.ok{background:rgba(0,70,35,.8)}
 .il.bad{background:rgba(110,0,0,.8)}
+.il.arr{background:rgba(13,110,96,.88);text-align:center;line-height:1.3}
+.il.arr small{font-size:10.5px;opacity:.9}
+.il.armx{background:rgba(47,111,168,.9);text-align:center;line-height:1.3}
+.il.armx small{font-size:10.5px;opacity:.9}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
 #swLink{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
 #swLink:hover{background:rgba(255,176,32,.3)}
@@ -141,9 +145,11 @@ button.sm{padding:4px 8px;font-size:12px}
 (function () {
   // 通行碼 game（大小寫不限）。同一個瀏覽器分頁通過一次後，三個 3D 頁面互相切換不再詢問；關掉分頁重開要再輸入。
   // #og（產生分享縮圖）不顯示關卡。注意：這是網頁端的簡易關卡，看原始碼仍可繞過，不是資安防護。
+  // 3D 頁面的主程式會 await window.vfGateReady：通行碼通過（或免輸入）才開始建場景，打字才不會卡
+  var done; window.vfGateReady = new Promise(function (r) { done = r; });
   var g = document.getElementById('vfGate'), ok = false;
   try { ok = sessionStorage.getItem('vfGate') === '1'; } catch (e) {}
-  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); return; }
+  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); done(); return; }
   var t = (document.title.split('-')[1] || '').trim();
   if (t) document.getElementById('vgPage').textContent = t + '・請輸入通行碼開始';
   var inp = document.getElementById('vgIn'), err = document.getElementById('vgE');
@@ -154,6 +160,7 @@ button.sm{padding:4px 8px;font-size:12px}
     if (inp.value.trim().toLowerCase() === 'game') {
       try { sessionStorage.setItem('vfGate', '1'); } catch (x) {}
       g.classList.add('out'); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 500);
+      setTimeout(done, 80);   // 讓淡出動畫先開始，再開始建場景
     } else {
       err.textContent = '通行碼不正確，請再試一次'; g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); inp.select();
     }
@@ -228,6 +235,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// 等通行碼通過才開始建 3D 場景（2026-12-05：建場景會卡住主執行緒，關卡打字要停 3 秒）
+if (window.vfGateReady) await window.vfGateReady;
 
 const V3 = THREE.Vector3;
 const $ = id => document.getElementById(id);
@@ -349,12 +358,12 @@ zone(58, 74, -8, 10, 0xffe08a); zone(76, 94, -19, -1, 0xd0d0d0);
 
 const STAGES = [
   { name: '原料進貨', at: [-86, 10, -12], cam: [-122, 26, 24], tgt: [-92, 1, -10], desc: '大貨車載運磁粉（釹鐵硼合金粉末）進廠，倒車靠站後一袋一袋卸到原料區棧板，庫存降到低水位時自動叫車。' },
-  { name: '成型工段', at: [-48, 10, -6], cam: [-36, 13, 15], tgt: [-48, 2, -4], desc: '作業員從原料區搬運磁粉，倒入成型機料斗；成型機沖壓出磁鐵生胚，自動排列進料盤，每盤 12 塊。' },
+  { name: '成型工段', at: [-48, 10, -6], cam: [-36, 13, 15], tgt: [-48, 2, -4], desc: '作業員從原料區搬運磁粉，倒入成型機料斗；成型機沖壓出磁鐵生胚，沿滑槽落到取料座。<b>🤖 排列自動化</b>（2026/10 上線、觀察期中）：相機拍照定位後，SCARA 手臂以低壓矽膠吸盤把生胚排入料盤，每盤 12 塊（4×3、間距固定），取代人工排盤，生胚破損率 1.8% → 0.4%。<a href="arrange_auto.html" target="_blank" style="color:#7fd3ff">▶ 專案簡報</a>' },
   { name: '燒結工段', at: [-10, 10, 0], cam: [-6, 21, 32], tgt: [-8, 1, 0], desc: '成型盤在燒結爐前排隊；每批數盤一起入爐，關門升溫至約 1300°C 燒結固化，出爐後在冷卻區由風扇降溫。' },
   { name: '研磨工段', at: [30, 10.5, -2], cam: [31, 17, 19], tgt: [30, 1, -4], desc: '分三段：4-1 端面研磨（濕式，冷卻液）把厚度磨到公差內；4-2 振動研磨機以陶瓷研磨石滾磨，倒角去毛邊；4-3 吊車將料盤依序浸入超音波清洗槽、純水漂洗槽，再送熱風乾燥。' },
   { name: '尺寸檢查', at: [42, 9, 0], cam: [48, 9, 13], tgt: [42, 1.5, 0], desc: '品檢單位以雷射掃描量測每塊磁鐵的長、寬、高，公差超出 ±0.05 mm 者標記為黃色。' },
   { name: '充磁與磁性檢查', at: [52, 9, 0], cam: [59, 10, 14], tgt: [52, 2, 0], desc: '充磁電源對線圈放出高壓脈衝電流，使磁鐵磁化；隨後高斯計探頭量測表面磁通，磁力不足者標記為紫色。' },
-  { name: '包裝工段', at: [65, 9, 1], cam: [67, 10, 17], tgt: [65, 1.5, 1], desc: '視覺檢查相機逐塊檢查外觀與尺寸，不良品剔除至紅色不良品箱，良品裝箱（每箱 24 塊）。' },
+  { name: '包裝工段', at: [65, 9, 1], cam: [67, 10, 17], tgt: [65, 1.5, 1], desc: '視覺檢查相機逐塊檢查外觀與尺寸，不良品剔除至紅色不良品箱。<b>🦾 機器手臂導入</b>（進行中，2026/11/02 起試運行）：充磁後的磁鐵吸力強，改由六軸協作型手臂以非磁性吸盤逐塊裝箱，每排滿一層（12 塊）自動放隔磁片，滿 24 塊由包裝員封箱；每天記錄成效。 <a href="robot_arm.html" target="_blank" style="color:#7fd3ff">▶ 專案簡報</a>' },
   { name: '裝箱入庫', at: [85, 10, -10], cam: [76, 16, 12], tgt: [85, 2, -9], desc: '滿箱後封蓋貼膠帶，經輸送線送入成品倉庫上架儲存（先進先出）。' },
   { name: '出貨', at: [101, 10, -10], cam: [122, 22, 16], tgt: [99, 2, -10], desc: '倉庫累積到一定箱數時出貨車到廠，倒車靠站後成品箱逐箱裝車，裝滿後駛離工廠。' },
 ];
@@ -507,7 +516,7 @@ box(3, 0.4, 2.6, MAT.steel, PX, 1.6, PZ, pressG);
 for (const ox of [-1.9, 1.9]) for (const oz of [-1.4, 1.4]) cyl(0.22, 0.22, 5, MAT.steel, PX + ox, 3.5, PZ + oz, pressG);
 box(5, 1.4, 4, MAT.machine, PX, 6.3, PZ, pressG);
 const ram = box(2, 1.2, 1.8, MAT.steel, PX, 5.0, PZ, pressG);
-const chute = box(0.9, 0.08, 3.4, MAT.steel, PX, 1.45, -3.0, pressG); chute.rotation.x = -0.15;
+const chute = box(0.9, 0.08, 2.0, MAT.steel, PX, 1.5, -3.75, pressG); chute.rotation.x = -0.15;
 box(1.2, 1.6, 0.8, MAT.dark, PX + 3.2, 0.8, PZ + 1.6, pressG);
 const pressLamp = cyl(0.15, 0.15, 0.3, MAT.lampG, PX + 3.2, 1.8, PZ + 1.6, pressG);
 // 料斗
@@ -657,13 +666,100 @@ function updPress(dt) {
       const i = tr.magnets.length; tr.magnets.push(m); tr.pending++; stats.molded++;
       const dst = tr.g.localToWorld(slotLocal(i));
       for (let j = 0; j < 8; j++) dust.spawn(PX + rnd(-1, 1), 1.9, PZ + rnd(-1, 1), rnd(-1, 1), rnd(0.5, 1.5), rnd(-1, 1), .45, .43, .4, .5);
-      arcMove(m, dst, 0.55, 1.0, () => { tr.g.attach(m); m.position.copy(slotLocal(i)); m.rotation.set(0, 0, 0); tr.pending--; });
+      ARR.feed(m, () => tr.g.localToWorld(slotLocal(i)), () => { tr.g.attach(m); m.position.copy(slotLocal(i)); m.rotation.set(0, 0, 0); tr.pending--; });
     }
     if (k >= 1) press.state = 'idle';
   }
   pressLamp.material = press.state === 'stroke' ? MAT.lampG : MAT.dark;
   const f = hopper.level / hopper.cap; hopFill.visible = f > 0.01; hopFill.scale.setScalar(Math.cbrt(Math.max(f, 0.001)) * 0.96);
 }
+
+/* ================= 排列自動化：視覺定位＋SCARA 真空軟吸盤取放（2026/10 上線，觀察期中）=================
+   成型機沖壓出的生胚沿短滑槽落到「取料座」，相機拍照定位後，SCARA 以低壓矽膠吸盤吸起，
+   依配方排入料盤（4×3、間距固定）。滿盤由原流程送走。專案簡報：arrange_auto.html */
+const ARR = (() => {
+  const BX = -41.2, BZ = -3.2, NEST = new V3(PX, 1.32, -2.55), L1 = 3.8, L2 = 3.6, AY = 3.7, ELB = 1;
+  const TIP0 = AY - 0.45 - 1.94;                       // quill 在 0 時吸盤底面高度
+  const g = new THREE.Group(); scene.add(g);
+  const MW = M(0xeef1f4, { metalness: .25, roughness: .45 }), MO = M(0xe8792b, { roughness: .5 }), MCup = M(0x3a8f5c, { roughness: .8 });
+  // 底座＋立柱＋燈號
+  cyl(0.8, 0.95, 0.3, MAT.dark, BX, 0.15, BZ, g, 24);
+  cyl(0.5, 0.58, AY - 0.4, MW, BX, 0.3 + (AY - 0.4) / 2, BZ, g, 20);
+  const lamp = cyl(0.13, 0.13, 0.32, MAT.lampG, BX, AY + 0.55, BZ, g, 12);
+  cyl(0.03, 0.03, 0.3, MAT.steel, BX, AY + 0.25, BZ, g, 6);
+  // 第一臂（肩）
+  const sh = new THREE.Group(); sh.position.set(BX, AY, BZ); g.add(sh);
+  cyl(0.6, 0.6, 0.5, MO, 0, 0, 0, sh, 20);
+  box(L1, 0.42, 0.72, MW, L1 / 2, 0, 0, sh);
+  // 第二臂（肘，低一階）
+  const el = new THREE.Group(); el.position.set(L1, -0.45, 0); sh.add(el);
+  cyl(0.48, 0.48, 0.5, MO, 0, 0, 0, el, 20);
+  box(L2, 0.36, 0.6, MW, L2 / 2, 0, 0, el);
+  cyl(0.34, 0.34, 0.42, MO, L2, 0, 0, el, 16);
+  // 升降軸＋真空吸盤
+  const q = new THREE.Group(); q.position.set(L2, 0, 0); el.add(q);
+  cyl(0.1, 0.1, 2.4, MAT.steel, 0, -0.6, 0, q, 10);
+  cyl(0.22, 0.16, 0.14, MCup, 0, -1.87, 0, q, 16);
+  // 取料座（滑槽末端）＋視覺相機
+  box(0.95, 0.1, 0.75, MAT.steel, NEST.x, NEST.y, NEST.z, g);
+  cyl(0.08, 0.08, NEST.y, MAT.dark, NEST.x, NEST.y / 2, NEST.z, g, 8);
+  const CP = new V3(NEST.x + (NEST.x > BX ? 0.95 : -0.95), 2.75, NEST.z);   // 相機在取料座外側斜拍，不擋吸盤
+  cyl(0.06, 0.06, 2.9, MAT.steel, CP.x, 1.45, CP.z, g, 8);
+  box(0.36, 0.3, 0.34, MAT.dark, CP.x, CP.y, CP.z, g);
+  const camLens = cyl(0.1, 0.1, 0.08, M(0x2ec8ff, { emissive: 0x2ec8ff, emissiveIntensity: .3 }), CP.x, CP.y - 0.18, CP.z, g, 12);
+  const bDir = NEST.clone().sub(CP), bLen = bDir.length();
+  const bGeo = new THREE.ConeGeometry(0.42, bLen, 20, 1, true); bGeo.translate(0, -bLen / 2, 0);
+  const beam = mesh(bGeo, new THREE.MeshBasicMaterial({ color: 0x2ec8ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), CP.x, CP.y, CP.z, g, false);
+  beam.quaternion.setFromUnitVectors(new V3(0, -1, 0), bDir.normalize());
+  const sign = label('', 'il arr', new V3(BX, AY + 1.6, BZ));
+  // IK：把吸盤移到 (x, z)，h＝吸盤底面世界高度
+  const pose = { x: NEST.x, z: NEST.z, h: 2.6 };
+  function apply() {
+    let dx = pose.x - BX, dz = pose.z - BZ; let d = Math.hypot(dx, dz);
+    const mx = L1 + L2 - 0.02, mn = Math.abs(L1 - L2) + 0.05;
+    if (d > mx) { dx *= mx / d; dz *= mx / d; d = mx; } if (d < mn) { dx *= mn / d; dz *= mn / d; d = mn; }
+    const c2 = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2))), t2 = Math.acos(c2) * ELB;
+    const t1 = Math.atan2(dz, dx) - Math.atan2(L2 * Math.sin(t2), L1 + L2 * Math.cos(t2));
+    sh.rotation.y = -t1; el.rotation.y = -t2; q.position.y = pose.h - TIP0;
+  }
+  apply();
+  const jobs = []; let cur = null, seq = [], si = 0, st = 0, from = null, held = null, flash = 0;
+  const stat = { n: 0, cyc: 0 };
+  function dur() { return Math.max(0.3, Math.min(1.8, P.press * 0.88)); }
+  function plan(job) {
+    const T = dur(), hi = 2.55, nh = NEST.y + 0.05 + 0.32, dst = job.slot(), ph = dst.y + 0.16;
+    return [
+      { x: NEST.x, z: NEST.z, h: hi, t: T * .22 },
+      { x: NEST.x, z: NEST.z, h: nh, t: T * .1, fn: () => { held = job.m; } },
+      { x: NEST.x, z: NEST.z, h: nh, t: T * .05 },
+      { x: NEST.x, z: NEST.z, h: hi, t: T * .1 },
+      { x: dst.x, z: dst.z, h: hi, t: T * .27 },
+      { x: dst.x, z: dst.z, h: ph, t: T * .1, fn: () => { held = null; job.done(); stat.n++; stat.cyc = stat.cyc ? stat.cyc * .8 + T * .2 : T; } },
+      { x: dst.x, z: dst.z, h: ph, t: T * .05 },
+      { x: dst.x, z: dst.z, h: hi, t: T * .11 },
+    ];
+  }
+  function feed(m, slot, done) {
+    arcMove(m, new V3(NEST.x, NEST.y + 0.05 + 0.16, NEST.z), Math.min(0.35, P.press * 0.3), 0.25, () => { m.rotation.set(0, 0, 0); flash = 0.35; jobs.push({ m, slot, done }); });
+  }
+  function update(dt) {
+    if (!cur && jobs.length) { cur = jobs.shift(); seq = plan(cur); si = 0; st = 0; from = { ...pose }; }
+    if (cur) {
+      const s = seq[si]; st += dt; const k = Math.min(1, st / s.t), e = ease(k);
+      pose.x = from.x + (s.x - from.x) * e; pose.z = from.z + (s.z - from.z) * e; pose.h = from.h + (s.h - from.h) * e;
+      if (k >= 1) { s.fn && s.fn(); si++; st = 0; from = { ...pose }; if (si >= seq.length) cur = null; }
+      apply();
+    }
+    if (held) held.position.set(pose.x, pose.h - 0.16, pose.z);
+    flash = Math.max(0, flash - dt);
+    beam.material.opacity = flash > 0 ? 0.22 * (flash / 0.35) : 0;
+    camLens.material.emissiveIntensity = flash > 0 ? 1.6 : 0.3;
+    lamp.material = cur ? MAT.lampG : MAT.dark;
+    sign.innerHTML = `🤖 排列自動化<br><small>已排 ${stat.n} 塊・取放 ${stat.cyc ? stat.cyc.toFixed(2) : '—'} s/塊</small>`;
+  }
+  return { g, feed, update, stat, get busy() { return !!cur || jobs.length > 0; } };
+})();
+pickable(ARR.g, 1);
 
 /* ================= 3. 燒結 ================= */
 const F = { state: 'sintering', t: 6, temp: 1300, entry: { x: -21.2, closed: true }, exit: { x: -2.2, closed: true }, doorIn: 0, doorOut: 0, wait: 0, n: 3 };
@@ -997,7 +1093,7 @@ addStation('pack', KX, {
     if (m) { const p = m.getWorldPosition(new V3()); cam.position.x += (p.x - cam.position.x) * Math.min(1, dt * 10); cam.position.z += (p.z - cam.position.z) * Math.min(1, dt * 10); ring.position.set(p.x, p.y + 0.18, p.z); ring.visible = true; ringMat.color.set(m.userData.defect ? 0xff4040 : 0x3ddc84); }
     if (!pack.ready || !m) return;
     pack.t += dt;
-    if (pack.t < 0.45) return;
+    if (pack.t < 0.45 || ARM.busy) return;   // 機器手臂取放完才換下一塊
     pack.t = 0; pack.idx++;
     scene.attach(m);
     if (m.userData.defect) {
@@ -1006,15 +1102,98 @@ addStation('pack', KX, {
       arcMove(m, dst, 0.7, 1.5, () => { m.rotation.set(rnd(0, 3), rnd(0, 3), 0); rejectPile.push(m); if (rejectPile.length > 60) scene.remove(rejectPile.shift()); });
       log(`剔除不良品（${REASON[m.userData.defect]}）`, 'bad');
     } else {
-      const b = pack.box, i = b.count++, loc = boxSlot(i), dst = b.g.localToWorld(loc.clone());
+      const b = pack.box, i = b.count++, loc = boxSlot(i);
       stats.good++;
-      arcMove(m, dst, 0.6, 1.2, () => { b.g.attach(m); m.position.copy(loc); m.rotation.set(0, 0, 0); m.scale.setScalar(0.8); b.mags.push(m); }, (k, e) => m.scale.setScalar(1 - 0.2 * e));
-      if (b.count >= 24) sealBox(b);
+      ARM.pick(m, () => b.g.localToWorld(loc.clone()), () => {
+        b.g.attach(m); m.position.copy(loc); m.rotation.set(0, 0, 0); m.scale.setScalar(0.8); b.mags.push(m);
+        if (i === 11) ARM.spacer(b.g, 0.36, sh => b.mags.push(sh));   // 第一層排滿 → 放隔磁片
+        if (i === 23) sealBox(b);
+      });
     }
   },
-  isDone: tr => pack.idx >= tr.magnets.length,
+  isDone: tr => pack.idx >= tr.magnets.length && !ARM.busy,
   onEnd(tr) { tr.magnets = []; ring.visible = false; cam.position.set(KX, 4.3, 0); }
 });
+
+/* ================= 機器手臂導入（包裝裝箱，試運行中）=================
+   充磁後的磁鐵吸力強，人工裝箱易夾手、互吸碎裂、漏放隔磁片。六軸協作型手臂以非磁性（樹脂）吸盤
+   逐塊取放入箱，每排滿一層（12 塊）自動放一片隔磁片；滿 24 塊由包裝員封箱。
+   2026/11/02 起試運行，每天記錄成效；專案簡報：robot_arm.html */
+const ARM = (() => {
+  const BX = 60.2, BZ = 3.3, SPC = new V3(60.3, 0.95, 6.5), L1 = 3.6, L2 = 3.4, TL = 1.0, SY = 1.9;
+  const g = new THREE.Group(); scene.add(g);
+  const MW = M(0xf3f5f7, { metalness: .2, roughness: .4 }), MJ = M(0x2f6fa8, { roughness: .45 }), MP = M(0x3a3f46, { roughness: .8 });
+  // 底座＋安全區地標（協作型：人可在旁，速度受限）
+  cyl(0.85, 1.0, 0.4, MAT.dark, BX, 0.2, BZ, g, 24);
+  const zone = mesh(new THREE.RingGeometry(1.15, 1.3, 40), new THREE.MeshBasicMaterial({ color: 0xf5c518, side: THREE.DoubleSide }), BX, 0.03, BZ, g, false); zone.rotation.x = -Math.PI / 2;
+  const yaw = new THREE.Group(); yaw.position.set(BX, 0.4, BZ); g.add(yaw);
+  cyl(0.62, 0.7, 0.7, MW, 0, 0.35, 0, yaw, 20);
+  const shp = new THREE.Group(); shp.position.set(0, SY - 0.4, 0); yaw.add(shp);
+  const sj = cyl(0.5, 0.5, 0.9, MJ, 0, 0, 0, shp, 20); sj.rotation.x = Math.PI / 2;
+  box(L1, 0.55, 0.6, MW, L1 / 2, 0, 0, shp);
+  const elb = new THREE.Group(); elb.position.set(L1, 0, 0); shp.add(elb);
+  const ej = cyl(0.42, 0.42, 0.8, MJ, 0, 0, 0, elb, 18); ej.rotation.x = Math.PI / 2;
+  box(L2, 0.44, 0.48, MW, L2 / 2, 0, 0, elb);
+  const wr = new THREE.Group(); wr.position.set(L2, 0, 0); elb.add(wr);
+  const wj = cyl(0.3, 0.3, 0.6, MJ, 0, 0, 0, wr, 16); wj.rotation.x = Math.PI / 2;
+  cyl(0.18, 0.18, TL - 0.2, MW, 0, -(TL - 0.2) / 2 - 0.1, 0, wr, 12);
+  cyl(0.26, 0.2, 0.12, MP, 0, -TL + 0.06, 0, wr, 16);          // 非磁性樹脂吸盤
+  const lamp = cyl(0.14, 0.14, 0.3, MAT.lampG, BX, 0.55, BZ + 0.95, g, 12);
+  // 隔磁片供料台
+  box(1.9, SPC.y - 0.1, 1.5, MAT.steel, SPC.x, (SPC.y - 0.1) / 2, SPC.z, g);
+  const SPM = M(0xd9d2c3, { roughness: .9 });
+  for (let i = 0; i < 6; i++) box(1.7, 0.03, 1.3, SPM, SPC.x, SPC.y - 0.05 + i * 0.04, SPC.z, g, false);
+  const sign = label('', 'il armx', new V3(BX, 6.2, BZ));
+  label('隔磁片', 'il', new V3(SPC.x, SPC.y + 0.8, SPC.z));
+  // IK：吸盤底面到 (x, y, z)，工具保持朝下
+  const pose = new V3(BX + 3, 2.8, BZ);
+  function apply() {
+    const dx = pose.x - BX, dz = pose.z - BZ; let r = Math.hypot(dx, dz);
+    yaw.rotation.y = -Math.atan2(dz, dx);
+    let h = pose.y + TL - SY; let d = Math.hypot(r, h);
+    const mx = L1 + L2 - 0.02, mn = Math.abs(L1 - L2) + 0.3;
+    if (d > mx) { r *= mx / d; h *= mx / d; d = mx; } if (d < mn) { r *= mn / d; h *= mn / d; d = mn; }
+    const c2 = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2))), a2 = Math.acos(c2);
+    const t1 = Math.atan2(h, r) + Math.atan2(L2 * Math.sin(a2), L1 + L2 * Math.cos(a2)), t2 = -a2;
+    shp.rotation.z = t1; elb.rotation.z = t2; wr.rotation.z = -(t1 + t2);
+  }
+  apply();
+  const T = 0.75;                                  // 試運行節拍（每塊動作時間，模擬秒）
+  const q = []; let cur = null, seq = [], si = 0, st = 0, from = null, held = null, heldOff = 0.16;
+  const stat = { n: 0, sp: 0 };
+  function plan(j) {
+    const A = j.from(), hi = Math.max(A.y, 1.6) + 1.3, Bp = j.to(), hb = Math.max(Bp.y, 1.6) + 1.3, off = j.off;
+    return [
+      { p: new V3(A.x, hi, A.z), t: T * .22 },
+      { p: new V3(A.x, A.y + off, A.z), t: T * .1, fn: () => { held = j.obj; heldOff = off; j.grab && j.grab(); } },
+      { p: new V3(A.x, hi, A.z), t: T * .1 },
+      { p: new V3(Bp.x, hb, Bp.z), t: T * .3 },
+      { p: new V3(Bp.x, Bp.y + off, Bp.z), t: T * .1, fn: () => { held = null; j.done(); } },
+      { p: new V3(Bp.x, hb, Bp.z), t: T * .18 },
+    ];
+  }
+  // 磁鐵：從料盤取到箱內
+  function pick(m, to, done) { q.push({ obj: m, off: 0.16, from: () => m.getWorldPosition(new V3()), to, grab: () => scene.attach(m), done: () => { stat.n++; done(); } }); }
+  // 隔磁片：從供料台放到箱內一層之上
+  function spacer(boxG, y, done) {
+    const sh = box(1.7, 0.03, 1.3, SPM, SPC.x, SPC.y + 0.2, SPC.z, scene, false);
+    q.push({ obj: sh, off: 0.02, from: () => new V3(SPC.x, SPC.y + 0.2, SPC.z), to: () => boxG.localToWorld(new V3(0, y, 0)), done: () => { boxG.attach(sh); sh.position.set(0, y, 0); sh.rotation.set(0, 0, 0); stat.sp++; done(sh); } });
+  }
+  function update(dt) {
+    if (!cur && q.length) { cur = q.shift(); seq = plan(cur); si = 0; st = 0; from = pose.clone(); }
+    if (cur) {
+      const s = seq[si]; st += dt; const k = Math.min(1, st / s.t), e = ease(k);
+      pose.lerpVectors(from, s.p, e);
+      if (k >= 1) { s.fn && s.fn(); si++; st = 0; from = pose.clone(); if (si >= seq.length) cur = null; }
+      apply();
+    }
+    if (held) { held.position.set(pose.x, pose.y - heldOff, pose.z); held.rotation.set(0, 0, 0); }
+    lamp.material = cur ? MAT.lampG : MAT.dark;
+    sign.innerHTML = `🦾 機器手臂・試運行中<br><small>裝箱 ${stat.n} 塊・隔磁片 ${stat.sp} 片・節拍 ${(T * 1).toFixed(2)} s</small>`;
+  }
+  return { g, pick, spacer, update, stat, get busy() { return !!cur || q.length > 0; } };
+})();
+pickable(ARM.g, 6);
 
 /* ================= 8. 倉庫 ================= */
 const ware = { slots: Array(36).fill(null), order: [] };
@@ -1243,7 +1422,7 @@ function updUI() {
 /* ================= 主迴圈 ================= */
 function step(dt) {
   S.time += dt;
-  updInbound(dt); updWorker(dt); updPress(dt);
+  updInbound(dt); updWorker(dt); updPress(dt); ARR.update(dt); ARM.update(dt);
   updFurnace(dt); updConveyor(dt); updStations(dt);
   trays.forEach(t => updHeat(t, dt));
   updWare(); updOutbound(dt); updTweens(dt); updG3Idle(dt);

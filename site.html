@@ -806,8 +806,8 @@ box(BX2 - BX1, 0.3, BZ2 - BZ1, MAT.floor1, BXM, 0.15, BZM, b1);
 const DTYPE = { project: '🚀 導入專案', review: '📈 例行檢討', board: '📺 戰情看板' };
 const DECISIONS = [
   { type: 'project', icon: '🧭', name: 'MES 導入構想', url: 'mes_plan.html', status: '待拍板', c: '#e8792b', note: '2027/01–09 分階段；待經營層拍板 4 件事' },
-  { type: 'project', icon: '🧲', name: '排列自動化導入', status: '規劃中', c: '#7f95a8' },
-  { type: 'project', icon: '🦾', name: '機器手臂導入', status: '規劃中', c: '#7f95a8' },
+  { type: 'project', icon: '🧲', name: '排列自動化・專案完成報告', url: 'arrange_auto.html', status: '已完成', c: '#2c7a4b', note: '成型工段；2026/10/05 上線、觀察期至 12/27；生胚破損 1.8%→0.4%' },
+  { type: 'project', icon: '🦾', name: '機器手臂導入', url: 'robot_arm.html', status: '進行中', c: '#2f6fa8', note: '包裝工段；11/02 起試運行（第 5 週），每天記錄成效；預計 2027/01 驗收' },
   { type: 'review', icon: '📊', name: 'KPI 固定檢討', url: 'kpi_review.html', status: '待拍板', c: '#e8792b', note: '12 項 KPI・日週月節奏・紅黃綠燈；待經營層拍板 4 件事' },
   { type: 'board', icon: '🏭', name: '生產戰情看板', url: 'warroom.html', status: '示意版', c: '#2f6fa8', note: '模擬數據即時更新；掛在 2F 行政部北牆大螢幕，MES 上線後改接實際報工' },
 ];
@@ -1144,6 +1144,79 @@ for (let x = -200; x <= 200; x += 22) lamp(x, ROAD.s + 5.2);
 for (let z = -75; z <= 40; z += 22) lamp(ROAD.a + 5.6, z); for (let z = -75; z <= -30; z += 22) lamp(ROAD.e - 5.5, z);
 for (let x = -20; x <= 80; x += 20) lamp(x, -12);
 
+/* ================= 共用員工名冊（site.html 廠區配置＋jobshop.html 工段動線 共用） =================
+   正本在 src/shared/vf_roster.js；改完跑「建置廠區配置.bat」（python src/site/build.py），
+   會同時更新 site.html 與 jobshop.html 裡 @@roster-begin～@@roster-end 之間的內容。
+   - PROD：產線 207 人（前 29 位具名，其餘以固定亂數種子產生，每次都一樣）
+   - 班別：前 NN 位正常班、接著輪班 A 組 55、B 組 55（grpOf）
+   - 工段：每位產線員工固定一個工段（stnOf），兩頁都用同一個對應，找人才找得到 */
+const VF_ROSTER = (() => {
+  // [族群, 姓名, 性別, 髮型]  s 短髮、p 馬尾、l 長辮、b 髮髻、t 頭巾
+  const PROD = [
+    ['cn', '陳偉強', 'M', 's'], ['cn', '林美玲', 'F', 'p'], ['cn', '黃志明', 'M', 's'], ['cn', '李嘉欣', 'F', 's'], ['cn', '張國華', 'M', 's'],
+    ['my', 'Ahmad Faizal', 'M', 's'], ['my', 'Nor Syuhada', 'F', 't'], ['my', 'Muhammad Hafiz', 'M', 's'], ['my', 'op_Baizura', 'F', 't'], ['my', 'Mohd Azlan', 'M', 's'], ['my', 'op_Ct', 'F', 't'],
+    ['in', 'Ravi Kumar', 'M', 's'], ['in', 'op_Umadevi', 'F', 'b'], ['in', 'Suresh Muthu', 'M', 's'], ['in', 'OP_Selvaraju', 'F', 'l'],
+    ['vn', 'Nguyễn Văn An', 'M', 's'], ['vn', 'Trần Thị Mai', 'F', 'p'], ['vn', 'Lê Minh Tuấn', 'M', 's'], ['vn', 'Phạm Thị Hoa', 'F', 'l'], ['vn', 'Hoàng Văn Nam', 'M', 's'],
+    ['np', 'Ram Bahadur Thapa', 'M', 's'], ['np', 'Sita Gurung', 'F', 'b'], ['np', 'Bikash Tamang', 'M', 's'], ['np', 'op_Ganga', 'M', 's'], ['np', 'Krishna Rai', 'M', 's'], ['np', 'Suman Shrestha', 'M', 's'],
+    ['id', 'Budi Santoso', 'M', 's'], ['id', 'Siti Rahayu', 'F', 't'], ['id', 'Agus Setiawan', 'M', 's'],
+  ];
+  const OFFICE = [
+    ['cn', '駐地GM', 'M', 's', '駐地GM'], ['cn', 'admin_finance_1', 'F', 's', '財務主管'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'admin_HR', 'F', 't', '人事'],
+    ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'admin_Buyer', 'F', 't', '採購'], ['in', 'sales_1', 'F', 'l', '業務員'],
+    ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
+    ['in', 'ad_Rengasamy', 'M', 's', '生技幹部'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
+    // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線調來，總數仍 230；同日情境設定：sales_2 華人（家裡種水果）、admin_Assistant 改馬來人、admin_PC-Assistant 華人
+    ['cn', 'sales_2', 'F', 'p', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['cn', 'admin_PC-Assistant', 'M', 's', '生管助理'],
+  ];
+  const KITCHEN = [['my', '安娣_auntie', 'F', 't', '主廚'], ['my', 'Kamal Yusof', 'M', 's', '廚師'], ['id', 'Sri Wahyuni', 'F', 't', '廚房助理']];
+  const GUARDS = [['np', 'Dil Bahadur Gurung', 'M', 's', '警衛']];
+  /* 全廠 230 人：辦公室 19、廚房 3、警衛 1、產線 207（正常班 97＋輪班 A／B 組各 55）
+     族群：華人 30、馬來人 83、印度人 83、尼泊爾 20、越南 10、印尼 4（前 29 位產線為原有具名員工） */
+  const PROD_N = 29;
+  {
+    let sd = 20261202; const rr = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, pk = a => a[Math.floor(rr() * a.length)];
+    const NM = {
+      cnS: '陳林黃李張王吳劉蔡楊許鄭謝郭洪曾邱廖賴周葉蘇莊呂何羅梁'.split(''),
+      cnM: ['志強', '俊傑', '家偉', '文傑', '國良', '建華', '子豪', '偉明', '振宇', '嘉俊', '永康', '明輝', '耀祖', '健雄', '國棟'],
+      cnF: ['慧玲', '美華', '佩琪', '淑貞', '雅琪', '詩敏', '婉婷', '麗珠', '欣怡', '秀英', '曉雯', '靜宜'],
+      myM: ['Ahmad', 'Muhammad', 'Mohd', 'Amir', 'Hafiz', 'Faiz', 'Azri', 'Firdaus', 'Hakim', 'Irfan', 'Syafiq', 'Aiman', 'Danial', 'Haziq', 'Rizal', 'Shahrul', 'Fakhrul', 'Nazri', 'Arif', 'Khairul', 'Hisham', 'Iskandar'],
+      myM2: ['Faizal', 'Hafiz', 'Azlan', 'Zulkifli', 'Rahman', 'Hakimi', 'Ikhwan', 'Naim', 'Asyraf', 'Shafiq', 'Amirul', 'Hazwan', 'Syazwan', 'Ridhwan', 'Fikri', 'Akmal', 'Zaki', 'Aqil'],
+      myF: ['Nur', 'Siti', 'Nurul', 'Aisyah', 'Farah', 'Nor', 'Puteri', 'Ain', 'Wan'],
+      myF2: ['Aina', 'Izzati', 'Syafiqah', 'Hidayah', 'Amira', 'Liyana', 'Hana', 'Najwa', 'Balqis', 'Atiqah', 'Aishah', 'Fatimah', 'Nabila', 'Zulaikha', 'Sofea', 'Hanis'],
+      inM: ['Ravi', 'Suresh', 'Ganesh', 'Rajesh', 'Murugan', 'Siva', 'Arjun', 'Vinod', 'Prakash', 'Dinesh', 'Mani', 'Selvam', 'Karthik', 'Bala', 'Raju', 'Saravanan', 'Kumaran', 'Vasu', 'Thinesh', 'Logesh'],
+      inF: ['Priya', 'Kavitha', 'Lakshmi', 'Devi', 'Malar', 'Shanti', 'Revathi', 'Kamala', 'Saraswathi', 'Meena', 'Thilaga', 'Vani', 'Sangeetha', 'Pavithra'],
+      inL: ['Kumar', 'Muthu', 'Rajan', 'Pillai', 'Nair', 'Subramaniam', 'Krishnan', 'Ramasamy', 'Arumugam', 'Govindasamy', 'Maniam', 'Perumal', 'Velu', 'Sinnasamy'],
+      npM: ['Ram', 'Hari', 'Bikash', 'Krishna', 'Suman', 'Dipak', 'Ramesh', 'Gopal', 'Prem', 'Sanjay', 'Bishnu', 'Kiran', 'Rajan', 'Nabin', 'Arjun', 'Dil', 'Man'],
+      npL: ['Thapa', 'Gurung', 'Tamang', 'Magar', 'Rai', 'Shrestha', 'Limbu', 'Karki', 'Sherpa', 'Adhikari', 'Bhandari', 'Basnet'],
+      vnS: ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ'],
+      vnM: ['Hùng', 'Dũng', 'Long', 'Đức', 'Thắng', 'Quang', 'Hải', 'Phúc', 'Tài'], vnF: ['Lan', 'Thu', 'Hương', 'Ngọc', 'Linh', 'Trang'],
+    };
+    const GEN = {
+      cn: () => { const f = rr() < 0.4; return [pk(NM.cnS) + pk(f ? NM.cnF : NM.cnM), f, f ? pk(['p', 's', 'b']) : 's']; },
+      my: () => { const f = rr() < 0.4; return [f ? `${pk(NM.myF)} ${pk(NM.myF2)}` : `${pk(NM.myM)} ${pk(NM.myM2)}`, f, f ? (rr() < 0.88 ? 't' : 'p') : 's']; },
+      in: () => { const f = rr() < 0.35; return [`${pk(f ? NM.inF : NM.inM)} ${pk(NM.inL)}`, f, f ? pk(['l', 'b']) : 's']; },
+      np: () => { const f = rr() < 0.1; return [f ? `${pk(['Sita', 'Gita', 'Maya', 'Sarita'])} ${pk(NM.npL)}` : `${pk(NM.npM)}${rr() < 0.3 ? ' Bahadur' : ''} ${pk(NM.npL)}`, f, f ? 'b' : 's']; },
+      vn: () => { const f = rr() < 0.4; return [`${pk(NM.vnS)} ${f ? 'Thị' : 'Văn'} ${pk(f ? NM.vnF : NM.vnM)}`, f, f ? pk(['p', 'l']) : 's']; },
+    };
+    const used = new Set([...PROD, ...OFFICE, ...KITCHEN, ...GUARDS].map(x => x[1]).concat('Rohani Ismail', 'Nurul Aina', '劉淑芬', 'Farah Nadia', 'Nor Hidayah', 'Anita Nair', '蔡佩珊', '許雅婷', 'Aisyah Rahman')), list = []; // Nurul Aina 已改名 Nor Syuhada（包裝組長），保留舊名讓亂數名單不變
+    for (const [k, n] of [['cn', 18], ['my', 69], ['in', 76], ['np', 13], ['vn', 5]]) for (let c = 0; c < n; c++) { let g, t = 0; do g = GEN[k](); while (used.has(g[0]) && ++t < 60); used.add(g[0]); list.push([k, g[0], g[1] ? 'F' : 'M', g[2]]); }
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    PROD.push(...list);
+    // 辦公室族群異動（新增 3 席都是華人、admin_Assistant 華人→馬來）：從正常班區段尾端移除 2 位華人、1 位馬來產線員工，各族群人數不變
+    for (const nat of ['cn', 'cn', 'my']) { let j = 99; while (j >= PROD_N && PROD[j][0] !== nat) j--; PROD.splice(j, 1); }
+    // 2026-12-05 使用者指定置換員工（族群、性別不變，各族群人數不變）：正常班前兩位印度女性改為 op_Vasantha、op_Dashni（其餘 6 位直接改在上方名單）
+    { const nn = PROD.length - 110; let k = 0; for (let i = PROD_N; i < nn && k < 2; i++) if (PROD[i][0] === 'in' && PROD[i][2] === 'F') PROD[i] = ['in', ['op_Vasantha', 'op_Dashni'][k++], 'F', 'l']; }
+  }
+  const NN = PROD.length - 110;
+  const grpOf = i => i < NN ? 'N' : i < NN + 55 ? 'A' : 'B';
+  // 工段：site 的 8 個工段＋搬運；每班依下列順序循環分派（權重：成型／研磨／包裝／搬運各 3、燒結／尺寸檢查／充磁各 2、原料／成品倉各 1）
+  const STN = { raw: '原料進貨', mold: '成型', sinter: '燒結爐', grind: '研磨・清洗', qc: '尺寸檢查', mag: '充磁・檢查', pack: '包裝', ware: '成品倉', porter: '台車搬運' };
+  const PAT = ['mold', 'grind', 'pack', 'sinter', 'qc', 'porter', 'mag', 'mold', 'grind', 'pack', 'raw', 'sinter', 'porter', 'qc', 'mag', 'mold', 'grind', 'pack', 'ware', 'porter'];
+  // 使用者指定（2026-12-05）：這幾位都在包裝工段
+  const FIX = { op_Baizura: 'pack', op_Umadevi: 'pack', op_Vasantha: 'pack', OP_Selvaraju: 'pack', op_Ct: 'pack', op_Dashni: 'pack' };
+  const stnOf = i => { if (FIX[PROD[i][1]]) return FIX[PROD[i][1]]; const g = grpOf(i), j = g === 'N' ? i : g === 'A' ? i - NN : i - NN - 55; return PAT[j % PAT.length]; };
+  return { PROD, PROD_N, OFFICE, KITCHEN, GUARDS, NN, grpOf, STN, stnOf };
+})();
 /* ================= 人物（多元族群員工） ================= */
 // 外觀以膚色、髮型與頭巾（穆斯林女性 tudung）區分，制服一致
 const NAT = {
@@ -1155,63 +1228,8 @@ const NAT = {
   id: { n: '印尼人', c: '#b99cff', local: false, skin: [0xc08a5e, 0xb07a50, 0xba8458] },
 };
 const NAT_ORDER = ['cn', 'my', 'in', 'vn', 'np', 'id'];
-// [族群, 姓名, 性別, 髮型]  s 短髮、p 馬尾、l 長辮、b 髮髻、t 頭巾
-const PROD = [
-  ['cn', '陳偉強', 'M', 's'], ['cn', '林美玲', 'F', 'p'], ['cn', '黃志明', 'M', 's'], ['cn', '李嘉欣', 'F', 's'], ['cn', '張國華', 'M', 's'],
-  ['my', 'Ahmad Faizal', 'M', 's'], ['my', 'Nor Syuhada', 'F', 't'], ['my', 'Muhammad Hafiz', 'M', 's'], ['my', 'op_Baizura', 'F', 't'], ['my', 'Mohd Azlan', 'M', 's'], ['my', 'op_Ct', 'F', 't'],
-  ['in', 'Ravi Kumar', 'M', 's'], ['in', 'op_Umadevi', 'F', 'b'], ['in', 'Suresh Muthu', 'M', 's'], ['in', 'OP_Selvaraju', 'F', 'l'],
-  ['vn', 'Nguyễn Văn An', 'M', 's'], ['vn', 'Trần Thị Mai', 'F', 'p'], ['vn', 'Lê Minh Tuấn', 'M', 's'], ['vn', 'Phạm Thị Hoa', 'F', 'l'], ['vn', 'Hoàng Văn Nam', 'M', 's'],
-  ['np', 'Ram Bahadur Thapa', 'M', 's'], ['np', 'Sita Gurung', 'F', 'b'], ['np', 'Bikash Tamang', 'M', 's'], ['np', 'op_Ganga', 'M', 's'], ['np', 'Krishna Rai', 'M', 's'], ['np', 'Suman Shrestha', 'M', 's'],
-  ['id', 'Budi Santoso', 'M', 's'], ['id', 'Siti Rahayu', 'F', 't'], ['id', 'Agus Setiawan', 'M', 's'],
-];
-const OFFICE = [
-  ['cn', '駐地GM', 'M', 's', '駐地GM'], ['cn', 'admin_finance_1', 'F', 's', '財務主管'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'admin_HR', 'F', 't', '人事'],
-  ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'admin_Buyer', 'F', 't', '採購'], ['in', 'sales_1', 'F', 'l', '業務員'],
-  ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
-  ['in', 'ad_Rengasamy', 'M', 's', '生技幹部'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
-  // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線調來，總數仍 230；同日情境設定：sales_2 華人（家裡種水果）、admin_Assistant 改馬來人、admin_PC-Assistant 華人
-  ['cn', 'sales_2', 'F', 'p', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['cn', 'admin_PC-Assistant', 'M', 's', '生管助理'],
-];
-const KITCHEN = [['my', '安娣_auntie', 'F', 't', '主廚'], ['my', 'Kamal Yusof', 'M', 's', '廚師'], ['id', 'Sri Wahyuni', 'F', 't', '廚房助理']];
-const GUARDS = [['np', 'Dil Bahadur Gurung', 'M', 's', '警衛']];
-/* 全廠 230 人：辦公室 19、廚房 3、警衛 1、產線 207（正常班 97＋輪班 A／B 組各 55）
-   族群：華人 30、馬來人 83、印度人 83、尼泊爾 20、越南 10、印尼 4（前 29 位產線為原有具名員工） */
-const PROD_N = 29;
-{
-  let sd = 20261202; const rr = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, pk = a => a[Math.floor(rr() * a.length)];
-  const NM = {
-    cnS: '陳林黃李張王吳劉蔡楊許鄭謝郭洪曾邱廖賴周葉蘇莊呂何羅梁'.split(''),
-    cnM: ['志強', '俊傑', '家偉', '文傑', '國良', '建華', '子豪', '偉明', '振宇', '嘉俊', '永康', '明輝', '耀祖', '健雄', '國棟'],
-    cnF: ['慧玲', '美華', '佩琪', '淑貞', '雅琪', '詩敏', '婉婷', '麗珠', '欣怡', '秀英', '曉雯', '靜宜'],
-    myM: ['Ahmad', 'Muhammad', 'Mohd', 'Amir', 'Hafiz', 'Faiz', 'Azri', 'Firdaus', 'Hakim', 'Irfan', 'Syafiq', 'Aiman', 'Danial', 'Haziq', 'Rizal', 'Shahrul', 'Fakhrul', 'Nazri', 'Arif', 'Khairul', 'Hisham', 'Iskandar'],
-    myM2: ['Faizal', 'Hafiz', 'Azlan', 'Zulkifli', 'Rahman', 'Hakimi', 'Ikhwan', 'Naim', 'Asyraf', 'Shafiq', 'Amirul', 'Hazwan', 'Syazwan', 'Ridhwan', 'Fikri', 'Akmal', 'Zaki', 'Aqil'],
-    myF: ['Nur', 'Siti', 'Nurul', 'Aisyah', 'Farah', 'Nor', 'Puteri', 'Ain', 'Wan'],
-    myF2: ['Aina', 'Izzati', 'Syafiqah', 'Hidayah', 'Amira', 'Liyana', 'Hana', 'Najwa', 'Balqis', 'Atiqah', 'Aishah', 'Fatimah', 'Nabila', 'Zulaikha', 'Sofea', 'Hanis'],
-    inM: ['Ravi', 'Suresh', 'Ganesh', 'Rajesh', 'Murugan', 'Siva', 'Arjun', 'Vinod', 'Prakash', 'Dinesh', 'Mani', 'Selvam', 'Karthik', 'Bala', 'Raju', 'Saravanan', 'Kumaran', 'Vasu', 'Thinesh', 'Logesh'],
-    inF: ['Priya', 'Kavitha', 'Lakshmi', 'Devi', 'Malar', 'Shanti', 'Revathi', 'Kamala', 'Saraswathi', 'Meena', 'Thilaga', 'Vani', 'Sangeetha', 'Pavithra'],
-    inL: ['Kumar', 'Muthu', 'Rajan', 'Pillai', 'Nair', 'Subramaniam', 'Krishnan', 'Ramasamy', 'Arumugam', 'Govindasamy', 'Maniam', 'Perumal', 'Velu', 'Sinnasamy'],
-    npM: ['Ram', 'Hari', 'Bikash', 'Krishna', 'Suman', 'Dipak', 'Ramesh', 'Gopal', 'Prem', 'Sanjay', 'Bishnu', 'Kiran', 'Rajan', 'Nabin', 'Arjun', 'Dil', 'Man'],
-    npL: ['Thapa', 'Gurung', 'Tamang', 'Magar', 'Rai', 'Shrestha', 'Limbu', 'Karki', 'Sherpa', 'Adhikari', 'Bhandari', 'Basnet'],
-    vnS: ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ'],
-    vnM: ['Hùng', 'Dũng', 'Long', 'Đức', 'Thắng', 'Quang', 'Hải', 'Phúc', 'Tài'], vnF: ['Lan', 'Thu', 'Hương', 'Ngọc', 'Linh', 'Trang'],
-  };
-  const GEN = {
-    cn: () => { const f = rr() < 0.4; return [pk(NM.cnS) + pk(f ? NM.cnF : NM.cnM), f, f ? pk(['p', 's', 'b']) : 's']; },
-    my: () => { const f = rr() < 0.4; return [f ? `${pk(NM.myF)} ${pk(NM.myF2)}` : `${pk(NM.myM)} ${pk(NM.myM2)}`, f, f ? (rr() < 0.88 ? 't' : 'p') : 's']; },
-    in: () => { const f = rr() < 0.35; return [`${pk(f ? NM.inF : NM.inM)} ${pk(NM.inL)}`, f, f ? pk(['l', 'b']) : 's']; },
-    np: () => { const f = rr() < 0.1; return [f ? `${pk(['Sita', 'Gita', 'Maya', 'Sarita'])} ${pk(NM.npL)}` : `${pk(NM.npM)}${rr() < 0.3 ? ' Bahadur' : ''} ${pk(NM.npL)}`, f, f ? 'b' : 's']; },
-    vn: () => { const f = rr() < 0.4; return [`${pk(NM.vnS)} ${f ? 'Thị' : 'Văn'} ${pk(f ? NM.vnF : NM.vnM)}`, f, f ? pk(['p', 'l']) : 's']; },
-  };
-  const used = new Set([...PROD, ...OFFICE, ...KITCHEN, ...GUARDS].map(x => x[1]).concat('Rohani Ismail', 'Nurul Aina', '劉淑芬', 'Farah Nadia', 'Nor Hidayah', 'Anita Nair', '蔡佩珊', '許雅婷', 'Aisyah Rahman')), list = []; // Nurul Aina 已改名 Nor Syuhada（包裝組長），保留舊名讓亂數名單不變
-  for (const [k, n] of [['cn', 18], ['my', 69], ['in', 76], ['np', 13], ['vn', 5]]) for (let c = 0; c < n; c++) { let g, t = 0; do g = GEN[k](); while (used.has(g[0]) && ++t < 60); used.add(g[0]); list.push([k, g[0], g[1] ? 'F' : 'M', g[2]]); }
-  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-  PROD.push(...list);
-  // 辦公室族群異動（新增 3 席都是華人、admin_Assistant 華人→馬來）：從正常班區段尾端移除 2 位華人、1 位馬來產線員工，各族群人數不變
-  for (const nat of ['cn', 'cn', 'my']) { let j = 99; while (j >= PROD_N && PROD[j][0] !== nat) j--; PROD.splice(j, 1); }
-  // 2026-12-05 使用者指定置換員工（族群、性別不變，各族群人數不變）：正常班前兩位印度女性改為 op_Vasantha、op_Dashni（其餘 6 位直接改在上方名單）
-  { const nn = PROD.length - 110; let k = 0; for (let i = PROD_N; i < nn && k < 2; i++) if (PROD[i][0] === 'in' && PROD[i][2] === 'F') PROD[i] = ['in', ['op_Vasantha', 'op_Dashni'][k++], 'F', 'l']; }
-}
-
+// 名冊（產線／辦公室／廚房／警衛）在 src/shared/vf_roster.js，與 jobshop.html 共用
+const { PROD, PROD_N, OFFICE, KITCHEN, GUARDS } = VF_ROSTER;
 const GEO = {
   body: new THREE.CylinderGeometry(0.24, 0.28, 0.95, 10), bodyF: new THREE.CylinderGeometry(0.21, 0.3, 0.95, 10), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18),
   head: new THREE.SphereGeometry(0.2, 14, 10), hat: new THREE.SphereGeometry(0.23, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -1245,8 +1263,8 @@ function person(o) {
 const STAFF = [], staffPick = [];
 const KIND_TXT = { prod: '產線作業員', office: '辦公室', kitchen: '廚房', guard: '警衛室' };
 function makeStaff([nat, name, sex, hair, role], i, kind, suit, hat) {
-  const N = NAT[nat], g = person({ suit, skin: N.skin[i % N.skin.length], hair, female: sex === 'F', hat });
-  const st = { nat, name, sex, role: role || '產線作業員', kind, local: N.local, g };
+  const N = NAT[nat], look = { suit, skin: N.skin[i % N.skin.length], hair, female: sex === 'F', hat }, g = person(look);
+  const st = { nat, name, sex, role: role || '產線作業員', kind, local: N.local, g, look };
   const d = document.createElement('div'); d.className = 'nm'; d.innerHTML = `<i style="background:${N.c}"></i>${name}`;
   const lo = new CSS2DObject(d); lo.position.set(0, 2.5, 0); lo.visible = false; g.add(lo); st.lbl = lo;
   g.traverse(m => { if (m.isMesh) { m.userData.staff = st; staffPick.push(m); } });
@@ -1267,6 +1285,7 @@ function placeHome(w) {
 }
 const NW0 = PROD.length;
 const workers = PROD.map((d, i) => mkWalker(makeStaff(d, i, 'prod', MAT.suit, null), 'prod', i));
+workers.forEach(w => { w.stn = VF_ROSTER.stnOf(w.i); w.st.stn = w.stn; });   // 固定工段（與 jobshop.html 工段動線共用）
 const NN = NW0 - 110; workers.forEach(w => w.grp = w.i < NN ? 'N' : w.i < NN + 55 ? 'A' : 'B'); // 正常班 97、輪班 A 組 55、B 組 55
 const WK0 = new Date(2024, 0, 1); // 週一
 const weekNo = d => Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - WK0) / 6048e5 + 0.01);
@@ -4032,6 +4051,7 @@ function staffWhere(st) {
   if (w.coffee && w.coffee.where) return w.coffee.where;   // 員工小故事進行中（83_staff_stories.js）
   if (w.where === 'evt') { const e = EVENTS.find(e => e.id === w.evt); return `參加活動：${e ? e.icon + ' ' + e.name : ''}`; }
   if (w.where === 'desk' && !st.g.visible) return '下班（自宅）';
+  if (w.where === 'fac' && st.stn) return `工廠・${VF_ROSTER.STN[st.stn]}工段`;
   return { desk: '2F 辦公室', kitchen: '1F 廚房', guard: '警衛室', home: '下班／廠外（通勤）', dorm: '員工宿舍', fac: '工廠內作業', walk: '步行中', lunch: '食堂用餐', trip: '🧳 員工旅遊中', toPlaza: '草地廣場（升旗）', toRest: '噴水池休息區' }[w.where] || w.where;
 }
 function showStaff(st) {
@@ -4040,8 +4060,9 @@ function showStaff(st) {
   crew.pick = st; selArea = -1; document.querySelectorAll('.ar').forEach(e => e.classList.remove('sel'));
   const N = NAT[st.nat];
   $('infoT').innerHTML = `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${N.c};margin-right:6px"></i>${st.name}`;
-  $('infoB').innerHTML = `族群：${N.n}（${N.local ? '本地員工' : '外籍員工'}）<br>職務：${st.role}（${KIND_TXT[st.kind]}）<br>班別：${st.kind === 'prod' ? shiftDesc(st.w) : st.kind === 'guard' ? '警衛（日夜值勤）' : '正常班 08:00–17:00'}<br>住宿：${st.kind === 'prod' ? (st.local ? '自宅通勤，經大門進出' : '員工宿舍') : (N.local ? '自宅通勤' : '員工宿舍')}`;
-  if (st.note) $('infoB').insertAdjacentHTML('beforeend', `<div class="stNote">📒 ${st.note}</div>`);   // 員工小檔案（83_staff_stories.js）
+  $('infoB').innerHTML = `族群：${N.n}（${N.local ? '本地員工' : '外籍員工'}）<br>職務：${st.role}（${KIND_TXT[st.kind]}）${st.stn ? `<br>工段：${VF_ROSTER.STN[st.stn]}` : ''}<br>班別：${st.kind === 'prod' ? shiftDesc(st.w) : st.kind === 'guard' ? '警衛（日夜值勤）' : '正常班 08:00–17:00'}<br>住宿：${st.kind === 'prod' ? (st.local ? '自宅通勤，經大門進出' : '員工宿舍') : (N.local ? '自宅通勤' : '員工宿舍')}`;
+  if (st.note) $('infoB').insertAdjacentHTML('beforeend', `<div class="stNote">📒 ${st.note}</div>`);
+  if (st.stn) $('infoB').insertAdjacentHTML('beforeend', `<div><a class="sfJs" href="jobshop.html?who=${encodeURIComponent(st.name)}">🏭 到工段動線看 ${st.name}</a></div>`);   // 工段版（jobshop.html）會把這個人放在他的工段並標出來   // 員工小檔案（83_staff_stories.js）
   $('infoA').innerHTML = st.btns ? st.btns() : ''; $('info').style.display = 'block'; $('infoL').textContent = '▶ ' + staffWhere(st);
   if (st.bind) st.bind();
   updNames();
@@ -6989,7 +7010,7 @@ $('bFind').onclick = () => {
 $('sfIn').addEventListener('input', () => sfList());
 $('sfIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const a = $('sfRes').querySelector('a'); if (a) a.click(); } if (e.key === 'Escape') $('bFind').click(); });
 const sfAll = () => [SU.st, ...STAFF];
-const sfRole = st => st.su ? '總公司派駐專員' : st.kind === 'prod' && st.role === '產線作業員' ? '產線作業員' : st.role;
+const sfRole = st => st.su ? '總公司派駐專員' : st.stn ? `產線作業員・${VF_ROSTER.STN[st.stn]}` : st.role;   // 也可以用工段名稱搜尋（例：包裝）
 function sfList() {
   const q = $('sfIn').value.trim().toLowerCase(), box = $('sfRes');
   if (!q) { box.innerHTML = '<div class="sfHint">可以搜尋姓名或職稱（共 230 位員工＋總公司派駐專員）</div>'; return; }
@@ -7003,7 +7024,7 @@ function sfList() {
 // 人物所在的區域（看不到人時，鏡頭飛到這裡）
 function sfArea(st) {
   const w = st.w, wh = w.where;
-  if (wh === 'fac') return ['factory', '在工廠內作業，畫面上看不到個人'];
+  if (wh === 'fac' && !st.stn) return ['factory', '在工廠內作業'];
   if (wh === 'dorm') return ['dorm', '在員工宿舍休息'];
   if (wh === 'home' || (wh === 'desk' && !st.g.visible)) return ['gate', '下班回家（廠外）'];
   if (wh === 'trip') return ['gate', '員工旅遊中（廠外）'];
@@ -7012,7 +7033,8 @@ function sfArea(st) {
 function sfGo(st) {
   if (isMobile()) closeSheets();
   if (st.su) { suShow(); suFollow(); return; }
-  setTour(false); FIND.cam = null; showStaff(st);
+  setTour(false); FIND.cam = null; sfMkClear(); showStaff(st);
+  if (st.w && st.w.where === 'fac' && st.stn) return sfFac(st);
   const a = sfArea(st);
   if (a) { const i = AIDX[a[0]]; focusArea(i, false); showStaff(st); cfToast(`📍 ${st.name}：${a[1]}`); return; }
   const w = st.w, view = w.where === 'desk' || (st.g.parent === b2) ? 'in2' : w.where === 'kitchen' || st.g.parent === b1 ? 'in1' : null;
@@ -7032,7 +7054,30 @@ function sfFollow() {
 }
 controls.addEventListener('start', () => { FIND.cam = null; });
 setInterval(() => { if (FIND.open && $('sfIn').value.trim()) { const k = document.activeElement; sfList(); if (k === $('sfIn')) $('sfIn').focus(); } }, 2000);   // 位置每 2 秒更新
-regScene({ id: 'search', frame: sfFollow });
+/* 在工廠內作業的人：廠房內 150 人不逐一畫出來（效能），找人時在他的固定工段放一個「標記人形」＋光圈＋名牌
+   工段對應在 src/shared/vf_roster.js（與 jobshop.html 共用）；人離開廠房或 90 秒後標記自動消失 */
+const SF_STN_P = { raw: [-40, -53], mold: [-14, -54.5], sinter: [12, -54.5], grind: [38, -54.5], qc: [0, -41], mag: [22, -41], pack: [46, -41.5], ware: [65.5, -30], porter: [20, -48] };
+const SF_MK = { g: null, st: null, ring: null, lbl: null, t0: 0 };
+function sfMkClear() { if (!SF_MK.g) return; SF_MK.lbl.removeFromParent(); SF_MK.g.removeFromParent(); SF_MK.g = SF_MK.st = null; }
+function sfFac(st) {
+  const P = SF_STN_P[st.stn] || SF_STN_P.porter, k = (st.w.i % 5) - 2, x = P[0] + (st.stn === 'ware' ? 0 : k * 0.9), z = P[1] + (st.stn === 'ware' ? k * 0.9 : 0), y = SU_FY.fac;
+  const g = person(st.look); g.position.set(x, y, z); g.rotation.y = st.stn === 'ware' ? Math.PI / 2 : z < -48 ? Math.PI : 0;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.72, 36), new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0.9, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+  const d = document.createElement('div'); d.className = 'nm'; d.style.cssText = 'background:#ffc23a;color:#222;font-weight:700'; d.textContent = `📍 ${st.name}・${VF_ROSTER.STN[st.stn]}`;
+  const lbl = new CSS2DObject(d); lbl.position.set(0, 2.5, 0); g.add(lbl);
+  Object.assign(SF_MK, { g, st, ring, lbl, t0: performance.now() });
+  setView('in1');
+  flyTo([x + 5, y + 13, z + (z < -48 ? 11 : -11)], [x, y + 1, z], 1.4);
+  cfToast(`📍 ${st.name}：在工廠「${VF_ROSTER.STN[st.stn]}」工段作業`);
+}
+function sfMkFrame() {
+  if (!SF_MK.g) return;
+  const t = (performance.now() - SF_MK.t0) / 1000, s = 1 + 0.25 * Math.sin(t * 5);
+  SF_MK.ring.scale.set(s, s, 1);
+  if (t > 90 || SF_MK.st.w.where !== 'fac') sfMkClear();
+}
+regScene({ id: 'search', frame: rdt => { sfFollow(rdt); sfMkFrame(); } });
 /* ================= 駐地GM：總公司派駐的工廠最高主管，住幹部宿舍 =================
    使用者設定（2026-12-04）：總公司派駐工廠最高主管、住幹部宿舍、管理整個工廠的運作。只寫職稱，不寫姓名。
    上班時間仍是原本的辦公室員工（officeW[0]，坐 2F 經理室，參加升旗、集會、會議、各項活動）；
@@ -7653,7 +7698,7 @@ const GM_PAT_TALK = {   // [上午駐地GM, 回話, 下午駐地GM, 回話]；�
 // 會議台詞：[誰（officeW 索引｜'su'｜'hq'）, 內容]
 const GM_MTG = {
   am: [[0, '早！各單位今天的重點？'], [2, '出勤 96%，燒結 3 號爐上午保養'], [4, '客訴批次加嚴檢驗中，無新增異常'], [5, '今天出貨 2 櫃，09:30 裝櫃'], [9, '昨日零工安事故 ✅'], [3, '新進 3 位今天報到'], ['su', '研磨砂輪修整週期，我下午去看'], [0, '好，散會！注意安全 💪']],
-  wk: [[0, '開始週會，各部門依序報告'], [2, '廠長：上週產量達成 102%，OEE 81%'], [4, '品保：客訴 2 件，8D 對策進行中'], [5, '生管：本週排程 18 批，交期全數 OK'], [1, '財務：上月費用比預算低 3%'], [3, '人事：出勤率 97%，新進 5 位'], [9, '工安：虛驚事件 1 件，已加裝護欄'], [10, 'IT：MES 導入進度 60%，下週測試'], ['su', '技術：燒結升溫曲線修正後，良率 +1.2%'], [0, '看決策看板：排列自動化，本週拍板 ✅'], [0, '機器手臂：再評估一週，下週一決議'], [0, '好，各部門辛苦了！']],
+  wk: [[0, '開始週會，各部門依序報告'], [2, '廠長：上週產量達成 102%，OEE 81%'], [4, '品保：客訴 2 件，8D 對策進行中'], [5, '生管：本週排程 18 批，交期全數 OK'], [1, '財務：上月費用比預算低 3%'], [3, '人事：出勤率 97%，新進 5 位'], [9, '工安：虛驚事件 1 件，已加裝護欄'], [10, 'IT：MES 導入進度 60%，下週測試'], ['su', '技術：燒結升溫曲線修正後，良率 +1.2%'], [0, '看決策看板：排列自動化觀察期指標全綠，01 月結案審查 ✅'], [0, '機器手臂：試運行第 5 週，介入還偏多，加空箱暫存道'], [0, '好，各部門辛苦了！']],
   vc: [['hq', '台北：各位好，開始本月工廠報告'], [0, '上月出貨 42 櫃，營收達成 104%'], [1, '費用率 11.8%，比預算低 0.5%'], [5, '交期達成率 98.6%'], ['hq', '台北：客訴批次的檢討呢？'], [4, '品保：2 件客訴，根因是充磁強度偏低'], ['su', '技術：已修正配向參數，追蹤 3 批全數合格'], [2, '廠長：加嚴檢驗持續到月底'], ['hq', '台北：好，下個月持續追蹤'], [0, '收到，裁示列入下週一週會追蹤 👍']],
 };
 const GM_MTG_T = { am: [480, 495], wk: [500, 570], vc: [810, 895] };
@@ -7783,7 +7828,7 @@ window.__gmr = { GMR, isVC, gmWatch, mtgKind };   // 測試用
 /* ================= 員工溫馨故事（2026-12-05 使用者設定） =================
    置換的 8 位員工（20_people_trucks.js 名單）在這裡補上說明；四則故事都登記在 🎭 事件情境：
    1. 🎂 駐地GM生日（虛構日期：每年 12/18）：op_Baizura、op_Vasantha、OP_Selvaraju、op_Ct 下班後帶蛋糕到 2F 幹部宿舍 2 號房門口唱生日快樂歌
-   2. 🪔 屠妖節前一個上班日：全體印度同仁穿傳統服上班；上午巡廠到燒結段，op_Dashni 鼓起勇氣邀駐地GM和當班的印度同仁合照（op_Ganga 幫忙拍）
+   2. 🪔 屠妖節前一個上班日：全體印度同仁穿傳統服上班；上午巡廠到包裝區，op_Dashni 鼓起勇氣邀駐地GM和當班的印度同仁合照（op_Ganga 幫忙拍）
    3. 🍛 幹部大廚請假（虛構：單數月第 3 個週二起連 3 個上班日，第一天）：OP_Selvaraju 帶家裡煮的雞肉咖哩到經理室，說「呷！」
    4. 👕 員工旅遊去馬六甲（投票結果是馬六甲的那一年）回來後的第一個上班日：op_Baizura 送駐地GM一件馬六甲紀念 T-shirt
    只寫職稱、不寫駐地GM姓名。 */
@@ -7982,9 +8027,9 @@ function wsBdayRun(dt) {
   }
 }
 
-/* ---- 2. 🪔 屠妖節前一天：穿傳統服上班＋合照（駐地GM上午巡廠到燒結段時） ---- */
+/* ---- 2. 🪔 屠妖節前一天：穿傳統服上班＋合照（駐地GM上午巡廠到包裝區時；op_Dashni 在包裝工段） ---- */
 GM_STOP_HOOKS.push((stop, P) => {
-  if (stop !== 'gmS1' || P.key !== 'am' || !wsIsDvEve(S.date) || WS.done.photo) return;
+  if (stop !== 'gmS3' || P.key !== 'am' || !wsIsDvEve(S.date) || WS.done.photo) return;
   P.extra = 4.6; P.hold = true; WS.done.photo = 1; WS.photo = { t0: S.min, k: 0, set: false, grp: [] };
   P.leave = wsPhotoEnd;
 });
@@ -7994,40 +8039,40 @@ const WS_PH_L = [[0.15, 'D', 'Boss……可以跟我們拍一張照嗎？🙏'],
 function wsPhotoTick() {
   const ph = WS.photo; if (!ph || ph.end) return;
   const P = GMV.pat; if (!P || !P.hold) return;
-  const dt = S.min - ph.t0, C = SUP.gmS1.end, cx = C[0], cz = C[1] + 0.8, y = SU_FY.fac;
+  const dt = S.min - ph.t0, C = SUP.gmS3.end, F = -1, cx = C[0], cz = C[1] + F * 0.8, y = SU_FY.fac, RY = F > 0 ? 0 : Math.PI;   // F：大家面向哪一邊（-1＝背對包裝機台、面向走道）
   if (!ph.set) {
-    ph.set = true; GMW.g.position.set(cx, y, cz); GMW.g.rotation.set(0, 0, 0);
-    if (GMR.cam) { GMR.cam = null; flyTo([cx + 3.6, y + 4.3, cz + 10], [cx + 0.2, y + 1.1, cz - 0.4], 1.4); }   // 正在跟拍駐地GM → 換成合照正面視角（看得到大家的臉）
+    ph.set = true; GMW.g.position.set(cx, y, cz); GMW.g.rotation.set(0, RY, 0);
+    if (GMR.cam) { GMR.cam = null; flyTo([cx + 3.6, y + 4.3, cz + F * 10], [cx + 0.2, y + 1.1, cz - F * 0.4], 1.4); }   // 正在跟拍駐地GM → 換成合照正面視角（看得到大家的臉）
     const ind = workers.filter(w => w.st.nat === 'in' && w !== WS_DAS && w.where === 'fac' && !w.path && !w.coffee).slice(0, 11);
-    const spots = []; [-0.95, 1.9, -1.9, 2.85, -2.85].forEach(dx => spots.push([cx + dx, cz])); [0, -0.95, 0.95, -1.9, 1.9, -2.85].forEach(dx => spots.push([cx + dx, cz - 1.05]));
+    const spots = []; [-0.95, 1.9, -1.9, 2.85, -2.85].forEach(dx => spots.push([cx + dx, cz])); [0, -0.95, 0.95, -1.9, 1.9, -2.85].forEach(dx => spots.push([cx + dx, cz - F * 1.05]));
     ph.dash = WS_DAS.where === 'fac' && !WS_DAS.path && !WS_DAS.coffee ? wsTake(WS_DAS, '🪔 邀駐地GM和印度同仁合照') : null;
-    if (ph.dash) { WS_DAS.g.position.set(cx + 0.95, y, cz + 0.3); WS_DAS.g.rotation.set(0, -Math.PI / 2, 0); }
+    if (ph.dash) { WS_DAS.g.position.set(cx + 0.95, y, cz + F * 0.3); WS_DAS.g.rotation.set(0, -Math.PI / 2, 0); }
     ind.forEach((w, k) => { const s = spots[k]; if (!s) return; const a = wsTake(w, '🪔 和駐地GM合照'); a.spot = s; w.g.visible = false; ph.grp.push(a); });
     ph.cam = WS_GAN.where === 'fac' && !WS_GAN.path && !WS_GAN.coffee ? wsTake(WS_GAN, '📸 幫大家拍合照') : null;
-    if (ph.cam) { WS_GAN.g.position.set(cx, y, cz + 5); WS_GAN.g.rotation.set(0, Math.PI, 0); WS_GAN.g.visible = false; }
+    if (ph.cam) { WS_GAN.g.position.set(cx, y, cz + F * 5); WS_GAN.g.rotation.set(0, RY + Math.PI, 0); WS_GAN.g.visible = false; }
   }
   if (dt > 1.3 && !ph.gather) {   // 大家過來站好
     ph.gather = true;
-    ph.grp.forEach(a => { a.w.g.position.set(a.spot[0], y, a.spot[1]); a.w.g.rotation.set(0, 0, 0); a.w.g.visible = true; });
-    if (ph.dash) { WS_DAS.g.position.set(cx + 0.95, y, cz); WS_DAS.g.rotation.set(0, 0, 0); }
+    ph.grp.forEach(a => { a.w.g.position.set(a.spot[0], y, a.spot[1]); a.w.g.rotation.set(0, RY, 0); a.w.g.visible = true; });
+    if (ph.dash) { WS_DAS.g.position.set(cx + 0.95, y, cz); WS_DAS.g.rotation.set(0, RY, 0); }
     if (ph.cam) WS_GAN.g.visible = true;
   }
   const who = { G: [GMW], D: ph.dash ? [WS_DAS] : [], P: ph.cam ? [WS_GAN] : [], ALL: ph.grp.map(a => a.w) };
   while (ph.k < WS_PH_L.length && dt >= WS_PH_L[ph.k][0]) {
     const [, k, t] = WS_PH_L[ph.k++];
-    if (k === 'F') { wsSnap(cx, y, cz); wsFlash(); wsShutter(); continue; }
+    if (k === 'F') { wsSnap(cx, y, cz, F); wsFlash(); wsShutter(); continue; }
     (who[k] || []).forEach((w, i) => wsSay(w, k === 'ALL' && i % 3 ? '' : t));
   }
 }
 function wsFlash() { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.85;z-index:50;pointer-events:none;transition:opacity .45s'; document.body.appendChild(e); requestAnimationFrame(() => { e.style.opacity = '0'; }); setTimeout(() => e.remove(), 600); }
 /* 📸 按下快門：從 op_Ganga 的位置另外拍一張（3D 畫面截圖，不含對話泡泡），用拍立得卡片秀出來 */
 const WS_PCAM = new THREE.PerspectiveCamera(40, 4 / 3, 0.3, 300);
-function wsSnap(cx, y, cz) {
+function wsSnap(cx, y, cz, F) {
   try {
     const cv = renderer.domElement, W = cv.width, H = cv.height;
     const sw = Math.min(W, H * 4 / 3), sh = sw * 3 / 4, th = Math.tan(27 * Math.PI / 180) * W / sw;   // 裁成 4:3 後水平視角固定 54°（直式螢幕也拍得到全部人）
     WS_PCAM.aspect = W / H; WS_PCAM.fov = 2 * Math.atan(th * H / W) * 180 / Math.PI; WS_PCAM.updateProjectionMatrix();
-    WS_PCAM.position.set(cx + 0.2, y + 1.7, cz + 7.6); WS_PCAM.lookAt(cx, y + 1.0, cz - 0.5);
+    WS_PCAM.position.set(cx + 0.2, y + 1.7, cz + F * 7.6); WS_PCAM.lookAt(cx, y + 1.0, cz - F * 0.5);
     const gv = WS_GAN.g.visible; WS_GAN.g.visible = false;
     renderer.render(scene, WS_PCAM); WS_GAN.g.visible = gv;
     const ow = 480, oh = 360, c = document.createElement('canvas'); c.width = ow; c.height = oh;
@@ -8041,7 +8086,7 @@ function wsPolaroid(src) {
   let e = document.getElementById('wsPolaroid'); if (e) e.remove();
   e = document.createElement('div'); e.id = 'wsPolaroid'; e.title = '點一下關閉';
   e.style.cssText = 'position:fixed;left:50%;top:84px;z-index:45;background:#fff;padding:10px 10px 6px;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateX(-50%) rotate(-2.5deg) scale(.6);opacity:0;transition:transform .5s,opacity .5s;cursor:pointer;text-align:center;font:14px sans-serif;color:#333';
-  e.innerHTML = `<img src="${src}" style="display:block;width:min(360px,70vw);height:auto;border:1px solid #ddd"><div style="padding:7px 0 2px">🪔 Happy Deepavali ${S.date.getFullYear()}・燒結段合照</div>`;
+  e.innerHTML = `<img src="${src}" style="display:block;width:min(360px,70vw);height:auto;border:1px solid #ddd"><div style="padding:7px 0 2px">🪔 Happy Deepavali ${S.date.getFullYear()}・包裝區合照</div>`;
   e.onclick = () => e.remove(); document.body.appendChild(e);
   setTimeout(() => { e.style.opacity = '1'; e.style.transform = 'translateX(-50%) rotate(-2.5deg) scale(1)'; }, 500);
   setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 600); }, 9000);
@@ -8140,7 +8185,7 @@ function wsFrame() {
 function wsWatch(sl, id) {
   setTour(false); closeInfo(); if (isMobile()) closeSheets();
   if (activeSlot() !== sl) { const o = nextOcc(sl); if (o) warp(o.date, o.min); }
-  if (id === 'photo') { gmFollow(`🪔 ${fmtDate(S.date)} 屠妖節前一天：上午巡廠到燒結段時，op_Dashni 邀駐地GM合照`); return; }
+  if (id === 'photo') { gmFollow(`🪔 ${fmtDate(S.date)} 屠妖節前一天：上午巡廠到包裝區時，op_Dashni 邀駐地GM合照`); return; }
   const tick = () => { if (WS.on && WS.on.id === id) { const a = WS.on.A ? WS.on.A[1] : WS.on.a, p = a.w.g.getWorldPosition(new V3()), fl = a.fl, o = fl === 'out' ? [10, 24, 16] : [2, 15, 6]; setView(fl === '2F' ? 'in2' : fl === 'out' ? 'ext' : 'in1'); flyTo([p.x + o[0], p.y + o[1], p.z + o[2]], [p.x, p.y + 1, p.z], 1.2); WS.cam = { fly }; } else if (activeSlot() === sl) setTimeout(tick, 250); };
   tick();
   cfToast(`${sl.ev.icon} ${fmtDate(S.date)}：${sl.ev.name}`);
@@ -8150,8 +8195,8 @@ function wsWatch(sl, id) {
 addEvent({ id: 'ws_bday', cat: 'scene', last: true, icon: '🎂', name: '駐地GM生日・四位 OP 送蛋糕', place: '2F 幹部宿舍 2 號房門口', view: 'in2', cam: [56, H1 + 16, 18], tgt: [54.5, H1 + 1, 10.5],
   desc: '駐地GM生日（虛構日期：每年 12/18）那天，op_Baizura、op_Vasantha、OP_Selvaraju、op_Ct 下班回家後又帶著合買的蛋糕回到工廠，18:35 到 2F 幹部宿舍敲門，唱生日快樂歌。駐地GM又驚喜又感動。',
   slots: [{ lab: '生日 18:35', on: wsIsBday, s: 1115, e: 1145, lead: 1114, win: [1113, 1146], next: () => wsNext(wsIsBday, 1114), act() { wsWatch(this, 'bday'); } }] });
-addEvent({ id: 'ws_dv', cat: 'scene', last: true, icon: '🪔', name: '屠妖節前一天・穿傳統服合照', place: '廠房・燒結段', view: 'in1', cam: [16, 22, -40], tgt: [10.4, 0, -51.6],
-  desc: '屠妖節前最後一個上班日，全體印度同仁穿紗麗、Kurta 來上班。駐地GM上午巡廠到燒結段時，可愛的印度妹妹 op_Dashni 鼓起勇氣，邀駐地GM和當班 10 多位穿傳統服的印度同仁一起合照，資深的 op_Ganga 幫忙拍。',
+addEvent({ id: 'ws_dv', cat: 'scene', last: true, icon: '🪔', name: '屠妖節前一天・穿傳統服合照', place: '廠房・包裝區', view: 'in1', cam: [48, 22, -58], tgt: [44.4, 0, -41.6],
+  desc: '屠妖節前最後一個上班日，全體印度同仁穿紗麗、Kurta 來上班。駐地GM上午巡廠到包裝區時，可愛的印度妹妹 op_Dashni 鼓起勇氣，邀駐地GM和當班 10 多位穿傳統服的印度同仁一起合照，資深的 op_Ganga 幫忙拍。',
   slots: [{ lab: '節前一天 10:30', on: wsIsDvEve, s: 630, e: 668, lead: 629, win: [654, 668], next: () => wsNext(wsIsDvEve, 629), act() { wsWatch(this, 'photo'); } }] });
 addEvent({ id: 'ws_curry', cat: 'scene', last: true, icon: '🍛', name: '大廚請假・雞肉咖哩「呷！」', place: '2F 經理室', view: 'in2', cam: [-6, H1 + 14, 13], tgt: [-8.5, H1 + 1, 7.5],
   desc: '幹部大廚請假沒煮飯的那幾天（虛構：單數月第 3 個週二起連 3 個上班日），OP_Selvaraju 第一天上午 11:10 突然提著家裡煮的雞肉咖哩到經理室，對著駐地GM說：「呷！」',

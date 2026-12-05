@@ -72,6 +72,10 @@ button.sm{padding:4px 8px;font-size:12px}
 .il.hot{background:rgba(120,30,0,.8);color:#ffd2b0}
 .il.ok{background:rgba(0,70,35,.8)}
 .il.bad{background:rgba(110,0,0,.8)}
+.il.arr{background:rgba(13,110,96,.88);text-align:center;line-height:1.3}
+.il.arr small{font-size:10.5px;opacity:.9}
+.il.armx{background:rgba(47,111,168,.9);text-align:center;line-height:1.3}
+.il.armx small{font-size:10.5px;opacity:.9}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0d1520;z-index:20;font-size:15px;color:var(--sub)}
 #swLink{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:8px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.6);color:#ffc65a;font-size:13px;font-weight:600;text-decoration:none}
 #swLink:hover{background:rgba(255,176,32,.3)}
@@ -107,6 +111,11 @@ button.sm{padding:4px 8px;font-size:12px}
 #legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .il.wl{background:rgba(20,40,70,.75)}
 .il.wt{background:rgba(180,90,20,.85)}
+.il small{opacity:.8;font-weight:400}
+body.lblmin .il.vfme{display:block}
+.il.vfme{background:#ffc23a;color:#222;font-weight:700;box-shadow:0 0 0 3px rgba(255,194,58,.45);animation:vfPulse 1.2s ease-in-out infinite}
+@keyframes vfPulse{50%{box-shadow:0 0 0 7px rgba(255,194,58,.15)}}
+#vfToast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:rgba(60,40,20,.92);color:#fff;padding:8px 16px;border-radius:10px;border:1px solid #ffc23a;font-size:14px;transition:opacity .6s;pointer-events:none}
 @media (max-width:760px){#legend{display:none}}
 </style>
 <script type="importmap">
@@ -148,9 +157,11 @@ button.sm{padding:4px 8px;font-size:12px}
 (function () {
   // 通行碼 game（大小寫不限）。同一個瀏覽器分頁通過一次後，三個 3D 頁面互相切換不再詢問；關掉分頁重開要再輸入。
   // #og（產生分享縮圖）不顯示關卡。注意：這是網頁端的簡易關卡，看原始碼仍可繞過，不是資安防護。
+  // 3D 頁面的主程式會 await window.vfGateReady：通行碼通過（或免輸入）才開始建場景，打字才不會卡
+  var done; window.vfGateReady = new Promise(function (r) { done = r; });
   var g = document.getElementById('vfGate'), ok = false;
   try { ok = sessionStorage.getItem('vfGate') === '1'; } catch (e) {}
-  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); return; }
+  if (ok || location.hash === '#og') { g.parentNode.removeChild(g); done(); return; }
   var t = (document.title.split('-')[1] || '').trim();
   if (t) document.getElementById('vgPage').textContent = t + '・請輸入通行碼開始';
   var inp = document.getElementById('vgIn'), err = document.getElementById('vgE');
@@ -161,6 +172,7 @@ button.sm{padding:4px 8px;font-size:12px}
     if (inp.value.trim().toLowerCase() === 'game') {
       try { sessionStorage.setItem('vfGate', '1'); } catch (x) {}
       g.classList.add('out'); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 500);
+      setTimeout(done, 80);   // 讓淡出動畫先開始，再開始建場景
     } else {
       err.textContent = '通行碼不正確，請再試一次'; g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); inp.select();
     }
@@ -241,6 +253,83 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// 等通行碼通過才開始建 3D 場景（2026-12-05：建場景會卡住主執行緒，關卡打字要停 3 秒）
+if (window.vfGateReady) await window.vfGateReady;
+/* @@roster-begin（以下由 src/site/build.py 從 src/shared/vf_roster.js 自動帶入，請勿在這裡修改） */
+/* ================= 共用員工名冊（site.html 廠區配置＋jobshop.html 工段動線 共用） =================
+   正本在 src/shared/vf_roster.js；改完跑「建置廠區配置.bat」（python src/site/build.py），
+   會同時更新 site.html 與 jobshop.html 裡 @@roster-begin～@@roster-end 之間的內容。
+   - PROD：產線 207 人（前 29 位具名，其餘以固定亂數種子產生，每次都一樣）
+   - 班別：前 NN 位正常班、接著輪班 A 組 55、B 組 55（grpOf）
+   - 工段：每位產線員工固定一個工段（stnOf），兩頁都用同一個對應，找人才找得到 */
+const VF_ROSTER = (() => {
+  // [族群, 姓名, 性別, 髮型]  s 短髮、p 馬尾、l 長辮、b 髮髻、t 頭巾
+  const PROD = [
+    ['cn', '陳偉強', 'M', 's'], ['cn', '林美玲', 'F', 'p'], ['cn', '黃志明', 'M', 's'], ['cn', '李嘉欣', 'F', 's'], ['cn', '張國華', 'M', 's'],
+    ['my', 'Ahmad Faizal', 'M', 's'], ['my', 'Nor Syuhada', 'F', 't'], ['my', 'Muhammad Hafiz', 'M', 's'], ['my', 'op_Baizura', 'F', 't'], ['my', 'Mohd Azlan', 'M', 's'], ['my', 'op_Ct', 'F', 't'],
+    ['in', 'Ravi Kumar', 'M', 's'], ['in', 'op_Umadevi', 'F', 'b'], ['in', 'Suresh Muthu', 'M', 's'], ['in', 'OP_Selvaraju', 'F', 'l'],
+    ['vn', 'Nguyễn Văn An', 'M', 's'], ['vn', 'Trần Thị Mai', 'F', 'p'], ['vn', 'Lê Minh Tuấn', 'M', 's'], ['vn', 'Phạm Thị Hoa', 'F', 'l'], ['vn', 'Hoàng Văn Nam', 'M', 's'],
+    ['np', 'Ram Bahadur Thapa', 'M', 's'], ['np', 'Sita Gurung', 'F', 'b'], ['np', 'Bikash Tamang', 'M', 's'], ['np', 'op_Ganga', 'M', 's'], ['np', 'Krishna Rai', 'M', 's'], ['np', 'Suman Shrestha', 'M', 's'],
+    ['id', 'Budi Santoso', 'M', 's'], ['id', 'Siti Rahayu', 'F', 't'], ['id', 'Agus Setiawan', 'M', 's'],
+  ];
+  const OFFICE = [
+    ['cn', '駐地GM', 'M', 's', '駐地GM'], ['cn', 'admin_finance_1', 'F', 's', '財務主管'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'admin_HR', 'F', 't', '人事'],
+    ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'admin_Buyer', 'F', 't', '採購'], ['in', 'sales_1', 'F', 'l', '業務員'],
+    ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
+    ['in', 'ad_Rengasamy', 'M', 's', '生技幹部'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
+    // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線調來，總數仍 230；同日情境設定：sales_2 華人（家裡種水果）、admin_Assistant 改馬來人、admin_PC-Assistant 華人
+    ['cn', 'sales_2', 'F', 'p', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['cn', 'admin_PC-Assistant', 'M', 's', '生管助理'],
+  ];
+  const KITCHEN = [['my', '安娣_auntie', 'F', 't', '主廚'], ['my', 'Kamal Yusof', 'M', 's', '廚師'], ['id', 'Sri Wahyuni', 'F', 't', '廚房助理']];
+  const GUARDS = [['np', 'Dil Bahadur Gurung', 'M', 's', '警衛']];
+  /* 全廠 230 人：辦公室 19、廚房 3、警衛 1、產線 207（正常班 97＋輪班 A／B 組各 55）
+     族群：華人 30、馬來人 83、印度人 83、尼泊爾 20、越南 10、印尼 4（前 29 位產線為原有具名員工） */
+  const PROD_N = 29;
+  {
+    let sd = 20261202; const rr = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, pk = a => a[Math.floor(rr() * a.length)];
+    const NM = {
+      cnS: '陳林黃李張王吳劉蔡楊許鄭謝郭洪曾邱廖賴周葉蘇莊呂何羅梁'.split(''),
+      cnM: ['志強', '俊傑', '家偉', '文傑', '國良', '建華', '子豪', '偉明', '振宇', '嘉俊', '永康', '明輝', '耀祖', '健雄', '國棟'],
+      cnF: ['慧玲', '美華', '佩琪', '淑貞', '雅琪', '詩敏', '婉婷', '麗珠', '欣怡', '秀英', '曉雯', '靜宜'],
+      myM: ['Ahmad', 'Muhammad', 'Mohd', 'Amir', 'Hafiz', 'Faiz', 'Azri', 'Firdaus', 'Hakim', 'Irfan', 'Syafiq', 'Aiman', 'Danial', 'Haziq', 'Rizal', 'Shahrul', 'Fakhrul', 'Nazri', 'Arif', 'Khairul', 'Hisham', 'Iskandar'],
+      myM2: ['Faizal', 'Hafiz', 'Azlan', 'Zulkifli', 'Rahman', 'Hakimi', 'Ikhwan', 'Naim', 'Asyraf', 'Shafiq', 'Amirul', 'Hazwan', 'Syazwan', 'Ridhwan', 'Fikri', 'Akmal', 'Zaki', 'Aqil'],
+      myF: ['Nur', 'Siti', 'Nurul', 'Aisyah', 'Farah', 'Nor', 'Puteri', 'Ain', 'Wan'],
+      myF2: ['Aina', 'Izzati', 'Syafiqah', 'Hidayah', 'Amira', 'Liyana', 'Hana', 'Najwa', 'Balqis', 'Atiqah', 'Aishah', 'Fatimah', 'Nabila', 'Zulaikha', 'Sofea', 'Hanis'],
+      inM: ['Ravi', 'Suresh', 'Ganesh', 'Rajesh', 'Murugan', 'Siva', 'Arjun', 'Vinod', 'Prakash', 'Dinesh', 'Mani', 'Selvam', 'Karthik', 'Bala', 'Raju', 'Saravanan', 'Kumaran', 'Vasu', 'Thinesh', 'Logesh'],
+      inF: ['Priya', 'Kavitha', 'Lakshmi', 'Devi', 'Malar', 'Shanti', 'Revathi', 'Kamala', 'Saraswathi', 'Meena', 'Thilaga', 'Vani', 'Sangeetha', 'Pavithra'],
+      inL: ['Kumar', 'Muthu', 'Rajan', 'Pillai', 'Nair', 'Subramaniam', 'Krishnan', 'Ramasamy', 'Arumugam', 'Govindasamy', 'Maniam', 'Perumal', 'Velu', 'Sinnasamy'],
+      npM: ['Ram', 'Hari', 'Bikash', 'Krishna', 'Suman', 'Dipak', 'Ramesh', 'Gopal', 'Prem', 'Sanjay', 'Bishnu', 'Kiran', 'Rajan', 'Nabin', 'Arjun', 'Dil', 'Man'],
+      npL: ['Thapa', 'Gurung', 'Tamang', 'Magar', 'Rai', 'Shrestha', 'Limbu', 'Karki', 'Sherpa', 'Adhikari', 'Bhandari', 'Basnet'],
+      vnS: ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ'],
+      vnM: ['Hùng', 'Dũng', 'Long', 'Đức', 'Thắng', 'Quang', 'Hải', 'Phúc', 'Tài'], vnF: ['Lan', 'Thu', 'Hương', 'Ngọc', 'Linh', 'Trang'],
+    };
+    const GEN = {
+      cn: () => { const f = rr() < 0.4; return [pk(NM.cnS) + pk(f ? NM.cnF : NM.cnM), f, f ? pk(['p', 's', 'b']) : 's']; },
+      my: () => { const f = rr() < 0.4; return [f ? `${pk(NM.myF)} ${pk(NM.myF2)}` : `${pk(NM.myM)} ${pk(NM.myM2)}`, f, f ? (rr() < 0.88 ? 't' : 'p') : 's']; },
+      in: () => { const f = rr() < 0.35; return [`${pk(f ? NM.inF : NM.inM)} ${pk(NM.inL)}`, f, f ? pk(['l', 'b']) : 's']; },
+      np: () => { const f = rr() < 0.1; return [f ? `${pk(['Sita', 'Gita', 'Maya', 'Sarita'])} ${pk(NM.npL)}` : `${pk(NM.npM)}${rr() < 0.3 ? ' Bahadur' : ''} ${pk(NM.npL)}`, f, f ? 'b' : 's']; },
+      vn: () => { const f = rr() < 0.4; return [`${pk(NM.vnS)} ${f ? 'Thị' : 'Văn'} ${pk(f ? NM.vnF : NM.vnM)}`, f, f ? pk(['p', 'l']) : 's']; },
+    };
+    const used = new Set([...PROD, ...OFFICE, ...KITCHEN, ...GUARDS].map(x => x[1]).concat('Rohani Ismail', 'Nurul Aina', '劉淑芬', 'Farah Nadia', 'Nor Hidayah', 'Anita Nair', '蔡佩珊', '許雅婷', 'Aisyah Rahman')), list = []; // Nurul Aina 已改名 Nor Syuhada（包裝組長），保留舊名讓亂數名單不變
+    for (const [k, n] of [['cn', 18], ['my', 69], ['in', 76], ['np', 13], ['vn', 5]]) for (let c = 0; c < n; c++) { let g, t = 0; do g = GEN[k](); while (used.has(g[0]) && ++t < 60); used.add(g[0]); list.push([k, g[0], g[1] ? 'F' : 'M', g[2]]); }
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    PROD.push(...list);
+    // 辦公室族群異動（新增 3 席都是華人、admin_Assistant 華人→馬來）：從正常班區段尾端移除 2 位華人、1 位馬來產線員工，各族群人數不變
+    for (const nat of ['cn', 'cn', 'my']) { let j = 99; while (j >= PROD_N && PROD[j][0] !== nat) j--; PROD.splice(j, 1); }
+    // 2026-12-05 使用者指定置換員工（族群、性別不變，各族群人數不變）：正常班前兩位印度女性改為 op_Vasantha、op_Dashni（其餘 6 位直接改在上方名單）
+    { const nn = PROD.length - 110; let k = 0; for (let i = PROD_N; i < nn && k < 2; i++) if (PROD[i][0] === 'in' && PROD[i][2] === 'F') PROD[i] = ['in', ['op_Vasantha', 'op_Dashni'][k++], 'F', 'l']; }
+  }
+  const NN = PROD.length - 110;
+  const grpOf = i => i < NN ? 'N' : i < NN + 55 ? 'A' : 'B';
+  // 工段：site 的 8 個工段＋搬運；每班依下列順序循環分派（權重：成型／研磨／包裝／搬運各 3、燒結／尺寸檢查／充磁各 2、原料／成品倉各 1）
+  const STN = { raw: '原料進貨', mold: '成型', sinter: '燒結爐', grind: '研磨・清洗', qc: '尺寸檢查', mag: '充磁・檢查', pack: '包裝', ware: '成品倉', porter: '台車搬運' };
+  const PAT = ['mold', 'grind', 'pack', 'sinter', 'qc', 'porter', 'mag', 'mold', 'grind', 'pack', 'raw', 'sinter', 'porter', 'qc', 'mag', 'mold', 'grind', 'pack', 'ware', 'porter'];
+  // 使用者指定（2026-12-05）：這幾位都在包裝工段
+  const FIX = { op_Baizura: 'pack', op_Umadevi: 'pack', op_Vasantha: 'pack', OP_Selvaraju: 'pack', op_Ct: 'pack', op_Dashni: 'pack' };
+  const stnOf = i => { if (FIX[PROD[i][1]]) return FIX[PROD[i][1]]; const g = grpOf(i), j = g === 'N' ? i : g === 'A' ? i - NN : i - NN - 55; return PAT[j % PAT.length]; };
+  return { PROD, PROD_N, OFFICE, KITCHEN, GUARDS, NN, grpOf, STN, stnOf };
+})();
+/* @@roster-end */
 
 const V3 = THREE.Vector3;
 const $ = id => document.getElementById(id);
@@ -456,11 +545,24 @@ function updHeat(c, dt) {
 }
 
 /* ================= 作業員與任務 ================= */
+/* ---- 員工名冊（與 site.html 共用，src/shared/vf_roster.js）：每個角色換成「分在這個工段的正常班員工」真名；
+   從廠區配置找人跳過來（jobshop.html?who=姓名）時，把那個人排在他的工段第一位並標出來 ---- */
+const VF_GMAP = { moldA: 'raw', mold: 'mold', sinter: 'sinter', grind: 'grind', qc: 'qc', mag: 'mag', pack: 'pack', ware: 'ware', T: 'porter' };
+const VF_WHO = (() => { const q = new URLSearchParams(location.search).get('who'); if (!q) return null; const i = VF_ROSTER.PROD.findIndex(p => p[1] === q); return i < 0 ? null : { name: q, stn: VF_ROSTER.stnOf(i) }; })();
+const VF_LIST = {}; VF_ROSTER.PROD.forEach((p, i) => { if (VF_ROSTER.grpOf(i) === 'N') (VF_LIST[VF_ROSTER.stnOf(i)] ||= []).push(p[1]); });
+if (VF_WHO) { const L = VF_LIST[VF_WHO.stn] ||= []; const k = L.indexOf(VF_WHO.name); if (k >= 0) L.splice(k, 1); L.unshift(VF_WHO.name); }
+const VF_N = {}; let VF_ME = null;
+function vfName(group) { const s = VF_GMAP[group], L = VF_LIST[s]; if (!L || !L.length) return null; const k = VF_N[s] = (VF_N[s] ?? -1) + 1; return L[k % L.length]; }
 const workers = [], tasks = [];
-function makeWorker(group, name, home, st, suit = MAT.suit, hat = MAT.hat, face = 0) {
+function makeWorker(group, role0, home, st, suit = MAT.suit, hat = MAT.hat, face = 0) {
+  const role = role0.replace(/[A-Z0-9]+$/, ''), name = vfName(group) || role0;
   const g = person(suit, hat); g.position.copy(home); g.rotation.y = face;
-  const w = { g, group, name, home: home.clone(), homeSt: st, homeFace: face, x: home.x, z: home.z, st, face, state: 'idle', task: null, path: null, pi: 0, phase: 0, idleT: 0, homing: false, carry: null, retire: false };
-  w.lbl = label(name, group === 'T' ? 'il wt' : 'il wl', new V3(0, 3.2, 0), g);
+  const w = { g, group, name, role, home: home.clone(), homeSt: st, homeFace: face, x: home.x, z: home.z, st, face, state: 'idle', task: null, path: null, pi: 0, phase: 0, idleT: 0, homing: false, carry: null, retire: false };
+  w.lbl = label(name === role0 ? name : `${name}<small>・${role}</small>`, group === 'T' ? 'il wt' : 'il wl', new V3(0, 3.2, 0), g);
+  if (VF_WHO && name === VF_WHO.name && !VF_ME) {   // 從廠區配置找來的人：名牌變金色＋腳下光圈
+    VF_ME = w; w.lbl.classList.add('vfme');
+    const r = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.8, 36), new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0.9, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = 0.04; g.add(r);
+  }
   workers.push(w); return w;
 }
 function pose(w, walking, arm) {
@@ -627,7 +729,7 @@ box(5, 1.4, 4, MAT.machine, PX, 0.7, PZ, pressG); box(3, 0.4, 2.6, MAT.steel, PX
 for (const ox of [-1.9, 1.9]) for (const oz of [-1.4, 1.4]) cyl(0.22, 0.22, 5, MAT.steel, PX + ox, 3.5, PZ + oz, pressG);
 box(5, 1.4, 4, MAT.machine, PX, 6.3, PZ, pressG);
 const ram = box(2, 1.2, 1.8, MAT.steel, PX, 5.0, PZ, pressG);
-box(0.9, 0.08, 3.0, MAT.steel, PX, 1.45, PZ - 3.0, pressG).rotation.x = -0.15;
+box(0.9, 0.08, 2.0, MAT.steel, PX, 1.5, PZ - 2.25, pressG).rotation.x = 0.15;
 box(1.2, 1.6, 0.8, MAT.dark, PX - 3.2, 0.8, PZ + 1.6, pressG);
 const pressLamp = cyl(0.15, 0.15, 0.3, MAT.lampG, PX - 3.2, 1.8, PZ + 1.6, pressG);
 const HX = PX + 4.2;
@@ -654,13 +756,99 @@ function updPress(dt) {
       press.spawned = true; const m = newMagnet(); m.position.set(PX, 1.95, PZ - 1.0); scene.add(m);
       const i = c.magnets.length; c.magnets.push(m); c.pending++; stats.molded++;
       for (let j = 0; j < 8; j++) dust.spawn(PX + rnd(-1, 1), 1.9, PZ + rnd(-1, 1), rnd(-1, 1), rnd(.5, 1.5), rnd(-1, 1), .45, .43, .4, .5);
-      arcMove(m, c.tg.localToWorld(slotLocal(i)), 0.55, 1.0, () => { c.tg.attach(m); m.position.copy(slotLocal(i)); m.rotation.set(0, 0, 0); c.pending--; });
+      ARR.feed(m, () => c.tg.localToWorld(slotLocal(i)), () => { c.tg.attach(m); m.position.copy(slotLocal(i)); m.rotation.set(0, 0, 0); c.pending--; });
     }
     if (k >= 1) press.state = 'idle';
   } else ram.position.y = 5.0;
   pressLamp.material = press.state === 'stroke' ? MAT.lampG : MAT.dark;
   const f = hopper.level / hopper.cap; hopFill.visible = f > 0.01; hopFill.scale.setScalar(Math.cbrt(Math.max(f, 0.001)) * 0.96);
 }
+/* ================= 排列自動化：視覺定位＋SCARA 真空軟吸盤取放（2026/10 上線，觀察期中）=================
+   成型機沖壓出的生胚沿短滑槽落到「取料座」，相機拍照定位後，SCARA 以低壓矽膠吸盤吸起，
+   依配方排入料盤（4×3、間距固定）。滿盤由原流程送走。專案簡報：arrange_auto.html */
+const ARR = (() => {
+  const BX = PX - 4.2, BZ = PZ - 2.9, NEST = new V3(PX, 1.32, PZ - 3.55), L1 = 3.8, L2 = 3.6, AY = 3.7, ELB = 1;
+  const TIP0 = AY - 0.45 - 1.94;                       // quill 在 0 時吸盤底面高度
+  const g = new THREE.Group(); scene.add(g);
+  const MW = M(0xeef1f4, { metalness: .25, roughness: .45 }), MO = M(0xe8792b, { roughness: .5 }), MCup = M(0x3a8f5c, { roughness: .8 });
+  // 底座＋立柱＋燈號
+  cyl(0.8, 0.95, 0.3, MAT.dark, BX, 0.15, BZ, g, 24);
+  cyl(0.5, 0.58, AY - 0.4, MW, BX, 0.3 + (AY - 0.4) / 2, BZ, g, 20);
+  const lamp = cyl(0.13, 0.13, 0.32, MAT.lampG, BX, AY + 0.55, BZ, g, 12);
+  cyl(0.03, 0.03, 0.3, MAT.steel, BX, AY + 0.25, BZ, g, 6);
+  // 第一臂（肩）
+  const sh = new THREE.Group(); sh.position.set(BX, AY, BZ); g.add(sh);
+  cyl(0.6, 0.6, 0.5, MO, 0, 0, 0, sh, 20);
+  box(L1, 0.42, 0.72, MW, L1 / 2, 0, 0, sh);
+  // 第二臂（肘，低一階）
+  const el = new THREE.Group(); el.position.set(L1, -0.45, 0); sh.add(el);
+  cyl(0.48, 0.48, 0.5, MO, 0, 0, 0, el, 20);
+  box(L2, 0.36, 0.6, MW, L2 / 2, 0, 0, el);
+  cyl(0.34, 0.34, 0.42, MO, L2, 0, 0, el, 16);
+  // 升降軸＋真空吸盤
+  const q = new THREE.Group(); q.position.set(L2, 0, 0); el.add(q);
+  cyl(0.1, 0.1, 2.4, MAT.steel, 0, -0.6, 0, q, 10);
+  cyl(0.22, 0.16, 0.14, MCup, 0, -1.87, 0, q, 16);
+  // 取料座（滑槽末端）＋視覺相機
+  box(0.95, 0.1, 0.75, MAT.steel, NEST.x, NEST.y, NEST.z, g);
+  cyl(0.08, 0.08, NEST.y, MAT.dark, NEST.x, NEST.y / 2, NEST.z, g, 8);
+  const CP = new V3(NEST.x + (NEST.x > BX ? 0.95 : -0.95), 2.75, NEST.z);   // 相機在取料座外側斜拍，不擋吸盤
+  cyl(0.06, 0.06, 2.9, MAT.steel, CP.x, 1.45, CP.z, g, 8);
+  box(0.36, 0.3, 0.34, MAT.dark, CP.x, CP.y, CP.z, g);
+  const camLens = cyl(0.1, 0.1, 0.08, M(0x2ec8ff, { emissive: 0x2ec8ff, emissiveIntensity: .3 }), CP.x, CP.y - 0.18, CP.z, g, 12);
+  const bDir = NEST.clone().sub(CP), bLen = bDir.length();
+  const bGeo = new THREE.ConeGeometry(0.42, bLen, 20, 1, true); bGeo.translate(0, -bLen / 2, 0);
+  const beam = mesh(bGeo, new THREE.MeshBasicMaterial({ color: 0x2ec8ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), CP.x, CP.y, CP.z, g, false);
+  beam.quaternion.setFromUnitVectors(new V3(0, -1, 0), bDir.normalize());
+  const sign = label('', 'il arr', new V3(BX, AY + 1.6, BZ));
+  // IK：把吸盤移到 (x, z)，h＝吸盤底面世界高度
+  const pose = { x: NEST.x, z: NEST.z, h: 2.6 };
+  function apply() {
+    let dx = pose.x - BX, dz = pose.z - BZ; let d = Math.hypot(dx, dz);
+    const mx = L1 + L2 - 0.02, mn = Math.abs(L1 - L2) + 0.05;
+    if (d > mx) { dx *= mx / d; dz *= mx / d; d = mx; } if (d < mn) { dx *= mn / d; dz *= mn / d; d = mn; }
+    const c2 = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2))), t2 = Math.acos(c2) * ELB;
+    const t1 = Math.atan2(dz, dx) - Math.atan2(L2 * Math.sin(t2), L1 + L2 * Math.cos(t2));
+    sh.rotation.y = -t1; el.rotation.y = -t2; q.position.y = pose.h - TIP0;
+  }
+  apply();
+  const jobs = []; let cur = null, seq = [], si = 0, st = 0, from = null, held = null, flash = 0;
+  const stat = { n: 0, cyc: 0 };
+  function dur() { return Math.max(0.3, Math.min(1.8, P.press * 0.88)); }
+  function plan(job) {
+    const T = dur(), hi = 2.55, nh = NEST.y + 0.05 + 0.32, dst = job.slot(), ph = dst.y + 0.16;
+    return [
+      { x: NEST.x, z: NEST.z, h: hi, t: T * .22 },
+      { x: NEST.x, z: NEST.z, h: nh, t: T * .1, fn: () => { held = job.m; } },
+      { x: NEST.x, z: NEST.z, h: nh, t: T * .05 },
+      { x: NEST.x, z: NEST.z, h: hi, t: T * .1 },
+      { x: dst.x, z: dst.z, h: hi, t: T * .27 },
+      { x: dst.x, z: dst.z, h: ph, t: T * .1, fn: () => { held = null; job.done(); stat.n++; stat.cyc = stat.cyc ? stat.cyc * .8 + T * .2 : T; } },
+      { x: dst.x, z: dst.z, h: ph, t: T * .05 },
+      { x: dst.x, z: dst.z, h: hi, t: T * .11 },
+    ];
+  }
+  function feed(m, slot, done) {
+    arcMove(m, new V3(NEST.x, NEST.y + 0.05 + 0.16, NEST.z), Math.min(0.35, P.press * 0.3), 0.25, () => { m.rotation.set(0, 0, 0); flash = 0.35; jobs.push({ m, slot, done }); });
+  }
+  function update(dt) {
+    if (!cur && jobs.length) { cur = jobs.shift(); seq = plan(cur); si = 0; st = 0; from = { ...pose }; }
+    if (cur) {
+      const s = seq[si]; st += dt; const k = Math.min(1, st / s.t), e = ease(k);
+      pose.x = from.x + (s.x - from.x) * e; pose.z = from.z + (s.z - from.z) * e; pose.h = from.h + (s.h - from.h) * e;
+      if (k >= 1) { s.fn && s.fn(); si++; st = 0; from = { ...pose }; if (si >= seq.length) cur = null; }
+      apply();
+    }
+    if (held) held.position.set(pose.x, pose.h - 0.16, pose.z);
+    flash = Math.max(0, flash - dt);
+    beam.material.opacity = flash > 0 ? 0.22 * (flash / 0.35) : 0;
+    camLens.material.emissiveIntensity = flash > 0 ? 1.6 : 0.3;
+    lamp.material = cur ? MAT.lampG : MAT.dark;
+    sign.innerHTML = `🤖 排列自動化<br><small>已排 ${stat.n} 塊・取放 ${stat.cyc ? stat.cyc.toFixed(2) : '—'} s/塊</small>`;
+  }
+  return { g, feed, update, stat, get busy() { return !!cur || jobs.length > 0; } };
+})();
+pickable(ARR.g, 1);
 // 原料搬運＋倒料
 function startBag(w, t) {
   walkTo(w, RAW_STAND, S_RAW, () => {
@@ -966,20 +1154,103 @@ machine(S_PK, KX, KZ, {
     const m = c.magnets[pack.idx];
     if (m) { const p = m.getWorldPosition(new V3()); cam.position.x += (p.x - cam.position.x) * Math.min(1, dt * 10); cam.position.z += (p.z - cam.position.z) * Math.min(1, dt * 10); ring.position.set(p.x, p.y + 0.18, p.z); ring.visible = true; ringMat.color.set(m.userData.defect ? 0xff4040 : 0x3ddc84); }
     if (!pack.ready || !m) return;
-    pack.t += dt; if (pack.t < 0.45) return; pack.t = 0; pack.idx++; scene.attach(m);
+    pack.t += dt; if (pack.t < 0.45 || ARM.busy) return; pack.t = 0; pack.idx++; scene.attach(m);   // 機器手臂取放完才換下一塊
     if (m.userData.defect) {
       m.material = MAT.reject; stats.reject++;
       arcMove(m, new V3(38.8 + rnd(-0.9, 0.9), 0.3 + Math.min(0.8, rejectPile.length * 0.01), KZ - 1 + rnd(-0.7, 0.7)), 0.7, 1.5, () => { m.rotation.set(rnd(0, 3), rnd(0, 3), 0); rejectPile.push(m); if (rejectPile.length > 60) scene.remove(rejectPile.shift()); });
       log(`剔除不良品（${REASON[m.userData.defect]}）`, 'bad');
     } else {
-      const b = pack.box, i = b.count++, loc = boxSlot(i), dst = b.g.localToWorld(loc.clone()); stats.good++;
-      arcMove(m, dst, 0.6, 1.2, () => { b.g.attach(m); m.position.copy(loc); m.rotation.set(0, 0, 0); m.scale.setScalar(0.8); b.mags.push(m); }, (k, e) => m.scale.setScalar(1 - 0.2 * e));
-      if (b.count >= 24) sealBox(b);
+      const b = pack.box, i = b.count++, loc = boxSlot(i);
+      stats.good++;
+      ARM.pick(m, () => b.g.localToWorld(loc.clone()), () => {
+        b.g.attach(m); m.position.copy(loc); m.rotation.set(0, 0, 0); m.scale.setScalar(0.8); b.mags.push(m);
+        if (i === 11) ARM.spacer(b.g, 0.36, sh => b.mags.push(sh));   // 第一層排滿 → 放隔磁片
+        if (i === 23) sealBox(b);
+      });
     }
   },
-  done: c => pack.idx >= c.magnets.length,
+  done: c => pack.idx >= c.magnets.length && !ARM.busy,
   end(c) { c.magnets = []; c.state = 'empty'; ring.visible = false; cam.position.set(KX, 4.3, KZ); }
 });
+/* ================= 機器手臂導入（包裝裝箱，試運行中）=================
+   充磁後的磁鐵吸力強，人工裝箱易夾手、互吸碎裂、漏放隔磁片。六軸協作型手臂以非磁性（樹脂）吸盤
+   逐塊取放入箱，每排滿一層（12 塊）自動放一片隔磁片；滿 24 塊由包裝員封箱。
+   2026/11/02 起試運行，每天記錄成效；專案簡報：robot_arm.html */
+const ARM = (() => {
+  const BX = 48.8, BZ = -25.2, SPC = new V3(51.8, 0.95, -25.6), L1 = 3.6, L2 = 3.4, TL = 1.0, SY = 1.9;
+  const g = new THREE.Group(); scene.add(g);
+  const MW = M(0xf3f5f7, { metalness: .2, roughness: .4 }), MJ = M(0x2f6fa8, { roughness: .45 }), MP = M(0x3a3f46, { roughness: .8 });
+  // 底座＋安全區地標（協作型：人可在旁，速度受限）
+  cyl(0.85, 1.0, 0.4, MAT.dark, BX, 0.2, BZ, g, 24);
+  const zone = mesh(new THREE.RingGeometry(1.15, 1.3, 40), new THREE.MeshBasicMaterial({ color: 0xf5c518, side: THREE.DoubleSide }), BX, 0.03, BZ, g, false); zone.rotation.x = -Math.PI / 2;
+  const yaw = new THREE.Group(); yaw.position.set(BX, 0.4, BZ); g.add(yaw);
+  cyl(0.62, 0.7, 0.7, MW, 0, 0.35, 0, yaw, 20);
+  const shp = new THREE.Group(); shp.position.set(0, SY - 0.4, 0); yaw.add(shp);
+  const sj = cyl(0.5, 0.5, 0.9, MJ, 0, 0, 0, shp, 20); sj.rotation.x = Math.PI / 2;
+  box(L1, 0.55, 0.6, MW, L1 / 2, 0, 0, shp);
+  const elb = new THREE.Group(); elb.position.set(L1, 0, 0); shp.add(elb);
+  const ej = cyl(0.42, 0.42, 0.8, MJ, 0, 0, 0, elb, 18); ej.rotation.x = Math.PI / 2;
+  box(L2, 0.44, 0.48, MW, L2 / 2, 0, 0, elb);
+  const wr = new THREE.Group(); wr.position.set(L2, 0, 0); elb.add(wr);
+  const wj = cyl(0.3, 0.3, 0.6, MJ, 0, 0, 0, wr, 16); wj.rotation.x = Math.PI / 2;
+  cyl(0.18, 0.18, TL - 0.2, MW, 0, -(TL - 0.2) / 2 - 0.1, 0, wr, 12);
+  cyl(0.26, 0.2, 0.12, MP, 0, -TL + 0.06, 0, wr, 16);          // 非磁性樹脂吸盤
+  const lamp = cyl(0.14, 0.14, 0.3, MAT.lampG, BX, 0.55, BZ + 0.95, g, 12);
+  // 隔磁片供料台
+  box(1.9, SPC.y - 0.1, 1.5, MAT.steel, SPC.x, (SPC.y - 0.1) / 2, SPC.z, g);
+  const SPM = M(0xd9d2c3, { roughness: .9 });
+  for (let i = 0; i < 6; i++) box(1.7, 0.03, 1.3, SPM, SPC.x, SPC.y - 0.05 + i * 0.04, SPC.z, g, false);
+  const sign = label('', 'il armx', new V3(BX, 6.2, BZ));
+  label('隔磁片', 'il', new V3(SPC.x, SPC.y + 0.8, SPC.z));
+  // IK：吸盤底面到 (x, y, z)，工具保持朝下
+  const pose = new V3(BX + 3, 2.8, BZ);
+  function apply() {
+    const dx = pose.x - BX, dz = pose.z - BZ; let r = Math.hypot(dx, dz);
+    yaw.rotation.y = -Math.atan2(dz, dx);
+    let h = pose.y + TL - SY; let d = Math.hypot(r, h);
+    const mx = L1 + L2 - 0.02, mn = Math.abs(L1 - L2) + 0.3;
+    if (d > mx) { r *= mx / d; h *= mx / d; d = mx; } if (d < mn) { r *= mn / d; h *= mn / d; d = mn; }
+    const c2 = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2))), a2 = Math.acos(c2);
+    const t1 = Math.atan2(h, r) + Math.atan2(L2 * Math.sin(a2), L1 + L2 * Math.cos(a2)), t2 = -a2;
+    shp.rotation.z = t1; elb.rotation.z = t2; wr.rotation.z = -(t1 + t2);
+  }
+  apply();
+  const T = 0.75;                                  // 試運行節拍（每塊動作時間，模擬秒）
+  const q = []; let cur = null, seq = [], si = 0, st = 0, from = null, held = null, heldOff = 0.16;
+  const stat = { n: 0, sp: 0 };
+  function plan(j) {
+    const A = j.from(), hi = Math.max(A.y, 1.6) + 1.3, Bp = j.to(), hb = Math.max(Bp.y, 1.6) + 1.3, off = j.off;
+    return [
+      { p: new V3(A.x, hi, A.z), t: T * .22 },
+      { p: new V3(A.x, A.y + off, A.z), t: T * .1, fn: () => { held = j.obj; heldOff = off; j.grab && j.grab(); } },
+      { p: new V3(A.x, hi, A.z), t: T * .1 },
+      { p: new V3(Bp.x, hb, Bp.z), t: T * .3 },
+      { p: new V3(Bp.x, Bp.y + off, Bp.z), t: T * .1, fn: () => { held = null; j.done(); } },
+      { p: new V3(Bp.x, hb, Bp.z), t: T * .18 },
+    ];
+  }
+  // 磁鐵：從料盤取到箱內
+  function pick(m, to, done) { q.push({ obj: m, off: 0.16, from: () => m.getWorldPosition(new V3()), to, grab: () => scene.attach(m), done: () => { stat.n++; done(); } }); }
+  // 隔磁片：從供料台放到箱內一層之上
+  function spacer(boxG, y, done) {
+    const sh = box(1.7, 0.03, 1.3, SPM, SPC.x, SPC.y + 0.2, SPC.z, scene, false);
+    q.push({ obj: sh, off: 0.02, from: () => new V3(SPC.x, SPC.y + 0.2, SPC.z), to: () => boxG.localToWorld(new V3(0, y, 0)), done: () => { boxG.attach(sh); sh.position.set(0, y, 0); sh.rotation.set(0, 0, 0); stat.sp++; done(sh); } });
+  }
+  function update(dt) {
+    if (!cur && q.length) { cur = q.shift(); seq = plan(cur); si = 0; st = 0; from = pose.clone(); }
+    if (cur) {
+      const s = seq[si]; st += dt; const k = Math.min(1, st / s.t), e = ease(k);
+      pose.lerpVectors(from, s.p, e);
+      if (k >= 1) { s.fn && s.fn(); si++; st = 0; from = pose.clone(); if (si >= seq.length) cur = null; }
+      apply();
+    }
+    if (held) { held.position.set(pose.x, pose.y - heldOff, pose.z); held.rotation.set(0, 0, 0); }
+    lamp.material = cur ? MAT.lampG : MAT.dark;
+    sign.innerHTML = `🦾 機器手臂・試運行中<br><small>裝箱 ${stat.n} 塊・隔磁片 ${stat.sp} 片・節拍 ${(T * 1).toFixed(2)} s</small>`;
+  }
+  return { g, pick, spacer, update, stat, get busy() { return !!cur || q.length > 0; } };
+})();
+pickable(ARM.g, 6);
 function updPackBoxes() {
   if (pack.sealed && !pack.sealed.task) {
     const sp = STAGING.find(s => !s.box && !s.res); if (!sp) return;
@@ -1156,12 +1427,12 @@ log('模擬開始：工段式生產，台車由搬運員推送', 'ok');
 /* ================= UI ================= */
 const STAGES = [
   { name: '原料進貨', st: S_RAW, cam: [-70, 26, 4], tgt: [-88, 1, -19], desc: '大貨車倒車靠進原料口，將磁粉一袋一袋卸到原料區棧板。原料員再把磁粉扛到成型區倒入料斗（黃色動線）。' },
-  { name: '成型工段', st: S_MOLD, cam: [-49, 21, -4], tgt: [-49, 1.5, 21], desc: '空台車進入「待加工區」（青框），成型員推到成型機前，沖壓出 12 塊生胚排入料盤，再推到「完成區」（綠框）等搬運員送往燒結區。' },
+  { name: '成型工段', st: S_MOLD, cam: [-49, 21, -4], tgt: [-49, 1.5, 21], desc: '空台車進入「待加工區」（青框），成型員推到成型機前；成型機沖壓出生胚落到取料座，<b>🤖 排列自動化</b>（2026/10 上線、觀察期中）由相機定位、SCARA 手臂低壓吸盤排入料盤（12 塊、間距固定），成型員不再手工排盤，只負責推車與巡檢。滿盤推到「完成區」（綠框）等搬運員送往燒結區。<a href="arrange_auto.html" target="_blank" style="color:#7fd3ff">▶ 專案簡報</a>' },
   { name: '燒結工段', st: S_SIN, cam: [-29, 42, 2], tgt: [-30, 0, -22], desc: '台車在爐前排隊，燒結員依批次推入燒結爐（屋頂為觀察窗），關門升溫至約 1300°C；出爐後推到冷卻區，冷卻完成再推到完成區。' },
   { name: '研磨工段', st: S_GR, cam: [-6, 25, -2], tgt: [-6, 1.5, 25], desc: '研磨員依序把台車推到 4-1 端面研磨（定厚度）→ 4-2 振動研磨（倒角去毛邊）→ 4-3 吊車浸入超音波清洗、純水漂洗、熱風乾燥。' },
   { name: '尺寸檢查', st: S_QC, cam: [12, 18, 2], tgt: [12, 1.5, -20], desc: '品檢員把台車推入雷射量測站，量測長寬高，超差者標記為黃色。' },
   { name: '充磁與磁性檢查', st: S_MAG, cam: [28, 18, -2], tgt: [28, 1.5, 21], desc: '充磁員把台車推入充磁線圈，脈衝放電使磁鐵磁化，再以高斯計檢查磁通，不足者標記為紫色。' },
-  { name: '包裝工段', st: S_PK, cam: [46, 21, 4], tgt: [46, 1.5, -18], desc: '視覺相機逐塊檢查，不良品丟入紅色不良品箱，良品裝箱（每箱 24 塊）。封箱後包裝員搬到成品箱暫存區；空台車由搬運員送回成型區（橘色動線）。' },
+  { name: '包裝工段', st: S_PK, cam: [46, 21, 4], tgt: [46, 1.5, -18], desc: '視覺相機逐塊檢查，不良品丟入紅色不良品箱。<b>🦾 機器手臂導入</b>（進行中，2026/11/02 起試運行）：六軸協作型手臂以非磁性吸盤把良品逐塊裝箱，每層 12 塊排滿自動放隔磁片；滿 24 塊由包裝員封箱、搬到成品箱暫存區；空台車由搬運員送回成型區（橘色動線）。 <a href="robot_arm.html" target="_blank" style="color:#7fd3ff">▶ 專案簡報</a>' },
   { name: '裝箱入庫', st: S_WH, cam: [64, 22, -4], tgt: [66, 2, 18], desc: '搬運員把暫存區的成品箱搬進成品倉上架（綠色動線），先進先出。' },
   { name: '出貨', st: S_WH, cam: [78, 26, 0], tgt: [96, 2, 20], desc: '倉庫累積 8 箱時出貨車到廠，倉管員與搬運員把成品箱搬上車（紫色動線），裝滿後駛離。' },
 ];
@@ -1247,6 +1518,12 @@ function fitPos(pos, tgt) { const a = camera.aspect, f = a < 1 ? Math.min(2.3, 0
 function flyTo(pos, tgt, dur = 1.8) { fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: fitPos(pos, tgt), t1: new V3(...tgt) }; }
 const OVERVIEW = () => camera.aspect < 1 ? [[-175, 135, 85], [0, 0, 0]] : [[0, 125, 105], [0, 0, 0]];
 { const [op, ot] = OVERVIEW(); camera.position.set(...op); controls.target.set(...ot); }
+if (VF_ME) setTimeout(() => {   // 從廠區配置「到工段動線看他」跳過來：鏡頭飛到這個人
+  flyTo([VF_ME.x + 10, 16, VF_ME.z + 18], [VF_ME.x, 1, VF_ME.z], 2);
+  const t = document.createElement('div'); t.id = 'vfToast'; t.textContent = `📍 ${VF_ME.name}・${VF_ME.role}（${VF_ROSTER.STN[VF_WHO.stn]}工段，金色名牌）`; document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 700); }, 7000);
+}, 800);
+else if (new URLSearchParams(location.search).get('who')) console.warn('找不到這位產線員工：', new URLSearchParams(location.search).get('who'));
 $('bOverview').onclick = () => { setTour(false); selStage = -1; document.querySelectorAll('.stg').forEach(e => e.classList.remove('sel')); closeInfo(); const [op, ot] = OVERVIEW(); fly = { t: 0, dur: 1.8, p0: camera.position.clone(), t0: controls.target.clone(), p1: new V3(...op), t1: new V3(...ot) }; };
 controls.addEventListener('start', () => { fly = null; if (tour.on) setTour(false); });
 
@@ -1292,7 +1569,7 @@ function updUI() {
 /* ================= 主迴圈 ================= */
 function step(dt) {
   S.time += dt;
-  updInbound(dt); genBag(); updPress(dt);
+  updInbound(dt); genBag(); updPress(dt); ARR.update(dt); ARM.update(dt);
   pipeline(S_MOLD); updSinter(dt); pipeline(S_GR); pipeline(S_QC); pipeline(S_MAG); pipeline(S_PK);
   updPackBoxes(); updWare(); genTransport(); dispatch();
   workers.forEach(w => updWorker(w, dt)); syncPorters();

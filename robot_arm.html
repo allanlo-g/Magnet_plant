@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtual Factory @Nanyang 機器手臂導入（進行中）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/robot_arm.html">
+<meta property="og:title" content="Virtual Factory @Nanyang 機器手臂導入（進行中）">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-robot.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="機器手臂導入：充磁後裝箱，不再用手">
+<meta property="og:description" content="磁鐵工廠包裝工段機器手臂導入（進行中）：痛點、目標、歷程、試運行每日紀錄、問題對策、期中成效、監控與驗收條件。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 版面：上方章節列 → 16:9 動畫舞台（1280×720 等比縮放）→ 控制列 → 旁白。
+   色票取自磁鐵本身：S 極藍＝Tiptop ERP、燒結爐火橘＝MES、N 極紅＝異常／痛點、AI 青＝AI 引擎；中性色帶鋼材冷灰。 */
+:root{
+  --bg:#E7EBEE; --panel:#FFFFFF; --stage:#F5F7F8; --ink:#16202A; --mute:#5A6773; --line:#C2CBD3;
+  --erp:#2D5DA8; --mes:#C2551C; --ai:#0D8273; --north:#B5332A; --ok:#2C7A4B; --fog:#222C36; --onfog:#EEF2F5;
+  --f-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+    --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+  --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+  color-scheme:dark;
+}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1280px;margin:0 auto;padding-block:18px 28px;display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
+header h1 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px;letter-spacing:.04em}
+#backMtg{display:inline-block;margin-left:12px;padding:2px 10px;border-radius:8px;border:1px solid #c4122f;color:#e8566b;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;letter-spacing:0}
+#backMtg:hover{background:rgba(196,18,47,.15)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:500 13px var(--f-body);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}
+nav button.on{background:var(--mes);border-color:var(--mes);color:#fff}
+nav button:hover{border-color:var(--mes)}
+button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.wrap{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/9;max-width:100%;touch-action:pan-y;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wrap:fullscreen{border-radius:0;border:none;background:var(--stage)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;color:var(--ink);font-size:16px;line-height:1.45}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl button{font:700 14px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+.ctrl button.pri{background:var(--mes);border-color:var(--mes);color:#fff;min-width:96px}
+.track{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--mes)}
+.ctr{font:500 13px var(--f-mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.narr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.narr h2{margin:0 0 6px;font-size:19px;font-weight:900;text-wrap:balance}
+.narr p{margin:0;max-width:68ch;color:var(--ink)}
+.narr ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.narr .lbl{font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--mes);text-transform:uppercase;margin-bottom:4px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:12.5px}
+button{touch-action:manipulation}
+/* 劇場模式：手機點畫面進入，直拿時自動轉橫；左右點按／滑動換幕，中間點按暫停 */
+.tz,.tclose,.tbar,.thint,.pbadge{display:none}
+.wrap.theater{position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:50;border:none;border-radius:0;aspect-ratio:auto;max-width:none;touch-action:none}
+.wrap.theater.rot{width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:0 0}
+.wrap.theater .tz{display:block;position:absolute;top:0;bottom:0;z-index:20;-webkit-tap-highlight-color:transparent}
+.tz.l{left:0;width:28%}.tz.m{left:28%;width:44%}.tz.r{right:0;width:28%}
+.wrap.theater .tclose{display:grid;place-items:center;position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:30;width:44px;height:44px;border-radius:50%;border:none;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:20px;cursor:pointer}
+.wrap.theater .tbar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;z-index:30;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.tbar i{display:block;height:100%;width:0;background:var(--mes)}
+.wrap.theater.ispaused .pbadge{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:30px;z-index:25;pointer-events:none}
+@media (max-width:760px){
+  .narr{grid-template-columns:1fr;padding:16px}
+  header h1 small{display:block;margin:0}
+  .app>*,header>*{min-width:0}
+  header{display:grid}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:16px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;min-height:38px;padding:4px 14px;font-size:14px}
+  .ctrl{display:grid;grid-template-columns:60px 1fr 60px;gap:8px}
+  .ctrl .ctr{white-space:nowrap;align-self:center}
+  .ctrl button{min-height:46px;font-size:16px}
+  .ctrl .track{grid-column:1 / -1;order:4;min-width:0}
+  .ctrl .ctr{order:5}
+  .ctrl #bFs{grid-column:2 / -1;order:6}
+  .wrap:not(.theater) .thint{display:block;position:absolute;right:8px;bottom:8px;z-index:20;background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--panel);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+}
+
+/* ===== 舞台元件 ===== */
+.ab{position:absolute}
+.bx{position:absolute;box-sizing:border-box;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);padding:12px 16px}
+.erp{border-color:var(--erp);background:color-mix(in srgb,var(--erp) 8%,var(--panel))}
+.mes{border-color:var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel))}
+.ai{border-color:var(--ai);background:color-mix(in srgb,var(--ai) 9%,var(--panel))}
+.pain{border-color:var(--north);background:color-mix(in srgb,var(--north) 7%,var(--panel))}
+.core{border:none;background:var(--ink);color:var(--panel)}
+.ov{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+.sh{position:absolute;left:56px;top:30px;display:flex;gap:14px;align-items:baseline}
+.sh .no{font:700 18px var(--f-mono);color:var(--mes)}
+.sh b{font-size:32px;font-weight:900;letter-spacing:.01em}
+.mono{font-family:var(--f-mono)}
+.chip{display:inline-block;font-size:14px;font-weight:500;padding:3px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.tag{font:700 12px var(--f-mono);letter-spacing:.08em}
+.ttl{font-size:22px;font-weight:900}
+.mute{color:var(--mute)}
+.c-erp{color:var(--erp)} .c-mes{color:var(--mes)} .c-ai{color:var(--ai)} .c-n{color:var(--north)} .c-ok{color:var(--ok)}
+
+.dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--c,var(--mes));offset-rotate:0deg;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c,var(--mes)) 22%,transparent);animation:mv var(--t,3s) linear var(--d,0s) infinite both;z-index:5}
+@keyframes mv{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.ring{position:absolute;border:2.5px solid var(--c,var(--ai));border-radius:50%;animation:ring 1.6s ease-out var(--d,0s) infinite both}
+@keyframes ring{0%{transform:scale(.3);opacity:0}10%{opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1s) ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.a-up{animation:up .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.a-fade{animation:fade .8s ease var(--d,0s) both}
+@keyframes fade{from{opacity:0}}
+.a-pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.a-left{animation:lft .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes lft{from{opacity:0;transform:translateX(-30px)}}
+.a-none{}
+
+/* 封面 */
+.kick{font:700 15px var(--f-mono);letter-spacing:.14em;color:var(--mes)}
+.hero{font-size:74px;font-weight:900;line-height:1.12;letter-spacing:.01em}
+.hero .hl{color:var(--mes)}
+.lead{font-size:20px;color:var(--mute);width:660px;line-height:1.6}
+.mag{position:absolute;display:flex;border-radius:6px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.mag span{flex:1;display:grid;place-items:center;color:#fff;font:900 30px var(--f-mono)}
+.qr{display:grid;gap:1px}
+.qr i{width:7px;height:7px;background:transparent}
+.qr i.k{background:var(--ink)}
+
+/* 台車 */
+.cart{position:absolute;width:64px;height:30px;background:var(--mes);border-radius:5px;color:#fff;font:700 13px var(--f-mono);display:grid;place-items:center;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cart::before,.cart::after{content:"";position:absolute;bottom:-7px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.cart::before{left:8px}.cart::after{right:8px}
+
+/* 現況 */
+.fog{background:var(--fog);color:var(--onfog);border:none;display:grid;place-items:center;text-align:center;animation:fog 4s ease-in-out .6s infinite alternate both}
+@keyframes fog{from{opacity:.82}to{opacity:.96}}
+.st{border-radius:8px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;padding:6px}
+.st small{display:block;font:500 11px var(--f-mono);color:var(--mute)}
+.pain b{font:700 12px var(--f-mono);letter-spacing:.1em;color:var(--north)}
+.pain p{margin:4px 0 0;font-size:17px;font-weight:700;line-height:1.4}
+
+/* 架構 */
+.layer{display:flex;gap:18px;align-items:flex-start}
+.layer .lab{flex:0 0 150px}
+.layer .lab b{display:block;font-size:19px;font-weight:900}
+.layer .lab small{font-size:12px;color:var(--mute)}
+.ftag{position:absolute;font:700 12px var(--f-mono);padding:2px 7px;border-radius:4px;color:#fff;z-index:6}
+
+/* 工單拆批 */
+.lot{position:absolute;width:62px;height:50px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;text-align:center;font:700 12px var(--f-mono);line-height:1.15}
+.lot small{font-weight:500;color:var(--mute);font-size:10px}
+.lot.hot{animation:up .5s var(--d) both, hot .5s ease calc(var(--d) + 3s) forwards}
+@keyframes hot{to{background:var(--mes);border-color:var(--mes);color:#fff;transform:scale(1.18);box-shadow:0 6px 18px rgba(0,0,0,.25)}}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:15px;margin-top:10px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-family:var(--f-mono);font-weight:700}
+
+/* 報工 */
+.zone{border:2px dashed var(--line);background:transparent}
+.zl{position:absolute;left:14px;top:8px;font-weight:900;font-size:18px}
+.gate{position:absolute;width:10px;height:150px;background:var(--ai);border-radius:4px}
+.gl{position:absolute;font:700 12px var(--f-mono);color:var(--ai)}
+.cnt{font:700 40px var(--f-mono);color:var(--mes);line-height:1.1;font-variant-numeric:tabular-nums}
+.op{position:absolute;width:40px;height:70px}
+.op::before{content:"";position:absolute;left:10px;top:0;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.op::after{content:"";position:absolute;left:4px;top:24px;width:32px;height:44px;border-radius:12px 12px 4px 4px;background:var(--erp)}
+.bub{position:absolute;background:var(--panel);border:1.5px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:17px;white-space:nowrap}
+.log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.log li{font-size:13.5px;line-height:1.35;border-left:3px solid var(--ai);padding-left:9px}
+.log li span{display:block;font:500 11.5px var(--f-mono);color:var(--mute)}
+.log li.ai{border-color:var(--mes)}
+.tier b{display:block;font-size:19px;font-weight:900;margin:4px 0}
+.tier p{margin:0;font-size:15px;color:var(--mute)}
+.tier em{font-style:normal;font:700 13px var(--f-mono)}
+
+/* 履歷 */
+.node{position:absolute;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font:700 14px var(--f-mono);animation:lit .4s ease var(--d) forwards;z-index:3}
+@keyframes lit{to{background:var(--mes);border-color:var(--mes);color:#fff}}
+.nl{position:absolute;width:140px;text-align:center;font-weight:700;font-size:15px}
+.rec{padding:10px 12px;border-top:4px solid var(--mes)}
+.rec div{font:500 12.5px var(--f-mono);line-height:1.65;white-space:nowrap}
+.rec div b{font-family:var(--f-body);font-size:13px;color:var(--mute);font-weight:500}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chain span{font:700 14px var(--f-mono);padding:5px 10px;border-radius:6px;background:color-mix(in srgb,var(--panel) 14%,transparent);border:1px solid color-mix(in srgb,var(--panel) 40%,transparent)}
+.chain i{font-style:normal;color:var(--mes);font-weight:900}
+.big{font-size:42px;font-weight:900;color:var(--mes);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* 追溯 */
+.tn{display:flex;flex-direction:column;justify-content:center}
+.tn small{font-size:12px;color:var(--mute)}
+.tn b{font:700 15px var(--f-mono)}
+.timer{font:700 46px var(--f-mono);color:var(--north);font-variant-numeric:tabular-nums}
+
+/* AI 卡片 */
+.aic{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.aic .tag{color:var(--ai)}
+.aic b{font-size:19px;font-weight:900;line-height:1.3}
+.aic p{margin:0;font-size:14px;color:var(--mute);line-height:1.55}
+.mini{margin-top:auto;height:62px;position:relative;border-radius:8px;background:color-mix(in srgb,var(--ai) 10%,transparent);overflow:hidden}
+.m-code i{position:absolute;left:12px;height:6px;border-radius:3px;background:var(--ai);transform-origin:left;animation:grow 2.4s ease infinite}
+@keyframes grow{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.m-voice{display:flex;align-items:center;justify-content:center;gap:4px}
+.m-voice i{width:6px;height:40px;border-radius:3px;background:var(--ai);animation:vb .9s ease-in-out infinite alternate}
+@keyframes vb{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.m-vis .mg{position:absolute;top:14px;width:46px;height:34px;border-radius:4px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.m-vis .scan{position:absolute;top:6px;bottom:6px;width:3px;background:var(--ai);box-shadow:0 0 10px var(--ai);animation:scan 2.4s linear infinite}
+@keyframes scan{from{left:8px}to{left:calc(100% - 10px)}}
+.m-vis .bad{position:absolute;top:10px;width:54px;height:42px;border:2px solid var(--north);border-radius:5px;animation:blink 2.4s steps(1) infinite}
+@keyframes blink{0%,55%{opacity:0}56%,100%{opacity:1}}
+.m-run i{position:absolute;top:26px;width:12px;height:12px;border-radius:3px;background:var(--mes);animation:run 3s ease-in-out infinite}
+@keyframes run{0%{left:8px}45%,55%{left:calc(50% - 6px)}100%{left:calc(100% - 20px)}}
+.m-chat span{position:absolute;font-size:12px;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.m-chat .q{left:8px;top:6px;background:var(--panel);border:1px solid var(--line)}
+.m-chat .a{right:8px;top:32px;background:var(--ai);color:#fff;animation:pop .5s ease 1s both infinite alternate}
+.m-doc i{position:absolute;top:10px;width:30px;height:40px;border-radius:3px;background:var(--panel);border:1.5px solid var(--ai);animation:up .6s ease both}
+
+/* 戰情 */
+.mon{padding:0;border:2px solid var(--ink);background:var(--panel)}
+.zn{position:absolute;border-radius:8px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--stage) 60%,var(--panel));font-weight:700;font-size:14px;padding:6px 10px}
+.zn em{position:absolute;right:8px;bottom:6px;font:700 20px var(--f-mono);font-style:normal;color:var(--mes)}
+.zn.warn{border-color:var(--north);animation:wz 1.2s ease-in-out infinite alternate}
+@keyframes wz{to{box-shadow:0 0 0 5px color-mix(in srgb,var(--north) 30%,transparent)}}
+.kpi small{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.bar{position:absolute;bottom:0;width:34px;background:var(--mes);border-radius:4px 4px 0 0;transform-origin:bottom;animation:gy 1s cubic-bezier(.2,.7,.2,1) var(--d) both}
+@keyframes gy{from{transform:scaleY(0)}}
+.tick{white-space:nowrap;overflow:hidden}
+.tick span{display:inline-block;animation:tk 16s linear infinite;font-size:14px}
+@keyframes tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+
+/* 時程 */
+.gbar{position:absolute;height:40px;border-radius:7px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;transform-origin:left;animation:gx .9s cubic-bezier(.2,.7,.2,1) var(--d) both;white-space:nowrap;overflow:hidden}
+@keyframes gx{from{transform:scaleX(0)}}
+.mile{position:absolute;width:14px;height:14px;background:var(--north);transform:rotate(45deg)}
+.dec{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
+.dec div{font-size:14.5px;line-height:1.5}
+.dec b{display:block;font-size:16px;color:var(--mes)}
+
+/* 效益 */
+.ben{display:grid;grid-template-columns:200px 1fr 50px 1fr;align-items:center;gap:12px;padding:10px 22px}
+.ben .k{font-weight:900;font-size:19px}
+.ben .was{font-size:19px;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--north)}
+.ben .arr{color:var(--mes);font-weight:900;font-size:24px;text-align:center}
+.ben .now{font-size:26px;font-weight:900;color:var(--mes)}
+
+
+/* ===== KPI 簡報元件 ===== */
+:root{--amber:#B07A06}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--amber:#E7B341}}
+:root[data-theme="dark"]{--amber:#E7B341}
+.lt{display:inline-flex;align-items:center;gap:4px;font:700 13px var(--f-body);padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap;vertical-align:middle}
+.lt-g{background:var(--ok)} .lt-y{background:var(--amber);color:#16202A} .lt-r{background:var(--north)}
+.kpic{display:flex;flex-direction:column;gap:2px}
+.kpic small{font-size:13px;color:var(--mute)} .kpic b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.kpic .lt{align-self:flex-start}
+.dim{display:flex;align-items:center;gap:12px;border-width:2px}
+.dim b{font-size:24px;font-weight:900}
+.dl{width:46px;height:46px;border-radius:10px;color:#fff;display:grid;place-items:center;font:700 22px var(--f-mono)}
+:root[data-theme="dark"] .dl,.dl{color:var(--panel)}
+.kchip{display:flex;align-items:center;font-size:16px;font-weight:700;padding:8px 14px}
+table.dict{width:100%;border-collapse:collapse;font-size:15.5px}
+table.dict th{text-align:left;font:700 12.5px var(--f-mono);letter-spacing:.06em;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px}
+table.dict td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.dict tr.a-left{animation-fill-mode:both}
+.cad{display:flex;flex-direction:column;border-width:2px;padding:18px 22px}
+.cb{width:64px;height:64px;border-radius:14px;color:var(--panel);display:grid;place-items:center;font-size:34px;font-weight:900;margin-bottom:10px}
+.ct{font-size:26px;font-weight:900}
+.cw{font:700 16px var(--f-mono);color:var(--mes);margin:4px 0 2px}
+.ci{font-size:17px;padding:7px 0;border-top:1px solid var(--line)}
+.lamp{display:flex;flex-direction:column;align-items:flex-start;border-width:2px;padding:18px 22px}
+.lamp b{font-size:24px;font-weight:900;margin-top:10px}
+.bulb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 0%,transparent)}
+.wkrow{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.wk{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 4px}
+.wk small{font:700 12px var(--f-mono);color:var(--mute)} .wk b{font:700 20px var(--f-mono)}
+.seg{display:grid;place-items:center;color:#fff;font:700 16px var(--f-mono);border-radius:6px;transform-origin:left;animation:gx .7s cubic-bezier(.2,.7,.2,1) var(--d) both}
+.agi{display:flex;align-items:center;gap:18px;padding:10px 22px}
+.step{position:absolute;width:162px;height:80px;border-radius:12px;border:2px solid var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center}
+.step b{font-size:21px;font-weight:900} .step small{font-size:13px;color:var(--mute)}
+.trend{padding:14px 20px}
+.role{display:flex;align-items:center;gap:18px;padding:0 22px 0 0;overflow:hidden}
+.role .rb{align-self:stretch;width:10px}
+.role b{font-size:20px;font-weight:900;width:290px;flex:none}
+.role span{font-size:16.5px;color:var(--mute)}
+.ms{position:absolute;width:270px;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.ms::before{content:"";position:absolute;left:0;top:-17px;width:14px;height:14px;background:var(--mes);transform:rotate(45deg)}
+.ms span{font-size:15px;font-weight:700} .ms b{font-size:20px;font-weight:900} .ms small{font-size:14px;color:var(--mute)}
+body.og{padding:0;overflow:hidden;background:var(--stage)}
+body.og .app{padding:0;max-width:none;display:block}
+body.og header,body.og .ctrl,body.og .narr,body.og footer{display:none}
+body.og .wrap{width:100vw;height:100vh;aspect-ratio:auto;border:none;border-radius:0}
+.paused,.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #stage *{animation:none!important}
+  #stage .draw{stroke-dashoffset:0}
+}
+/* ===== 排列自動化簡報元件 ===== */
+.tray{position:absolute;box-sizing:border-box;border-radius:8px;background:color-mix(in srgb,var(--mute) 20%,var(--panel));border:2px solid var(--mute)}
+.gp{position:absolute;border-radius:4px;background:#6d7680;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.arm1{transform-origin:330px 360px;animation:a1 2.3s ease-in-out infinite}
+.arm2{transform-origin:435px 360px;animation:a2 2.3s ease-in-out infinite}
+@keyframes a1{0%,12%{transform:rotate(89.2deg)}42%,58%{transform:rotate(11.1deg)}88%,100%{transform:rotate(89.2deg)}}
+@keyframes a2{0%,12%{transform:rotate(74.4deg)}42%,58%{transform:rotate(56.8deg)}88%,100%{transform:rotate(74.4deg)}}
+table.dict.tall td{padding:17px 10px;font-size:17px}
+.prob{display:flex;flex-direction:column;gap:6px;padding:16px 20px}
+.prob .q{font-size:20px;font-weight:900;color:var(--north)}
+.prob .r{font-size:15px;color:var(--mute)}
+.prob .a{font-size:16.5px}
+.prob .ok{margin-top:auto;font-size:17px;font-weight:900;color:var(--ok)}
+.gbar.plan{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--mute) 25%,transparent) 0 7px,transparent 7px 14px);border:2px dashed var(--mute);color:var(--mute)}
+.lt-n{background:var(--mute)}
+.sa1{transform-origin:330px 470px;animation:sa1 2.4s ease-in-out infinite}
+.sa2{transform-origin:450px 470px;animation:sa2 2.4s ease-in-out infinite}
+.sa3{transform-origin:560px 470px;animation:sa3 2.4s ease-in-out infinite}
+@keyframes sa1{0%,12%{transform:rotate(209deg)}40%,60%{transform:rotate(332.8deg)}88%,100%{transform:rotate(209deg)}}
+@keyframes sa2{0%,12%{transform:rotate(-108.5deg)}40%,60%{transform:rotate(99.6deg)}88%,100%{transform:rotate(-108.5deg)}}
+@keyframes sa3{0%,12%{transform:rotate(-100.5deg)}40%,60%{transform:rotate(-432.4deg)}88%,100%{transform:rotate(-100.5deg)}}
+#toLine{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:8px;border:1px solid var(--ai);color:var(--ai);font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;letter-spacing:0}
+#toLine:hover{background:color-mix(in srgb,var(--ai) 15%,transparent)}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Virtual Factory @Nanyang 機器手臂導入（進行中）<small>包裝工段 × 六軸協作型手臂 × 試運行每日紀錄 × 驗收條件</small><a id="backMtg" href="site.html#mtg" title="回到廠區 2F 大紅花會議室・經營決策看板">🌺 回決策看板</a><a id="toLine" href="jobshop.html" title="到產線動畫看機器手臂裝箱（包裝工段）">🦾 看產線實況</a></h1>
+    <nav id="nav" aria-label="章節"></nav>
+  </header>
+  <div class="wrap" id="wrap"><div id="stage"></div>
+    <div class="tz l" id="tzL" aria-hidden="true"></div><div class="tz m" id="tzM" aria-hidden="true"></div><div class="tz r" id="tzR" aria-hidden="true"></div>
+    <button class="tclose" id="tClose" aria-label="離開全螢幕">✕</button>
+    <div class="tbar"><i id="tprog"></i></div><div class="pbadge">▶</div>
+    <div class="thint">點畫面放大觀看</div></div>
+  <div class="ctrl">
+    <button id="bPrev" aria-label="上一幕">◀</button>
+    <button id="bPlay" class="pri">⏸ 暫停</button>
+    <button id="bNext" aria-label="下一幕">▶</button>
+    <div class="track"><i id="prog"></i></div>
+    <span class="ctr" id="ctr">01 / 12</span>
+    <button id="bFs">⛶ 全螢幕</button>
+  </div>
+  <section class="narr">
+    <div><div class="lbl" id="nLbl">旁白</div><h2 id="nT"></h2><p id="nP"></p></div>
+    <div><div class="lbl">這一幕的重點</div><ul id="nL"></ul></div>
+  </section>
+  <footer><span>本頁為進行中專案報告，金額與畫面數據為示意；試運行至 2026/12/25，驗收與上線日期以週會決議為準。</span><span>Design by Allan Lo, 2026年12月</span><span style="flex-basis:100%">本公司為虛擬公司，包含生產、業務等全部內容由AI生成，皆為虛構，和任何一家公司無關。</span></footer>
+</div>
+
+<script>
+/* ========== 小工具 ========== */
+const $ = id => document.getElementById(id);
+const B = (x,y,w,h,cls,inner,d=0,a='up',ex='') => `<div class="bx ${cls} a-${a}" style="left:${x}px;top:${y}px;width:${w}px;${h?`height:${h}px;`:''}--d:${d}s;${ex}">${inner}</div>`;
+const T = (x,y,inner,cls='',d=0,a='fade',ex='') => `<div class="ab ${cls} a-${a}" style="left:${x}px;top:${y}px;--d:${d}s;${ex}">${inner}</div>`;
+const D = (p,c='var(--mes)',t=3,d=0,s=12) => `<i class="dot" style="offset-path:path('${p}');--c:${c};--t:${t}s;--d:${d}s;width:${s}px;height:${s}px"></i>`;
+const H = (n,t) => `<div class="sh a-fade"><span class="no">${String(n).padStart(2,'0')}</span><b>${t}</b></div>`;
+const SVG = c => `<svg class="ov" viewBox="0 0 1280 720"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs>${c}</svg>`;
+const L = (d,st='var(--line)',w=2,dl=0,t=1,mk=false) => `<path class="draw" d="${d}" pathLength="1" style="stroke:${st};stroke-width:${w}px;fill:none;--d:${dl}s;--t:${t}s" ${mk?'marker-end="url(#ah)"':''}/>`;
+const R = (x,y,s,c,d,n='infinite') => `<i class="ring" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;--c:${c};--d:${d}s;animation-iteration-count:${n}"></i>`;
+const pct = (t,d) => (t/d*100).toFixed(2);
+
+/* ========== 各幕 ========== */
+const LT = (c, t) => `<span class="lt lt-${c}">${{ g: '●', y: '▲', r: '■', n: '○' }[c]} ${t}</span>`;
+/* 試運行每日紀錄（2026/11/02 起，工作日；示意數據） */
+const DAYS = ['11/02', '11/03', '11/04', '11/05', '11/06', '11/09', '11/10', '11/11', '11/12', '11/13', '11/16', '11/17', '11/18', '11/19', '11/20', '11/23', '11/24', '11/25', '11/26', '11/27', '11/30', '12/01', '12/02', '12/03', '12/04'];
+const OEE = [71, 73, 72, 76, 78, 74, 69, 77, 80, 81, 82, 83, 79, 84, 85, 84, 82, 81, 86, 87, 86, 88, 87, 89, 88];
+const INT = [22, 20, 21, 17, 15, 16, 19, 13, 12, 11, 10, 9, 12, 8, 8, 9, 10, 11, 7, 6, 7, 6, 6, 5, 6];
+const WKS = [['W45', .48, 2.1], ['W46', .41, 1.8], ['W47', .33, 1.6], ['W48', .29, 1.5], ['W49', .25, 1.4]];
+const lo = (v, g, y) => v >= g ? 'g' : v >= y ? 'y' : 'r';      // 越高越好
+const hi = (v, g, y) => v <= g ? 'g' : v <= y ? 'y' : 'r';      // 越低越好
+const COL = { g: 'var(--ok)', y: 'var(--amber)', r: 'var(--north)' };
+/* 甘特圖：2026/07/01 ~ 2027/04/30 */
+const G0 = Date.UTC(2026, 6, 1), GSPAN = (Date.UTC(2027, 4, 1) - G0) / 864e5;
+const GX = (m, d, y = 2026) => 250 + (Date.UTC(y, m - 1, d) - G0) / 864e5 / GSPAN * 970;
+/* 側視手臂動畫（取料盤 → 放入箱） */
+const ARMSVG = (d = 0) => `<svg class="ov" viewBox="0 0 1280 720"><g class="a-fade" style="--d:${d}s">
+  <rect x="130" y="560" width="150" height="22" rx="4" style="fill:color-mix(in srgb,var(--mute) 35%,var(--panel));stroke:var(--mute)"/>
+  ${[0, 1, 2, 3].map(i => `<rect x="${140 + i * 34}" y="548" width="26" height="12" rx="2" style="fill:#6d7680"/>`).join('')}
+  <text x="205" y="604" text-anchor="middle" style="font:700 13px var(--f-body);fill:var(--mute)">料盤（充磁後）</text>
+  <path d="M420 500 L420 580 L520 580 L520 500" style="fill:color-mix(in srgb,#c49a6c 30%,var(--panel));stroke:#a8794a;stroke-width:3"/>
+  <rect x="428" y="556" width="84" height="5" style="fill:#d9d2c3;stroke:#a89f8a"/>
+  ${[0, 1, 2].map(i => `<rect x="${432 + i * 27}" y="562" width="22" height="12" rx="2" style="fill:#6d7680"/>`).join('')}
+  <text x="470" y="604" text-anchor="middle" style="font:700 13px var(--f-body);fill:var(--mute)">成品箱＋隔磁片</text>
+  <rect x="306" y="470" width="48" height="112" rx="6" style="fill:color-mix(in srgb,var(--ink) 80%,transparent)"/>
+  <ellipse cx="330" cy="584" rx="62" ry="8" style="fill:none;stroke:#e0b000;stroke-width:3"/>
+  <g class="sa1"><rect x="330" y="459" width="120" height="22" rx="11" style="fill:var(--panel);stroke:var(--erp);stroke-width:2"/>
+    <g class="sa2"><rect x="450" y="461" width="110" height="18" rx="9" style="fill:var(--panel);stroke:var(--erp);stroke-width:2"/><circle cx="450" cy="470" r="13" style="fill:var(--erp)"/>
+      <g class="sa3"><rect x="555" y="470" width="10" height="34" rx="3" style="fill:var(--mute)"/><rect x="549" y="502" width="22" height="7" rx="2" style="fill:var(--ai)"/><rect x="551" y="510" width="18" height="10" rx="2" style="fill:#6d7680"/><circle cx="560" cy="470" r="10" style="fill:var(--erp)"/></g></g></g>
+  <circle cx="330" cy="470" r="16" style="fill:var(--erp)"/>
+</g></svg>`;
+
+const S = [
+/* 1 封面 */
+{ k: '封面', d: 14, t: '機器手臂導入：充磁後裝箱，不再用手',
+  n: '機器手臂導入是包裝工段的專案，目前還在進行中。充磁後的磁鐵吸力很強，人工裝箱容易夾手、互相吸撞碎裂，也會漏放隔磁片。我們以六軸協作型手臂搭配非磁性吸盤自動裝箱，11 月 2 日起在產線試運行，每天記錄成效。今天是試運行第 5 週，預計 12 月 25 日試運行結束、2027 年 1 月驗收上線。',
+  p: ['專案狀態：進行中，試運行第 5 週（共 8 週）', '試運行每天自動記錄、每天 16:30 檢討', '期中：夾傷 0、漏放 0；節拍與稼動率接近目標', '預計 2027/01 驗收、正式上線'],
+  tick: el => { const n = $('liveN'); if (n) n.textContent = (1268 + Math.floor(el / .9)).toLocaleString(); },
+  html: () => `
+  ${T(64, 92, '進行中專案報告｜包裝工段', 'kick', .1)}
+  ${T(60, 134, '充磁後裝箱<br><span class="hl">機器手臂導入</span>', 'hero', .3, 'up')}
+  ${T(64, 336, '六軸協作型手臂以非磁性吸盤逐塊裝箱，每排滿一層自動放隔磁片。11/02 起在產線試運行，每天記錄成效、每天檢討。', 'lead', 1)}
+  ${T(64, 470, `<div class="chips"><span class="chip c-mes" style="border-color:var(--mes)">◐ 進行中</span><span class="chip c-erp" style="border-color:var(--erp)">試運行 W5 / 8</span><span class="chip c-ai" style="border-color:var(--ai)">每日記錄</span><span class="chip" style="border-color:var(--line)">預計 2027/01 驗收</span></div>`, '', 1.6, 'up')}
+  ${B(790, 96, 430, 92, 'core', `<div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12.5px;opacity:.7">今日（12/05）即時・已裝箱</div><div class="mono" id="liveN" style="font-size:34px;font-weight:700">1,268</div></div><div style="display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;background:#5FBF86;box-shadow:0 0 8px #5FBF86"></i><b>試運行中</b></div></div>`, .5, 'pop')}
+  ${[['夾傷・虛驚', '0 件', 'g', '原 4 件/月'], ['隔磁片漏放', '0 箱', 'g', '原 3 箱/月'], ['裝箱節拍', '1.4 s', 'y', '目標 ≤1.2 s'], ['稼動率', '88%', 'y', '目標 ≥90%']].map((k, i) => B(790 + (i % 2) * 220, 206 + Math.floor(i / 2) * 116, 210, 102, 'kpic', `<small>${k[0]}</small><b>${k[1]}</b><span style="display:flex;gap:6px;align-items:center">${LT(k[2], k[2] === 'g' ? '達標' : '接近')}<small>${k[3]}</small></span>`, .8 + i * .3, 'pop')).join('')}
+  ${T(790, 664, '試運行 W49 數據・畫面數據為示意', '', 2.4, 'fade', 'font-size:12px;color:var(--mute)')}
+  ${ARMSVG(1.2).replace('<svg class="ov" viewBox="0 0 1280 720">', '<svg class="ov" viewBox="0 0 1280 720" style="transform:translate(770px,282px) scale(.6);transform-origin:0 0">')}
+`},
+
+/* 2 緣起 */
+{ k: '緣起', d: 18, t: '為什麼要做：充磁後人工裝箱的五個痛點',
+  n: '磁鐵在充磁之後才裝箱，這時每一塊都帶著很強的吸力。人工裝箱時手指容易被兩塊磁鐵夾到，磁鐵互相吸撞也會碎裂缺角；隔磁片一忙就漏放，客戶收到整箱吸成一團。2026 年 7 月我們量測了現況：每月夾傷虛驚 4 件、互吸碎裂 0.6%、漏放 3 箱，包裝兩班共 6 人。',
+  p: ['現況量測：2026/06–07，兩班', '夾傷虛驚 4 件/月（工安）', '互吸碎裂 0.6%、隔磁片漏放 3 箱/月（品質・客訴）', '包裝兩班 6 人，裝箱節拍 3.0 s/塊'],
+  html: () => `
+  ${H(2, '為什麼要做：充磁後人工裝箱的五個痛點')}
+  ${B(60, 110, 540, 360, 'pain', `<b>現況量測・2026/06–07（兩班）</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">${[['夾傷・虛驚', '4 件/月'], ['互吸碎裂', '0.6%'], ['隔磁片漏放', '3 箱/月'], ['裝箱節拍', '3.0 s/塊'], ['包裝人力', '6 人（兩班）'], ['客訴（Q2）', '1 件：整箱吸成一團']].map((k, i) => `<div class="a-pop" style="--d:${(.6 + i * .3).toFixed(1)}s"><div class="mute" style="font-size:13.5px">${k[0]}</div><div style="font:700 26px var(--f-mono);color:var(--north)">${k[1]}</div></div>`).join('')}</div>`, .3)}
+  ${B(60, 490, 540, 150, 'core', `<div style="font-size:14px;opacity:.7">一句話</div><div style="font-size:22px;font-weight:900;margin-top:4px">充磁後的磁鐵，不適合再用手一塊一塊裝</div><div style="font-size:15px;opacity:.85;margin-top:6px">吸力強、會互吸、會夾手——這是工安問題，也是品質問題。</div>`, 2.6)}
+  ${[['痛點 1・夾手', '兩塊磁鐵瞬間吸合，手指被夾：每月 4 件虛驚'], ['痛點 2・互吸碎裂', '放得太近就吸撞，缺角碎裂：0.6%'], ['痛點 3・漏放隔磁片', '一忙就漏，整箱吸成一團：客訴 1 件'], ['痛點 4・數量錯誤', '人工點數，偶有一箱 23 或 25 塊'], ['痛點 5・人力吃重', '兩班 6 人，整天重複取放']].map((t, i) => B(640, 104 + i * 106, 580, 94, 'pain', `<b>${t[0]}</b><p style="font-size:16px">${t[1]}</p>`, 3 + i * 1.5, 'left')).join('')}
+`},
+
+/* 3 目標 */
+{ k: '目標', d: 18, t: '專案目標與驗收標準',
+  n: '目標分兩組：工安與品質要「歸零」——夾傷 0、漏放 0、碎裂降到 0.2% 以下；效率要能接手產線——節拍 1.2 秒以內、稼動率 90% 以上、每天人工介入不超過 3 次。這些同時也是驗收標準，試運行期間每天量、每週看。',
+  p: ['工安與品質：夾傷 0、漏放 0、碎裂 ≤0.2%', '效率：節拍 ≤1.2 s、稼動率 ≥90%、介入 ≤3 次/日', '驗收：試運行最後連續 2 週全數達標', '範圍不含封箱貼標（第二期）'],
+  html: () => `
+  ${H(3, '專案目標與驗收標準')}
+  ${B(60, 100, 760, 560, '', `<table class="dict tall"><thead><tr><th>驗收指標</th><th>導入前</th><th>驗收標準</th><th>類別</th></tr></thead><tbody>
+  ${[['夾傷・虛驚', '4 件/月', '0 件', '工安'], ['隔磁片漏放', '3 箱/月', '0 箱', '品質'], ['互吸碎裂率', '0.6%', '≤ 0.2%', '品質'], ['裝箱節拍', '3.0 s/塊', '≤ 1.2 s/塊', '效率'], ['手臂稼動率', '—', '≥ 90%', '效率'], ['人工介入', '—', '≤ 3 次/日', '效率'], ['包裝人力', '6 人', '2 人（封箱・巡檢）', '人力']].map((r, i) => `<tr class="a-left" style="--d:${(.5 + i * .45).toFixed(2)}s"><td><b>${r[0]}</b></td><td class="mono mute">${r[1]}</td><td class="mono c-mes"><b>${r[2]}</b></td><td style="font-size:14px;color:var(--mute)">${r[3]}</td></tr>`).join('')}
+  </tbody></table>`, .3)}
+  ${B(850, 100, 370, 200, 'ai', `<span class="tag">範圍內</span><div class="ttl" style="margin:2px 0 8px">充磁後自動裝箱</div><div style="font-size:15.5px;line-height:1.7">・逐塊取放、分層排列<br>・每層自動放隔磁片<br>・計數、滿箱通知封箱</div>`, 3.8)}
+  ${B(850, 316, 370, 150, 'pain', `<b>範圍外（第二期）</b><div style="font-size:15.5px;line-height:1.7;margin-top:4px">・封箱、貼標<br>・棧板堆疊、入庫搬運</div>`, 4.6)}
+  ${B(850, 482, 370, 178, 'erp', `<span class="tag c-erp">專案組織</span><div style="font-size:15px;line-height:1.75;margin-top:4px">發起：駐地GM・負責人：廠長<br>執行：工程 2 人・包裝班長・品保・工安<br>外部：機器手臂整合廠商<br>預算：RM 62 萬（示意）</div>`, 5.4)}
+`},
+
+/* 4 歷程 */
+{ k: '歷程', d: 20, t: '專案歷程：現在在試運行第 5 週',
+  n: '七月評估時多花了一週確認協作型手臂的安全規範，7 月 13 日週會拍板。八月採購、九月製作並在廠商端出廠測試，十月進廠安裝、現場試車與人員訓練。11 月 2 日開始在產線試運行 8 週，期間人工裝箱保留備援。今天在第 5 週，預計 12 月 25 日試運行結束、1 月驗收上線，接著觀察 12 週後結案。',
+  p: ['07/13 週會拍板（多評估一週確認安全規範）', '10 月安裝、現場試車、訓練', '11/02 起試運行 8 週，人工備援', '計畫：2027/01 驗收上線 → 觀察 12 週 → 04 月結案'],
+  html: () => {
+    const mon = ['7月', '8月', '9月', '10月', '11月', '12月', '2027/1月', '2月', '3月', '4月'];
+    const ms = [[7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [1, 1, 2027], [2, 1, 2027], [3, 1, 2027], [4, 1, 2027]];
+    const P = (m, d) => m < 7 ? [m, d, 2027] : [m, d];
+    const rows = [
+      ['評估・立案', P(7, 1), P(7, 10), 'var(--erp)', 0],
+      ['規格・採購', P(7, 14), P(8, 28), 'var(--mes)', 0],
+      ['製作・出廠測試', P(9, 1), P(10, 9), 'var(--mes)', 0],
+      ['安裝・現場試車', P(10, 12), P(10, 30), 'var(--mes)', 0],
+      ['人員訓練', P(10, 19), P(10, 30), 'var(--ai)', 0],
+      ['試運行 8 週', P(11, 2), P(12, 25), 'var(--ok)', 1],
+      ['驗收・正式上線', P(1, 4), P(1, 8), 'var(--mute)', 2],
+      ['觀察期 12 週', P(1, 11), P(4, 2), 'var(--mute)', 2],
+    ];
+    const Y0 = 146, RH = 50, tx = GX(12, 5);
+    return `${H(4, '專案歷程：現在在試運行第 5 週')}
+    ${SVG(ms.map(m => `<path d="M${GX(...m)} 120 L${GX(...m)} 590" style="stroke:var(--line);stroke-width:1"/>`).join('') + L(`M${tx} 120 L${tx} 600`, 'var(--north)', 2.5, 7, 1))}
+    ${mon.map((m, i) => T(GX(...ms[i]) + 6, 118, m, '', .2, 'fade', 'font:700 13px var(--f-mono);color:var(--mute)')).join('')}
+    ${rows.map((r, i) => {
+      const x0 = GX(...r[1]), x1 = GX(...r[2]), w = Math.max(8, x1 - x0), y = Y0 + i * RH;
+      const lab = T(60, y + 10, r[0] + (r[4] === 2 ? '<small class="mute">（計畫）</small>' : ''), '', .3 + i * .5, 'fade', 'font-size:16px;font-weight:700;width:185px');
+      if (r[4] === 1) { const wd = Math.min(w, tx - x0); return lab + `<div class="gbar" style="left:${x0}px;top:${y}px;width:${wd}px;background:${r[3]};--d:${(.4 + i * .5).toFixed(1)}s">已進行 5 週</div><div class="gbar plan" style="left:${x0 + wd}px;top:${y}px;width:${w - wd}px;--d:${(.9 + i * .5).toFixed(1)}s;border-color:var(--ok)"></div>`; }
+      return lab + `<div class="gbar ${r[4] === 2 ? 'plan' : ''}" style="left:${x0}px;top:${y}px;width:${w}px;${r[4] === 2 ? '' : `background:${r[3]};`}--d:${(.4 + i * .5).toFixed(1)}s"></div>`;
+    }).join('')}
+    ${[[7, 13, '07/13 拍板', 3, 1], [11, 2, '11/02 試運行', 4.4, 1], [1, 11, '01/11 上線（計畫）', 5.2, 0, 2027], [4, 2, '04 月結案（計畫）', 5.8, 0, 2027]].map(m => { const x = GX(m[0], m[1], m[5] || 2026); return `<div class="mile a-pop" style="left:${x - 7}px;top:${Y0 + 8 * RH + 4}px;--d:${m[3]}s;${m[4] ? '' : 'background:var(--mute)'}"></div>` + T(x - 44, Y0 + 8 * RH + 20, m[2], '', m[3] + .2, 'fade', `font-size:13.5px;font-weight:900;white-space:nowrap;${m[4] ? '' : 'color:var(--mute)'}`); }).join('')}
+    ${T(tx - 30, 96, '今天 12/05', '', 7.4, 'pop', 'font:700 13px var(--f-mono);color:#fff;background:var(--north);padding:2px 8px;border-radius:6px;white-space:nowrap')}
+    ${B(60, 640, 1160, 56, 'core', `<div style="display:flex;gap:36px;font-size:16px;align-items:center;height:100%"><b style="font-size:17px">現在位置</b><span>試運行第 5 週 / 8 週</span><span>已過 25 個工作天</span><span>人工裝箱仍保留備援</span><span>12/25 試運行結束</span></div>`, 8.2, 'up', 'padding:8px 22px')}`;
+  }},
+
+/* 5 方案 */
+{ k: '方案', d: 18, t: '方案評估：為什麼選六軸協作型手臂',
+  n: '比較了三個方案。A 案是人工加分格治具，便宜但夾手和漏放的風險還在；B 案是 SCARA 加輸送線，速度快，但放隔磁片、伸進箱內分層的動作不靈活，而且需要大範圍圍籬；C 案是六軸協作型手臂，能伸進箱內分層排放、自己取放隔磁片，包裝員可以在旁邊封箱，不必隔離。七月多評估一週確認協作安全規範後拍板採用 C 案。',
+  p: ['A 案：人工＋分格治具，風險仍在', 'B 案：SCARA＋輸送線，隔磁片動作受限、需圍籬', 'C 案：六軸協作型，能分層、放隔磁片、人機共處（採用）', '吸盤為非磁性樹脂，避免被磁鐵吸偏'],
+  html: () => {
+    const dots = n => '●'.repeat(n) + '<span style="opacity:.25">' + '●'.repeat(5 - n) + '</span>';
+    const C3 = [['A', '人工＋分格治具', 'erp', [1, 2, 2, 5, 5], 'RM 4 萬', '便宜，但夾手、漏放風險仍在'], ['B', 'SCARA＋輸送線', 'pain', [4, 5, 2, 3, 2], 'RM 55 萬', '隔磁片與分層動作受限，需圍籬'], ['C', '六軸協作型手臂', 'mes', [5, 4, 5, 2, 4], 'RM 62 萬', '能分層、放隔磁片，人機可共處']];
+    const K = ['工安（防夾）', '節拍', '隔磁片・分層', '投資低', '人機共處'];
+    return `${H(5, '方案評估：為什麼選六軸協作型手臂')}
+    ${C3.map((c, i) => B(60 + i * 390, 104, 370, 440, c[2], `<div style="display:flex;align-items:center;gap:12px"><div class="dl" style="background:${['var(--erp)', 'var(--north)', 'var(--mes)'][i]}">${c[0]}</div><b style="font-size:21px">${c[1]}</b></div>
+      <div style="margin-top:16px">${K.map((k, j) => `<div style="display:flex;justify-content:space-between;font-size:17px;padding:10px 0;border-top:1px solid var(--line)"><span>${k}</span><span style="letter-spacing:2px;color:${['var(--erp)', 'var(--north)', 'var(--mes)'][i]}">${dots(c[3][j])}</span></div>`).join('')}</div>
+      <div style="margin-top:16px;font-size:16px"><span class="mute">投資（示意）</span> <b class="mono">${c[4]}</b></div>
+      <div style="margin-top:10px;font-size:17px;font-weight:700">${c[5]}</div>`, .4 + i * 1.6)).join('')}
+    ${T(842, 82, '✔ 採用', '', 6, 'pop', 'font:900 18px var(--f-body);color:#fff;background:var(--ok);padding:4px 16px;border-radius:999px')}
+    ${R(1015, 330, 300, 'var(--ok)', 6.2, 2)}
+    ${B(60, 566, 1160, 110, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;height:100%"><div><div style="font-size:14px;opacity:.7">2026/07/13 週會決議（07/06 決議再評估一週）</div><div style="font-size:23px;font-weight:900">採用 C 案；協作區做風險評估，速度與力量依規範限制</div></div><div class="mono" style="font-size:14px;opacity:.75">決議人：駐地GM</div></div>`, 7, 'up', 'padding:10px 24px')}`;
+  }},
+
+/* 6 運作 */
+{ k: '運作', d: 20, t: '系統怎麼運作：取、放、每層一片隔磁片',
+  n: '充磁後的料盤到包裝站，相機先逐塊檢查，不良品由剔除機構推入不良品箱；良品由手臂用非磁性樹脂吸盤吸起，依序排入成品箱。每排滿一層 12 塊，手臂自動到供料台取一片隔磁片蓋上，再排第二層；滿 24 塊通知包裝員封箱。每一個動作都有紀錄，作為每天的成效資料。',
+  p: ['相機檢查 → 剔除不良 → 手臂取放良品', '每層 12 塊，滿層自動放隔磁片', '滿 24 塊通知包裝員封箱', '非磁性樹脂吸盤＋雙取感測，避免吸偏與雙片'],
+  html: () => {
+    const st = [['①', '相機檢查', '外觀・尺寸'], ['②', '剔除不良', '推入不良品箱'], ['③', '手臂取放', '非磁性吸盤'], ['④', '每層隔磁片', '12 塊／層'], ['⑤', '滿箱封箱', '24 塊・包裝員']];
+    return `${H(6, '系統怎麼運作：取、放、每層一片隔磁片')}
+    ${st.map((s, i) => `<div class="step a-pop" style="left:${60 + i * 240}px;top:110px;--d:${(.3 + i * .6).toFixed(1)}s"><b>${s[0]} ${s[1]}</b><small>${s[2]}</small></div>`).join('')}
+    ${SVG([0, 1, 2, 3].map(i => L(`M${222 + i * 240} 150 L${300 + i * 240} 150`, 'var(--mute)', 2.5, .8 + i * .6, .4, true)).join(''))}
+    ${D('M141 150 L1101 150', 'var(--erp)', 4, 3.4, 14)}
+    ${B(100, 240, 520, 400, '', '', 3.4, 'fade', 'background:color-mix(in srgb,var(--stage) 50%,var(--panel))')}
+    ${ARMSVG(3.6).replace('<svg class="ov" viewBox="0 0 1280 720">', '<svg class="ov" viewBox="0 0 1280 720" style="transform:translate(0,20px)">')}
+    ${T(120, 252, '示意動畫（側視）', '', 3.8, 'fade', 'font-size:12px;color:var(--mute)')}
+    ${[['設計節拍', '1.2 s/塊'], ['吸盤', '非磁性樹脂'], ['隔磁片', '每層自動 1 片'], ['安全', '協作型・限速限力'], ['感測', '雙取・真空・計數'], ['紀錄', '每塊動作留存']].map((k, i) => B(660 + (i % 2) * 285, 250 + Math.floor(i / 2) * 100, 270, 86, 'kpic', `<small>${k[0]}</small><b style="font-size:23px">${k[1]}</b>`, 6 + i * .5, 'pop')).join('')}
+    ${T(660, 568, '試運行目前 1.4 s/塊，目標 1.2 s/塊。', '', 9.5, 'up', 'font-size:17px;font-weight:700;width:560px')}`;
+  }},
+
+/* 7 每日紀錄 */
+{ k: '每日紀錄', d: 22, t: '試運行每日紀錄：25 個工作天',
+  n: '試運行每天自動記錄手臂的稼動率、節拍、停機原因與人工介入次數。圖上每根柱子是一天的稼動率：第一週在 70% 出頭，11 月 10 日因為隔磁片雙取停機掉到 69%，加裝分離氣刀後逐步回升，最近一週在 87% 到 89% 之間，離驗收的 90% 只差一點。橘線是每天人工介入次數，從 22 次降到 6 次。',
+  p: ['每天自動記錄：稼動率・節拍・停機原因・人工介入', '稼動率 71% → 88%（驗收 ≥90%）', '人工介入 22 → 6 次/日（驗收 ≤3）', '最新日報：12/04'],
+  tick: el => { const n = $('dN'); if (n) n.textContent = Math.min(4312, Math.floor(el * 420)).toLocaleString(); },
+  html: () => {
+    const X0 = 90, W = 700, Y0 = 130, Hh = 380, bw = W / DAYS.length, y = v => Y0 + Hh - (v - 50) / 50 * Hh, yi = v => Y0 + Hh - v / 25 * Hh;
+    const line = INT.map((v, i) => `${i ? 'L' : 'M'}${(X0 + i * bw + bw / 2).toFixed(1)} ${yi(v).toFixed(1)}`).join(' ');
+    return `${H(7, '試運行每日紀錄：25 個工作天')}
+    ${B(60, 100, 760, 540, '', `<div style="display:flex;gap:18px;align-items:center;font-size:14px"><b style="font-size:18px">每日稼動率與人工介入</b><span><i style="display:inline-block;width:12px;height:12px;background:var(--erp);border-radius:2px;vertical-align:middle"></i> 稼動率 %</span><span><i style="display:inline-block;width:16px;height:3px;background:var(--mes);vertical-align:middle"></i> 人工介入 次/日（右軸）</span></div>`, .2)}
+    ${SVG(`<path d="M${X0} ${y(90)} L${X0 + W} ${y(90)}" style="stroke:var(--ok);stroke-width:1.5;stroke-dasharray:6 5"/>`
+      + OEE.map((v, i) => `<rect class="a-pop" x="${(X0 + i * bw + 3).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${(Y0 + Hh - y(v)).toFixed(1)}" rx="3" style="fill:${v >= 90 ? 'var(--ok)' : v >= 85 ? 'var(--erp)' : 'color-mix(in srgb,var(--erp) 45%,var(--panel))'};--d:${(.5 + i * .12).toFixed(2)}s;transform-box:fill-box;transform-origin:bottom"/>`).join('')
+      + L(line, 'var(--mes)', 3, 3.8, 2)
+      + `<path d="M${X0} ${Y0 + Hh} L${X0 + W} ${Y0 + Hh}" style="stroke:var(--mute);stroke-width:1.5"/>`)}
+    ${[50, 70, 90].map(v => T(64, y(v) - 9, v + '%', '', .3, 'fade', 'font:500 11px var(--f-mono);color:var(--mute)')).join('')}
+    ${[0, 10, 20].map(v => T(X0 + W + 8, yi(v) - 9, v + '次', '', .3, 'fade', 'font:500 11px var(--f-mono);color:var(--mes)')).join('')}
+    ${T(X0 + W - 90, y(90) - 22, '驗收 90%', '', .6, 'fade', 'font:700 12px var(--f-body);color:var(--ok)')}
+    ${DAYS.map((d, i) => i % 5 === 0 || i === DAYS.length - 1 ? T(X0 + i * bw - 4, Y0 + Hh + 8, d, '', .4, 'fade', 'font:500 11px var(--f-mono);color:var(--mute)') : '').join('')}
+    ${T(X0 + 6 * bw - 30, y(69) + 8, '11/10 雙取停機', '', 2.4, 'pop', 'font:700 12px var(--f-body);color:#fff;background:var(--north);padding:1px 7px;border-radius:5px;white-space:nowrap')}
+    ${T(X0 + 7 * bw - 6, y(77) - 58, '↓ 加裝分離氣刀', '', 2.8, 'fade', 'font:700 12px var(--f-body);color:var(--ok);white-space:nowrap')}
+    ${B(850, 100, 370, 540, 'core', `<div style="font:700 12px var(--f-mono);opacity:.7;letter-spacing:.08em">試運行日報・12/04（四）</div>
+      <div style="font-size:12.5px;opacity:.7;margin-top:12px">裝箱塊數</div><div class="mono" id="dN" style="font-size:34px;font-weight:700">0</div>
+      ${[['稼動率', '88%', 'y'], ['平均節拍', '1.4 s/塊', 'y'], ['停機', '3 次・22 分', 'y'], ['人工介入', '6 次', 'y'], ['互吸碎裂', '0.24%', 'y'], ['隔磁片漏放', '0', 'g'], ['夾傷・虛驚', '0', 'g']].map((r, i) => `<div class="a-left" style="--d:${(1 + i * .35).toFixed(2)}s;display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.15)"><span style="font-size:14.5px">${r[0]}</span><span style="display:flex;gap:8px;align-items:center"><b class="mono" style="font-size:16px">${r[1]}</b>${LT(r[2], '')}</span></div>`).join('')}
+      <div style="font-size:13px;opacity:.75;margin-top:10px;line-height:1.5">介入原因：換箱等待 4・雙取 1・吸附偏移 1<br>記錄：工程 Ahmad／班長 黃志明</div>`, 1.2, 'up', 'padding:16px 20px')}`;
+  }},
+
+/* 8 問題與對策 */
+{ k: '問題', d: 18, t: '試運行發現的問題與對策',
+  n: '五週試運行一共發現五個問題，三個已經解決：小尺寸磁鐵吸不穩改用小口徑吸盤配方，隔磁片兩片一起被吸起加了分離氣刀和厚度感測，治具的鋼件被磁鐵吸偏改成鋁和樹脂。還有兩個在處理：換箱時等人補空箱，預計 12 月 12 日加裝空箱暫存道；夜班節拍波動，正在比對夜班的換箱與點檢做法。',
+  p: ['已解決 3 項：吸盤配方、雙取、治具材質', '進行中：空箱暫存道（12/12 完成）', '追蹤中：夜班節拍波動', '每項都在每日 16:30 檢討時追蹤'],
+  html: () => `
+  ${H(8, '試運行發現的問題與對策')}
+  ${[['W45', '小尺寸磁鐵吸不穩', '10×5 mm 產品吸盤口徑太大', '改小口徑吸盤配方，換產品自動切換', 'g', '已解決'], ['W46', '隔磁片雙取', '兩片隔磁片黏在一起被一起吸起', '加分離氣刀＋厚度感測，雙取自動退回', 'g', '已解決'], ['W47', '治具被磁鐵吸偏', '末端治具有鋼件，靠近磁鐵被吸', '治具改鋁＋樹脂，全面清查鋼件', 'g', '已解決'], ['W48', '換箱等待', '滿箱後等包裝員補空箱，介入最多', '加裝空箱暫存道（追加 RM 2.5 萬）', 'y', '進行中・12/12'], ['W49', '夜班節拍波動', '夜班換箱、點檢做法不一致', '比對兩班做法，統一 SOP 後再量', 'y', '追蹤中']].map((r, i) => B(60, 100 + i * 108, 1160, 96, '', `<div style="display:grid;grid-template-columns:70px 230px 1fr 1fr 150px;gap:16px;align-items:center;height:100%"><span class="mono c-mes" style="font-size:17px;font-weight:700">${r[0]}</span><b style="font-size:18px;color:${r[4] === 'g' ? 'var(--ink)' : 'var(--north)'}">${r[1]}</b><span style="font-size:15px;color:var(--mute)">原因：${r[2]}</span><span style="font-size:15.5px">對策：${r[3]}</span><span style="justify-self:end">${LT(r[4], r[5])}</span></div>`, .4 + i * 1.3, 'left', 'padding:8px 22px')).join('')}
+  ${T(60, 650, '3 項已解決・2 項處理中；結果以每日紀錄確認後才關閉', '', 7.4, 'fade', 'font-size:15px;color:var(--mute)')}
+`},
+
+/* 9 期中成效 */
+{ k: '期中成效', d: 18, t: '期中成效：試運行第 5 週',
+  n: '和導入前比，工安與品質的進步最明顯：夾傷和隔磁片漏放都是 0，互吸碎裂從 0.6% 降到 0.25%，離 0.2% 還差一點。效率方面，節拍從 3.0 秒縮短到 1.4 秒，稼動率 88%，人工介入每天 6 次，這三項都還沒到驗收標準。包裝人力在試運行期間仍維持 6 人雙軌，要等驗收後才調整。',
+  p: ['已達標：夾傷 0、漏放 0', '接近：碎裂 0.25%、節拍 1.4 s、稼動率 88%', '未達：人工介入 6 次/日（標準 ≤3）', '人力：試運行期間雙軌，驗收後才調整'],
+  html: () => `
+  ${H(9, '期中成效：試運行第 5 週')}
+  ${[['夾傷・虛驚', '4 件/月', '0 件', '標準 0', 'g', '達標'], ['隔磁片漏放', '3 箱/月', '0 箱', '標準 0', 'g', '達標'], ['互吸碎裂率', '0.6%', '0.25%', '標準 ≤0.2%', 'y', '接近'], ['裝箱節拍', '3.0 s/塊', '1.4 s/塊', '標準 ≤1.2 s', 'y', '接近'], ['手臂稼動率', '—', '88%', '標準 ≥90%', 'y', '接近'], ['人工介入', '—', '6 次/日', '標準 ≤3 次', 'r', '未達'], ['包裝人力', '6 人', '6 人（雙軌）', '驗收後 2 人', 'n', '未驗收']].map((r, i) => B(60, 96 + i * 72, 1160, 62, '', `<div class="ben" style="padding:0;grid-template-columns:220px 180px 50px 220px 1fr"><span class="k">${r[0]}</span><span class="was">${r[1]}</span><span class="arr">→</span><span class="now" style="font-size:24px;color:${COL[r[4]] || 'var(--mute)'}">${r[2]}</span><span style="display:flex;justify-content:flex-end;gap:12px;align-items:center"><span class="mute" style="font-size:14px">${r[3]}</span>${LT(r[4], r[5])}</span></div>`, .4 + i * .7, 'left', 'padding:8px 22px')).join('')}
+  ${B(60, 610, 1160, 84, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;height:100%"><div style="font-size:22px;font-weight:900">2 項達標・3 項接近・1 項未達・1 項待驗收</div><div style="font-size:14.5px;opacity:.85">期中數據＝W49（11/30–12/04）平均；導入前＝2026/06–07 量測（示意）</div></div>`, 5.6, 'pop', 'padding:10px 24px')}
+`},
+
+/* 10 監控 */
+{ k: '監控', d: 20, t: '現在怎麼監控：每天記錄、每天檢討',
+  n: '試運行期間的監控比正式上線更密：手臂每一個動作都自動記錄；每天 16:30 工程、包裝班長和品保在產線旁開 15 分鐘試運行檢討，看當天日報、決定隔天要改什麼；隔天 08:05 早會報告重點；每週一週會的「導入專案進度」看驗收指標燈號。',
+  p: ['即時：手臂自動記錄每個動作與停機原因', '每日 16:30：產線旁 15 分鐘試運行檢討', '每日 08:05：早會報告前一天日報', '每週一：週會看驗收指標燈號'],
+  html: () => `
+  ${H(10, '現在怎麼監控：每天記錄、每天檢討')}
+  ${[['即時', '手臂自動記錄', ['每塊取放時間、真空壓力', '雙取・吸附偏移感測', '停機原因碼、人工介入'], 'ai', '09:00–'], ['每日 16:30', '試運行檢討（15 分）', ['工程・包裝班長・品保', '看當天日報、找前三大原因', '決定隔天要改的一件事'], 'mes', ''], ['每日 08:05', '早會報告', ['前一天日報重點', '異常與處置', '今天的調整'], 'erp', ''], ['每週一 10:00', '週會：導入專案進度', ['7 項驗收指標燈號', '問題清單進度', '需要的資源與決策'], 'ok', '']].map((c, i) => B(60 + i * 292, 100, 276, 300, c[3], `<span class="tag" ${c[3] === 'ok' ? 'style="color:var(--ok)"' : ''}>${c[0]}</span><div style="font-size:19px;font-weight:900;margin:4px 0 10px">${c[1]}</div>${c[2].map(x => `<div style="font-size:15.5px;margin:7px 0">・${x}</div>`).join('')}`, .4 + i * 1.1, 'up', c[3] === 'ok' ? 'border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--panel))' : '')).join('')}
+  ${SVG([0, 1, 2].map(i => L(`M${336 + i * 292} 250 L${352 + i * 292} 250`, 'var(--mute)', 2.5, 1 + i * 1.1, .3, true)).join(''))}
+  ${B(60, 420, 1160, 260, '', `<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">每日檢討怎麼開：一次只改一件事</b><span class="mute" style="font-size:14px">紀錄留存，作為驗收與 ISO 9001 變更管理證據</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px">${[['1', '看日報', '稼動率・節拍・介入次數'], ['2', '找原因', '停機原因碼前三名'], ['3', '定對策', '一次只改一件事，指定負責人'], ['4', '隔天驗證', '看數字有沒有變好，沒變就回復']].map((s, i) => `<div class="a-pop" style="--d:${(5.4 + i * .5).toFixed(1)}s;border:1.5px solid var(--line);border-radius:10px;padding:14px"><div class="dl" style="background:var(--mes);width:38px;height:38px;font-size:18px">${s[0]}</div><b style="display:block;font-size:19px;margin-top:8px">${s[1]}</b><span class="mute" style="font-size:14.5px">${s[2]}</span></div>`).join('')}</div>`, 5)}
+`},
+
+/* 11 驗收條件 */
+{ k: '驗收', d: 18, t: '驗收條件與目前進度',
+  n: '驗收條件是試運行最後連續兩週、七項指標全部達標。目前工安和品質項目已經穩定，剩下節拍、稼動率與人工介入要靠空箱暫存道和夜班 SOP 再推一把。人員方面，驗收後包裝從 6 人調整為 2 人，另外 4 位同仁已經談好去向：2 位到研磨、1 位到倉儲、1 位培訓成手臂操作員。',
+  p: ['驗收：試運行最後連續 2 週，7 項全數達標', '目前：2 項達標、3 項接近、1 項未達', '剩餘工作：空箱暫存道、夜班 SOP、協作區複評', '人員：驗收後 4 位轉調，不裁員'],
+  html: () => `
+  ${H(11, '驗收條件與目前進度')}
+  ${B(60, 100, 680, 560, '', `<b style="font-size:19px">驗收指標進度（W49 → 標準）</b>
+    ${[['夾傷・虛驚', 100, '0 / 0', 'g'], ['隔磁片漏放', 100, '0 / 0', 'g'], ['互吸碎裂率', 80, '0.25% / ≤0.2%', 'y'], ['裝箱節拍', 86, '1.4 / ≤1.2 s', 'y'], ['手臂稼動率', 98, '88% / ≥90%', 'y'], ['人工介入', 50, '6 / ≤3 次', 'r'], ['連續 2 週達標', 0, '尚未開始計算', 'n']].map((r, i) => `<div style="margin-top:15px"><div style="display:flex;justify-content:space-between;font-size:15.5px"><b>${r[0]}</b><span class="mono">${r[2]}</span></div><div style="height:14px;background:var(--line);border-radius:7px;margin-top:5px;overflow:hidden"><div class="seg" style="width:${r[1]}%;height:100%;background:${COL[r[3]] || 'var(--mute)'};--d:${(.6 + i * .4).toFixed(1)}s"></div></div></div>`).join('')}`, .3)}
+  ${B(770, 100, 450, 260, 'mes', `<span class="tag c-mes">剩餘工作</span>
+    ${[['空箱暫存道', '12/12', '工程'], ['夜班 SOP 統一、再訓練', '12/16', '包裝班長'], ['協作區安全複評', '12/18', '工安'], ['驗收文件與教育訓練紀錄', '12/23', '工程']].map((r, i) => `<div class="a-left" style="--d:${(2.6 + i * .5).toFixed(1)}s;display:flex;justify-content:space-between;font-size:15.5px;padding:8px 0;border-top:1px solid var(--line)"><span>・${r[0]}</span><span class="mono mute">${r[1]}・${r[2]}</span></div>`).join('')}`, 2.2)}
+  ${B(770, 380, 450, 280, 'ai', `<span class="tag">人員安排（驗收後）</span><div style="font-size:16px;margin-top:8px">包裝 6 人 → 2 人（封箱・巡檢）</div>
+    ${[['研磨工段', 2], ['成品倉儲', 1], ['手臂操作員', 1]].map((r, i) => `<div class="a-left" style="--d:${(4.6 + i * .5).toFixed(1)}s;display:flex;align-items:center;gap:12px;margin-top:12px"><b style="font-size:18px;width:130px">${r[0]}</b><span class="mono" style="font-size:18px">×${r[1]}</span></div>`).join('')}
+    <div class="c-ok" style="font-size:15.5px;font-weight:700;margin-top:14px">✔ 已個別面談；不裁員</div>`, 4.2)}
+`},
+
+/* 12 下一步 */
+{ k: '下一步', d: 18, t: '接下來六週與需要的決策',
+  n: '接下來的節奏：12 月 12 日空箱暫存道完成，12 月 25 日試運行結束，1 月初驗收，通過後 1 月 11 日正式上線，再觀察 12 週到 4 月結案。需要經營層決定三件事：追加空箱暫存道 RM 2.5 萬；如果 12 月 25 日前沒有連續兩週達標，同意試運行延長到 1 月 15 日；以及驗收後 4 位同仁的轉調安排。',
+  p: ['12/12 空箱暫存道 → 12/25 試運行結束', '2027/01 驗收、01/11 正式上線（計畫）', '觀察 12 週，2027/04 結案（計畫）', '待決策：追加預算、延長條件、人員轉調'],
+  html: () => `
+  ${H(12, '接下來六週與需要的決策')}
+  ${SVG(L('M60 190 L1220 190', 'var(--line)', 2, .4, 1.6))}
+  ${[['12/12', '空箱暫存道完成', '介入次數預計 -3', 'mes'], ['12/25', '試運行結束', '8 週紀錄彙整', 'mes'], ['2027/01 初', '驗收', '7 項指標・連續 2 週', 'mute'], ['01/11', '正式上線', '包裝 6 → 2 人', 'mute'], ['2027/04', '觀察期滿・結案', '移交日常管理', 'mute']].map((m, i) => `<div class="ms a-up" style="left:${60 + i * 236}px;top:206px;width:220px;--d:${(.6 + i * .5).toFixed(1)}s"><span class="mono" style="color:var(--${m[3]})">${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small></div>`).join('')}
+  ${[['① 追加空箱暫存道', 'RM 2.5 萬（示意），解決換箱等待——目前人工介入的最大原因'], ['② 試運行延長條件', '若 12/25 前未連續 2 週達標，試運行延長至 2027/01/15，上線順延'], ['③ 人員轉調安排', '驗收後 4 位包裝同仁轉調研磨 2、倉儲 1、手臂操作員 1']].map((d, i) => B(60 + i * 390, 330, 370, 180, 'mes', `<b style="font-size:20px;display:block">${d[0]}</b><div style="font-size:16px;margin-top:8px;line-height:1.6">${d[1]}</div>`, 3.2 + i * .8, 'pop')).join('')}
+  ${B(60, 540, 1160, 140, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;gap:20px"><div><div style="font-size:15px;opacity:.7">專案狀態</div><div style="font-size:26px;font-weight:900">進行中・試運行第 5 週：工安品質已歸零，效率差最後一哩</div><div style="font-size:15px;opacity:.8;margin-top:6px">下次報告：12/14 週會（空箱暫存道完成後的第一週數據）</div></div><div class="mono" style="font-size:13px;opacity:.7;text-align:right;white-space:nowrap">Design by Allan Lo<br>2026年12月</div></div>`, 6)}
+`},
+];
+
+/* ========== 播放器 ========== */
+const stage=$('stage'), wrap=$('wrap'), nav=$('nav');
+let cur=0, el=0, playing=true, last=performance.now();
+S.forEach((s,i)=>{ const b=document.createElement('button'); b.id='nv'+i; b.textContent=s.k; b.onclick=()=>{ show(i); }; nav.appendChild(b); });
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i)); el=0;
+  const s=S[cur];
+  stage.innerHTML = s.html();
+  $('nT').textContent=s.t; $('nP').textContent=s.n;
+  $('nL').innerHTML=s.p.map(x=>`<li>${x}</li>`).join('');
+  $('nLbl').textContent=`旁白・第 ${cur+1} 幕`;
+  $('ctr').textContent=`${String(cur+1).padStart(2,'0')} / ${S.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===cur));
+  s.tick && s.tick(0);
+  if(!playing) setPlay(true);   /* 換幕就從頭播放，避免暫停狀態下新畫面停在空白起點 */
+}
+function setPlay(v){ playing=v; stage.classList.toggle('paused',!v); wrap.classList.toggle('ispaused',!v); $('bPlay').textContent = v ? '⏸ 暫停' : (cur===S.length-1 && el>=S[cur].d ? '↻ 重播' : '▶ 播放'); }
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(playing){
+    el+=dt; const s=S[cur];
+    s.tick && s.tick(el);
+    if(el>=s.d){ if(cur<S.length-1) show(cur+1); else { el=s.d; setPlay(false); } }
+  }
+  const pw=Math.min(100,el/S[cur].d*100)+'%'; $('prog').style.width=pw; $('tprog').style.width=pw;
+  requestAnimationFrame(frame);
+}
+$('bPrev').onclick=()=>show(cur-1);
+$('bNext').onclick=()=>show(cur+1);
+$('bPlay').onclick=()=>{ if(!playing && cur===S.length-1 && el>=S[cur].d){ show(0); setPlay(true); } else setPlay(!playing); };
+/* 全螢幕：桌機用 Fullscreen API；手機用劇場模式（iPhone 不支援元素全螢幕），能鎖橫向就鎖，不能就把畫面轉 90° */
+const isPhone=()=>matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)').matches;
+function enterTheater(){
+  wrap.classList.add('theater'); document.documentElement.style.overflow='hidden';
+  try{ const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'}); p&&p.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{}); }catch(e){}
+  fit();
+}
+function exitTheater(){
+  wrap.classList.remove('theater','rot'); document.documentElement.style.overflow='';
+  try{ screen.orientation?.unlock?.(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  fit();
+}
+$('bFs').onclick=()=>{
+  if(isPhone()){ enterTheater(); return; }
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(()=>enterTheater()); }catch(e){ enterTheater(); }
+};
+$('tClose').onclick=e=>{ e.stopPropagation(); exitTheater(); };
+$('tzL').onclick=()=>show(cur-1);
+$('tzR').onclick=()=>show(cur+1);
+$('tzM').onclick=()=>$('bPlay').click();
+wrap.addEventListener('click',e=>{ if(!wrap.classList.contains('theater') && isPhone()) enterTheater(); });
+let tx=null, ty=null;
+wrap.addEventListener('touchstart',e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+wrap.addEventListener('touchend',e=>{
+  if(tx===null||!wrap.classList.contains('theater')) return;
+  const t=e.changedTouches[0]; let dx=t.clientX-tx, dy=t.clientY-ty; tx=null;
+  if(wrap.classList.contains('rot')){ const k=dx; dx=dy; dy=-k; }   /* 轉 90° 時換算成畫面座標 */
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ e.preventDefault(); show(cur+(dx<0?1:-1)); }
+},{passive:false});
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && wrap.classList.contains('theater') && !isPhone()) exitTheater(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && wrap.classList.contains('theater')){ exitTheater(); return; }
+  if(e.key==='ArrowRight'){ show(cur+1); } else if(e.key==='ArrowLeft'){ show(cur-1); }
+  else if(e.key===' '){ e.preventDefault(); $('bPlay').click(); }
+});
+function fit(){
+  if(wrap.classList.contains('theater')) wrap.classList.toggle('rot', innerHeight>innerWidth);
+  const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const s=Math.min(W/1280,Hh/720);
+  stage.style.transform=`scale(${s})`;
+  stage.style.left=((W-1280*s)/2)+'px'; stage.style.top=((Hh-720*s)/2)+'px';
+}
+new ResizeObserver(fit).observe(wrap);
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250));
+document.addEventListener('fullscreenchange',fit);
+window.__rob={show,S,get cur(){return cur}};
+/* 在廠區 2F 大紅花會議室投影時（iframe 內），外層已有「回看板」，隱藏本頁的回連結 */
+if(window.self!==window.top){ const b=document.getElementById('backMtg'); if(b) b.style.display='none'; const t=document.getElementById('toLine'); if(t) t.target='_blank'; }
+if(location.hash==='#og'){ /* 分享圖輸出模式：只留舞台、封面定格 */
+  document.body.classList.add('og'); show(0); setPlay(false); fit();
+  stage.getAnimations({subtree:true}).forEach(a=>{ a.currentTime=8400; });
+} else { show(0); fit(); requestAnimationFrame(frame); }
+</script>
+</body>
+</html>

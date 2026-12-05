@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtual Factory @Nanyang 排列自動化 專案完成報告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/arrange_auto.html">
+<meta property="og:title" content="Virtual Factory @Nanyang 排列自動化 專案完成報告">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-arrange.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="排列自動化：生胚不再用手排">
+<meta property="og:description" content="磁鐵工廠成型工段排列自動化專案完成報告：痛點量測、方案評估、導入歷程、上線成果、觀察期監控與檢討。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 版面：上方章節列 → 16:9 動畫舞台（1280×720 等比縮放）→ 控制列 → 旁白。
+   色票取自磁鐵本身：S 極藍＝Tiptop ERP、燒結爐火橘＝MES、N 極紅＝異常／痛點、AI 青＝AI 引擎；中性色帶鋼材冷灰。 */
+:root{
+  --bg:#E7EBEE; --panel:#FFFFFF; --stage:#F5F7F8; --ink:#16202A; --mute:#5A6773; --line:#C2CBD3;
+  --erp:#2D5DA8; --mes:#C2551C; --ai:#0D8273; --north:#B5332A; --ok:#2C7A4B; --fog:#222C36; --onfog:#EEF2F5;
+  --f-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+    --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --panel:#17212A; --stage:#111920; --ink:#E5EBF0; --mute:#93A1AD; --line:#2E3A45;
+  --erp:#6E9AE0; --mes:#EE8A4C; --ai:#3CC2AF; --north:#E3685C; --ok:#5FBF86; --fog:#05080B; --onfog:#E5EBF0;
+  color-scheme:dark;
+}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1280px;margin:0 auto;padding-block:18px 28px;display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
+header h1 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px;letter-spacing:.04em}
+#backMtg{display:inline-block;margin-left:12px;padding:2px 10px;border-radius:8px;border:1px solid #c4122f;color:#e8566b;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;letter-spacing:0}
+#backMtg:hover{background:rgba(196,18,47,.15)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:500 13px var(--f-body);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}
+nav button.on{background:var(--mes);border-color:var(--mes);color:#fff}
+nav button:hover{border-color:var(--mes)}
+button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.wrap{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/9;max-width:100%;touch-action:pan-y;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wrap:fullscreen{border-radius:0;border:none;background:var(--stage)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;color:var(--ink);font-size:16px;line-height:1.45}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl button{font:700 14px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+.ctrl button.pri{background:var(--mes);border-color:var(--mes);color:#fff;min-width:96px}
+.track{flex:1;min-width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--mes)}
+.ctr{font:500 13px var(--f-mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.narr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.narr h2{margin:0 0 6px;font-size:19px;font-weight:900;text-wrap:balance}
+.narr p{margin:0;max-width:68ch;color:var(--ink)}
+.narr ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.narr .lbl{font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--mes);text-transform:uppercase;margin-bottom:4px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:12.5px}
+button{touch-action:manipulation}
+/* 劇場模式：手機點畫面進入，直拿時自動轉橫；左右點按／滑動換幕，中間點按暫停 */
+.tz,.tclose,.tbar,.thint,.pbadge{display:none}
+.wrap.theater{position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:50;border:none;border-radius:0;aspect-ratio:auto;max-width:none;touch-action:none}
+.wrap.theater.rot{width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:0 0}
+.wrap.theater .tz{display:block;position:absolute;top:0;bottom:0;z-index:20;-webkit-tap-highlight-color:transparent}
+.tz.l{left:0;width:28%}.tz.m{left:28%;width:44%}.tz.r{right:0;width:28%}
+.wrap.theater .tclose{display:grid;place-items:center;position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:30;width:44px;height:44px;border-radius:50%;border:none;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:20px;cursor:pointer}
+.wrap.theater .tbar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;z-index:30;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.tbar i{display:block;height:100%;width:0;background:var(--mes)}
+.wrap.theater.ispaused .pbadge{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--panel);font-size:30px;z-index:25;pointer-events:none}
+@media (max-width:760px){
+  .narr{grid-template-columns:1fr;padding:16px}
+  header h1 small{display:block;margin:0}
+  .app>*,header>*{min-width:0}
+  header{display:grid}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:16px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;min-height:38px;padding:4px 14px;font-size:14px}
+  .ctrl{display:grid;grid-template-columns:60px 1fr 60px;gap:8px}
+  .ctrl .ctr{white-space:nowrap;align-self:center}
+  .ctrl button{min-height:46px;font-size:16px}
+  .ctrl .track{grid-column:1 / -1;order:4;min-width:0}
+  .ctrl .ctr{order:5}
+  .ctrl #bFs{grid-column:2 / -1;order:6}
+  .wrap:not(.theater) .thint{display:block;position:absolute;right:8px;bottom:8px;z-index:20;background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--panel);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+}
+
+/* ===== 舞台元件 ===== */
+.ab{position:absolute}
+.bx{position:absolute;box-sizing:border-box;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);padding:12px 16px}
+.erp{border-color:var(--erp);background:color-mix(in srgb,var(--erp) 8%,var(--panel))}
+.mes{border-color:var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel))}
+.ai{border-color:var(--ai);background:color-mix(in srgb,var(--ai) 9%,var(--panel))}
+.pain{border-color:var(--north);background:color-mix(in srgb,var(--north) 7%,var(--panel))}
+.core{border:none;background:var(--ink);color:var(--panel)}
+.ov{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+.sh{position:absolute;left:56px;top:30px;display:flex;gap:14px;align-items:baseline}
+.sh .no{font:700 18px var(--f-mono);color:var(--mes)}
+.sh b{font-size:32px;font-weight:900;letter-spacing:.01em}
+.mono{font-family:var(--f-mono)}
+.chip{display:inline-block;font-size:14px;font-weight:500;padding:3px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.tag{font:700 12px var(--f-mono);letter-spacing:.08em}
+.ttl{font-size:22px;font-weight:900}
+.mute{color:var(--mute)}
+.c-erp{color:var(--erp)} .c-mes{color:var(--mes)} .c-ai{color:var(--ai)} .c-n{color:var(--north)} .c-ok{color:var(--ok)}
+
+.dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--c,var(--mes));offset-rotate:0deg;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c,var(--mes)) 22%,transparent);animation:mv var(--t,3s) linear var(--d,0s) infinite both;z-index:5}
+@keyframes mv{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.ring{position:absolute;border:2.5px solid var(--c,var(--ai));border-radius:50%;animation:ring 1.6s ease-out var(--d,0s) infinite both}
+@keyframes ring{0%{transform:scale(.3);opacity:0}10%{opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1s) ease var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.a-up{animation:up .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.a-fade{animation:fade .8s ease var(--d,0s) both}
+@keyframes fade{from{opacity:0}}
+.a-pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1) var(--d,0s) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.a-left{animation:lft .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes lft{from{opacity:0;transform:translateX(-30px)}}
+.a-none{}
+
+/* 封面 */
+.kick{font:700 15px var(--f-mono);letter-spacing:.14em;color:var(--mes)}
+.hero{font-size:74px;font-weight:900;line-height:1.12;letter-spacing:.01em}
+.hero .hl{color:var(--mes)}
+.lead{font-size:20px;color:var(--mute);width:660px;line-height:1.6}
+.mag{position:absolute;display:flex;border-radius:6px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.mag span{flex:1;display:grid;place-items:center;color:#fff;font:900 30px var(--f-mono)}
+.qr{display:grid;gap:1px}
+.qr i{width:7px;height:7px;background:transparent}
+.qr i.k{background:var(--ink)}
+
+/* 台車 */
+.cart{position:absolute;width:64px;height:30px;background:var(--mes);border-radius:5px;color:#fff;font:700 13px var(--f-mono);display:grid;place-items:center;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cart::before,.cart::after{content:"";position:absolute;bottom:-7px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.cart::before{left:8px}.cart::after{right:8px}
+
+/* 現況 */
+.fog{background:var(--fog);color:var(--onfog);border:none;display:grid;place-items:center;text-align:center;animation:fog 4s ease-in-out .6s infinite alternate both}
+@keyframes fog{from{opacity:.82}to{opacity:.96}}
+.st{border-radius:8px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;padding:6px}
+.st small{display:block;font:500 11px var(--f-mono);color:var(--mute)}
+.pain b{font:700 12px var(--f-mono);letter-spacing:.1em;color:var(--north)}
+.pain p{margin:4px 0 0;font-size:17px;font-weight:700;line-height:1.4}
+
+/* 架構 */
+.layer{display:flex;gap:18px;align-items:flex-start}
+.layer .lab{flex:0 0 150px}
+.layer .lab b{display:block;font-size:19px;font-weight:900}
+.layer .lab small{font-size:12px;color:var(--mute)}
+.ftag{position:absolute;font:700 12px var(--f-mono);padding:2px 7px;border-radius:4px;color:#fff;z-index:6}
+
+/* 工單拆批 */
+.lot{position:absolute;width:62px;height:50px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;text-align:center;font:700 12px var(--f-mono);line-height:1.15}
+.lot small{font-weight:500;color:var(--mute);font-size:10px}
+.lot.hot{animation:up .5s var(--d) both, hot .5s ease calc(var(--d) + 3s) forwards}
+@keyframes hot{to{background:var(--mes);border-color:var(--mes);color:#fff;transform:scale(1.18);box-shadow:0 6px 18px rgba(0,0,0,.25)}}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:15px;margin-top:10px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-family:var(--f-mono);font-weight:700}
+
+/* 報工 */
+.zone{border:2px dashed var(--line);background:transparent}
+.zl{position:absolute;left:14px;top:8px;font-weight:900;font-size:18px}
+.gate{position:absolute;width:10px;height:150px;background:var(--ai);border-radius:4px}
+.gl{position:absolute;font:700 12px var(--f-mono);color:var(--ai)}
+.cnt{font:700 40px var(--f-mono);color:var(--mes);line-height:1.1;font-variant-numeric:tabular-nums}
+.op{position:absolute;width:40px;height:70px}
+.op::before{content:"";position:absolute;left:10px;top:0;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.op::after{content:"";position:absolute;left:4px;top:24px;width:32px;height:44px;border-radius:12px 12px 4px 4px;background:var(--erp)}
+.bub{position:absolute;background:var(--panel);border:1.5px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:17px;white-space:nowrap}
+.log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.log li{font-size:13.5px;line-height:1.35;border-left:3px solid var(--ai);padding-left:9px}
+.log li span{display:block;font:500 11.5px var(--f-mono);color:var(--mute)}
+.log li.ai{border-color:var(--mes)}
+.tier b{display:block;font-size:19px;font-weight:900;margin:4px 0}
+.tier p{margin:0;font-size:15px;color:var(--mute)}
+.tier em{font-style:normal;font:700 13px var(--f-mono)}
+
+/* 履歷 */
+.node{position:absolute;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font:700 14px var(--f-mono);animation:lit .4s ease var(--d) forwards;z-index:3}
+@keyframes lit{to{background:var(--mes);border-color:var(--mes);color:#fff}}
+.nl{position:absolute;width:140px;text-align:center;font-weight:700;font-size:15px}
+.rec{padding:10px 12px;border-top:4px solid var(--mes)}
+.rec div{font:500 12.5px var(--f-mono);line-height:1.65;white-space:nowrap}
+.rec div b{font-family:var(--f-body);font-size:13px;color:var(--mute);font-weight:500}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chain span{font:700 14px var(--f-mono);padding:5px 10px;border-radius:6px;background:color-mix(in srgb,var(--panel) 14%,transparent);border:1px solid color-mix(in srgb,var(--panel) 40%,transparent)}
+.chain i{font-style:normal;color:var(--mes);font-weight:900}
+.big{font-size:42px;font-weight:900;color:var(--mes);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* 追溯 */
+.tn{display:flex;flex-direction:column;justify-content:center}
+.tn small{font-size:12px;color:var(--mute)}
+.tn b{font:700 15px var(--f-mono)}
+.timer{font:700 46px var(--f-mono);color:var(--north);font-variant-numeric:tabular-nums}
+
+/* AI 卡片 */
+.aic{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.aic .tag{color:var(--ai)}
+.aic b{font-size:19px;font-weight:900;line-height:1.3}
+.aic p{margin:0;font-size:14px;color:var(--mute);line-height:1.55}
+.mini{margin-top:auto;height:62px;position:relative;border-radius:8px;background:color-mix(in srgb,var(--ai) 10%,transparent);overflow:hidden}
+.m-code i{position:absolute;left:12px;height:6px;border-radius:3px;background:var(--ai);transform-origin:left;animation:grow 2.4s ease infinite}
+@keyframes grow{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.m-voice{display:flex;align-items:center;justify-content:center;gap:4px}
+.m-voice i{width:6px;height:40px;border-radius:3px;background:var(--ai);animation:vb .9s ease-in-out infinite alternate}
+@keyframes vb{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.m-vis .mg{position:absolute;top:14px;width:46px;height:34px;border-radius:4px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.m-vis .scan{position:absolute;top:6px;bottom:6px;width:3px;background:var(--ai);box-shadow:0 0 10px var(--ai);animation:scan 2.4s linear infinite}
+@keyframes scan{from{left:8px}to{left:calc(100% - 10px)}}
+.m-vis .bad{position:absolute;top:10px;width:54px;height:42px;border:2px solid var(--north);border-radius:5px;animation:blink 2.4s steps(1) infinite}
+@keyframes blink{0%,55%{opacity:0}56%,100%{opacity:1}}
+.m-run i{position:absolute;top:26px;width:12px;height:12px;border-radius:3px;background:var(--mes);animation:run 3s ease-in-out infinite}
+@keyframes run{0%{left:8px}45%,55%{left:calc(50% - 6px)}100%{left:calc(100% - 20px)}}
+.m-chat span{position:absolute;font-size:12px;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.m-chat .q{left:8px;top:6px;background:var(--panel);border:1px solid var(--line)}
+.m-chat .a{right:8px;top:32px;background:var(--ai);color:#fff;animation:pop .5s ease 1s both infinite alternate}
+.m-doc i{position:absolute;top:10px;width:30px;height:40px;border-radius:3px;background:var(--panel);border:1.5px solid var(--ai);animation:up .6s ease both}
+
+/* 戰情 */
+.mon{padding:0;border:2px solid var(--ink);background:var(--panel)}
+.zn{position:absolute;border-radius:8px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--stage) 60%,var(--panel));font-weight:700;font-size:14px;padding:6px 10px}
+.zn em{position:absolute;right:8px;bottom:6px;font:700 20px var(--f-mono);font-style:normal;color:var(--mes)}
+.zn.warn{border-color:var(--north);animation:wz 1.2s ease-in-out infinite alternate}
+@keyframes wz{to{box-shadow:0 0 0 5px color-mix(in srgb,var(--north) 30%,transparent)}}
+.kpi small{display:block;font-size:12.5px;color:var(--mute)}
+.kpi b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.bar{position:absolute;bottom:0;width:34px;background:var(--mes);border-radius:4px 4px 0 0;transform-origin:bottom;animation:gy 1s cubic-bezier(.2,.7,.2,1) var(--d) both}
+@keyframes gy{from{transform:scaleY(0)}}
+.tick{white-space:nowrap;overflow:hidden}
+.tick span{display:inline-block;animation:tk 16s linear infinite;font-size:14px}
+@keyframes tk{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+
+/* 時程 */
+.gbar{position:absolute;height:40px;border-radius:7px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;transform-origin:left;animation:gx .9s cubic-bezier(.2,.7,.2,1) var(--d) both;white-space:nowrap;overflow:hidden}
+@keyframes gx{from{transform:scaleX(0)}}
+.mile{position:absolute;width:14px;height:14px;background:var(--north);transform:rotate(45deg)}
+.dec{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
+.dec div{font-size:14.5px;line-height:1.5}
+.dec b{display:block;font-size:16px;color:var(--mes)}
+
+/* 效益 */
+.ben{display:grid;grid-template-columns:200px 1fr 50px 1fr;align-items:center;gap:12px;padding:10px 22px}
+.ben .k{font-weight:900;font-size:19px}
+.ben .was{font-size:19px;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--north)}
+.ben .arr{color:var(--mes);font-weight:900;font-size:24px;text-align:center}
+.ben .now{font-size:26px;font-weight:900;color:var(--mes)}
+
+
+/* ===== KPI 簡報元件 ===== */
+:root{--amber:#B07A06}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--amber:#E7B341}}
+:root[data-theme="dark"]{--amber:#E7B341}
+.lt{display:inline-flex;align-items:center;gap:4px;font:700 13px var(--f-body);padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap;vertical-align:middle}
+.lt-g{background:var(--ok)} .lt-y{background:var(--amber);color:#16202A} .lt-r{background:var(--north)}
+.kpic{display:flex;flex-direction:column;gap:2px}
+.kpic small{font-size:13px;color:var(--mute)} .kpic b{font:700 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.kpic .lt{align-self:flex-start}
+.dim{display:flex;align-items:center;gap:12px;border-width:2px}
+.dim b{font-size:24px;font-weight:900}
+.dl{width:46px;height:46px;border-radius:10px;color:#fff;display:grid;place-items:center;font:700 22px var(--f-mono)}
+:root[data-theme="dark"] .dl,.dl{color:var(--panel)}
+.kchip{display:flex;align-items:center;font-size:16px;font-weight:700;padding:8px 14px}
+table.dict{width:100%;border-collapse:collapse;font-size:15.5px}
+table.dict th{text-align:left;font:700 12.5px var(--f-mono);letter-spacing:.06em;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px}
+table.dict td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.dict tr.a-left{animation-fill-mode:both}
+.cad{display:flex;flex-direction:column;border-width:2px;padding:18px 22px}
+.cb{width:64px;height:64px;border-radius:14px;color:var(--panel);display:grid;place-items:center;font-size:34px;font-weight:900;margin-bottom:10px}
+.ct{font-size:26px;font-weight:900}
+.cw{font:700 16px var(--f-mono);color:var(--mes);margin:4px 0 2px}
+.ci{font-size:17px;padding:7px 0;border-top:1px solid var(--line)}
+.lamp{display:flex;flex-direction:column;align-items:flex-start;border-width:2px;padding:18px 22px}
+.lamp b{font-size:24px;font-weight:900;margin-top:10px}
+.bulb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 0%,transparent)}
+.wkrow{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.wk{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 4px}
+.wk small{font:700 12px var(--f-mono);color:var(--mute)} .wk b{font:700 20px var(--f-mono)}
+.seg{display:grid;place-items:center;color:#fff;font:700 16px var(--f-mono);border-radius:6px;transform-origin:left;animation:gx .7s cubic-bezier(.2,.7,.2,1) var(--d) both}
+.agi{display:flex;align-items:center;gap:18px;padding:10px 22px}
+.step{position:absolute;width:162px;height:80px;border-radius:12px;border:2px solid var(--mes);background:color-mix(in srgb,var(--mes) 8%,var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center}
+.step b{font-size:21px;font-weight:900} .step small{font-size:13px;color:var(--mute)}
+.trend{padding:14px 20px}
+.role{display:flex;align-items:center;gap:18px;padding:0 22px 0 0;overflow:hidden}
+.role .rb{align-self:stretch;width:10px}
+.role b{font-size:20px;font-weight:900;width:290px;flex:none}
+.role span{font-size:16.5px;color:var(--mute)}
+.ms{position:absolute;width:270px;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.ms::before{content:"";position:absolute;left:0;top:-17px;width:14px;height:14px;background:var(--mes);transform:rotate(45deg)}
+.ms span{font-size:15px;font-weight:700} .ms b{font-size:20px;font-weight:900} .ms small{font-size:14px;color:var(--mute)}
+body.og{padding:0;overflow:hidden;background:var(--stage)}
+body.og .app{padding:0;max-width:none;display:block}
+body.og header,body.og .ctrl,body.og .narr,body.og footer{display:none}
+body.og .wrap{width:100vw;height:100vh;aspect-ratio:auto;border:none;border-radius:0}
+.paused,.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  #stage *{animation:none!important}
+  #stage .draw{stroke-dashoffset:0}
+}
+/* ===== 排列自動化簡報元件 ===== */
+.tray{position:absolute;box-sizing:border-box;border-radius:8px;background:color-mix(in srgb,var(--mute) 20%,var(--panel));border:2px solid var(--mute)}
+.gp{position:absolute;border-radius:4px;background:#6d7680;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.arm1{transform-origin:330px 360px;animation:a1 2.3s ease-in-out infinite}
+.arm2{transform-origin:435px 360px;animation:a2 2.3s ease-in-out infinite}
+@keyframes a1{0%,12%{transform:rotate(89.2deg)}42%,58%{transform:rotate(11.1deg)}88%,100%{transform:rotate(89.2deg)}}
+@keyframes a2{0%,12%{transform:rotate(74.4deg)}42%,58%{transform:rotate(56.8deg)}88%,100%{transform:rotate(74.4deg)}}
+table.dict.tall td{padding:17px 10px;font-size:17px}
+.prob{display:flex;flex-direction:column;gap:6px;padding:16px 20px}
+.prob .q{font-size:20px;font-weight:900;color:var(--north)}
+.prob .r{font-size:15px;color:var(--mute)}
+.prob .a{font-size:16.5px}
+.prob .ok{margin-top:auto;font-size:17px;font-weight:900;color:var(--ok)}
+#toLine{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:8px;border:1px solid var(--ai);color:var(--ai);font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;letter-spacing:0}
+#toLine:hover{background:color-mix(in srgb,var(--ai) 15%,transparent)}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Virtual Factory @Nanyang 排列自動化 專案完成報告<small>成型工段 × 視覺定位 × SCARA 取放 × 觀察期監控</small><a id="backMtg" href="site.html#mtg" title="回到廠區 2F 大紅花會議室・經營決策看板">🌺 回決策看板</a><a id="toLine" href="jobshop.html" title="到產線動畫看排列自動化手臂（成型工段）">🤖 看產線實況</a></h1>
+    <nav id="nav" aria-label="章節"></nav>
+  </header>
+  <div class="wrap" id="wrap"><div id="stage"></div>
+    <div class="tz l" id="tzL" aria-hidden="true"></div><div class="tz m" id="tzM" aria-hidden="true"></div><div class="tz r" id="tzR" aria-hidden="true"></div>
+    <button class="tclose" id="tClose" aria-label="離開全螢幕">✕</button>
+    <div class="tbar"><i id="tprog"></i></div><div class="pbadge">▶</div>
+    <div class="thint">點畫面放大觀看</div></div>
+  <div class="ctrl">
+    <button id="bPrev" aria-label="上一幕">◀</button>
+    <button id="bPlay" class="pri">⏸ 暫停</button>
+    <button id="bNext" aria-label="下一幕">▶</button>
+    <div class="track"><i id="prog"></i></div>
+    <span class="ctr" id="ctr">01 / 12</span>
+    <button id="bFs">⛶ 全螢幕</button>
+  </div>
+  <section class="narr">
+    <div><div class="lbl" id="nLbl">旁白</div><h2 id="nT"></h2><p id="nP"></p></div>
+    <div><div class="lbl">這一幕的重點</div><ul id="nL"></ul></div>
+  </section>
+  <footer><span>本頁為專案完成報告，金額與畫面數據為示意；觀察期至 2026/12/27，結案以 2027/01 週會審查為準。</span><span>Design by Allan Lo, 2026年12月</span><span style="flex-basis:100%">本公司為虛擬公司，包含生產、業務等全部內容由AI生成，皆為虛構，和任何一家公司無關。</span></footer>
+</div>
+
+<script>
+/* ========== 小工具 ========== */
+const $ = id => document.getElementById(id);
+const B = (x,y,w,h,cls,inner,d=0,a='up',ex='') => `<div class="bx ${cls} a-${a}" style="left:${x}px;top:${y}px;width:${w}px;${h?`height:${h}px;`:''}--d:${d}s;${ex}">${inner}</div>`;
+const T = (x,y,inner,cls='',d=0,a='fade',ex='') => `<div class="ab ${cls} a-${a}" style="left:${x}px;top:${y}px;--d:${d}s;${ex}">${inner}</div>`;
+const D = (p,c='var(--mes)',t=3,d=0,s=12) => `<i class="dot" style="offset-path:path('${p}');--c:${c};--t:${t}s;--d:${d}s;width:${s}px;height:${s}px"></i>`;
+const H = (n,t) => `<div class="sh a-fade"><span class="no">${String(n).padStart(2,'0')}</span><b>${t}</b></div>`;
+const SVG = c => `<svg class="ov" viewBox="0 0 1280 720"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs>${c}</svg>`;
+const L = (d,st='var(--line)',w=2,dl=0,t=1,mk=false) => `<path class="draw" d="${d}" pathLength="1" style="stroke:${st};stroke-width:${w}px;fill:none;--d:${dl}s;--t:${t}s" ${mk?'marker-end="url(#ah)"':''}/>`;
+const R = (x,y,s,c,d,n='infinite') => `<i class="ring" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;--c:${c};--d:${d}s;animation-iteration-count:${n}"></i>`;
+const pct = (t,d) => (t/d*100).toFixed(2);
+
+/* ========== 各幕 ========== */
+/* 燈號：一律「色塊＋文字」，不只靠顏色 */
+const LT = (c, t) => `<span class="lt lt-${c}">${{ g: '●', y: '▲', r: '■' }[c]} ${t}</span>`;
+/* 料盤（4×3）：生胚依序排入 */
+const TRAY = (x, y, w, d0, step = .35, cls = 'a-pop') => {
+  const cw = (w - 36) / 4, ch = cw * .72, h = ch * 3 + 32;
+  let s = `<div class="tray" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`;
+  for (let i = 0; i < 12; i++) s += `<i class="gp ${cls}" style="left:${12 + (i % 4) * (cw + 4)}px;top:${12 + Math.floor(i / 4) * (ch + 4)}px;width:${cw - 6}px;height:${ch - 6}px;--d:${(d0 + i * step).toFixed(2)}s"></i>`;
+  return s + '</div>';
+};
+/* 觀察期 W41–W49（2026/10/05 上線起算，示意數據）：W41 磨合期、W45 吸盤磨耗造成破損回升 */
+const WK = ['W41', 'W42', 'W43', 'W44', 'W45', 'W46', 'W47', 'W48', 'W49'];
+const TREND = [
+  { k: '生胚破損率', u: '%', tg: 0.5, lo: 0.8, hiGood: false, v: [0.62, 0.48, 0.41, 0.39, 0.74, 0.44, 0.38, 0.36, 0.35] },
+  { k: '排列節拍', u: 's/塊', tg: 2.5, lo: 2.8, hiGood: false, v: [2.70, 2.50, 2.40, 2.35, 2.40, 2.30, 2.30, 2.25, 2.30] },
+  { k: '成型機等待率', u: '%', tg: 5, lo: 8, hiGood: false, v: [9.5, 6.8, 5.0, 4.6, 7.1, 4.4, 4.1, 3.9, 3.8] },
+  { k: '取放失敗', u: '次/千塊', tg: 2, lo: 4, hiGood: false, v: [5.2, 3.1, 2.0, 1.8, 4.6, 1.6, 1.4, 1.3, 1.2] },
+];
+const light = (t, v) => t.hiGood ? (v >= t.tg ? 'g' : v >= t.lo ? 'y' : 'r') : (v <= t.tg ? 'g' : v <= t.lo ? 'y' : 'r');
+function spark(t, x, y, w, h, d) {
+  const n = t.v.length, all = [...t.v, t.tg, t.lo], rg = Math.max(...all) - Math.min(...all), mn = Math.min(...all) - rg * .15, mx = Math.max(...all) + rg * .15;
+  const X = i => x + 14 + i * (w - 28) / (n - 1), Y = v => y + h - 10 - (v - mn) / (mx - mn) * (h - 20);
+  const path = t.v.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  const col = { g: 'var(--ok)', y: 'var(--amber)', r: 'var(--north)' };
+  return `<path d="M${x + 6} ${Y(t.tg)} L${x + w - 6} ${Y(t.tg)}" style="stroke:var(--ok);stroke-width:1.5;stroke-dasharray:5 5;fill:none;opacity:.8"/>`
+    + `<path d="M${x + 6} ${Y(t.lo)} L${x + w - 6} ${Y(t.lo)}" style="stroke:var(--north);stroke-width:1.2;stroke-dasharray:2 5;fill:none;opacity:.7"/>`
+    + L(path, 'var(--erp)', 2.5, d, 1.6)
+    + t.v.map((v, i) => { const c = light(t, v), x0 = X(i), y0 = Y(v), r = 5.5, st = `style="fill:${col[c]};stroke:var(--panel);stroke-width:2;--d:${(d + .15 * i).toFixed(2)}s;transform-box:fill-box;transform-origin:center"`;
+      return c === 'g' ? `<circle class="a-pop" cx="${x0}" cy="${y0}" r="${r}" ${st}/>` : c === 'y' ? `<path class="a-pop" d="M${x0} ${y0 - r * 1.2} L${x0 + r * 1.1} ${y0 + r * .8} L${x0 - r * 1.1} ${y0 + r * .8} Z" ${st}/>` : `<rect class="a-pop" x="${x0 - r}" y="${y0 - r}" width="${r * 2}" height="${r * 2}" ${st}/>`; }).join('');
+}
+/* 甘特圖時間軸：2026/05/01 ~ 2027/01/31 */
+const G0 = Date.UTC(2026, 4, 1), GSPAN = (Date.UTC(2027, 1, 1) - G0) / 864e5;
+const GX = (m, d, y = 2026) => 250 + (Date.UTC(y, m - 1, d) - G0) / 864e5 / GSPAN * 970;
+/* 監控畫面跳動數字 */
+let hmiN = 0;
+
+const S = [
+/* 1 封面 */
+{ k: '封面', d: 14, t: '專案完成報告：成型工段排列自動化',
+  n: '排列自動化是成型工段的導入專案：成型機沖壓出的生胚，原本由作業員一塊一塊用手排進燒結料盤，現在改由相機定位、SCARA 手臂以低壓吸盤排盤。2026 年 10 月 5 日正式上線，目前在 12 週觀察期的第 9 週。這份簡報說明專案過程、成果，以及現在怎麼監控與檢討。',
+  p: ['專案狀態：已上線，觀察期第 9 週（共 12 週）', '六項目標指標，觀察期平均全數達標', '監控：設備自動紀錄＋日早會＋週會燈號', '預計 2027/01 週會結案審查'],
+  html: () => `
+  ${T(64, 92, '專案完成報告｜成型工段', 'kick', .1)}
+  ${T(60, 134, '生胚不再用手排<br><span class="hl">排列自動化</span>', 'hero', .3, 'up')}
+  ${T(64, 336, '成型機沖壓出的生胚，改由相機定位、SCARA 手臂以低壓矽膠吸盤排入燒結料盤。排得更穩、更快，也不再讓人整天彎腰排盤。', 'lead', 1)}
+  ${T(64, 470, `<div class="chips"><span class="chip c-ok" style="border-color:var(--ok)">● 已上線 2026/10/05</span><span class="chip c-mes" style="border-color:var(--mes)">觀察期 W9 / 12</span><span class="chip c-ai" style="border-color:var(--ai)">視覺定位</span><span class="chip c-erp" style="border-color:var(--erp)">SCARA 取放</span></div>`, '', 1.6, 'up')}
+  ${[['生胚破損率', '0.4%', '原 1.8%'], ['排列節拍', '2.3 s', '原 4.2 s／塊'], ['成型機等人', '4%', '原 18%'], ['排盤專職人力', '0 人', '原 4 人（兩班）']].map((k, i) => B(790 + (i % 2) * 220, 96 + Math.floor(i / 2) * 116, 205, 100, 'kpic', `<small>${k[0]}</small><b>${k[1]}</b><small>${k[2]}</small>`, .6 + i * .3, 'pop')).join('')}
+  ${TRAY(820, 350, 380, 2, .42)}
+  ${T(820, 330, '料盤 4×3・每盤 12 塊・間距固定', '', 1.8, 'fade', 'font-size:13px;color:var(--mute)')}
+  ${T(790, 600, '畫面數據為示意', '', 2.4, 'fade', 'font-size:12px;color:var(--mute)')}
+`},
+
+/* 2 現況痛點 */
+{ k: '緣起', d: 18, t: '為什麼要做：人工排盤的五個痛點',
+  n: '導入前，成型機每沖壓一塊，作業員就從出料滑槽拿起生胚、排進料盤。生胚還沒燒結，強度很低，手指稍微用力就缺角；手排的間距也不一致，燒結時受熱不均、互相黏片。排得慢的時候，成型機只能停下來等人。2026 年 5 月我們連續量測四週、兩班，把問題用數字講清楚。',
+  p: ['現況量測：2026/05 連續 4 週、兩班', '生胚破損 1.8%，燒結裂・黏片 0.9%', '成型機等人比率 18%', '每班 2 人專職排盤，兩班共 4 人'],
+  html: () => `
+  ${H(2, '為什麼要做：人工排盤的五個痛點')}
+  ${B(60, 120, 170, 210, 'mes', `<b style="font-size:18px">成型機</b><div class="mute" style="font-size:13px">沖壓 1 塊／次</div>`, .3)}
+  ${T(86, 230, '<div style="width:118px;height:80px;border-radius:8px;background:color-mix(in srgb,var(--mes) 30%,var(--panel))"></div>', '', .5)}
+  <div class="op a-fade" style="left:290px;top:250px;--d:.8s"></div>
+  ${T(270, 330, '排盤作業員', '', .9, 'fade', 'font-size:13px;font-weight:700')}
+  ${TRAY(390, 360, 200, 1.4, 1.1)}
+  ${SVG(L('M230 270 C 260 270, 270 250, 300 262', 'var(--mute)', 2, .9, .6, true) + L('M330 300 C 360 330, 380 360, 400 380', 'var(--mute)', 2, 1.2, .6, true))}
+  ${D('M230 270 C 260 270, 270 250, 300 262 C 330 280, 380 350, 470 420', 'var(--north)', 3.2, 1.4, 12)}
+  ${B(60, 500, 530, 130, 'pain', `<b>現況量測・2026/05（4 週、兩班）</b><p style="font-size:15px;font-weight:500">破損 1.8%・燒結裂/黏片 0.9%・節拍 4.2 s/塊<br>成型機等人 18%・專職排盤 4 人</p>`, 2.2)}
+  ${[['斷點 1・生胚易碎', '未燒結強度低，手指一捏就缺角：破損 1.8%'], ['斷點 2・間距不一', '手排間距 ±2 mm，燒結受熱不均、黏片：0.9%'], ['斷點 3・機台等人', '排不及時，成型機停下來等：等待率 18%'], ['斷點 4・人力吃重', '每班 2 人專職、重複彎腰取放，肩頸痠痛'], ['斷點 5・粉塵接觸', '臉靠近料盤，長時間接觸磁粉粉塵']].map((t, i) => B(640, 104 + i * 106, 580, 94, 'pain', `<b>${t[0]}</b><p style="font-size:16px">${t[1]}</p>`, 3 + i * 1.6, 'left')).join('')}
+`},
+
+/* 3 目標與範圍 */
+{ k: '目標', d: 18, t: '專案目標與範圍',
+  n: '立案時就把成功的樣子寫成數字：破損、燒結不良、節拍、機台等待、人力與投資回收六項目標。範圍只做成型機的排盤，燒結進出爐不在本案，資料連線則併入 MES 專案，避免一個專案什麼都想做。',
+  p: ['六項目標都以導入前量測值為基準', '範圍：成型機排盤，主力 3 種尺寸', '不含：燒結進出爐（後續評估）', '不含：資料連線（併 MES 專案 P1）'],
+  html: () => `
+  ${H(3, '專案目標與範圍')}
+  ${B(60, 100, 700, 540, '', `<table class="dict tall"><thead><tr><th>目標指標</th><th>導入前</th><th>目標</th><th>定義</th></tr></thead><tbody>
+  ${[['生胚破損率', '1.8%', '≤ 0.5%', '缺角・裂÷成型數'], ['燒結裂・黏片', '0.9%', '≤ 0.4%', '燒結後不良÷入爐數'], ['排列節拍', '4.2 s/塊', '≤ 2.5 s/塊', '每塊取放平均時間'], ['成型機等待率', '18%', '≤ 5%', '等排盤停機÷開機時間'], ['排盤專職人力', '4 人', '≤ 1 人', '兩班合計'], ['投資回收', '—', '≤ 2 年', '投資÷年效益']].map((r, i) => `<tr class="a-left" style="--d:${(.5 + i * .5).toFixed(1)}s"><td><b>${r[0]}</b></td><td class="mono mute">${r[1]}</td><td class="mono c-mes"><b>${r[2]}</b></td><td style="font-size:13.5px;color:var(--mute)">${r[3]}</td></tr>`).join('')}
+  </tbody></table>`, .3)}
+  ${B(800, 100, 420, 200, 'ai', `<span class="tag">範圍內</span><div class="ttl" style="margin:2px 0 8px">成型機排盤自動化</div><div style="font-size:15.5px;line-height:1.7">・出料取放＋視覺定位＋排盤<br>・主力 3 種尺寸的排列配方<br>・安全防護、SOP 與人員訓練</div>`, 3.6)}
+  ${B(800, 316, 420, 150, 'pain', `<b>範圍外（另案處理）</b><div style="font-size:15.5px;line-height:1.7;margin-top:4px">・燒結進出爐 → 不在本案，後續評估<br>・資料連線、盤號履歷 → MES 專案 P1</div>`, 4.6)}
+  ${B(800, 482, 420, 158, 'erp', `<span class="tag c-erp">專案組織</span><div style="font-size:15px;line-height:1.75;margin-top:4px">發起：駐地GM・負責人：廠長<br>執行：工程 2 人・成型班長・品保・工安<br>外部：自動化整合廠商（設計／安裝）</div>`, 5.6)}
+`},
+
+/* 4 歷程甘特 */
+{ k: '歷程', d: 20, t: '專案歷程：五個月從立案到上線',
+  n: '五月量測現況並立案，六月比較三個方案，七月初週會拍板。七、八月細部設計與採購，八月底在廠商端做出廠測試，九月進廠安裝、試車與人員訓練，最後一週人工與自動雙軌試產。10 月 5 日正式上線，接著進入 12 週觀察期，預計 2027 年 1 月結案。',
+  p: ['2026/07/06 週會拍板採用方案 C', '08 月底出廠測試（FAT），09 月現場試車（SAT）', '試產週人工與自動雙軌，確保不斷線', '10/05 上線，觀察期 12 週至 12/27'],
+  html: () => {
+    const mon = ['5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '2027/1月'];
+    const ms = [[5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [1, 1, 2027]];
+    const rows = [
+      ['現況量測・立案', [5, 4], [5, 29], 'var(--erp)'],
+      ['方案評估（3 案）', [6, 1], [6, 26], 'var(--erp)'],
+      ['細部設計・採購', [7, 7], [8, 21], 'var(--mes)'],
+      ['出廠測試 FAT', [8, 24], [8, 28], 'var(--mes)'],
+      ['安裝・現場試車 SAT', [9, 1], [9, 25], 'var(--mes)'],
+      ['人員訓練', [9, 14], [9, 30], 'var(--ai)'],
+      ['雙軌試產', [9, 28], [10, 2], 'var(--ai)'],
+      ['觀察期 12 週', [10, 5], [12, 27], 'var(--ok)'],
+    ];
+    const Y0 = 146, RH = 50, tx = GX(12, 5);
+    return `${H(4, '專案歷程：五個月從立案到上線')}
+    ${SVG(ms.map((m, i) => `<path d="M${GX(m[0], m[1], m[2] || 2026)} 120 L${GX(m[0], m[1], m[2] || 2026)} 590" style="stroke:var(--line);stroke-width:1"/>`).join('') + L(`M${tx} 120 L${tx} 600`, 'var(--north)', 2.5, 7, 1))}
+    ${mon.map((m, i) => T(GX(ms[i][0], ms[i][1], ms[i][2] || 2026) + 6, 118, m, '', .2, 'fade', 'font:700 13px var(--f-mono);color:var(--mute)')).join('')}
+    ${rows.map((r, i) => T(60, Y0 + i * RH + 10, r[0], '', .3 + i * .5, 'fade', 'font-size:16px;font-weight:700;width:180px')
+      + `<div class="gbar" style="left:${GX(...r[1])}px;top:${Y0 + i * RH}px;width:${Math.max(8, GX(...r[2]) - GX(...r[1]))}px;background:${r[3]};--d:${(.4 + i * .5).toFixed(1)}s"></div>`).join('')}
+    ${[[7, 6, '07/06 週會拍板', 3], [10, 5, '10/05 正式上線', 5]].map(m => `<div class="mile a-pop" style="left:${GX(m[0], m[1]) - 7}px;top:${Y0 + 8 * RH + 4}px;--d:${m[3]}s"></div>` + T(GX(m[0], m[1]) - 40, Y0 + 8 * RH + 20, m[2], '', m[3] + .2, 'fade', 'font-size:13.5px;font-weight:900;white-space:nowrap')).join('')}
+    <div class="mile a-pop" style="left:${GX(1, 15, 2027) - 7}px;top:${Y0 + 8 * RH + 4}px;--d:5.6s;background:var(--mute)"></div>${T(GX(1, 15, 2027) - 50, Y0 + 8 * RH + 20, '2027/01 結案審查', '', 5.8, 'fade', 'font-size:13.5px;font-weight:900;white-space:nowrap;color:var(--mute)')}
+    ${T(tx - 30, 96, '今天 12/05', '', 7.4, 'pop', 'font:700 13px var(--f-mono);color:#fff;background:var(--north);padding:2px 8px;border-radius:6px;white-space:nowrap')}
+    ${B(60, 640, 1160, 56, 'core', `<div style="display:flex;gap:40px;font-size:16px;align-items:center;height:100%"><b style="font-size:17px">關鍵做法</b><span>拍板前先量測現況</span><span>出廠前先在廠商端測</span><span>試產週人工雙軌備援</span><span>上線後 12 週觀察再結案</span></div>`, 8.2, 'up', 'padding:8px 22px')}`;
+  }},
+
+/* 5 方案評估 */
+{ k: '方案', d: 18, t: '方案評估：為什麼選視覺＋SCARA',
+  n: '六月比較了三個方案。A 案是給作業員排盤治具，便宜但只解決間距問題；B 案用振動盤和直線送料自動排列，但生胚在振動盤裡互相碰撞，破損反而更高；C 案以相機定位、SCARA 手臂低壓吸盤一塊一塊取放，投資最高，但破損、節拍、換線彈性都最好，回收期也在兩年內，週會拍板採用 C 案。',
+  p: ['A 案：排盤治具，便宜但效果有限', 'B 案：振動盤排列，生胚互撞破損', 'C 案：視覺＋SCARA，取放不碰撞（採用）', '評估金額為示意'],
+  html: () => {
+    const dots = n => '●'.repeat(n) + '<span style="opacity:.25">' + '●'.repeat(5 - n) + '</span>';
+    const C3 = [
+      ['A', '人工＋排盤治具', 'erp', [2, 2, 3, 5, 5], 'RM 3 萬', '只解決間距，破損與人力不變'],
+      ['B', '振動盤＋直線排列', 'pain', [1, 4, 2, 3, 3], 'RM 22 萬', '生胚互撞缺角，試樣破損 3.5%'],
+      ['C', '視覺定位＋SCARA 取放', 'mes', [5, 4, 5, 2, 4], 'RM 48 萬', '取放不碰撞，換尺寸只換配方'],
+    ];
+    const K = ['破損風險低', '節拍', '換線彈性', '投資低', '維護容易'];
+    return `${H(5, '方案評估：為什麼選視覺＋SCARA')}
+    ${C3.map((c, i) => B(60 + i * 390, 104, 370, 470, c[2], `<div style="display:flex;align-items:center;gap:12px"><div class="dl" style="background:${['var(--erp)', 'var(--north)', 'var(--mes)'][i]}">${c[0]}</div><b style="font-size:21px">${c[1]}</b></div>
+      <div style="margin-top:16px">${K.map((k, j) => `<div style="display:flex;justify-content:space-between;font-size:17px;padding:11px 0;border-top:1px solid var(--line)"><span>${k}</span><span style="letter-spacing:2px;color:${['var(--erp)', 'var(--north)', 'var(--mes)'][i]}">${dots(c[3][j])}</span></div>`).join('')}</div>
+      <div style="margin-top:16px;font-size:16px"><span class="mute">投資（示意）</span> <b class="mono">${c[4]}</b></div>
+      <div style="margin-top:10px;font-size:17px;font-weight:700">${c[5]}</div>`, .4 + i * 1.6)).join('')}
+    ${T(842, 82, '✔ 採用', '', 6, 'pop', 'font:900 18px var(--f-body);color:#fff;background:var(--ok);padding:4px 16px;border-radius:999px')}
+    ${R(1015, 340, 300, 'var(--ok)', 6.2, 2)}
+    ${B(60, 592, 1160, 92, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;height:100%"><div><div style="font-size:14px;opacity:.7">2026/07/06 週會決議</div><div style="font-size:23px;font-weight:900">採用 C 案，主力 3 種尺寸先做；預算 RM 48 萬（示意）</div></div><div class="mono" style="font-size:14px;opacity:.75">決議人：駐地GM</div></div>`, 7, 'up', 'padding:10px 24px')}`;
+  }},
+
+/* 6 系統運作 */
+{ k: '運作', d: 20, t: '系統怎麼運作：一塊生胚的 2.3 秒',
+  n: '成型機沖壓出生胚後，生胚沿短滑槽落到取料座；上方相機拍照，算出位置與角度，順便初篩缺角。SCARA 手臂用低壓矽膠吸盤輕輕吸起，依配方放到料盤的指定格位，每盤 4×3 共 12 塊、間距固定。整個取放約 2.3 秒，比成型機沖壓週期短，機台不必再等人。',
+  p: ['出料 → 取料座 → 拍照定位 → 吸取 → 排入指定格位', '低壓矽膠吸盤 -25 kPa，不留壓痕', '配方切換尺寸，換配方不到 3 分鐘', '光柵＋急停，人員進入自動停機'],
+  html: () => {
+    const st = [['①', '沖壓出料', '成型機'], ['②', '取料座', '滑槽落料'], ['③', '相機定位', '位置・角度・缺角初篩'], ['④', 'SCARA 吸取', '低壓矽膠吸盤'], ['⑤', '排入料盤', '依配方 4×3']];
+    return `${H(6, '系統怎麼運作：一塊生胚的 2.3 秒')}
+    ${st.map((s, i) => `<div class="step a-pop" style="left:${60 + i * 240}px;top:110px;--d:${(.3 + i * .6).toFixed(1)}s"><b>${s[0]} ${s[1]}</b><small>${s[2]}</small></div>`).join('')}
+    ${SVG([0, 1, 2, 3].map(i => L(`M${222 + i * 240} 150 L${300 + i * 240} 150`, 'var(--mute)', 2.5, .8 + i * .6, .4, true)).join(''))}
+    ${D('M141 150 L1101 150', 'var(--mes)', 4, 3.4, 14)}
+    ${D('M141 150 L1101 150', 'var(--mes)', 4, 5.4, 14)}
+    <svg class="ov" viewBox="0 0 1280 720">
+      <g class="a-fade" style="--d:3.6s">
+        <rect x="160" y="250" width="420" height="300" rx="14" style="fill:color-mix(in srgb,var(--stage) 50%,var(--panel));stroke:var(--line);stroke-width:1.5"/>
+        <rect x="190" y="460" width="120" height="58" rx="6" style="fill:color-mix(in srgb,var(--mute) 25%,transparent);stroke:var(--mute)"/>
+        <text x="250" y="538" text-anchor="middle" style="font:700 13px var(--f-body);fill:var(--mute)">取料座</text>
+        <rect x="380" y="400" width="170" height="118" rx="6" style="fill:none;stroke:var(--mute);stroke-width:2"/>
+        <text x="465" y="538" text-anchor="middle" style="font:700 13px var(--f-body);fill:var(--mute)">料盤</text>
+        <rect x="232" y="276" width="36" height="26" rx="4" style="fill:var(--ink)"/>
+        <path d="M250 302 L215 470 L285 470 Z" style="fill:var(--ai);opacity:.18"/>
+        <circle cx="330" cy="360" r="22" style="fill:var(--ink)"/>
+        <g class="arm1"><rect x="330" y="349" width="110" height="22" rx="11" style="fill:var(--mes)"/>
+          <g class="arm2"><rect x="430" y="351" width="95" height="18" rx="9" style="fill:color-mix(in srgb,var(--mes) 70%,var(--panel))"/><circle cx="520" cy="360" r="11" style="fill:var(--ok)"/><circle cx="435" cy="360" r="8" style="fill:var(--ink)"/></g></g>
+      </g>
+    </svg>
+    ${TRAY(384, 404, 162, 5.6, 2.3)}
+    ${T(178, 262, '示意動畫（上視）', '', 3.8, 'fade', 'font-size:12px;color:var(--mute)')}
+    ${[['取放節拍', '2.3 s/塊'], ['定位精度', '±0.4 mm'], ['吸盤真空', '-25 kPa 低壓'], ['排列配方', '3 種尺寸'], ['換配方', '< 3 分鐘'], ['安全防護', '光柵＋急停']].map((k, i) => B(640 + (i % 2) * 295, 250 + Math.floor(i / 2) * 100, 280, 86, 'kpic', `<small>${k[0]}</small><b style="font-size:24px">${k[1]}</b>`, 6 + i * .5, 'pop')).join('')}
+    ${T(640, 568, '成型機沖壓週期約 2.6 秒；取放 2.3 秒 → 機台不再等排盤。', '', 9.5, 'up', 'font-size:17px;font-weight:700;width:580px')}`;
+  }},
+
+/* 7 試車問題 */
+{ k: '試車', d: 18, t: '導入過程遇到的四個問題與對策',
+  n: '試車和試產期間遇到四個問題。吸盤真空太強，薄件留下壓痕，改成低壓矽膠波紋吸盤；沖壓粉塵沾到鏡頭導致定位失敗，加了氣簾並把擦鏡頭列入每班點檢；舊料盤翹曲讓排列偏位，相機改成先找料盤基準角再排；最後是同仁擔心被機器取代，我們先說明轉調計畫，再安排訓練。',
+  p: ['技術問題三項，都在上線前結案', '人的問題要先講清楚：不裁員、轉調', '淘汰翹曲料盤 38 片', '每項對策都寫進 SOP 或點檢表'],
+  html: () => `
+  ${H(7, '導入過程遇到的四個問題與對策')}
+  ${[['吸盤在薄件留下壓痕', '真空過強、吸盤太硬', '改低壓矽膠波紋吸盤，真空分段（-25 kPa）', '壓痕 0 件'], ['相機定位失敗', '沖壓粉塵沾鏡頭', '鏡頭加氣簾，擦鏡頭列入每班點檢表', '定位 NG 3.1% → 0.3%'], ['排列偏位', '舊料盤翹曲變形', '相機先找料盤基準角再排；淘汰翹曲料盤 38 片', '偏位 0 件'], ['同仁擔心被取代', '溝通不足', '上線前說明轉調計畫；排盤人員受訓、轉調', '4 人全數轉調，不裁員']].map((r, i) => B(60 + (i % 2) * 590, 100 + Math.floor(i / 2) * 238, 570, 222, 'prob ' + (i === 3 ? 'ai' : 'pain'), `<span class="tag" style="color:var(--mute)">問題 ${i + 1}${i === 3 ? '・人' : '・設備'}</span><div class="q">${r[0]}</div><div class="r">原因：${r[1]}</div><div class="a">對策：${r[2]}</div><div class="ok">✔ ${r[3]}</div>`, .5 + i * 1.4, 'pop')).join('')}
+  ${B(60, 590, 1160, 96, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;height:100%"><div><div style="font-size:14px;opacity:.7">學到的事</div><div style="font-size:22px;font-weight:900">設備問題看數字解，人的問題要先講清楚</div></div><div style="font-size:15px;opacity:.85;text-align:right">對策已寫入 SOP、點檢表與換模程序</div></div>`, 7, 'up', 'padding:10px 24px')}
+`},
+
+/* 8 成果 */
+{ k: '成果', d: 18, t: '成果：上線前後對照',
+  n: '用觀察期 W41 到 W49 的平均，和導入前的量測比較：生胚破損率從 1.8% 降到 0.4%，燒結裂與黏片從 0.9% 降到 0.3%，排列節拍從 4.2 秒縮短到 2.3 秒，成型機等人從 18% 降到 4%。排盤不再需要專職人員，由成型員兼看排列機；投資回收約 1.9 年。六項目標全數達標，排盤間距也從 ±2 mm 收斂到 ±0.4 mm。',
+  p: ['比較基準：導入前 4 週 vs 觀察期 W41–W49 平均', '六項目標全數達標', '間距 ±2 mm → ±0.4 mm，燒結品質更穩', '數據為示意'],
+  html: () => `
+  ${H(8, '成果：上線前後對照')}
+  ${[['生胚破損率', '1.8%', '0.4%', '目標 ≤0.5%'], ['燒結裂・黏片', '0.9%', '0.3%', '目標 ≤0.4%'], ['排列節拍', '4.2 s/塊', '2.3 s/塊', '目標 ≤2.5 s'], ['成型機等待率', '18%', '4%', '目標 ≤5%'], ['排盤專職人力', '4 人', '0 人', '目標 ≤1 人'], ['投資回收', '—', '1.9 年', '目標 ≤2 年（示意）']].map((r, i) => B(60, 100 + i * 82, 1160, 70, '', `<div class="ben" style="padding:0;grid-template-columns:230px 200px 50px 220px 1fr"><span class="k">${r[0]}</span><span class="was">${r[1]}</span><span class="arr">→</span><span class="now">${r[2]}</span><span style="display:flex;justify-content:flex-end;gap:12px;align-items:center"><span class="mute" style="font-size:14px">${r[3]}</span>${LT('g', '達標')}</span></div>`, .4 + i * .9, 'left', 'padding:10px 22px')).join('')}
+  ${B(60, 600, 1160, 90, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;height:100%"><div style="font-size:24px;font-weight:900">6 項目標 6 項達標</div><div style="font-size:15px;opacity:.85">比較基準：導入前 4 週量測 vs 觀察期 W41–W49 平均（數據為示意）</div></div>`, 6.4, 'pop', 'padding:10px 24px')}
+`},
+
+/* 9 效益與人員 */
+{ k: '效益', d: 18, t: '效益換算與人員安排',
+  n: '財務效益分兩塊：排盤專職人力減少，扣掉新增一位設備保養員，年省約 3 人；破損與燒結不良下降，省下材料與重工成本。合計年效益約 RM 25 萬，投資 RM 48 萬，回收約 1.9 年，符合兩年內的目標。原本 4 位排盤同仁全數轉調：2 位到研磨、1 位到品檢、1 位成為排列機保養員。',
+  p: ['年效益約 RM 25 萬，回收約 1.9 年（示意）', '成型機等待下降，月產能多出約 6 萬塊', '4 位排盤同仁全數轉調，不裁員', '少了重複彎腰與粉塵接觸'],
+  html: () => `
+  ${H(9, '效益換算與人員安排')}
+  ${B(60, 100, 560, 400, 'mes', `<span class="tag c-mes">年效益（示意）</span>
+    ${[['人力（年省 3 人）', 'RM 11 萬', 46], ['破損・燒結不良下降', 'RM 14 萬', 58]].map((r, i) => `<div style="margin-top:22px"><div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700"><span>${r[0]}</span><span class="mono">${r[1]}</span></div><div style="height:22px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden"><div class="seg" style="width:${r[2] * 1.7}%;height:100%;background:var(--mes);--d:${(1 + i * .8).toFixed(1)}s"></div></div></div>`).join('')}
+    <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+      <div><div class="mute" style="font-size:13px">年效益合計</div><div class="big" style="font-size:34px">25 萬</div></div>
+      <div><div class="mute" style="font-size:13px">投資</div><div class="big" style="font-size:34px;color:var(--ink)">48 萬</div></div>
+      <div><div class="mute" style="font-size:13px">回收期</div><div class="big" style="font-size:34px;color:var(--ok)">1.9 年</div></div></div>
+    <div class="mute" style="font-size:13px;margin-top:14px">單位：馬幣 RM；另有產能效益：成型機等待下降，月產能約多 6 萬塊（未計入）</div>`, .3)}
+  ${B(660, 100, 560, 400, 'ai', `<span class="tag">4 位排盤同仁的去向</span>
+    ${[['研磨工段', 2, '補研磨缺口，已完成上崗訓練'], ['品檢', 1, '尺寸檢查站，取得檢驗員資格'], ['排列機保養員', 1, '吸盤更換、點檢、簡易故障排除']].map((r, i) => `<div class="a-left" style="--d:${(2 + i * 1).toFixed(1)}s;display:flex;align-items:center;gap:14px;margin-top:20px"><div style="display:flex;gap:5px">${'<i class="op" style="position:relative;display:inline-block;width:26px;height:46px;transform:scale(.62);transform-origin:top left;margin-right:-10px"></i>'.repeat(r[1])}</div><div><b style="font-size:19px">${r[0]} ×${r[1]}</b><div class="mute" style="font-size:14.5px">${r[2]}</div></div></div>`).join('')}
+    <div style="margin-top:26px;font-size:16px;font-weight:700" class="c-ok">✔ 不裁員；成型員兼看排列機，不另設排盤專職</div>`, 1.2)}
+  ${B(60, 524, 1160, 140, 'core', `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px"><div><div style="font-size:14px;opacity:.7">品質</div><div style="font-size:20px;font-weight:900;margin-top:4px">排列一致，燒結更穩</div><div style="font-size:14.5px;opacity:.85;margin-top:4px">間距固定，受熱均勻，黏片大幅減少</div></div><div><div style="font-size:14px;opacity:.7">工安・人因</div><div style="font-size:20px;font-weight:900;margin-top:4px">少彎腰、少粉塵</div><div style="font-size:14.5px;opacity:.85;margin-top:4px">不再長時間低頭排盤、近距離接觸粉塵</div></div><div><div style="font-size:14px;opacity:.7">交期</div><div style="font-size:20px;font-weight:900;margin-top:4px">成型不再卡在排盤</div><div style="font-size:14.5px;opacity:.85;margin-top:4px">等待 18% → 4%，排程更好掌握</div></div></div>`, 5, 'up', 'padding:16px 26px')}
+`},
+
+/* 10 監控機制 */
+{ k: '監控', d: 20, t: '現在怎麼監控：設備、每日、每週三層',
+  n: '觀察期的監控分三層。設備層由排列機自動記錄每塊的取放時間、真空壓力、相機判定和取放失敗，異常就停機亮燈並通知工程；每日 08:05 成型班長在日早會看排列機日報；每週一週會的「導入專案進度」看四項觀察指標燈號（燒結裂・黏片由品保併入 KPI 週報），紅黃燈要說明原因、對策與期限。',
+  p: ['設備層：每塊自動記錄，異常停機通知', '每日：08:05 日早會看排列機日報', '每週：週一週會「導入專案進度」看燈號', '燈號規則與 KPI 固定檢討機制一致'],
+  tick: el => { const n = $('hmiN'); if (!n) return; const k = Math.floor(el / 2.3); if (k !== hmiN) { hmiN = k; n.textContent = (1846 + k).toLocaleString(); const v = $('hmiV'); if (v) v.textContent = (-24.6 - (k % 3) * .2).toFixed(1); } },
+  html: () => { hmiN = -1; return `
+  ${H(10, '現在怎麼監控：設備、每日、每週三層')}
+  ${[['設備層・即時', '排列機 HMI 自動記錄', ['每塊取放時間・真空壓力', '相機判定 NG・取放失敗', '異常：停機亮燈＋通知工程'], 'ai'], ['每日・08:05', '日早會：排列機日報', ['昨日產量・平均節拍', '取放失敗次數・停機分鐘', '燒結前抽檢破損數'], 'erp'], ['每週・週一 10:00', '週會：導入專案進度', ['4 項觀察指標燈號（只談紅黃）', '原因 → 對策 → 期限', '對策追蹤到結案'], 'mes']].map((c, i) => B(60 + i * 300, 100, 284, 290, c[3], `<span class="tag">${c[0]}</span><div style="font-size:20px;font-weight:900;margin:4px 0 10px">${c[1]}</div>${c[2].map(x => `<div style="font-size:15.5px;margin:7px 0">・${x}</div>`).join('')}`, .4 + i * 1.2)).join('')}
+  ${B(980, 100, 240, 290, 'core', `<div style="font:700 12px var(--f-mono);opacity:.7;letter-spacing:.08em">排列機 HMI</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:8px 0"><i style="width:12px;height:12px;border-radius:50%;background:#5FBF86;box-shadow:0 0 8px #5FBF86"></i><b>自動運轉中</b></div>
+    <div style="font-size:12.5px;opacity:.7;margin-top:10px">今日已排（塊）</div><div class="mono" id="hmiN" style="font-size:32px;font-weight:700">1,846</div>
+    <div style="font-size:12.5px;opacity:.7;margin-top:6px">真空壓力（kPa）</div><div class="mono" id="hmiV" style="font-size:22px;font-weight:700">-24.6</div>
+    <div style="font-size:12.5px;opacity:.7;margin-top:6px">取放失敗（今日）</div><div class="mono" style="font-size:22px;font-weight:700">2</div>`, 4, 'pop')}
+  ${B(60, 410, 1160, 270, '', `<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">燈號規則（觀察期 4 項觀察指標）</b><span class="mute" style="font-size:14px">與 KPI 固定檢討機制同一套：只花時間在紅黃燈</span></div>
+  <table class="dict" style="margin-top:8px"><thead><tr><th>指標</th><th>${LT('g', '綠')}</th><th>${LT('y', '黃')}</th><th>${LT('r', '紅')}</th><th>負責人</th></tr></thead><tbody>
+  ${[['生胚破損率', '≤ 0.5%', '0.5–0.8%', '> 0.8%', '品保'], ['排列節拍', '≤ 2.5 s', '2.5–2.8 s', '> 2.8 s', '工程'], ['成型機等待率', '≤ 5%', '5–8%', '> 8%', '成型班長'], ['取放失敗', '≤ 2 次/千塊', '2–4', '> 4', '工程']].map((r, i) => `<tr class="a-left" style="--d:${(5.4 + i * .5).toFixed(1)}s"><td><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
+  </tbody></table>`, 5)}
+`; }},
+
+/* 11 觀察期檢討 */
+{ k: '檢討', d: 22, t: '觀察期趨勢與檢討（W41–W49）',
+  n: '九週下來有兩個波動。W41 是磨合期，節拍和機台等待還沒達標，工程夜班駐點微調參數，W43 起達標。W45 破損率回升到 0.74%、取放失敗也增加，原因是矽膠吸盤唇邊磨耗，對策是每兩週定期更換並每日點檢磨耗，W46 恢復綠燈。另外換模後首盤偏位、夜班定位 NG 偏高兩件，前者已結案，後者追蹤中。',
+  p: ['W41 磨合期：參數微調，W43 起達標', 'W45 破損回升：吸盤磨耗 → 兩週定期更換', 'W47 換模首盤偏位：SOP 加視覺校正（已結案）', 'W48 夜班定位 NG：氣簾壓力點檢（追蹤中）'],
+  html: () => `
+  ${H(11, '觀察期趨勢與檢討（W41–W49）')}
+  ${TREND.map((t, i) => { const x = 60 + (i % 2) * 330, y = 100 + Math.floor(i / 2) * 270, last = t.v[t.v.length - 1];
+    return B(x, y, 314, 254, 'trend', `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${t.k}</b>${LT(light(t, last), last + ' ' + t.u)}</div><div class="mute" style="font-size:12px">目標 ${t.tg}${t.u}（綠虛線）・下限 ${t.lo}（紅點線）</div>
+      <div style="display:flex;justify-content:space-between;position:absolute;left:30px;right:30px;bottom:10px;font:500 10.5px var(--f-mono);color:var(--mute)">${WK.map(w => `<span>${w.slice(1)}</span>`).join('')}</div>`, .3 + i * .4); }).join('')}
+  ${SVG(TREND.map((t, i) => spark(t, 60 + (i % 2) * 330 + 8, 100 + Math.floor(i / 2) * 270 + 62, 298, 160, 1 + i * .4)).join(''))}
+  ${B(740, 100, 480, 524, '', `<b style="font-size:19px">檢討紀錄（週會）</b><ul class="log">
+    ${[['W41・磨合期', '節拍 2.7 s、等待 9.5% 未達標 → 參數微調、工程夜班駐點', '✔ W43 起達標', 'ok'], ['W45・破損率回升 0.74%', '原因：矽膠吸盤唇邊磨耗（連續 5 週未換）→ 每 2 週定期更換＋每日點檢磨耗', '✔ W46 恢復綠燈', 'ok'], ['W47・換模後首盤偏位 2 次', '換模 SOP 加「視覺重新校正」步驟，班長簽核', '✔ 已結案', 'ok'], ['W48・夜班定位 NG 偏高', '氣簾壓力不足 → 每班點檢壓力表', '⏳ 追蹤中，12/14 週會確認', 'y']].map((r, i) => `<li class="a-left" style="--d:${(3.5 + i * 1.6).toFixed(1)}s;border-color:${r[3] === 'ok' ? 'var(--ok)' : 'var(--amber)'};font-size:14.5px;padding:2px 0 2px 10px"><b style="font-size:15.5px">${r[0]}</b><span style="font-size:13px;color:var(--ink);font-family:var(--f-body)">${r[1]}</span><b style="font-size:13.5px;color:${r[3] === 'ok' ? 'var(--ok)' : 'var(--amber)'}">${r[2]}</b></li>`).join('')}
+  </ul>`, 2.8)}
+  ${T(740, 640, '數據為示意・▲黃燈 ■紅燈 ●綠燈', '', 10, 'fade', 'font-size:12.5px;color:var(--mute)')}
+`},
+
+/* 12 下一步 */
+{ k: '下一步', d: 18, t: '結案條件與下一步',
+  n: '觀察期跑滿到 12 月 27 日；結案條件是四項觀察指標連續四週綠燈，W46 到 W49 已經做到。2027 年 1 月的週會做結案審查，通過後移交日常管理：生胚破損率納入 KPI 指標字典、吸盤更換納入保養計畫、SOP 正式改版。接下來把配方從 3 種尺寸擴到 6 種，並在 MES 上線時把排列機資料接進去，讓每一盤都有盤號與履歷。',
+  p: ['結案條件：4 項觀察指標連續 4 週綠燈（W46–W49 已符合）', '2027/01 週會結案審查，移交日常管理', '2027/Q1 配方擴到 6 種尺寸', 'MES P1：排列機資料接入，每盤產生盤號'],
+  html: () => `
+  ${H(12, '結案條件與下一步')}
+  ${B(60, 100, 560, 250, 'mes', `<span class="tag c-mes">結案條件</span><div class="ttl" style="margin:4px 0 10px">4 項觀察指標連續 4 週綠燈</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px">${['W46', 'W47', 'W48', 'W49'].map((w, i) => `<div class="wk a-pop" style="--d:${(1 + i * .5).toFixed(1)}s"><small>${w}</small><b class="c-ok">4/4</b>${LT('g', '綠燈')}</div>`).join('')}</div>
+    <div style="margin-top:14px;font-size:15.5px;font-weight:700" class="c-ok">✔ 已符合；仍跑滿觀察期至 12/27</div>`, .3)}
+  ${B(660, 100, 560, 250, 'erp', `<span class="tag c-erp">移交日常管理（結案時）</span>
+    ${['生胚破損率納入 KPI 指標字典（品質構面）', '吸盤更換、氣簾點檢納入保養計畫', 'SOP、換模程序正式改版並訓練', '排列機異常納入日早會固定項目'].map((x, i) => `<div class="a-left" style="--d:${(2.4 + i * .5).toFixed(1)}s;font-size:16px;padding:8px 0;border-top:1px solid var(--line)">・${x}</div>`).join('')}`, 2)}
+  ${SVG(L('M60 420 L1220 420', 'var(--line)', 2, 4.4, 1.6))}
+  ${[['12/27', '觀察期結束', 'W52 跑滿 12 週'], ['2027/01', '結案審查', '週會決議、移交日常管理'], ['2027/Q1', '配方擴充', '3 種 → 6 種尺寸'], ['MES P1', '資料接入', '每盤盤號、綁台車履歷']].map((m, i) => `<div class="ms a-up" style="left:${60 + i * 295}px;top:436px;--d:${(4.6 + i * .6).toFixed(1)}s"><span class="mono c-mes">${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small></div>`).join('')}
+  ${B(60, 560, 1160, 120, 'core', `<div style="display:flex;justify-content:space-between;align-items:center;gap:20px"><div><div style="font-size:15px;opacity:.7">請經營層確認</div><div style="font-size:23px;font-weight:900">① 觀察期跑滿後 2027/01 結案　② 6 種尺寸配方擴充預算 RM 6 萬（示意）</div></div><div class="mono" style="font-size:13px;opacity:.7;text-align:right;white-space:nowrap">Design by Allan Lo<br>2026年12月</div></div>`, 7)}
+`},
+];
+
+/* ========== 播放器 ========== */
+const stage=$('stage'), wrap=$('wrap'), nav=$('nav');
+let cur=0, el=0, playing=true, last=performance.now();
+S.forEach((s,i)=>{ const b=document.createElement('button'); b.id='nv'+i; b.textContent=s.k; b.onclick=()=>{ show(i); }; nav.appendChild(b); });
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i)); el=0;
+  const s=S[cur];
+  stage.innerHTML = s.html();
+  $('nT').textContent=s.t; $('nP').textContent=s.n;
+  $('nL').innerHTML=s.p.map(x=>`<li>${x}</li>`).join('');
+  $('nLbl').textContent=`旁白・第 ${cur+1} 幕`;
+  $('ctr').textContent=`${String(cur+1).padStart(2,'0')} / ${S.length}`;
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===cur));
+  s.tick && s.tick(0);
+  if(!playing) setPlay(true);   /* 換幕就從頭播放，避免暫停狀態下新畫面停在空白起點 */
+}
+function setPlay(v){ playing=v; stage.classList.toggle('paused',!v); wrap.classList.toggle('ispaused',!v); $('bPlay').textContent = v ? '⏸ 暫停' : (cur===S.length-1 && el>=S[cur].d ? '↻ 重播' : '▶ 播放'); }
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(playing){
+    el+=dt; const s=S[cur];
+    s.tick && s.tick(el);
+    if(el>=s.d){ if(cur<S.length-1) show(cur+1); else { el=s.d; setPlay(false); } }
+  }
+  const pw=Math.min(100,el/S[cur].d*100)+'%'; $('prog').style.width=pw; $('tprog').style.width=pw;
+  requestAnimationFrame(frame);
+}
+$('bPrev').onclick=()=>show(cur-1);
+$('bNext').onclick=()=>show(cur+1);
+$('bPlay').onclick=()=>{ if(!playing && cur===S.length-1 && el>=S[cur].d){ show(0); setPlay(true); } else setPlay(!playing); };
+/* 全螢幕：桌機用 Fullscreen API；手機用劇場模式（iPhone 不支援元素全螢幕），能鎖橫向就鎖，不能就把畫面轉 90° */
+const isPhone=()=>matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)').matches;
+function enterTheater(){
+  wrap.classList.add('theater'); document.documentElement.style.overflow='hidden';
+  try{ const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'}); p&&p.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{}); }catch(e){}
+  fit();
+}
+function exitTheater(){
+  wrap.classList.remove('theater','rot'); document.documentElement.style.overflow='';
+  try{ screen.orientation?.unlock?.(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  fit();
+}
+$('bFs').onclick=()=>{
+  if(isPhone()){ enterTheater(); return; }
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(()=>enterTheater()); }catch(e){ enterTheater(); }
+};
+$('tClose').onclick=e=>{ e.stopPropagation(); exitTheater(); };
+$('tzL').onclick=()=>show(cur-1);
+$('tzR').onclick=()=>show(cur+1);
+$('tzM').onclick=()=>$('bPlay').click();
+wrap.addEventListener('click',e=>{ if(!wrap.classList.contains('theater') && isPhone()) enterTheater(); });
+let tx=null, ty=null;
+wrap.addEventListener('touchstart',e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+wrap.addEventListener('touchend',e=>{
+  if(tx===null||!wrap.classList.contains('theater')) return;
+  const t=e.changedTouches[0]; let dx=t.clientX-tx, dy=t.clientY-ty; tx=null;
+  if(wrap.classList.contains('rot')){ const k=dx; dx=dy; dy=-k; }   /* 轉 90° 時換算成畫面座標 */
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ e.preventDefault(); show(cur+(dx<0?1:-1)); }
+},{passive:false});
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && wrap.classList.contains('theater') && !isPhone()) exitTheater(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && wrap.classList.contains('theater')){ exitTheater(); return; }
+  if(e.key==='ArrowRight'){ show(cur+1); } else if(e.key==='ArrowLeft'){ show(cur-1); }
+  else if(e.key===' '){ e.preventDefault(); $('bPlay').click(); }
+});
+function fit(){
+  if(wrap.classList.contains('theater')) wrap.classList.toggle('rot', innerHeight>innerWidth);
+  const W=wrap.clientWidth, Hh=wrap.clientHeight;
+  const s=Math.min(W/1280,Hh/720);
+  stage.style.transform=`scale(${s})`;
+  stage.style.left=((W-1280*s)/2)+'px'; stage.style.top=((Hh-720*s)/2)+'px';
+}
+new ResizeObserver(fit).observe(wrap);
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,250));
+document.addEventListener('fullscreenchange',fit);
+window.__arr={show,S,get cur(){return cur}};
+/* 在廠區 2F 大紅花會議室投影時（iframe 內），外層已有「回看板」，隱藏本頁的回連結 */
+if(window.self!==window.top){ const b=document.getElementById('backMtg'); if(b) b.style.display='none'; const t=document.getElementById('toLine'); if(t) t.target='_blank'; }
+if(location.hash==='#og'){ /* 分享圖輸出模式：只留舞台、封面定格 */
+  document.body.classList.add('og'); show(0); setPlay(false); fit();
+  stage.getAnimations({subtree:true}).forEach(a=>{ a.currentTime=9000; });
+} else { show(0); fit(); requestAnimationFrame(frame); }
+</script>
+</body>
+</html>
