@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>無人機夜空表演｜Virtual Factory @Nanyang</title>
+<meta name="description" content="Virtual Factory @Nanyang：4,000 架無人機在工廠夜空排出「Allan 謝謝每一位夥伴們」、磁鐵、工廠、手牽手的夥伴、大紅花與愛心，最後是一句感恩與想念。中文、馬來文雙語。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/drone_show.html">
+<meta property="og:title" content="🌌 無人機夜空表演｜Pertunjukan Dron">
+<meta property="og:description" content="4,000 架無人機點亮工廠夜空：謝謝每一位夥伴，感恩相遇的緣分。Terima kasih kepada setiap rakan sekerja.">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-drone.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="工廠夜空中的無人機表演">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%8C%3C/text%3E%3C/svg%3E">
+<!-- 正本：src/drone/drone.src.html（隊形與配樂共用 src/shared/ds_core.js）；改完跑「建置廠區配置.bat」，不要直接改 drone_show.html -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#070d1c;color:#e8eef5;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+#app{position:fixed;inset:0}
+#app canvas{display:block}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,rgba(20,40,80,.55),rgba(4,8,18,.82));transition:opacity .8s}
+.ov.hide{opacity:0;pointer-events:none}
+.card{width:100%;max-width:460px;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:26px 24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+.card .ic{font-size:44px;line-height:1}
+.card h1{margin:12px 0 4px;font-size:23px;letter-spacing:1px}
+.card .my{color:#ffd36b;font-size:14px;margin-bottom:4px}
+.card .vf{color:#9fc3e6;font-size:13px;margin-bottom:14px}
+.card .disc{background:rgba(255,198,90,.1);border:1px solid rgba(255,198,90,.45);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.7;color:#eef3f8;text-align:left}
+.card .disc b{color:#ffd27a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;width:100%;padding:12px 18px;border:0;border-radius:11px;background:#2f8fdf;color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{background:#3fa0f0}
+.btn.sub{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-size:14px;margin-top:10px;font-weight:600}
+.btn.sub:hover{background:rgba(255,255,255,.18)}
+.card .hint{margin-top:8px;font-size:12px;color:#8aa4bf}
+.card .by{margin-top:12px;font-size:12px;color:#8aa4bf}
+#intro{position:fixed;left:50%;top:13%;transform:translateX(-50%) scale(.96);z-index:10;pointer-events:none;width:min(92vw,760px);text-align:center;opacity:0;transition:opacity 1s,transform 1.2s;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 30px rgba(80,140,255,.35)}
+#intro.on{opacity:1;transform:translateX(-50%) scale(1)}
+#intro .i1{font:900 clamp(34px,7vw,64px)/1.15 "Microsoft JhengHei",sans-serif;letter-spacing:4px;color:#fff}
+#intro .i2{font:700 clamp(18px,3.4vw,28px)/1.3 "Microsoft JhengHei",sans-serif;color:#ffd36b;margin-top:6px;letter-spacing:1px}
+#intro .i3{margin-top:14px;font:500 clamp(13px,2.2vw,17px)/1.6 "Microsoft JhengHei",sans-serif;color:#cfe3ff}
+#intro .i3 span{color:#9fc3e6;font-size:.92em}
+#intro .i1::after{content:"";display:block;width:min(260px,50vw);height:2px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#9fd3ff,transparent)}
+#credit{position:fixed;left:12px;bottom:10px;z-index:9;font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 1px 2px #000;line-height:1.45;max-width:min(420px,calc(100vw - 24px));pointer-events:none}
+#credit a{pointer-events:auto;color:#9fd3ff}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.75);font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;color:#9fc3e6;font-size:14px}
+#sndHint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;padding:6px 14px;border-radius:999px;background:rgba(5,10,25,.55);border:1px solid rgba(159,211,255,.25);color:#cfe3ff;font:500 13px "Microsoft JhengHei",sans-serif;pointer-events:none;white-space:nowrap;transition:opacity .8s;animation:sndP 2.4s ease-in-out infinite}
+@keyframes sndP{50%{opacity:.55}}
+@media (max-width:900px){#sndHint{bottom:auto;top:46%;font-size:12px}}
+body.snd #sndHint{opacity:0;animation:none}
+body.og .ov,body.og #credit,body.og #intro,body.og #sndHint{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading">載入 3D 引擎中…（需連網載入 three.js）</div>
+<div id="intro"><div class="i1">🌌 無人機起飛</div><div class="i2">Dron sedang berlepas</div><div class="i3">4,000 架無人機即將點亮工廠夜空<br><span>4,000 dron akan menerangi langit malam kilang</span></div></div>
+<div id="sndHint">🔈 點一下畫面，音樂就會響起・Ketik skrin untuk muzik</div>
+<div id="credit">本頁為虛擬工廠的虛構情境，工廠、人物與活動全部由 AI 生成，和任何一家公司無關。<br>Design by Allan Lo, 2026年12月・<a href="site.html">Virtual Factory 廠區配置 →</a></div>
+<div id="toast"></div>
+
+<div class="ov hide" id="end">
+  <div class="card">
+    <div class="ic">🙏</div>
+    <h1>謝謝觀賞</h1>
+    <div class="my">Terima kasih kerana menonton</div>
+    <button class="btn" id="again" type="button">🔁 再看一次 Tonton Semula</button>
+    <button class="btn sub" id="share" type="button">🔗 分享這場表演 Kongsi</button>
+    <a class="btn sub" href="site.html">🏭 走進 Virtual Factory 廠區配置</a>
+    <div class="by">Design by Allan Lo, 2026年12月</div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+/* ================= 無人機夜空表演・共用核心（2026-12-05） =================
+   正本 src/shared/ds_core.js：site.html（49e_drone_show.js，廠慶之夜活動）與 drone_show.html（獨立分享頁）共用，
+   改隊形／順序／配樂只要改這裡，再跑「建置廠區配置.bat」兩頁一起更新。
+   隊形畫在 1200 px 寬的 canvas 上 → 取樣成 DS.N 架無人機的位置與燈色；座標沿用廠區（辦公大樓後方上空）。 */
+const DS = { N: 4000, F: null, len: 0, r: null };
+const DS_K = 0.08, DS_CX = 22, DS_CY = 60, DS_CZ = -10, DS_TH = 8 * Math.PI / 180;   // 1 px＝0.08 m（隊形最寬 96 m）；中心在辦公大樓後方 60 m 高，往南（觀眾那邊）仰 8°
+const DS_FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+/* ---------- 隊形 ---------- */
+function dsCv(h, draw) { const c = document.createElement('canvas'); c.width = 1200; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1200, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineCap = 'round'; x.lineJoin = 'round'; draw(x, 1200, h); return c; }
+function dsText(lines, h = 600) {   // lines：[文字, 顏色, 相對大小]
+  return dsCv(h, x => {
+    let fs = 400;
+    lines.forEach(([t, , r = 1]) => { x.font = `bold 100px ${DS_FONT}`; fs = Math.min(fs, 1130 / (x.measureText(t).width / 100) / r); });
+    fs = Math.min(fs, (h - 30) / lines.reduce((a, l) => a + (l[2] || 1) * 1.2, 0));
+    let y = (h - lines.reduce((a, l) => a + (l[2] || 1) * fs * 1.2, 0)) / 2;
+    lines.forEach(([t, c, r = 1]) => { const s = fs * r; x.font = `bold ${s}px ${DS_FONT}`; x.fillStyle = c; x.fillText(t, 600, y + s * 0.6); y += s * 1.2; });
+  });
+}
+const DS_DRAW = {
+  magnet: () => dsCv(600, x => {   // 馬蹄形磁鐵（左紅 N、右藍 S）＋磁力線
+    x.lineWidth = 92;
+    x.strokeStyle = '#ff3b3b'; x.beginPath(); x.moveTo(420, 230); x.lineTo(420, 380); x.arc(600, 380, 180, Math.PI, Math.PI / 2, true); x.stroke();
+    x.strokeStyle = '#3b82ff'; x.beginPath(); x.moveTo(780, 230); x.lineTo(780, 380); x.arc(600, 380, 180, 0, Math.PI / 2, false); x.stroke();
+    x.fillStyle = '#e8eef5'; x.fillRect(374, 170, 92, 70); x.fillRect(734, 170, 92, 70);
+    x.font = `bold 84px ${DS_FONT}`; x.fillStyle = '#ffffff'; x.fillText('N', 420, 112); x.fillText('S', 780, 112);
+    x.strokeStyle = '#7fe3ff'; x.lineWidth = 9; x.setLineDash([22, 18]);
+    [[160, 70], [300, 130], [440, 175]].forEach(([rx, ry]) => { x.beginPath(); x.ellipse(600, 190, rx + 40, ry, 0, Math.PI, 0); x.stroke(); });
+    x.setLineDash([]);
+    x.fillStyle = '#fff6b0'; [[150, 120], [1050, 140], [190, 470], [1010, 480], [90, 300], [1110, 300]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 12, 0, 7); x.fill(); });
+  }),
+  factory: () => dsCv(600, x => {   // 鋸齒屋頂廠房＋煙囪＋辦公大樓，下方寫廠名
+    x.strokeStyle = '#7fd4ff'; x.lineWidth = 12;
+    x.beginPath(); x.moveTo(140, 400); x.lineTo(140, 230); for (let k = 0; k < 5; k++) { const a = 140 + k * 110; x.lineTo(a + 110, 150); x.lineTo(a + 110, 230); } x.lineTo(690, 400); x.closePath(); x.stroke();
+    x.beginPath(); x.moveTo(720, 400); x.lineTo(720, 200); x.lineTo(1060, 200); x.lineTo(1060, 400); x.stroke();
+    x.beginPath(); x.moveTo(1000, 200); x.lineTo(1000, 90); x.lineTo(1040, 90); x.lineTo(1040, 200); x.stroke();
+    x.fillStyle = '#d8f4ff'; [70, 50, 30].forEach((r, k) => { x.globalAlpha = 0.85 - k * 0.2; x.beginPath(); x.arc(1030 + k * 30, 60 - k * 22, r * 0.5, 0, 7); x.fill(); }); x.globalAlpha = 1;
+    x.fillStyle = '#ffd36b'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) x.fillRect(760 + c * 75, 240 + r * 70, 42, 38);
+    for (let c = 0; c < 5; c++) x.fillRect(180 + c * 100, 300, 50, 50);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 8; x.beginPath(); x.moveTo(80, 410); x.lineTo(1120, 410); x.stroke();
+    x.font = `bold 92px ${DS_FONT}`; x.fillStyle = '#ffffff'; x.fillText('Virtual Factory @Nanyang', 600, 510);
+  }),
+  people: () => dsCv(600, x => {   // 7 位手牽手的夥伴（六種顏色＝六個族群）＋「230」
+    const col = ['#ff5c5c', '#ffb347', '#ffe066', '#6be37a', '#5cc2ff', '#b48cff', '#ff8fd0'], n = 7, gap = 150, x0 = 600 - gap * 3, y = 250;
+    x.lineWidth = 20;
+    for (let k = 0; k < n; k++) {
+      const cx = x0 + k * gap; x.strokeStyle = x.fillStyle = col[k];
+      x.beginPath(); x.arc(cx, y - 95, 40, 0, 7); x.fill();
+      x.beginPath(); x.moveTo(cx, y - 50); x.lineTo(cx, y + 70); x.moveTo(cx, y + 70); x.lineTo(cx - 38, y + 175); x.moveTo(cx, y + 70); x.lineTo(cx + 38, y + 175); x.stroke();
+      x.beginPath(); x.moveTo(cx, y - 20); x.lineTo(cx + gap / 2, y + 30); x.moveTo(cx, y - 20); x.lineTo(cx - gap / 2, y + 30); x.stroke();
+    }
+    x.font = `bold 96px ${DS_FONT}`; x.fillStyle = '#ffffff'; x.fillText('230 位夥伴・230 Rakan', 600, 530);
+  }),
+  hibiscus: () => dsCv(600, x => {   // 大紅花 Bunga Raya（馬來西亞國花）
+    x.fillStyle = '#2fbf5a'; [[-0.9, 330], [2.3, 330]].forEach(([a]) => { x.save(); x.translate(600, 300); x.rotate(a); x.beginPath(); x.ellipse(250, 0, 150, 52, 0, 0, 7); x.fill(); x.restore(); });
+    for (let k = 0; k < 5; k++) { x.save(); x.translate(600, 300); x.rotate(k * Math.PI * 2 / 5 - Math.PI / 2); x.fillStyle = '#ff2a3d'; x.beginPath(); x.ellipse(0, -140, 112, 150, 0, 0, 7); x.fill();
+      x.strokeStyle = '#ff9aa6'; x.lineWidth = 7; x.beginPath(); x.moveTo(0, -30); x.lineTo(0, -230); x.stroke(); x.restore(); }
+    x.fillStyle = '#ffe14d'; x.beginPath(); x.arc(600, 300, 34, 0, 7); x.fill();
+    x.strokeStyle = '#ffe14d'; x.lineWidth = 12; x.beginPath(); x.moveTo(600, 300); x.quadraticCurveTo(700, 180, 780, 120); x.stroke();
+    for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(770 + Math.cos(k * 1.3) * 34, 110 + Math.sin(k * 1.3) * 34, 14, 0, 7); x.fill(); }
+  }),
+  heart: () => dsCv(600, x => {   // 愛心
+    const g = x.createLinearGradient(0, 60, 0, 560); g.addColorStop(0, '#ff7aa8'); g.addColorStop(1, '#ff1f4b'); x.fillStyle = g;
+    x.beginPath(); x.moveTo(600, 545); x.bezierCurveTo(260, 330, 330, 40, 600, 175); x.bezierCurveTo(870, 40, 940, 330, 600, 545); x.fill();
+    x.fillStyle = '#ffffff'; x.font = `bold 120px ${DS_FONT}`; x.fillText('♥', 600, 300);
+  }),
+};
+const DS_GOLD = '#ffd36b', DS_WH = '#ffffff', DS_SKY = '#9fe6ff';
+const DS_FORMS = {
+  hi: () => dsText([['Allan', DS_GOLD, 0.85], ['謝謝每一位夥伴們', DS_WH]]),
+  hiM: () => dsText([['Allan', DS_GOLD, 0.9], ['Terima kasih kepada', DS_WH], ['setiap rakan sekerja', DS_WH]]),
+  magnet: DS_DRAW.magnet, factory: DS_DRAW.factory, people: DS_DRAW.people, hibiscus: DS_DRAW.hibiscus,
+  thanks: () => dsText([['謝謝', DS_GOLD], ['Terima kasih', DS_WH], ['Nandri・Dhanyabad・Cảm ơn', DS_SKY]]),
+  heart: DS_DRAW.heart,
+  end: () => dsText([['Allan 感恩', DS_GOLD, 0.9], ['曾經生命中的緣分，', DS_WH], ['想念在這個工廠遇見的人', DS_WH], ['和發生的每一件事', DS_WH]]),
+  endM1: () => dsText([['Allan bersyukur atas', DS_GOLD], ['jodoh pertemuan', DS_WH], ['dalam hidup ini,', DS_WH]]),
+  endM2: () => dsText([['merindui setiap insan', DS_WH], ['yang ditemui serta setiap', DS_WH], ['peristiwa di kilang ini.', DS_WH]]),
+};
+const DS_CAP_HI = ['Allan 謝謝每一位夥伴們', 'Allan mengucapkan terima kasih kepada setiap rakan sekerja'];
+const DS_CAP_END = ['Allan 感恩曾經生命中的緣分，想念在這個工廠遇見的人和發生的每一件事', 'Allan bersyukur atas jodoh pertemuan dalam hidup ini, dan merindui setiap insan yang ditemui serta setiap peristiwa di kilang ini.'];
+// f：隊形；mv：飛過去幾秒；hold：停留幾秒；cap：雙語字幕
+const DS_SEQ = [
+  { f: 'pad', mv: 0, hold: 3, cap: ['🌌 無人機起飛……', 'Dron sedang berlepas…'] },
+  { f: 'hi', mv: 6, hold: 7, cap: DS_CAP_HI },
+  { f: 'hiM', mv: 2.6, hold: 7, cap: DS_CAP_HI },
+  { f: 'magnet', mv: 3, hold: 6, cap: ['一顆小小的磁鐵，把我們吸在一起', 'Sebutir magnet kecil menyatukan kita semua'] },
+  { f: 'factory', mv: 3, hold: 6, cap: ['我們的工廠：Virtual Factory @Nanyang', 'Kilang kita: Virtual Factory @Nanyang'] },
+  { f: 'people', mv: 3, hold: 6, cap: ['230 位夥伴，六個族群，一個大家庭', '230 rakan, enam kaum, satu keluarga'] },
+  { f: 'hibiscus', mv: 3, hold: 6, cap: ['大紅花：馬來西亞國花', 'Bunga Raya, bunga kebangsaan Malaysia'] },
+  { f: 'thanks', mv: 3, hold: 6, cap: ['用大家家鄉的話說謝謝', 'Ucapan terima kasih dalam bahasa ibunda setiap rakan'] },
+  { f: 'heart', mv: 3, hold: 5, cap: ['把心意送給每一位夥伴', 'Dari hati, untuk setiap rakan'] },
+  { f: 'end', mv: 3.4, hold: 11, cap: DS_CAP_END },
+  { f: 'endM1', mv: 3, hold: 7, cap: DS_CAP_END },
+  { f: 'endM2', mv: 2.8, hold: 8, cap: DS_CAP_END },
+  { f: 'pad', mv: 7, hold: 2, fade: true, cap: ['🙏 謝謝觀賞', 'Terima kasih kerana menonton'] },
+];
+{ let t = 0; DS_SEQ.forEach(s => { s.t0 = t; t += s.mv + s.hold; }); DS.len = t; }
+function dsSample(c) {   // canvas → { P 位置, C 燈色 }；自動調整取樣間距，讓亮點數 ≤ N（依 x 排序，換隊形時才會順順地掃過去）
+  const N = DS.N, w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let L = [];
+  for (let s = 3; s < 40; s++) {
+    L = [];
+    for (let i = 0; i < w; i += s) { const off = (i / s) % 2 ? s >> 1 : 0; for (let j = off; j < h; j += s) { const k = (j * w + i) * 4; if (d[k] + d[k + 1] + d[k + 2] > 170) L.push(i, j, d[k], d[k + 1], d[k + 2]); } }
+    if (L.length / 5 <= N) break;
+  }
+  const n = L.length / 5, P = new Float32Array(N * 3), C = new Float32Array(N * 3);
+  if (!n) return { P, C, n };
+  for (let q = 0; q < N; q++) {
+    const m = Math.floor(q * n / N), on = q === 0 || Math.floor((q - 1) * n / N) !== m, b = m * 5;
+    const dy = -(L[b + 1] - h / 2) * DS_K; P[q * 3] = DS_CX + (L[b] - w / 2) * DS_K; P[q * 3 + 1] = DS_CY + dy * Math.cos(DS_TH); P[q * 3 + 2] = DS_CZ + dy * Math.sin(DS_TH) + ((q * 7919) % 13 - 6) * 0.07;
+    if (on) for (let a = 0; a < 3; a++) C[q * 3 + a] = Math.min(1, L[b + 2 + a] / 255 * 1.25);
+  }
+  return { P, C, n };
+}
+function dsPad() {   // 起降坪：辦公大樓前草地上的格子（160 × 25）
+  const N = DS.N, P = new Float32Array(N * 3), C = new Float32Array(N * 3), R = 25;
+  for (let q = 0; q < N; q++) { const c = Math.floor(q / R), r = q % R; P[q * 3] = 2 + c * 0.25; P[q * 3 + 1] = 0.25; P[q * 3 + 2] = 26 + r * 0.25; C[q * 3] = 0.35; C[q * 3 + 1] = 0.45; C[q * 3 + 2] = 0.6; }
+  return { P, C, n: N };
+}
+function dsBuild() {
+  if (DS.F) return;
+  DS.F = { pad: dsPad() }; for (const k in DS_FORMS) DS.F[k] = dsSample(DS_FORMS[k]());
+  DS.r = new Float32Array(DS.N); for (let q = 0; q < DS.N; q++) DS.r[q] = ((q * 2654435761) >>> 0) / 4294967296;
+}
+
+const dsEase = u => u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+// 第 t 秒的隊形：把每架無人機的位置／燈色寫進 P、C（Float32Array，3×N），回傳目前是第幾段
+function dsPose(t, P, C) {
+  let k = 0; while (k + 1 < DS_SEQ.length && t >= DS_SEQ[k + 1].t0) k++;
+  const s = DS_SEQ[k], A = DS.F[k ? DS_SEQ[k - 1].f : 'pad'], B = DS.F[s.f], u = s.mv ? Math.min(1, (t - s.t0) / s.mv) : 1;
+  const r = DS.r, N = DS.N;
+  const fade = s.fade ? 1 - Math.max(0, (t - s.t0 - s.mv * 0.6) / (s.mv * 0.4 + s.hold)) : 1, rise = k === 1;
+  for (let q = 0; q < N; q++) {
+    const e = dsEase(Math.min(1, Math.max(0, u * 1.35 - r[q] * 0.35))), i = q * 3;
+    let lift = Math.sin(Math.PI * e) * (2 + r[q] * 4);
+    if (rise) { const up = Math.min(1, e * 2.2); P[i] = A.P[i] + (B.P[i] - A.P[i]) * dsEase(Math.max(0, e * 1.6 - 0.6)); P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * dsEase(up); P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * dsEase(Math.max(0, e * 1.6 - 0.6)); lift = 0; }
+    else { P[i] = A.P[i] + (B.P[i] - A.P[i]) * e; P[i + 1] = A.P[i + 1] + (B.P[i + 1] - A.P[i + 1]) * e + lift; P[i + 2] = A.P[i + 2] + (B.P[i + 2] - A.P[i + 2]) * e; }
+    const tw = (0.82 + 0.18 * Math.sin(t * (2 + r[q] * 3) + q)) * fade;
+    for (let a = 0; a < 3; a++) { const ca = A.C[i + a], cb = B.C[i + a]; C[i + a] = (ca + (cb - ca) * e) * tw; }
+  }
+  return k;
+}
+// 燈點貼圖（圓形柔光）
+function dsSprite() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
+
+/* ---------- 配樂（原創：和弦鋪底＋鐘琴琶音，WebAudio 即時合成） ---------- */
+const DS_CH = [[261.63, [0, 4, 7]], [196, [0, 4, 7]], [220, [0, 3, 7]], [174.61, [0, 4, 7]]];   // C → G → Am → F
+function dsTone(ac, t, f, dur, vol, type, o, att = 0.005) { const os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); os.connect(g).connect(o); os.start(t); os.stop(t + dur + 0.05); }
+function dsBar(ac, o, t, k) {   // 第 k 小節（4 秒）
+  const B = 4, [f, iv] = DS_CH[k % 4];
+  iv.forEach(s => dsTone(ac, t, f * 2 ** (s / 12), B * 1.05, 0.028, 'triangle', o, 1.1));
+  dsTone(ac, t, f / 2, B, 0.05, 'sine', o, 0.4);
+  [0, 1, 2, 1, 2, 3, 2, 1].forEach((p, i) => { const s = p === 3 ? 12 : iv[p], tt = t + i * 0.5, hz = f * 2 * 2 ** (s / 12); dsTone(ac, tt, hz, 1.2, 0.022, 'sine', o); dsTone(ac, tt, hz * 2.76, 0.5, 0.0066, 'sine', o); });
+  return B;
+}
+
+/* ================= 獨立分享頁：夜色廠區（簡化版）＋無人機表演 ================= */
+const OG = location.hash === '#og';
+if (OG) document.body.classList.add('og');
+const $ = id => document.getElementById(id);
+const app = $('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: OG });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+app.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 3000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.62; controls.minDistance = 40; controls.maxDistance = 650; controls.enablePan = false;
+
+/* ---------- 夜空：漸層、星星、月亮 ---------- */
+{
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#040814'); g.addColorStop(0.55, '#0b1630'); g.addColorStop(0.85, '#1a2c4e'); g.addColorStop(1, '#2a3d5c'); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+}
+scene.fog = new THREE.Fog(0x16243f, 420, 1500);
+const STAR = (() => {
+  const n = 1800, P = new Float32Array(n * 3), C = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, e = 0.06 + Math.pow(Math.random(), 0.7) * 1.45, R = 1400;
+    P[i * 3] = Math.cos(a) * Math.cos(e) * R; P[i * 3 + 1] = Math.sin(e) * R; P[i * 3 + 2] = Math.sin(a) * Math.cos(e) * R;
+    const b = 0.35 + Math.random() * 0.65, w = Math.random(); C[i * 3] = b * (w > 0.85 ? 1 : 0.85); C[i * 3 + 1] = b * 0.9; C[i * 3 + 2] = b;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  const m = new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, map: new THREE.CanvasTexture(dsSprite()) });
+  const p = new THREE.Points(g, m); scene.add(p); return p;
+})();
+{ const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, 'rgba(255,250,230,1)'); g.addColorStop(0.28, 'rgba(255,245,215,1)'); g.addColorStop(0.34, 'rgba(200,215,255,.35)'); g.addColorStop(1, 'rgba(120,150,220,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; })()), fog: false, toneMapped: false, depthWrite: false }));
+  m.position.set(-420, 520, -900); m.scale.setScalar(150); scene.add(m); }
+
+/* ---------- 燈光 ---------- */
+scene.add(new THREE.HemisphereLight(0x5a6f9e, 0x1b2416, 0.75));
+const moon = new THREE.DirectionalLight(0xb8c8ff, 0.55); moon.position.set(-200, 260, 120); scene.add(moon);
+[[22, 8, 26], [-8, 7, 44], [52, 7, 44], [100, 8, 30]].forEach(([x, y, z]) => { const l = new THREE.PointLight(0xffc98a, 260, 70, 1.6); l.position.set(x, y, z); scene.add(l); });
+
+/* ---------- 簡化廠區（位置對照 site.html 的廠區配置） ---------- */
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const GLOW = (c, k = 1.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: 0.6 });
+function box(w, h, d, m, x, y, z, p = scene) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; }
+function cyl(r1, r2, h, m, x, y, z, seg = 10) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m); c.position.set(x, y, z); scene.add(c); return c; }
+// 地面、草地廣場、道路
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), M(0x18301f)); g.rotation.x = -Math.PI / 2; scene.add(g);
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(64, 30), M(0x2b5a33)); pl.rotation.x = -Math.PI / 2; pl.position.set(22, 0.02, 40); scene.add(pl);
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(600, 12), M(0x23272e)); rd.rotation.x = -Math.PI / 2; rd.position.set(0, 0.03, 68); scene.add(rd);
+  for (let x = -280; x < 300; x += 14) box(6, 0.04, 0.4, GLOW(0xd8d0a0, 0.35), x, 0.06, 68); }
+// 主廠房（鋸齒屋頂）＋南面一排亮窗
+{ const W = 130, D = 42, x0 = 22, z0 = -46; box(W, 10, D, M(0x46525f), x0, 5, z0);
+  const roof = M(0x5c6a78), sky = GLOW(0x9fc8ff, 0.5);
+  for (let k = 0; k < 10; k++) { const z = z0 - D / 2 + 2.1 + k * 4.2, r = box(W, 0.4, 4.6, roof, x0, 11.6, z); r.rotation.x = -0.45; box(W, 1.7, 0.15, sky, x0, 11.2, z + 2.1); }
+  for (let i = 0; i < 24; i++) box(3, 1.3, 0.2, GLOW(0xffd68a, i % 5 === 2 ? 0.4 : 1.3), x0 - W / 2 + 4 + i * 5.3, 6.5, z0 + D / 2 + 0.11);
+  box(2.4, 26, 2.4, M(0x6a6f76), x0 + 52, 13, z0 - 8); box(2.8, 0.6, 2.8, GLOW(0xff4040, 2.2), x0 + 52, 26.3, z0 - 8); }
+// 倉庫、模具室
+box(30, 9, 22, M(0x4a5560), -38, 4.5, -25); box(20, 7, 16, M(0x4e5a52), 82, 3.5, -61);
+// 辦公大樓（2F）＋亮窗＋招牌
+{ const x0 = 22, z0 = 10; box(62, 9, 16, M(0xc9cdd3), x0, 4.5, z0); box(64, 0.6, 18, M(0x8e98a4), x0, 9.3, z0);
+  for (let f = 0; f < 2; f++) for (let i = 0; i < 18; i++) box(2.3, 1.6, 0.2, GLOW(0xffe2a8, (i * 7 + f * 3) % 9 === 0 ? 0.25 : 1.4), x0 - 28 + i * 3.3, 2.6 + f * 3.8, z0 + 8.11);
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0d2a4a'; x.fillRect(0, 0, 1024, 128); x.fillStyle = '#fff'; x.font = 'bold 64px "Microsoft JhengHei",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Virtual Factory @Nanyang', 512, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(16, 2), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.9 })); s.position.set(x0, 10.9, z0 + 8.3); scene.add(s);
+  box(6, 3.4, 0.2, GLOW(0xfff0c8, 1.2), x0, 1.7, z0 + 8.12); }
+// 員工宿舍（東側）
+{ const x0 = 103, z0 = 14; box(34, 13, 14, M(0xd8cdbf), x0, 6.5, z0); box(35, 1.2, 15, M(0xa0553e), x0, 13.4, z0);
+  for (let f = 0; f < 3; f++) for (let i = 0; i < 9; i++) box(2, 1.6, 0.2, GLOW(0xffd9a0, (i + f * 2) % 4 === 0 ? 0.2 : 1.5), x0 - 15 + i * 3.7, 2.4 + f * 3.9, z0 + 7.11); }
+// 升旗台三旗（馬來西亞國旗、鎮旗、廠旗）
+{ cyl(3.6, 3.8, 0.5, M(0x9aa0a6), 22, 0.25, 52);
+  const flag = draw => { const c = document.createElement('canvas'); c.width = 96; c.height = 48; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 }); };
+  const fm = [flag(x => { for (let i = 0; i < 14; i++) { x.fillStyle = i % 2 ? '#fff' : '#cc0001'; x.fillRect(0, i * 48 / 14, 96, 48 / 14 + 0.5); } x.fillStyle = '#010066'; x.fillRect(0, 0, 48, 27); x.fillStyle = '#fc0'; x.beginPath(); x.arc(20, 13.5, 9, 0, 7); x.fill(); x.fillStyle = '#010066'; x.beginPath(); x.arc(23, 13.5, 7.5, 0, 7); x.fill(); }),
+    flag(x => { x.fillStyle = '#1f7a3a'; x.fillRect(0, 0, 96, 48); x.fillStyle = '#ffd200'; x.fillRect(0, 18, 96, 12); }),
+    flag(x => { x.fillStyle = '#0d3b73'; x.fillRect(0, 0, 96, 48); x.fillStyle = '#fff'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.fillText('Virtual', 48, 21); x.fillText('Factory', 48, 37); })];
+  [[22, 0], [18.6, 1], [25.4, 2]].forEach(([x, k]) => { cyl(0.12, 0.14, k ? 11 : 13, M(0xdfe3e8, { metalness: 0.6 }), x, (k ? 11 : 13) / 2, 52); const f = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), fm[k]); f.position.set(x + 1.65, (k ? 11 : 13) - 1, 52); scene.add(f); }); }
+// 椰子樹、路燈
+const palm = (x, z, h = 7 + Math.random() * 3) => { const t = cyl(0.22, 0.32, h, M(0x6b5338), x, h / 2, z, 6); t.rotation.z = (Math.random() - 0.5) * 0.15;
+  const lm = M(0x2d6b35); for (let k = 0; k < 7; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.5, 4.2, 4), lm); l.position.set(x + Math.cos(k * 0.9) * 1.6, h - 0.4, z + Math.sin(k * 0.9) * 1.6); l.rotation.set(Math.sin(k * 0.9) * 1.25, 0, -Math.cos(k * 0.9) * 1.25); scene.add(l); } };
+for (let x = -60; x <= 110; x += 13) palm(x + Math.random() * 3, 61 + Math.random() * 1.5);
+[[-14, 26], [58, 26], [-14, 50], [58, 50], [-40, 12], [82, 40], [130, 28]].forEach(([x, z]) => palm(x, z));
+[[-6, 32], [50, 32], [-6, 50], [50, 50], [10, 60], [34, 60]].forEach(([x, z]) => { cyl(0.08, 0.1, 5, M(0x40454c), x, 2.5, z, 6); const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), GLOW(0xffe0a0, 3)); b.position.set(x, 5.1, z); scene.add(b); });
+// 草地廣場上的觀眾（往北仰望）
+{ const skin = [0xc8976b, 0xb88358, 0x8d5a3b, 0xe2b48c, 0x6e4630], shirt = [0x2f6fb0, 0x3b8f5a, 0xc75b7a, 0xe0a030, 0x6b5fb5, 0x2a9d8f, 0xd9534f, 0xf2f2f2, 0x34495e];
+  const bg = new THREE.CylinderGeometry(0.28, 0.34, 1.25, 8), hg = new THREE.SphereGeometry(0.22, 10, 8), lg = new THREE.CylinderGeometry(0.11, 0.11, 0.75, 6), legM = M(0x1d2733);
+  for (let k = 0; k < 120; k++) { const r = Math.floor(k / 20), c = k % 20, x = 2 + c * 2.1 + (r % 2) * 1 + Math.sin(k * 7.3) * 0.4, z = 37 + r * 1.9 + Math.cos(k * 3.1) * 0.35, g = new THREE.Group();
+    const b = new THREE.Mesh(bg, M(shirt[(k * 5) % shirt.length])); b.position.y = 1.38; g.add(b); const h = new THREE.Mesh(hg, M(skin[(k * 3) % skin.length])); h.position.set(0, 2.2, 0.05); g.add(h);
+    for (const s of [-1, 1]) { const l = new THREE.Mesh(lg, legM); l.position.set(s * 0.13, 0.38, 0); g.add(l); }
+    g.position.set(x, 0, z); g.rotation.y = Math.PI + Math.sin(k * 1.7) * 0.3; g.scale.setScalar(1.15); scene.add(g); } }
+
+/* ---------- 無人機 ---------- */
+dsBuild();
+const DG = new THREE.BufferGeometry();
+DG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DS.N * 3), 3).setUsage(THREE.DynamicDrawUsage));
+DG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(DS.N * 3), 3).setUsage(THREE.DynamicDrawUsage));
+const DPTS = new THREE.Points(DG, new THREE.PointsMaterial({ size: 1.8, toneMapped: false, fog: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: new THREE.CanvasTexture(dsSprite()) }));
+DPTS.frustumCulled = false; DPTS.renderOrder = 5; scene.add(DPTS);
+function pose(t) { const k = dsPose(t, DG.attributes.position.array, DG.attributes.color.array); DG.attributes.position.needsUpdate = true; DG.attributes.color.needsUpdate = true; return k; }
+
+/* ---------- 鏡頭構圖（同 site.html 觀看模式：下方廠區、上方星空與無人機） ---------- */
+function camFit() {
+  const h = 21 * Math.PI / 180, tv = Math.tan(h), th = tv * innerWidth / innerHeight;
+  const D = Math.min(430, Math.max(58 / th, 60 / tv)), y = 18 + D * 0.07, cz = DS_CZ + D;
+  const aTop = Math.atan2(DS_CY + 26 - y, D), aBot = Math.atan2(-y, cz - 50), a = Math.max(aBot + 0.9 * h, aTop - 0.78 * h);
+  return [new THREE.Vector3(DS_CX, y, cz), new THREE.Vector3(DS_CX, y + Math.tan(a) * D, DS_CZ)];
+}
+let userCam = false;
+function frame(now) { const [p, t] = camFit(); camera.position.copy(p); controls.target.copy(t); controls.update(); }
+controls.addEventListener('start', () => { userCam = true; });
+frame();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (!userCam) frame(); });
+
+/* ---------- 音樂 ---------- */
+const AU = { ac: null, out: null, mt: 0, mk: 0 };   // 2026-12-05 使用者指定：預設有音樂、不放開關按鈕
+// 直接開演：瀏覽器規定使用者點過／按過鍵才能出聲 → 第一次點畫面時才接上音樂；還沒接上前，畫面下方有一行很淡的「🔈 點一下畫面」提示（不是按鈕，接上後就消失），從目前的小節接著播
+function auStart() {
+  const ac = AU.ac; if (!ac || ac.state !== 'running') return;
+  if (AU.out) { const o = AU.out; o.gain.setTargetAtTime(0, ac.currentTime, 0.2); setTimeout(() => { try { o.disconnect(); } catch (e) { } }, 1500); }
+  AU.out = ac.createGain(); AU.out.gain.value = 0.85; AU.out.connect(ac.destination); AU.fading = 0;
+  const t = Math.max(0, RUN.t); AU.mk = Math.ceil(t / 4); AU.mt = ac.currentTime + (AU.mk * 4 - t) + 0.05;
+}
+function auUnlock() {
+  try { AU.ac = AU.ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const go = () => { document.body.classList.add('snd'); if (RUN.on && !AU.out) auStart(); };
+  if (AU.ac.state === 'running') go(); else AU.ac.resume().then(go).catch(() => { });
+}
+// 瀏覽器只認「真的點下去」的動作（click／pointerup／touchend／keydown）才准出聲；touchstart、滾輪不算 → 全部都掛上，點畫面任何地方都能接上
+['pointerdown', 'pointerup', 'click', 'touchend', 'keydown'].forEach(k => addEventListener(k, auUnlock, { passive: true }));
+function auTick(t) {
+  const ac = AU.ac; if (!ac || !AU.out || ac.state !== 'running') return;
+  if (t > DS.len - 4) { if (!AU.fading) { AU.fading = 1; AU.out.gain.setTargetAtTime(0, ac.currentTime, 0.8); } return; }
+  if (AU.mt < ac.currentTime) { AU.mk = Math.ceil(t / 4); AU.mt = ac.currentTime + (AU.mk * 4 - t) + 0.05; }   // 落後（開演前就接上、分頁切走再回來）→ 對齊目前小節，不要一口氣補排一堆
+  while (AU.mt < ac.currentTime + 1.2) AU.mt += dsBar(ac, AU.out, AU.mt, AU.mk++);
+}
+
+/* ---------- 流程：開始 → 表演（真實秒數）→ 謝謝觀賞 ---------- */
+const RUN = { on: false, t: 0, end: false };
+const PRE = 5;   // 開演前 5 秒：無人機停在起降坪上，大字「無人機起飛」先出現
+function start() {
+  $('end').classList.add('hide');
+  RUN.on = true; RUN.t = -PRE; RUN.end = false; AU.out = null; AU.fading = 0; auStart();
+  if (!userCam) frame();
+}
+$('again').onclick = start;
+$('share').onclick = async () => {
+  const url = location.href.split('#')[0], d = { title: '無人機夜空表演', text: '4,000 架無人機點亮工廠夜空 🌌 Pertunjukan Dron — Virtual Factory @Nanyang', url };
+  try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(url); toast('🔗 已複製連結，可以貼給朋友了'); } catch (e) { toast(url); }
+};
+function toast(s) { const e = $('toast'); e.textContent = s; e.style.opacity = '1'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = '0', 2600); }
+
+// 開頁時：無人機停在起降坪上（亮小燈），背後是夜色廠區
+pose(0);
+if (OG) { const s = DS_SEQ[1]; pose(s.t0 + s.mv + 1.5); }   // 分享縮圖：「Allan 謝謝每一位夥伴們」
+
+const clock = new THREE.Clock();
+$('loading').remove();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1), now = clock.elapsedTime;
+  if (RUN.on) {
+    RUN.t += dt; if (RUN.t >= 0) auTick(RUN.t);
+    pose(Math.min(Math.max(RUN.t, 0), DS.len - 0.01));
+    $('intro').classList.toggle('on', RUN.t > -PRE + 0.3 && RUN.t < 3.6);   /* 無人機升到一半就淡出，不會和「Allan」字樣重疊 */   // 只有開頭的「無人機起飛」大字，表演中不加文字
+    if (RUN.t >= DS.len) { RUN.on = false; RUN.end = true; $('end').classList.remove('hide'); pose(0); }
+  }
+  STAR.material.opacity = 0.85 + Math.sin(now * 1.3) * 0.08;
+  if (!userCam && !OG) { const [p] = camFit(); camera.position.x = p.x + Math.sin(now * 0.07) * 6; }   // 很慢的左右漂移
+  controls.update(); renderer.render(scene, camera);
+}
+if (!OG) start();   // 打開就直接開演（不用說明框）
+if (!OG) auUnlock();   // 開頁就試著直接出聲（瀏覽器允許自動播放時就有音樂；不允許時，第一次點／捲動／按鍵就接上）
+animate();
+window.__dshow = { DS, RUN, AU, seek: t => { RUN.t = t; }, start };   // 測試用
+</script>
+</body>
+</html>
