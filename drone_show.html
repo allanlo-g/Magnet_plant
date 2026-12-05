@@ -47,9 +47,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070d1c;color:#e8eef5;
 #credit a{pointer-events:auto;color:#9fd3ff}
 #toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.75);font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;color:#9fc3e6;font-size:14px}
-#sndHint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;padding:6px 14px;border-radius:999px;background:rgba(5,10,25,.55);border:1px solid rgba(159,211,255,.25);color:#cfe3ff;font:500 13px "Microsoft JhengHei",sans-serif;pointer-events:none;white-space:nowrap;transition:opacity .8s;animation:sndP 2.4s ease-in-out infinite}
-@keyframes sndP{50%{opacity:.55}}
-@media (max-width:900px){#sndHint{bottom:auto;top:46%;font-size:12px}}
+#sndHint{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:9;padding:7px 16px;border-radius:999px;background:rgba(5,10,25,.6);border:1px solid rgba(159,211,255,.3);color:#e6f1ff;font:600 16px "Microsoft JhengHei",sans-serif;pointer-events:none;white-space:nowrap;transition:opacity .8s;animation:sndP 2.4s ease-in-out infinite}
+@keyframes sndP{50%{opacity:.6}}
+#sndHint small{font:inherit;font-weight:500;font-size:.88em;color:#ffd36b}
+@media (max-width:900px){#sndHint{bottom:auto;top:46%;font-size:15px;text-align:center;border-radius:14px}#sndHint small{display:block;font-size:.85em}#sndHint .sep{display:none}}
 body.snd #sndHint{opacity:0;animation:none}
 body.og .ov,body.og #credit,body.og #intro,body.og #sndHint{display:none!important}
 </style>
@@ -58,7 +59,7 @@ body.og .ov,body.og #credit,body.og #intro,body.og #sndHint{display:none!importa
 <div id="app"></div>
 <div id="loading">載入 3D 引擎中…（需連網載入 three.js）</div>
 <div id="intro"><div class="i1">🌌 無人機起飛</div><div class="i2">Dron sedang berlepas</div><div class="i3">4,000 架無人機即將點亮工廠夜空<br><span>4,000 dron akan menerangi langit malam kilang</span></div></div>
-<div id="sndHint">🔈 點一下畫面，音樂就會響起・Ketik skrin untuk muzik</div>
+<div id="sndHint">🔈 點一下畫面，音樂就會響起<small><span class="sep">・</span>Ketik skrin untuk muzik</small></div>
 <div id="credit">本頁為虛擬工廠的虛構情境，工廠、人物與活動全部由 AI 生成，和任何一家公司無關。<br>Design by Allan Lo, 2026年12月・<a href="site.html">Virtual Factory 廠區配置 →</a></div>
 <div id="toast"></div>
 
