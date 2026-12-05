@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>拿督公祈福卡｜Kad Doa Restu</title>
-<meta name="description" content="Virtual Factory @Nanyang（馬來西亞 Nanyang Town）拿督公祈福卡：寫下祈福對象與祝福，產生一張馬來風光祈福卡，用網址分享給對方領取。">
+<meta name="description" content="Virtual Factory（馬來西亞 Nanyang Town）拿督公祈福卡：寫下祈福對象與祝福，產生一張馬來風光祈福卡，用網址分享給對方領取。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/blessing.html">
 <meta property="og:title" content="🙏 你收到一張祈福卡｜Anda menerima Kad Doa Restu">
-<meta property="og:description" content="打開看看是誰為你祈福｜Buka untuk lihat siapa yang mendoakan anda — Virtual Factory @Nanyang, Nanyang Town">
-<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-blessing.png?v=3">
+<meta property="og:description" content="打開看看是誰為你祈福｜Buka untuk lihat siapa yang mendoakan anda — Virtual Factory, Nanyang Town">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-blessing.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,7 +99,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:18px 10px 26px}
 </head>
 <body>
 <header>
-  <h1>🙏 拿督公祈福卡<small>Kad Doa Restu ・ Virtual Factory @Nanyang ・ Nanyang Town</small></h1>
+  <h1>🙏 拿督公祈福卡<small>Kad Doa Restu ・ Virtual Factory ・ Nanyang Town</small></h1>
   <a class="back" href="site.html">🗺 回廠區 Kilang</a>
 </header>
 
@@ -318,7 +318,7 @@ function drawCard(cv, d) {
   c.textAlign = 'right';
   if (d.f) { c.fillStyle = '#5b0e22'; c.font = `700 32px ${SERIF}`; const fw = c.measureText(d.f).width; c.fillText(d.f, px + pw - 66, py + ph - 100, 360); c.font = `500 20px ${SANS}`; c.fillStyle = '#9c7a3a'; c.fillText('祈福人 Daripada', px + pw - 80 - Math.min(fw, 360), py + ph - 102); }
   const [dz, dm] = dates(d.d); c.fillStyle = '#8a6a3a'; c.font = `500 21px ${SANS}`; c.fillText(dz, px + pw - 128, py + ph - 60); c.fillText(dm, px + pw - 128, py + ph - 34);
-  c.textAlign = 'left'; c.font = `500 20px ${SANS}`; c.fillText('Virtual Factory @Nanyang', px + 66, py + ph - 60); c.fillText('Nanyang Town, Malaysia', px + 66, py + ph - 34);
+  c.textAlign = 'left'; c.font = `500 20px ${SANS}`; c.fillText('Virtual Factory', px + 66, py + ph - 60); c.fillText('Nanyang Town, Malaysia', px + 66, py + ph - 34);
   hibiscus(c, px + 18, py + 18, 62, -0.5); hibiscus(c, px + pw - 22, py + ph - 20, 56, 2.4); hibiscus(c, px + pw - 64, py + ph - 6, 34, 0.8);
   // 底部
   c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 10; c.fillStyle = '#fff6dc'; c.font = `600 24px ${SANS}`;

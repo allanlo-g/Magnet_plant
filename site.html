@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Virtual Factory @Nanyang-廠區配置</title>
+<title>Virtual Factory-廠區配置</title>
 <meta name="description" content="馬來西亞磁鐵工廠 3D 廠區配置動畫：工廠區、辦公大樓（1F 大廳/會議室/食堂/廚房、2F 經理室/大紅花會議室・經營決策看板/行政部/茶水間/幹部宿舍）、員工宿舍、噴水池休息區、草地廣場與升旗台。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allanlo-g.github.io/Magnet_plant/site.html">
-<meta property="og:title" content="Virtual Factory @Nanyang-廠區配置">
+<meta property="og:title" content="Virtual Factory-廠區配置">
 <meta property="og:description" content="馬來西亞磁鐵工廠 3D 廠區配置：工廠區、2F 辦公大樓、員工宿舍、噴水池休息區、草地廣場與三旗升旗台，230 位多元族群員工（正常班＋日夜兩班輪）的即時作息，以及拜拿督公、公司請喝飲料、升旗、全員集會、馬來式自助餐、員工談心、防災預演、年度廠慶運動會等廠區活動，還有三隻廠貓陪伴日常。">
-<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png?v=4">
+<meta property="og:image" content="https://allanlo-g.github.io/Magnet_plant/og-site.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Virtual Factory @Nanyang-廠區配置 3D 畫面">
+<meta property="og:image:alt" content="Virtual Factory-廠區配置 3D 畫面">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AD%3C/text%3E%3C/svg%3E">
 <style>
@@ -388,7 +388,7 @@ body.trip #trEnd.on{display:flex}
 <div id="vfGate" role="dialog" aria-modal="true" aria-labelledby="vgT">
   <div class="vg">
     <div class="vgI">🏭</div>
-    <h1 id="vgT">Virtual Factory @Nanyang</h1>
+    <h1 id="vgT">Virtual Factory</h1>
     <div class="vgP" id="vgPage">請輸入通行碼開始</div>
     <form id="vgF" autocomplete="off"><input id="vgIn" type="password" placeholder="通行碼" aria-label="通行碼" autocomplete="off"><button type="submit">進入</button></form>
     <div class="vgE" id="vgE" aria-live="polite"></div>
@@ -428,7 +428,7 @@ body.trip #trEnd.on{display:flex}
 <div id="app"></div>
 
 <div id="hdr" class="panel">
-  <h1>Virtual Factory @Nanyang-廠區配置</h1>
+  <h1>Virtual Factory-廠區配置</h1>
   <div class="sub">馬來西亞 Nanyang Town 廠區・建築與空間配置</div>
   <div id="clock">第 1 天（週一）06:55</div>
   <div id="evt"></div>
@@ -779,7 +779,7 @@ box(BX2 - BX1, 0.3, BZ2 - BZ1, MAT.floor1, BXM, 0.15, BZM, b1);
   wall('z', BZ1, BZ2, 50, 0.3, H1 - 0.5, 0.2, MAT.part, b1, [{ a: 15.5, b: 17.3, lo: 0, hi: 2.4 }, { a: 4, b: 12, lo: 1.1, hi: 2.4 }]);
   // 大廳：櫃台、沙發、樓梯、形象牆
   box(6, 1.1, 1.2, MAT.woodL, 0, 0.85, 6, b1); box(6.4, 0.08, 1.5, MAT.white, 0, 1.43, 6, b1, false);
-  box(10, 2.6, 0.2, MAT.facBand, 0, 2.2, 1.0, b1); sign("Virtual Factory @Nanyang", 8, 1.0, 0, 2.6, 1.12, 0, b1, '#2f6fa8');
+  box(10, 2.6, 0.2, MAT.facBand, 0, 2.2, 1.0, b1); sign("Virtual Factory", 8, 1.0, 0, 2.6, 1.12, 0, b1, '#2f6fa8');
   for (const [x, z, r] of [[-12, 14, Math.PI], [-12, 9, 0]]) { const s = new THREE.Group(); s.position.set(x, 0.3, z); s.rotation.y = r; b1.add(s); box(5, 0.6, 1.6, MAT.sofa, 0, 0.3, 0, s); box(5, 0.8, 0.4, MAT.sofa, 0, 0.9, -0.6, s); }
   box(2.4, 0.45, 1.4, MAT.woodL, -12, 0.55, 11.5, b1);
   for (let i = 0; i < 16; i++) box(3.6, 0.27, 0.8, MAT.stone, -18, 0.3 + (i + 1) * 0.245, 17.6 - i * 0.8, b1);  // 樓梯往北上 2F
@@ -855,7 +855,7 @@ const DECISIONS = [
           g.fillStyle = d.c; g.fillRect(W - 230, y - rowH * .36, 200, rowH * .72); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(d.status, W - 130, y + 1); g.textAlign = 'left'; y += rowH;
         }
       }
-      g.fillStyle = '#5f7f9f'; g.font = '22px sans-serif'; g.fillText('Virtual Factory @Nanyang', 28, H - 24); });
+      g.fillStyle = '#5f7f9f'; g.font = '22px sans-serif'; g.fillText('Virtual Factory', 28, H - 24); });
     const m = mesh(new THREE.PlaneGeometry(5.2, 2.92), new THREE.MeshBasicMaterial({ map: tex }), -4.25, gw + 1.9, 16.6, b2, false); m.rotation.y = -Math.PI / 2;
     box(0.1, 3.1, 5.4, MAT.dark, -4.18, gw + 1.9, 16.6, b2, false); }
   sign('🌺 大紅花 Bunga Raya', 3.2, 0.55, -3.86, gw + 2.7, 13.1, Math.PI / 2, b2, '#c4122f');
@@ -928,7 +928,7 @@ const DECISIONS = [
   wall('z', BZ1 - 0.3, BZ2 + 0.3, BX1 - 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof); wall('z', BZ1 - 0.3, BZ2 + 0.3, BX2 + 0.3, H1 + H2 + 0.6, 1, 0.25, MAT.wall, bRoof);
   for (let i = 0; i < 6; i++) box(2, 1.2, 1.4, MAT.steel, -12 + i * 12, H1 + H2 + 1.2, 4, bRoof);
   cyl(1.4, 1.4, 2.4, MAT.white, 58, H1 + H2 + 1.9, 14, bRoof, 16);
-  sign("Virtual Factory @Nanyang  辦公大樓", 22, 1.4, 22, H1 + H2 + 2.0, BZ2 + 0.45, 0, bRoof, '#16365a');
+  sign("Virtual Factory  辦公大樓", 22, 1.4, 22, H1 + H2 + 2.0, BZ2 + 0.45, 0, bRoof, '#16365a');
   box(22.4, 1.8, 0.2, MAT.dark, 22, H1 + H2 + 2.0, BZ2 + 0.3, bRoof);
   // 辦公室員工（上班時段可見）
   // 駐地GM坐經理室，其餘 15 人在行政部雙人桌、3 人在南窗邊單人座（desks[15] 是出差同仁共用座位）
@@ -1059,7 +1059,7 @@ function drawCompany(g, W, H) {
   g.strokeStyle = '#4fb3ff'; g.beginPath(); g.arc(W * 0.24, H * 0.4, 54, Math.PI * 1.5, Math.PI * 2); g.stroke();
   g.beginPath(); g.moveTo(W * 0.24 + 54, H * 0.4); g.lineTo(W * 0.24 + 54, H * 0.62); g.stroke();
   g.fillStyle = '#fff'; g.fillRect(W * 0.24 - 68, H * 0.6, 28, 18); g.fillRect(W * 0.24 + 40, H * 0.6, 28, 18);
-  g.textBaseline = 'middle'; g.font = 'bold 44px "Microsoft JhengHei",sans-serif'; g.fillText('VIRTUAL FACTORY', W * 0.42, H * 0.3, W * 0.55); g.font = 'bold 48px "Microsoft JhengHei",sans-serif'; g.fillText('@Nanyang', W * 0.42, H * 0.56, W * 0.55);
+  g.textBaseline = 'middle'; g.font = 'bold 50px "Microsoft JhengHei",sans-serif'; g.fillText('VIRTUAL', W * 0.42, H * 0.3, W * 0.55); g.fillText('FACTORY', W * 0.42, H * 0.56, W * 0.55);
   g.font = '24px sans-serif'; g.fillStyle = '#dbe8f5'; g.fillText('MAGNET PLANT · NANYANG TOWN', W * 0.12, H * 0.89);
 }
 let flagT = 0, flagLevel = 0, flagTarget = 0;
@@ -2271,7 +2271,7 @@ function anBoardDraw() {
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#a50f18'); gr.addColorStop(1, '#e8792b'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#ffd54a'; g.lineWidth = 10; g.strokeRect(8, 8, W - 16, H - 16);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#ffe9a8'; g.font = F(80); g.fillText('🎉 年度廠慶', 46, 125);
-  g.font = F(40); g.fillText('運動會・頒獎・摸彩', 52, 190); g.fillStyle = '#fff'; g.font = F(30); g.fillText('Hari Keluarga & Sukan Tahunan', 52, 245); g.fillText('Virtual Factory @Nanyang', 52, 290);
+  g.font = F(40); g.fillText('運動會・頒獎・摸彩', 52, 190); g.fillStyle = '#fff'; g.font = F(30); g.fillText('Hari Keluarga & Sukan Tahunan', 52, 245); g.fillText('Virtual Factory', 52, 290);
   g.fillStyle = '#ffd54a'; g.font = F(46); g.fillText('感謝有你 Terima Kasih！', 52, 410);
   g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(650, 36, 714, 402);
   const T = (t, y, s = 40, c = '#fff', x = 680, mw = 1340 - x) => { g.fillStyle = c; g.font = F(s); g.fillText(t, x, y, mw); };
@@ -2909,7 +2909,7 @@ function trBusMesh(par, txt, col = 0x0e7c86) {
   sign(txt, 7.6, 0.62, -0.4, 1.4, 1.32, 0, g, '#0e5f68'); sign(txt, 7.6, 0.62, -0.4, 1.4, -1.32, Math.PI, g, '#0e5f68');
   return g;
 }
-const TRB = TRB_X.map((x, i) => { const g = trBusMesh(scene, '🧳 Virtual Factory @Nanyang 員工旅遊專車'); g.position.set(x, 0, TRB_Z); g.visible = false; return g; });
+const TRB = TRB_X.map((x, i) => { const g = trBusMesh(scene, '🧳 Virtual Factory 員工旅遊專車'); g.position.set(x, 0, TRB_Z); g.visible = false; return g; });
 // 遊覽車位置只由日期時間決定（暫停、快轉都正確）
 function updTripBuses() {
   const d1 = isTripD1(S.date), d2 = isTripD2(S.date), m = S.min;
@@ -3168,7 +3168,7 @@ const feCNYBoard = feBoard(feCelIs('cny'), (c, W, H) => {
   c.fillStyle = '#b00020'; c.font = feF(150); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('福', 170, 214);
   c.textAlign = 'left'; c.fillStyle = '#ffd54a'; c.font = feF(110); c.fillText('恭喜發財', 340, 130);
   c.fillStyle = '#fff'; c.font = feF(52); c.fillText('Gong Xi Fa Cai・新春團拜', 344, 232);
-  c.fillStyle = '#ffe9a8'; c.font = feF(38); c.fillText('Selamat Tahun Baru Cina・Chúc Mừng Năm Mới', 344, 306); c.fillText('Virtual Factory @Nanyang', 344, 362);
+  c.fillStyle = '#ffe9a8'; c.font = feF(38); c.fillText('Selamat Tahun Baru Cina・Chúc Mừng Năm Mới', 344, 306); c.fillText('Virtual Factory', 344, 362);
 });
 const feRayaBoard = feBoard(feCelIs('raya'), (c, W, H) => {
   const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0b4d2c'); gr.addColorStop(1, '#1f8a4c'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
@@ -3177,7 +3177,7 @@ const feRayaBoard = feBoard(feCelIs('raya'), (c, W, H) => {
   c.fillStyle = '#e8c15a'; c.font = feF(60); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', 250, 240);
   c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.font = feF(84); c.fillText('Selamat Hari Raya', 340, 120); c.fillText('Aidilfitri', 340, 210);
   c.fillStyle = '#fff'; c.font = feF(46); c.fillText('Maaf Zahir & Batin・開齋節快樂', 344, 290);
-  c.fillStyle = '#e8c15a'; c.font = feF(36); c.fillText('Majlis Rumah Terbuka・Virtual Factory @Nanyang', 344, 360);
+  c.fillStyle = '#e8c15a'; c.font = feF(36); c.fillText('Majlis Rumah Terbuka・Virtual Factory', 344, 360);
 });
 const feDVBoard = feBoard(feCelIs('dv'), (c, W, H) => {
   const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#5b1a6e'); gr.addColorStop(1, '#d9541c'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
@@ -3186,7 +3186,7 @@ const feDVBoard = feBoard(feCelIs('dv'), (c, W, H) => {
   c.fillStyle = '#ffd54a'; c.beginPath(); c.arc(175, 210, 55, 0, Math.PI * 2); c.fill(); c.font = feF(64); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🪔', 175, 214);
   c.textAlign = 'left'; c.fillStyle = '#ffe9a8'; c.font = feF(96); c.fillText('Happy Deepavali', 330, 130);
   c.fillStyle = '#fff'; c.font = feF(48); c.fillText('屠妖節快樂・Selamat Hari Deepavali', 334, 230);
-  c.fillStyle = '#ffd54a'; c.font = feF(40); c.fillText('தீபாவளி நல்வாழ்த்துக்கள்', 334, 300); c.fillStyle = '#ffe9a8'; c.font = feF(34); c.fillText('Virtual Factory @Nanyang', 334, 360);
+  c.fillStyle = '#ffd54a'; c.font = feF(40); c.fillText('தீபாவளி நல்வாழ்த்துக்கள்', 334, 300); c.fillStyle = '#ffe9a8'; c.font = feF(34); c.fillText('Virtual Factory', 334, 360);
 });
 // ── 農曆新年：舞獅、大鼓、鞭炮、生菜、撈生、年菜 ──
 const FE_LION = { g: null, body: null, head: null, legs: [] };
@@ -3564,7 +3564,7 @@ const fdDay = fdP(440, 830), fdFood = fdP(670, 800);
     c.font = feF(150); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏡', 175, 218);
     c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = feF(104); c.fillText('Family Day', 340, 120);
     c.fillStyle = '#ffe9a8'; c.font = feF(72); c.fillText('員工家庭日・Hari Keluarga', 344, 230);
-    c.fillStyle = '#fff'; c.font = feF(40); c.fillText('謝謝家人的支持・Terima kasih keluarga', 344, 306); c.fillText('Virtual Factory @Nanyang', 344, 362);
+    c.fillStyle = '#fff'; c.font = feF(40); c.fillText('謝謝家人的支持・Terima kasih keluarga', 344, 306); c.fillText('Virtual Factory', 344, 362);
   });
   mesh(new THREE.PlaneGeometry(12.6, 3.8), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .25, roughness: .7, side: THREE.DoubleSide }), 22, 2.95, 28.6, g, false);
   // 氣球拱門（西側入口）
@@ -3873,7 +3873,7 @@ function updFamFX() {
 /* ---------- 字幕 ---------- */
 evLabel([22, 7.8, 30.4], isFamDay, 445, 812, [
   [445, '👨‍👩‍👧 員工家庭日（週日）：歡迎同仁帶家人來工廠，自由參加'], [470, '🎈 園遊會開放（免費）：磁鐵釣魚、充氣城堡、臉部彩繪、冰淇淋'],
-  [538, '🎤 司儀（人事）：歡迎各位家人來到 Virtual Factory @Nanyang！'], [542.8, '🧓 駐地GM 致詞：謝謝家人們的支持，讓同仁可以安心工作'], [549.5, '🎈 每位小朋友一顆氣球'],
+  [538, '🎤 司儀（人事）：歡迎各位家人來到 Virtual Factory！'], [542.8, '🧓 駐地GM 致詞：謝謝家人們的支持，讓同仁可以安心工作'], [549.5, '🎈 每位小朋友一顆氣球'],
   [553, '🏭 工廠開放參觀：分 4 梯、每梯 10 個家庭，工安帶隊（機台全部停機上鎖）'],
   [611, () => FD.txt.race || '🏃 親子競賽：親子兩人三腳'], [638, () => `🧲 磁鐵釣魚：用磁鐵釣竿釣起磁鐵做的「魚」，認識公司的產品（已釣起 ${FD.fish} 條）`],
   [656, '🧺 野餐時間：廚房同仁現烤 BBQ（清真 Halal），各家帶來的拿手菜一起分享（Potluck）'], [700, () => FD.call >= 0 ? `${FD.txt.call}：讓家鄉的家人看看工廠的家庭日` : '🧺 野餐中：同事、家人一起聊天'],
@@ -4321,7 +4321,7 @@ function drawWelcome() {
   WTV.userData.redraw((g, W, H) => {
     const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0e3a66'); gr.addColorStop(1, '#2f6fa8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `bold ${H * .17}px ${VF}`; g.fillText('Welcome', W / 2, H * .22);
-    g.font = `bold ${H * .085}px ${VF}`; g.fillText('歡迎蒞臨　Selamat Datang', W / 2, H * .37); g.fillStyle = '#ffd58a'; g.font = `${H * .065}px ${VF}`; g.fillText('Virtual Factory @Nanyang', W / 2, H * .48);
+    g.font = `bold ${H * .085}px ${VF}`; g.fillText('歡迎蒞臨　Selamat Datang', W / 2, H * .37); g.fillStyle = '#ffd58a'; g.font = `${H * .065}px ${VF}`; g.fillText('Virtual Factory', W / 2, H * .48);
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(W * .08, H * .56, W * .84, H * .34); g.fillStyle = '#cfe6ff'; g.font = `${H * .06}px ${VF}`; g.fillText('今日來訪 Today\'s Visitors', W / 2, H * .64);
     g.fillStyle = '#fff'; g.font = `bold ${H * .08}px ${VF}`; g.fillText(VIS.trip && VIS.trip.wtv ? VIS.trip.wtv : VIS.badge ? `${VIS.name}（${VIS.badge.t}）` : '— 歡迎您 —', W / 2, H * .8, W * .8);
   });
@@ -4355,7 +4355,7 @@ function drawMtgScreen(title, lines, col = '#2f6fa8') {
     g.fillStyle = '#0b1a2c'; g.fillRect(0, 0, W, H); g.fillStyle = col; g.fillRect(0, 0, W, H * .2);
     g.fillStyle = '#fff'; g.font = `bold ${H * .085}px ${VF}`; g.textBaseline = 'middle'; g.fillText(title, W * .04, H * .1, W * .92);
     g.textBaseline = 'top'; g.fillStyle = '#e8eef5'; g.font = `${H * .068}px ${VF}`; let y = H * .26; for (const l of lines) y = wrapTxt(g, l, W * .05, y, W * .9, H * .09) + H * .015;
-    g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `${H * .045}px ${VF}`; g.fillText('Virtual Factory @Nanyang・1F 會議室', W * .05, H * .91);
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `${H * .045}px ${VF}`; g.fillText('Virtual Factory・1F 會議室', W * .05, H * .91);
   });
 }
 const MSCR_DEF = () => drawMtgScreen('1F 會議室 Bilik Mesyuarat', ['訪客接待・供應商／客戶會議・面試・稽核起始與結束會議', '今日預約（示意）：09:00 供應商會議｜14:00 面試', '2F「大紅花」會議室為幹部專用，訪客不上 2F'], '#2f6fa8');
@@ -4522,7 +4522,7 @@ function clearBadge() { VIS.badge = null; $('vhBadge').innerHTML = ''; drawWelco
 
 /* ---------- 熱點（大廳展示、會議室、食堂） ---------- */
 const HOTS = [
-  { id: 'brand', t: '🏢 形象牆', lp: [0, 3.85, 1.3], at: [-1.2, 9.6], look: [0, 2.5, 1], b: () => 'Virtual Factory @Nanyang 位於馬來西亞 Nanyang Town，生產燒結磁鐵（示意）：原料、成型、燒結、研磨、充磁、包裝到出貨一條龍。<br>全廠 230 位同仁來自華人、馬來人、印度人、越南、尼泊爾、印尼六個族群。' },
+  { id: 'brand', t: '🏢 形象牆', lp: [0, 3.85, 1.3], at: [-1.2, 9.6], look: [0, 2.5, 1], b: () => 'Virtual Factory 位於馬來西亞 Nanyang Town，生產燒結磁鐵（示意）：原料、成型、燒結、研磨、充磁、包裝到出貨一條龍。<br>全廠 230 位同仁來自華人、馬來人、印度人、越南、尼泊爾、印尼六個族群。' },
   { id: 'show', t: '🧲 產品展示櫃', lp: [8.9, 2.95, 5], at: [6.6, 5], look: [9.05, 1.6, 5], b: () => '<b>環形磁石</b>：喇叭、耳機<br><b>方塊磁石</b>：馬達、感測器<br><b>弧形磁石</b>：伺服馬達、電動車馬達<br><b>圓片磁石</b>：感測器、磁吸配件<br><span class="warn">⚠ 強磁產品：配戴心律調整器者請保持距離；兩顆磁石互吸可能夾傷手指。</span>' },
   { id: 'cert', t: '📜 證書牆', lp: [7.5, 3.45, 0.5], at: [7.2, 4.3], look: [7.5, 2.2, 0.3], b: () => 'ISO 9001 品質、IATF 16949 汽車業品質、ISO 14001 環境、ISO 45001 職安衛、ISO/IEC 27001 資訊安全（示意）。<br><br>櫃台的<b>訪客登記、換證、全程陪同、離場歸還</b>，就是 ISO/IEC 27001:2022 附錄 A.7.2「實體進入」控制的日常實務；留下的紀錄也是稽核時要看的證據。' },
   { id: 'hist', t: '🕰 公司沿革', lp: [-11.5, 3.45, 0.5], at: [-11.5, 4.6], look: [-11.5, 2.2, 0.3], b: () => '2012 Nanyang Town 設廠 → 2015 2 號燒結爐 → 2018 取得 IATF 16949 → 2021 員工宿舍落成 → 2024 全廠 230 人、二班輪 → 2026 規劃 MES 與 AI 品質預警 → 2027 MES 分階段上線（計畫）。<br><small>（虛擬工廠，年份為示意）</small>' },
@@ -4653,7 +4653,7 @@ async function reception() {
     const k = await say(VREC, `${VIS.name}您好，要離場了嗎？`, ['🪪 歸還訪客證・離場', '還沒，再逛逛']);
     if (k === 0) await checkout(null); return;
   }
-  const k = await say(VREC, `${greet()}，歡迎光臨 Virtual Factory @Nanyang！我是櫃台 Nur Syafiqah。<br>請問今天來訪的目的是？`, PURPOSES);
+  const k = await say(VREC, `${greet()}，歡迎光臨 Virtual Factory！我是櫃台 Nur Syafiqah。<br>請問今天來訪的目的是？`, PURPOSES);
   VIS.log = VIS.log.filter(l => l.e === '進入 1F 大廳'); vlog(`抵達櫃台・說明來意：${PURPOSES[k].slice(2).trim()}`);
   await [scSupplier, scInterview, scNewbie, scAudit, scCustomer, scGroup, scOther][k]();
 }
@@ -4930,7 +4930,7 @@ function visStart() {
   VIS.name = ($('viName').value || '').trim().slice(0, 12) || '訪客'; $('visIntro').classList.remove('on');
   vrun(async () => {
     await vwalk(-5, 15.6); VIS.track = VREC;
-    const k = await say(VREC, `${greet()}！歡迎光臨 Virtual Factory @Nanyang 😊<br>我是櫃台 Nur Syafiqah。請問要直接跟我說明來意，還是先逛逛大廳？`, ['🛎 直接說明來意', '🏛 先逛大廳（帶我看展示）', '🚶 我自己走走看']);
+    const k = await say(VREC, `${greet()}！歡迎光臨 Virtual Factory 😊<br>我是櫃台 Nur Syafiqah。請問要直接跟我說明來意，還是先逛逛大廳？`, ['🛎 直接說明來意', '🏛 先逛大廳（帶我看展示）', '🚶 我自己走走看']);
     if (k === 0) return reception();
     if (k === 1) return lobbyTour();
     VIS.track = null; cfToast('隨意走走吧！準備好了就點上方綠色「🛎 櫃台說明來意」，或直接點櫃台人員');
@@ -5124,7 +5124,7 @@ const FSTN = [
 VH.fm = vNpc(OFFICE[2], 2, MAT.suitO, '👨🏽‍💼'); VH.eng = vNpc(OFFICE[12], 12, MAT.blanket, '👨🏾‍🔧'); VH.it = vNpc(OFFICE[10], 10, MAT.suitO, '👨‍💻');
 VH.fin = vNpc(OFFICE[1], 1, MAT.suitO, '👩‍💼'); VH.adm = vNpc(OFFICE[13], 13, MAT.suitO, '👩‍💼');
 Object.entries({ buy: 6, hr: 3, qa: 4, sales: 7, fm: 2, eng: 12, it: 10, fin: 1, adm: 13 }).forEach(([k, i]) => VH[k].oi = i);
-const SALLYW = { ic: '🎉', n: 'Virtual Factory @Nanyang', r: '全廠同仁的歡迎' };
+const SALLYW = { ic: '🎉', n: 'Virtual Factory', r: '全廠同仁的歡迎' };
 const GMAN = { ic: '👨‍💼', n: '駐地GM', r: '' }, ITG = { ic: '👨‍💻', n: '鄭文彬', r: 'IT' }, ALLAN = { ic: '💌', n: 'Allan Lo', r: '留言' };
 const ORIG = [
   { t: '🏢 台北總公司', n: '台北總公司', hi: '歡迎回來！總公司的同仁來，大家都很期待。', tz: '台北和這裡沒有時差，應該不太累' },
@@ -6082,7 +6082,7 @@ function trRoadWorld() {
   // 高速公路指示牌
   const gan = tG(W, 60, 0, 0); for (const z of [-11, 11]) tC(gan, 0.3, 0.3, 9, 0x8899aa, 0, 4.5, z, 8); tB(gan, 0.4, 0.4, 23, 0x8899aa, 0, 8.8, 0);
   W.userData.sign = tTxt(gan, 'E1 Lebuhraya Utara–Selatan', 14, 3, 0.3, 7.2, 0, Math.PI / 2, '#0b6b3a');
-  W.userData.bus = [0, 1, 2, 3].map(i => trBusMesh(W, '🧳 Virtual Factory @Nanyang 員工旅遊專車'));
+  W.userData.bus = [0, 1, 2, 3].map(i => trBusMesh(W, '🧳 Virtual Factory 員工旅遊專車'));
   // 機場（沙巴用）：跑道與飛機
   const ap = tG(W, 0, 0, -900); W.userData.ap = ap; tPlane(ap, 1400, 50, 0x50565c, 0, 0.05, 0); for (let x = -650; x < 650; x += 30) tPlane(ap, 14, 1, 0xffffff, x, 0.08, 0);
   tB(ap, 120, 18, 40, 0xdfe6ee, -80, 9, -80); tTxt(ap, 'KLIA 吉隆坡國際機場', 40, 5, -80, 14, -59.8, 0, '#123a6b');
@@ -6234,7 +6234,7 @@ TR_PLACES.lgk = {
     for (const s of [-1, 1]) { const wg = tG(eg, s * 1.6, 9.8, -0.3); wg.rotation.z = s * 0.55; tB(wg, 10, 0.5, 3.4, 0x6b3f22, s * 5, 0, 0); for (let f = 0; f < 4; f++) tB(wg, 3, 0.3, 0.8, 0x45260f, s * 11.2, 0, -1.3 + f * 0.85).rotation.y = s * (f - 1.5) * 0.15; }
     tB(eg, 2.4, 0.4, 3.4, 0x5a331b, 0, 6.3, -2.3).rotation.x = -0.5; for (const s of [-1, 1]) tC(eg, 0.25, 0.25, 2.4, 0xe8b020, s * 0.8, 5.3, 0.2, 8);
     tTxt(eg, 'DATARAN LANG・老鷹廣場', 8, 1.1, 0, 1.6, 4.56, 0, '#5a3a1a');
-    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・蘭卡威 Langkawi', -70, 1.4, -14.6, PI);
+    W.userData.banner = tBanner(W, 'Virtual Factory 員工旅遊・蘭卡威 Langkawi', -70, 1.4, -14.6, PI);
     // 碼頭與渡輪
     tB(W, 4, 0.5, 46, 0x8b6b47, -40, 0.5, 32); for (let z = 12; z < 56; z += 6) for (const x of [-41.8, -38.2]) tC(W, 0.25, 0.25, 3, 0x5a4530, x, -1, z, 6);
     const fy = tG(W); W.userData.ferry = fy; const fb = tBoat(fy, 22, 0x1f5fb5); fb.rotation.y = PI / 2;
@@ -6348,7 +6348,7 @@ TR_PLACES.pkr = {
     const L = canvasTex(1024, 200, (g, w, h) => { const cs = ['#e63946', '#f4a261', '#ffd23a', '#2a9d8f', '#4fa3e0', '#9b5de5', '#ff6fb5']; g.font = `bold 170px ${VF}`; g.textBaseline = 'middle'; let x = 30; [...'PANGKOR'].forEach((c, i) => { g.fillStyle = cs[i]; g.fillText(c, x, h / 2 + 8); x += g.measureText(c).width + 6; }); });
     const lp = mesh(new THREE.PlaneGeometry(17, 3.4), new THREE.MeshStandardMaterial({ map: L, transparent: true, side: THREE.DoubleSide }), 10, 5.4, 6.5, W, false); lp.rotation.y = PI;
     for (const x of [3, 17]) tC(W, 0.18, 0.18, 4, 0xdddddd, x, 2, 6.6, 6);
-    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・邦咯島 Pangkor', 10, 1.3, -7.6, PI);
+    W.userData.banner = tBanner(W, 'Virtual Factory 員工旅遊・邦咯島 Pangkor', 10, 1.3, -7.6, PI);
     // 紅土坎碼頭與渡輪航線（x = -520）、前方的邦咯島
     tB(W, 30, 1, 20, 0x8b6b47, -520, 0.5, 18); tB(W, 24, 8, 12, 0xdfe6ee, -520, 4, -6); tTxt(W, 'Jeti Lumut 紅土坎碼頭', 16, 2, -520, 7, 0.1, 0, '#1f5fb5');
     for (const [x, z, r, h] of [[-560, 420, 80, 70], [-470, 460, 70, 90], [-520, 520, 110, 60]]) { tS(W, r, 0x3f7d3a, x, -r * 0.35, z, 1, h / r, 1); }
@@ -6451,7 +6451,7 @@ TR_PLACES.kl = {
     tB(pt, 16, 1.4, 1.2, 0x2f7a3a, 0, 9, -46); for (const s of [-1, 1]) tC(pt, 0.4, 0.4, 9, 0xb00020, s * 7.5, 4.5, -46, 8); tTxt(pt, '茨廠街 Petaling Street', 12, 1.2, 0, 9, -46.8, PI, '#b00020', '#ffe9a8');
     // 吉隆坡塔
     const kt = tG(W, -120, 0, 330); tC(kt, 2.6, 3.4, 95, 0xdfe6ee, 0, 47, 0, 12); tS(kt, 8, tNightMat(0xc9d1d9, 0x9fd8ff, 1), 0, 100, 0, 1, 0.6, 1); tC(kt, 0.4, 0.4, 30, 0xdddddd, 0, 120, 0, 6);
-    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・吉隆坡 Kuala Lumpur', 0, 1.3, 140.4, PI);
+    W.userData.banner = tBanner(W, 'Virtual Factory 員工旅遊・吉隆坡 Kuala Lumpur', 0, 1.3, 140.4, PI);
   },
   mk() {
     const stair = k => [[-170 + ((k % 6) - 2.5) * 1.4, -110 + 46], [-170 + ((k % 6) - 2.5) * 1.4, -110 + 31]];
@@ -6519,7 +6519,7 @@ TR_PLACES.mlk = {
     const fn = tG(sq, 4, 0, -10); tC(fn, 4, 4.3, 0.8, 0xf2f0ea, 0, 0.4, 0, 24); tC(fn, 0.6, 0.8, 3, 0xf2f0ea, 0, 2, 0, 12); tC(fn, 1.8, 1.4, 0.4, 0xf2f0ea, 0, 3.4, 0, 16); tC(fn, 3.6, 3.6, 0.1, 0x6ab8d8, 0, 0.78, 0, 24);
     const wm = tG(sq, -30, 0, 14); tC(wm, 2.2, 3, 10, 0xf2f0ea, 0, 5, 0, 10); tK(wm, 2.6, 3, 0x7a2a1a, 0, 11.5, 0, 10); const bl = tG(wm, 0, 10, 2.8); W.userData.mill = bl; for (let i = 0; i < 4; i++) { const b = tB(bl, 0.8, 9, 0.1, 0xf2f0ea, 0, 4.5, 0); const h = tG(bl); h.rotation.z = i * PI / 2; h.add(b); }
     for (const [x, z] of [[-36, -26], [36, -20], [36, 16], [-14, 22], [18, 24]]) tTree(sq, x, z, 1.4, 0x3f8f3a);
-    W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・馬六甲 Melaka', -8, 1.3, -18.6, 0);
+    W.userData.banner = tBanner(W, 'Virtual Factory 員工旅遊・馬六甲 Melaka', -8, 1.3, -18.6, 0);
     // 花花三輪車
     W.userData.tri = []; const FL = [0xff6fb5, 0xffd23a, 0xff4d6d, 0x9b5de5, 0x3ddc84, 0x5bc0ff];
     for (let i = 0; i < 14; i++) {
@@ -6615,7 +6615,7 @@ TR_PLACES.sbh = {
     mesh(new THREE.SphereGeometry(10, 24, 14, 0, PI * 2, 0, PI / 2), cMat(0x1f4fa0), 0, 18, 0, mq, false); tC(mq, 0.3, 0.3, 4, 0xd4a017, 0, 30, 0, 6);
     for (const [x, z] of [[-19, -12], [19, -12], [-19, 12], [19, 12]]) { mesh(new THREE.SphereGeometry(3, 16, 10, 0, PI * 2, 0, PI / 2), cMat(0x1f4fa0), x, 12, z, mq, false); }
     tC(mq, 2, 2.4, 60, 0xf4f2ee, 30, 30, -6, 12); mesh(new THREE.SphereGeometry(2.4, 14, 8, 0, PI * 2, 0, PI / 2), cMat(0x1f4fa0), 30, 60, -6, mq, false);
-    tPlane(lk, 80, 16, 0xd8cfc0, 0, 0.2, 74); W.userData.banner = tBanner(W, 'Virtual Factory @Nanyang 員工旅遊・沙巴 Sabah', 820, 1.6, 496.5, 0);
+    tPlane(lk, 80, 16, 0xd8cfc0, 0, 0.2, 74); W.userData.banner = tBanner(W, 'Virtual Factory 員工旅遊・沙巴 Sabah', 820, 1.6, 496.5, 0);
   },
   mk() {
     return [
