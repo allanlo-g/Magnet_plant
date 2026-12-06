@@ -862,10 +862,10 @@ const DECISIONS = [
   label('🌺 大紅花會議室', 'il rm', new V3(-10, Y + 3.4, 16), scene, 'r2');
 
   // 置物室（北側 x 0~24, z 0~4）
-  wall('x', 0, 24, 4, gw, PH, 0.2, MAT.part, b2, [{ a: 11, b: 12.8, lo: 0, hi: 2.4 }]);
+  wall('x', 0, 24, 4, gw, PH, 0.2, MAT.part, b2, [{ a: 11, b: 12.8, lo: 0, hi: 2.4 }, { a: 18.0, b: 19.2, lo: 0, hi: 2.4 }]);   // 2026-12-06：東段 x 17~24 隔成 R-01 電腦機房（機房本體在 77b 檔），門 x 18~19.2
   wall('z', 0, 4, 0, gw, PH, 0.2, MAT.part, b2); wall('z', 0, 4, 24, gw, PH, 0.2, MAT.part, b2);
-  for (const x of [2.5, 6.5, 15.5, 19.5]) { box(3.2, 2.4, 0.7, MAT.steel, x, gw + 1.2, 0.7, b2); for (let k = 0; k < 3; k++) box(2.8, 0.4, 0.5, [MAT.woodL, MAT.blue, MAT.orange][k], x, gw + 0.5 + k * 0.75, 0.75, b2, false); }
-  label('置物室', 'il', new V3(12, Y + 3, 2), scene, 'r2');
+  for (const x of [2.5, 6.5, 14.6]) { box(3.2, 2.4, 0.7, MAT.steel, x, gw + 1.2, 0.7, b2); for (let k = 0; k < 3; k++) box(2.8, 0.4, 0.5, [MAT.woodL, MAT.blue, MAT.orange][k], x, gw + 0.5 + k * 0.75, 0.75, b2, false); }
+  label('置物室', 'il', new V3(8, Y + 3, 2), scene, 'r2');
   // 行政部 開放式座位（x 0~25, z 6~17）
   const desks = [];
   for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {  // 行政部 16 個座位（2 排 × 4 組雙人桌），配合辦公室 16 人
@@ -1168,7 +1168,7 @@ const VF_ROSTER = (() => {
   const OFFICE = [
     ['cn', '駐地GM', 'M', 's', '駐地GM'], ['cn', 'admin_finance_1', 'F', 's', '財務主管'], ['my', 'Azman Hashim', 'M', 's', '廠長'], ['my', 'admin_HR', 'F', 't', '人事'],
     ['in', 'Ganesh Pillai', 'M', 's', '品保'], ['cn', '吳俊傑', 'M', 's', '生管'], ['my', 'admin_Buyer', 'F', 't', '採購'], ['in', 'sales_1', 'F', 'l', '業務員'],
-    ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '鄭文彬', 'M', 's', 'IT'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
+    ['cn', 'admin_finance_2', 'F', 'p', '財會人員'], ['my', 'Zulkifli Omar', 'M', 's', '工安'], ['cn', '艾倫科', 'M', 's', '廠務專員（兼IT）'], ['my', 'Khairul Anuar', 'M', 's', '倉管'],
     ['in', 'ad_Rengasamy', 'M', 's', '生技幹部'], ['my', 'admin_Assistant', 'F', 't', '行政助理'], ['my', 'Sales_3', 'F', 't', '船務'], ['cn', '羅志偉', 'M', 's', '研發'],
     // 2026-12-04 使用者指定：sales_2、admin_secretary、admin_PC-Assistant 由產線調來，總數仍 230；同日情境設定：sales_2 華人（家裡種水果）、admin_Assistant 改馬來人、admin_PC-Assistant 華人
     ['cn', 'sales_2', 'F', 'p', '業務助理'], ['cn', 'admin_secretary', 'F', 'p', '主管秘書'], ['cn', 'admin_PC-Assistant', 'M', 's', '生管助理'],
@@ -4282,9 +4282,9 @@ const AREAS = [
   { id: 'factory', name: '工廠區', tgt: [22, 3, -45], cam: [22, 95, 40], desc: '磁鐵生產主廠房（約 144m × 54m）。西側原料進貨口、東側成品出貨口，南側人員出入口。點「進入工廠區」可看各工段的 3D 動線模擬。', link: true },
   { id: 'store', name: '倉庫', tgt: [-38, 3, -25], cam: [-25, 38, 15], desc: '位於工廠區西南角，存放原料與物料，以棧板貨架分區管理。切換「2F／屋內」可看到內部貨架。' },
   { id: 'mold', name: '模具室', tgt: [82, 3, -61], cam: [95, 40, -25], desc: '位於工廠區東北角，成型模具的保管、保養與修模，配置模具架、工作台與吊車。' },
-  { id: 'bldg', name: '辦公大樓（2F）', tgt: [22, 4, 10], cam: [22, 55, 75], desc: '中央 2 層樓建築。1F：大廳、會議室、食堂、廚房；2F：經理室、大紅花會議室、行政部、置物室、茶水間，以及以門分隔的幹部宿舍。可用下方按鈕切換樓層檢視。', floors: true },
+  { id: 'bldg', name: '辦公大樓（2F）', tgt: [22, 4, 10], cam: [22, 55, 75], desc: '中央 2 層樓建築。1F：大廳、會議室、食堂、廚房；2F：經理室、大紅花會議室、行政部、置物室、R-01 電腦機房、茶水間，以及以門分隔的幹部宿舍。可用下方按鈕切換樓層檢視。', floors: true },
   { id: 'r1', name: '1F 大廳・會議室・食堂・廚房', tgt: [22, 1, 10], cam: [22, 48, 52], view: 'in1', desc: '1F 由西到東：大廳（接待櫃台、沙發區、上 2F 樓梯）→ 會議室 → 食堂（4 排長桌）→ 廚房。午餐時員工由工廠走北側門進食堂。可按「🚶 訪客體驗」以訪客身分走進大廳、向櫃台說明來意，進會議室、到食堂用餐。' },
-  { id: 'r2', name: '2F 辦公區｜幹部宿舍', tgt: [22, 5, 10], cam: [22, 52, 55], view: 'in2', desc: '2F 由西到東：大廳上來的樓梯 → 經理室與「大紅花」會議室（幹部開會）→ 行政部開放式座位（北側置物室、北牆生產戰情看板）→ 茶水間（咖啡機自助投幣 RM1／杯，旁邊餅乾免費）→ 分隔門（橘色門框）→ 幹部宿舍（5 間房，西南角專用樓梯直通 1F）。' },
+  { id: 'r2', name: '2F 辦公區｜幹部宿舍', tgt: [22, 5, 10], cam: [22, 52, 55], view: 'in2', desc: '2F 由西到東：大廳上來的樓梯 → 經理室與「大紅花」會議室（幹部開會）→ 行政部開放式座位（北側置物室與 R-01 電腦機房〔紅區・刷卡＋PIN〕、北牆生產戰情看板）→ 茶水間（咖啡機自助投幣 RM1／杯，旁邊餅乾免費）→ 分隔門（橘色門框）→ 幹部宿舍（5 間房，西南角專用樓梯直通 1F）。' },
   { id: 'mtg', name: '大紅花會議室・經營決策', tgt: [-6, 5.5, 15.5], cam: [-14, 13, 25], view: 'in2', desc: '「大紅花」（Bunga Raya，馬來西亞國花）是幹部開會的地方。牆上的「經營決策看板」列出要經營層追蹤、拍板的事項，分三類：導入專案、例行檢討、戰情看板。已有簡報的可直接點開；標示「規劃中」的尚未製作。每天 08:00 幹部早會、每週一 08:20 週會（看板逐項追蹤拍板），每月初 13:30 在這裡和台北總公司視訊。' },
   { id: 'tea', name: '2F 茶水間・咖啡機', tgt: [41, 5, 4], cam: [47, 12, 17], view: 'in2', desc: '咖啡機員工自助，投幣 RM1 一杯；旁邊的餅乾免費取用。每天 10:15、15:00 是咖啡時間，同事會走過來投幣、等咖啡、拿塊餅乾，在小圓桌邊喝完再回座位。按「☕ 喝咖啡」可隨時請一位同事去喝一杯（上班時間）。' },
   { id: 'dorm', name: '員工宿舍', tgt: [103, 4, 14], cam: [70, 40, 60], desc: '位於廠區東側（示意為 3 層樓），每層 8 間房、每間 2 張上下鋪，西側外走廊、北端外梯。員工每天步行到工廠上班。' },
@@ -4749,17 +4749,50 @@ for (const x of [25.05, 26.95]) cyl(0.26, 0.26, 0.5, MAT.orange, x, 0.55, 5.6, b
 box(0.34, 0.18, 0.04, MAT.white, 26, 1.17, 5.95, b1, false);
 box(1.0, 1.4, 1.5, MAT.steel, 24.75, VY + 0.7, 19.0, b1); for (let i = 0; i < 4; i++) box(0.95, 0.03, 1.45, MAT.dark, 24.75, VY + 0.35 + i * 0.32, 19.0, b1, false);
 sign('餐盤回收 TRAY RETURN', 1.5, 0.32, 25.27, 2.0, 19.0, Math.PI / 2, b1, '#3b8f6a');
-const DISH = [
-  { n: '🍛 椰漿飯 Nasi Lemak', s: '椰漿飯 Nasi Lemak', base: 0xf6f1e6, sides: [0xc0392b, 0xf2c230, 0x8a5a2b, 0x7fb069] },
-  { n: '🍗 海南雞飯 Nasi Ayam', s: '海南雞飯 Nasi Ayam', base: 0xefdca0, chicken: true, sides: [0xf3e3c3, 0x7fb069, 0xd9534f, 0xe9d7b0] },
-  { n: '🍌 香蕉葉飯 Banana Leaf', s: '香蕉葉飯 Banana Leaf Rice', base: 0xf7f3ea, leaf: true, sides: [0xd98a3a, 0xb5651d, 0x7fb069, 0xf2c230] },
-  { n: '🥗 素食餐 Vegetarian', s: '素食餐 Vegetarian', base: 0xf6f1e6, sides: [0x4f8f3a, 0xf1e3b5, 0xd98a3a, 0x9bc26b] },
+/* 食堂菜色：16 道主餐的菜色池，每天依日期輪換 5 道＋素食固定 1 道；另有每日飲料 4 種、甜點 3 種（2026-12-06 玩家反映菜色太少而擴充）
+   t：餐盤外觀 rice（飯＋4 樣配菜）｜chicken｜leaf｜soup（湯麵／粥，碗裝）｜fried（乾炒麵）｜roti（煎餅＋咖哩）｜satay（沙爹串＋飯糰） */
+const DISH_POOL = [
+  { n: '🍛 椰漿飯 Nasi Lemak', s: '椰漿飯 Nasi Lemak', t: 'rice', base: 0xf6f1e6, sides: [0xc0392b, 0xf2c230, 0x8a5a2b, 0x7fb069] },
+  { n: '🍗 海南雞飯 Nasi Ayam', s: '海南雞飯 Nasi Ayam', t: 'chicken', base: 0xefdca0, sides: [] },
+  { n: '🍌 香蕉葉飯 Banana Leaf', s: '香蕉葉飯 Banana Leaf Rice', t: 'leaf', base: 0xf7f3ea, sides: [0xd98a3a, 0xb5651d, 0x7fb069, 0xf2c230] },
+  { n: '🍜 咖哩叻沙 Laksa', s: '咖哩叻沙 Curry Laksa', t: 'soup', broth: 0xe07a2a, noodle: 0xf2d36b, top: [0xf4efe2, 0xc0392b, 0x7fb069, 0xf2c230] },
+  { n: '🍝 馬來炒麵 Mee Goreng', s: '嘛嘛炒麵 Mee Goreng Mamak', t: 'fried', base: 0xc0632a, top: [0xd9341f, 0x7fb069, 0xf2c230, 0xf6f1e6] },
+  { n: '🍲 板麵 Pan Mee', s: '板麵 Pan Mee', t: 'soup', broth: 0xd9c48a, noodle: 0xf3e6c4, top: [0x3f7f3a, 0x6b4a2a, 0xf2c230, 0x3a2a1a] },
+  { n: '🍢 沙爹套餐 Satay', s: '沙爹套餐 Satay＋Nasi Impit', t: 'satay', base: 0x8a4a1f },
+  { n: '🫓 印度煎餅 Roti Canai', s: '印度煎餅 Roti Canai＋咖哩', t: 'roti', base: 0xe8c07a },
+  { n: '🥘 仁當牛肉飯 Rendang', s: '仁當牛肉飯 Nasi Rendang', t: 'rice', base: 0xf6f1e6, sides: [0x5a2e14, 0x7fb069, 0xf2c230, 0xc0392b] },
+  { n: '🍳 鄉村炒飯 Nasi Goreng', s: '鄉村炒飯 Nasi Goreng Kampung', t: 'rice', base: 0xd9a05a, sides: [0xf6e27a, 0x7fb069, 0xd9341f, 0xf4efe2] },
+  { n: '🐟 咖哩魚飯 Kari Ikan', s: '咖哩魚飯 Nasi Kari Ikan', t: 'rice', base: 0xf6f1e6, sides: [0xd98a3a, 0xe9e2c8, 0x7fb069, 0xb5651d] },
+  { n: '🍚 印度香料飯 Briyani', s: '印度香料飯 Nasi Briyani', t: 'rice', base: 0xf0b040, sides: [0x9a4a1f, 0xf4efe2, 0x7fb069, 0xd9341f] },
+  { n: '🐔 炸雞飯 Ayam Penyet', s: '炸雞飯 Ayam Penyet', t: 'rice', base: 0xf6f1e6, sides: [0xb8742a, 0xd9341f, 0x7fb069, 0xf2c230] },
+  { n: '🥣 雞肉粥 Bubur Ayam', s: '雞肉粥 Bubur Ayam', t: 'soup', broth: 0xe3cf9a, noodle: null, top: [0xf4dfa8, 0x7fb069, 0xc8902a, 0x8a5a2b] },
+  { n: '🍜 咖哩麵 Curry Mee', s: '咖哩麵 Curry Mee', t: 'soup', broth: 0xd9682a, noodle: 0xf2d36b, top: [0x8a5a2b, 0xf4efe2, 0x7fb069, 0xc0392b] },
+  { n: '🥗 素食餐 Vegetarian', s: '素食餐 Vegetarian', t: 'rice', base: 0xf6f1e6, sides: [0x4f8f3a, 0xf1e3b5, 0xd98a3a, 0x9bc26b], veg: true },
 ];
-board(3.6, 1.0, 1024, 49.86, 3.45, 8, -Math.PI / 2, (g, W, H) => {
-  g.fillStyle = '#1d3b2a'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffd58a'; g.font = `bold ${H * .16}px ${VF}`; g.textAlign = 'left'; g.fillText('今日菜單 Menu Hari Ini', W * .03, H * .2);
-  g.fillStyle = '#3ddc84'; g.textAlign = 'right'; g.font = `bold ${H * .12}px ${VF}`; g.fillText('全清真 HALAL｜員工免費', W * .97, H * .2);
-  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `${H * .12}px ${VF}`; DISH.forEach((d, i) => g.fillText(d.n, W * (.03 + (i % 2) * .5), H * (.5 + Math.floor(i / 2) * .3), W * .46));
-}, 0.45);
+const DRINK_POOL = [['🧋 拉茶 Teh Tarik', 0xc89a6a], ['🧊 冰美祿 Milo Ais', 0x6b4226], ['🌸 玫瑰奶 Sirap Bandung', 0xf08cb0], ['🥥 椰子水 Air Kelapa', 0xeef2e0], ['🍋 酸柑水 Limau Ais', 0xd8e86a], ['🫖 薏米水 Air Barli', 0xf2ead2]];
+const SWEET_POOL = [['🟢 珍多冰 Cendol', 'cendol'], ['🌈 九層糕 Kuih Lapis', 'lapis'], ['🍉 時令水果', 'fruit'], ['🥭 芒果布丁', 'pudding'], ['🍠 番薯糖水 Bubur Cha Cha', 'chacha']];
+const DISH = [], DRINK = [], SWEET = [];
+let menuKey = '', menuB = null;
+// 依日期洗牌（同一天每個人看到的菜單一樣）
+function menuPick(pool, n, seed) { const a = pool.slice(); let x = seed; const r = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+function menuToday() {
+  const d = S.date, key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; if (key === menuKey) return; menuKey = key;
+  const seed = Math.floor(+d / 864e5) * 7919 + 13;
+  DISH.splice(0, DISH.length, ...menuPick(DISH_POOL.filter(x => !x.veg), 5, seed), DISH_POOL.find(x => x.veg));
+  DRINK.splice(0, DRINK.length, ...menuPick(DRINK_POOL, 4, seed + 1)); SWEET.splice(0, SWEET.length, ...menuPick(SWEET_POOL, 3, seed + 2));
+  if (menuB) menuB.userData.redraw(menuDraw);
+}
+function menuDraw(g, W, H) {
+  g.fillStyle = '#1d3b2a'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#ffd58a'; g.font = `bold ${H * .13}px ${VF}`; g.textAlign = 'left'; g.fillText(`今日菜單　${S.date.getMonth() + 1}/${S.date.getDate()}`, W * .025, H * .16);
+  g.fillStyle = '#3ddc84'; g.textAlign = 'right'; g.font = `bold ${H * .1}px ${VF}`; g.fillText('Menu Hari Ini｜全清真 HALAL｜員工免費｜每日輪換', W * .975, H * .16, W * .6);
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `${H * .095}px ${VF}`; DISH.forEach((d, i) => g.fillText(d.n, W * (.025 + (i % 3) * .33), H * (.38 + Math.floor(i / 3) * .2), W * .32));
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(W * .025, H * .7, W * .95, 2);
+  g.font = `${H * .085}px ${VF}`; g.fillStyle = '#9fe3ff'; g.fillText('飲料　' + DRINK.map(x => x[0]).join('　'), W * .025, H * .82, W * .95);
+  g.fillStyle = '#ffc6e0'; g.fillText('甜點　' + SWEET.map(x => x[0]).join('　'), W * .025, H * .95, W * .95);
+}
+menuToday();
+menuB = board(3.6, 1.2, 1024, 49.86, 3.35, 8, -Math.PI / 2, menuDraw, 0.45);
 // 大門自動門：把原本的整片玻璃換成左右滑開的兩扇
 const vDoor = { o: 0 };
 {
@@ -4959,38 +4992,82 @@ async function toMeeting(h, title, lines, col) {
   await vwait(0.9); await vwalk(17, 12.4); sitAt(17, 11.25, null); await a; npcSit(h, 15.2, 6.8, 0);
   VIS.track = h; vlog(`由 ${h.n} 陪同進入 1F 會議室`);
 }
-function trayMesh(k) {
-  const d = DISH[k], t = new THREE.Group(), food = [];
+// 餐盤：k 可以是今日菜單的序號或菜色物件；dk／sw＝飲料、甜點（可省略）
+function trayMesh(k, dk = null, sw = null) {
+  const d = typeof k === 'number' ? DISH[k] : k, t = new THREE.Group(), food = [], ty = d.t || (d.chicken ? 'chicken' : d.leaf ? 'leaf' : 'rice');
   box(0.95, 0.04, 0.62, M(0x8a5a3a), 0, 0, 0, t, false);
-  if (d.leaf) { const l = mesh(new THREE.PlaneGeometry(0.78, 0.5), M(0x3f8f3a, { side: THREE.DoubleSide }), -0.08, 0.025, 0, t, false); l.rotation.x = -Math.PI / 2; }
-  else cyl(0.26, 0.24, 0.03, MAT.white, -0.1, 0.035, 0, t, 24, false);
-  food.push(mesh(new THREE.SphereGeometry(0.12, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(d.base), -0.16, 0.05, 0.02, t, false));
-  if (d.chicken) {
+  const plate = () => cyl(0.26, 0.24, 0.03, MAT.white, -0.1, 0.035, 0, t, 24, false);
+  const dish = (r, c, x, z) => { cyl(r + 0.01, r - 0.005, 0.03, MAT.white, x, 0.035, z, t, 14, false); food.push(cyl(r, r, 0.012, M(c), x, 0.052, z, t, 14, false)); };
+  if (ty === 'leaf') { const l = mesh(new THREE.PlaneGeometry(0.78, 0.5), M(0x3f8f3a, { side: THREE.DoubleSide }), -0.08, 0.025, 0, t, false); l.rotation.x = -Math.PI / 2; }
+  else if (ty !== 'soup') plate();
+  if (ty === 'rice' || ty === 'leaf' || ty === 'chicken') food.push(mesh(new THREE.SphereGeometry(0.12, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(d.base), -0.16, 0.05, 0.02, t, false));
+  if (ty === 'chicken') {
     // 海南雞飯：雞油飯旁擺一排切好的白斬雞（黃皮白肉）＋小黃瓜片，另附辣椒醬、薑蓉、一碗清湯
     for (let i = 0; i < 5; i++) { const c = new THREE.Group(); c.position.set(-0.03 + i * 0.045, 0.06, -0.02); c.rotation.set(0, 0.2, -0.55); t.add(c); box(0.032, 0.05, 0.2, M(0xfaf3e6), 0, 0, 0, c, false); box(0.034, 0.014, 0.2, M(0xd9a03a), 0, 0.03, 0, c, false); food.push(c); }   // 白斬雞切片：白肉＋金黃雞皮，斜靠成一排
     for (let i = 0; i < 7; i++) food.push(box(0.012, 0.012, 0.03, M(0x3f9a3a), 0.0 + i * 0.03, 0.105, -0.04 + (i % 3) * 0.04, t, false));   // 青蔥花
     for (let i = 0; i < 4; i++) food.push(cyl(0.035, 0.035, 0.012, M(0x7fb069), -0.12 + i * 0.06, 0.045, 0.16, t, 12, false));
-    cyl(0.055, 0.045, 0.03, MAT.white, -0.3, 0.035, -0.17, t, 14, false); food.push(cyl(0.045, 0.045, 0.012, M(0xd9341f), -0.3, 0.052, -0.17, t, 14, false));
-    cyl(0.055, 0.045, 0.03, MAT.white, -0.18, 0.035, -0.2, t, 14, false); food.push(cyl(0.045, 0.045, 0.012, M(0xe9d7a0), -0.18, 0.052, -0.2, t, 14, false));
+    dish(0.045, 0xd9341f, -0.3, -0.17); dish(0.045, 0xe9d7a0, -0.18, -0.2);
     cyl(0.09, 0.07, 0.07, MAT.white, 0.2, 0.055, 0.2, t, 16, false); food.push(cyl(0.08, 0.08, 0.01, M(0xd9b66a), 0.2, 0.085, 0.2, t, 16, false));
+  } else if (ty === 'soup') {
+    // 湯麵／粥：大碗＋湯面、麵條、配料（叻沙的豆卜、蝦、豆芽；板麵的江魚仔、香菇、蛋……）
+    cyl(0.25, 0.15, 0.15, MAT.white, -0.1, 0.095, 0, t, 24, false); food.push(cyl(0.23, 0.23, 0.012, M(d.broth), -0.1, 0.16, 0, t, 24, false));
+    if (d.noodle) for (let i = 0; i < 9; i++) { const n = box(0.24, 0.012, 0.014, M(d.noodle), -0.1 + Math.sin(i * 2.1) * 0.05, 0.17, -0.1 + i * 0.025, t, false); n.rotation.y = Math.sin(i * 1.7) * 0.6; food.push(n); }
+    d.top.forEach((c, i) => food.push(mesh(new THREE.SphereGeometry(0.04, 10, 6), M(c), -0.1 + Math.cos(i * 1.6) * 0.12, 0.18, Math.sin(i * 1.6) * 0.12, t, false)));
+    dish(0.04, 0xd9341f, -0.32, -0.22);   // 辣椒小碟
+  } else if (ty === 'fried') {
+    food.push(mesh(new THREE.SphereGeometry(0.15, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(d.base), -0.12, 0.05, 0.0, t, false));
+    for (let i = 0; i < 10; i++) { const n = box(0.2, 0.014, 0.014, M(0xd0803a), -0.12 + Math.cos(i) * 0.06, 0.11 + (i % 3) * 0.012, Math.sin(i * 1.3) * 0.06, t, false); n.rotation.y = i * 0.7; food.push(n); }
+    d.top.forEach((c, i) => food.push(mesh(new THREE.SphereGeometry(0.035, 10, 6), M(c), -0.12 + Math.cos(i * 1.5 + 0.4) * 0.1, 0.15, Math.sin(i * 1.5 + 0.4) * 0.1, t, false)));
+    food.push(mesh(new THREE.SphereGeometry(0.03, 10, 6), M(0x9bd14a), 0.05, 0.06, 0.12, t, false));   // 酸柑
+  } else if (ty === 'roti') {
+    for (const [x, z, r] of [[-0.2, -0.04, 0.3], [-0.04, 0.05, -0.2]]) { const c = cyl(0.12, 0.12, 0.02, M(d.base), x, 0.06, z, t, 18, false); c.rotation.set(0.12, 0, r); food.push(c); }
+    dish(0.06, 0xd98a3a, 0.08, -0.17); dish(0.06, 0xe0b040, 0.12, 0.17);   // 雞肉咖哩、豆子咖哩 dhal
+  } else if (ty === 'satay') {
+    for (let i = 0; i < 6; i++) { const z = -0.17 + i * 0.065; cyl(0.006, 0.006, 0.34, M(0xd9b98a), -0.08, 0.065, z, t, 5, false).rotation.z = Math.PI / 2;
+      for (let j = 0; j < 4; j++) food.push(box(0.045, 0.035, 0.035, M(d.base), -0.18 + j * 0.05, 0.07, z, t, false)); }
+    for (let i = 0; i < 4; i++) food.push(box(0.05, 0.05, 0.05, M(i % 2 ? 0xf4efe2 : 0xe7efd2), -0.3 + (i % 2) * 0.06, 0.07, -0.12 + Math.floor(i / 2) * 0.06, t, false));   // Nasi Impit 飯糰
+    dish(0.06, 0xb5652a, 0.1, 0.17);   // 花生醬
+    for (let i = 0; i < 3; i++) food.push(box(0.04, 0.02, 0.02, M(i ? 0x9bd14a : 0xd96a6a), 0.06 + i * 0.03, 0.06, -0.2, t, false));   // 小黃瓜、洋蔥
   } else [[0.0, -0.13], [0.06, 0.03], [-0.02, 0.15], [-0.3, -0.1]].forEach(([x, z], i) => food.push(mesh(new THREE.SphereGeometry(0.055, 10, 6), M(d.sides[i]), x, 0.06, z, t, false)));
-  cyl(0.06, 0.05, 0.15, M(0xffffff, { transparent: true, opacity: .6 }), 0.33, 0.095, -0.15, t, 14, false); food.push(cyl(0.052, 0.045, 0.11, M(0xb07a4a), 0.33, 0.08, -0.15, t, 14, false));
+  // 飲料
+  const dc = dk ? dk[1] : 0xb07a4a;
+  cyl(0.06, 0.05, 0.15, M(0xffffff, { transparent: true, opacity: .6 }), 0.33, 0.095, -0.15, t, 14, false); food.push(cyl(0.052, 0.045, 0.11, M(dc), 0.33, 0.08, -0.15, t, 14, false));
+  if (dk && /Tarik|Milo/.test(dk[0])) food.push(cyl(0.05, 0.05, 0.015, M(dk[0].includes('Milo') ? 0x8a5a3a : 0xf2e6cf), 0.33, 0.14, -0.15, t, 14, false));   // 拉茶泡沫／美祿粉
+  // 甜點（小碟，放在右下角）
+  if (sw) {
+    const x = 0.38, z = 0.17;
+    if (sw[1] === 'cendol') { cyl(0.075, 0.05, 0.07, MAT.white, x, 0.055, z, t, 14, false); food.push(cyl(0.07, 0.07, 0.01, M(0xf2ead2), x, 0.09, z, t, 14, false)); for (let i = 0; i < 5; i++) food.push(box(0.04, 0.01, 0.01, M(0x4fae4a), x - 0.03 + i * 0.015, 0.1, z + (i % 2 ? 0.02 : -0.02), t, false)); food.push(cyl(0.025, 0.025, 0.008, M(0x6b3a14), x, 0.1, z, t, 10, false)); }
+    else if (sw[1] === 'lapis') { cyl(0.075, 0.07, 0.015, MAT.white, x, 0.03, z, t, 14, false); for (let i = 0; i < 6; i++) food.push(box(0.09, 0.012, 0.06, M(i % 2 ? 0xe85a7a : 0xf4efe2), x, 0.045 + i * 0.012, z, t, false)); }
+    else if (sw[1] === 'fruit') { cyl(0.075, 0.07, 0.015, MAT.white, x, 0.03, z, t, 14, false); [[0xe8423a, -0.03], [0xf08a2a, 0.0], [0xe8423a, 0.03]].forEach(([c, dx]) => { const w = box(0.03, 0.05, 0.08, M(c), x + dx, 0.06, z, t, false); food.push(w); }); }
+    else { cyl(0.065, 0.05, 0.06, MAT.white, x, 0.05, z, t, 14, false); food.push(cyl(0.058, 0.058, 0.01, M(sw[1] === 'pudding' ? 0xf5b335 : 0xe9d6c8), x, 0.082, z, t, 14, false)); if (sw[1] === 'chacha') for (let i = 0; i < 4; i++) food.push(box(0.022, 0.022, 0.022, M([0xb07ad0, 0xf0a040, 0xf4efe2, 0xb07ad0][i]), x - 0.025 + (i % 2) * 0.05, 0.09, z - 0.02 + (i > 1 ? 0.04 : 0), t, false)); }
+  }
   t.userData.food = food; return t;
+}
+// 取餐：主餐 → 飲料 → 甜點，回傳菜色物件與描述
+async function serveTray(ask) {
+  menuToday();
+  const d = DISH[await say(COOK, ask || 'Selamat tengah hari！今天的菜色在上面的菜單板（每天輪換），想吃哪一種？', DISH.map(x => x.n))];
+  const di = await say(COOK, `${d.s.split(' ')[0]}，好！飲料要什麼？`, [...DRINK.map(x => x[0]), '🥛 白開水就好']);
+  const dk = di < DRINK.length ? DRINK[di] : ['🥛 白開水', 0xeaf4fb];
+  const si = await say(COOK, '飯後甜點自己拿，今天有這幾樣：', [...SWEET.map(x => x[0]), '不用了，謝謝']);
+  const sw = si < SWEET.length ? SWEET[si] : null;
+  VIS.tray = trayMesh(d, dk, sw); camera.add(VIS.tray); VIS.tray.position.set(0.05, -0.62, -1.15); VIS.tray.rotation.set(0.55, 0, 0);
+  const desc = `${d.s}＋${dk[0].replace(/^\S+\s/, '')}${sw ? '＋' + sw[0].replace(/^\S+\s/, '') : ''}`;
+  return { d, desc };
 }
 async function meal(h, talk = []) {
   if (h) { npcStand(h); bg(npcTo(h, 47.3, 10.9)); }
   VIS.track = null; await vwalk(48.2, 8); lookAtP(49.8, 2.9, 8);
-  const k = await say(COOK, 'Selamat tengah hari！今天的菜色在上面的菜單板，想吃哪一種？', DISH.map(d => d.n));
-  VIS.tray = trayMesh(k); camera.add(VIS.tray); VIS.tray.position.set(0.05, -0.62, -1.15); VIS.tray.rotation.set(0.55, 0, 0);
+  const { desc } = await serveTray();
   if (VIS.trip && VIS.trip.egg) vipDessert(VIS.tray);
-  vlog(`食堂取餐：${DISH[k].s}`);
-  await say(COOK, '食堂全部使用<b>清真（Halal）</b>食材，素食另外備餐。員工用餐免費，訪客由受訪部門招待。慢用！', ['Terima kasih！謝謝']);
+  vlog(`食堂取餐：${desc}`);
+  await say(COOK, '食堂全部使用<b>清真（Halal）</b>食材，素食另外備餐。主餐每天換 5 道、飲料甜點也輪著來，週五中午在草地廣場還有馬來式自助餐。員工用餐免費，訪客由受訪部門招待。慢用！', ['Terima kasih！謝謝']);
   let hs = null; if (h) { hs = npcTo(h, 27.4, 4.1); bg(hs); }
   await vwalk(25.0, 4.2); sitAt(25.05, 5.6, Math.PI / 2, 1.85);
   if (hs) { await hs; npcSit(h, 27.25, 5.6, -Math.PI / 2, -0.5); }
   await vwait(0.6); VIS.tray.removeFromParent(); b1.add(VIS.tray); VIS.tray.position.set(25.72, 1.1, 5.6); VIS.tray.rotation.set(0, -Math.PI / 2, 0);
   VIS.track = null; VIS.noTrack = true; VIS.lookT = { yaw: Math.PI / 2, pitch: -0.42 };
-  const mine = ['看起來好好吃！', '嗯～味道很道地', '飯很香', '快吃完了'];
+  const mine = ['看起來好好吃！', '嗯～味道很道地', '飲料也很消暑', '快吃完了'];
   for (let i = 0; i < 4; i++) {
     const who = h && talk[i] ? h : ME, txt = h && talk[i] ? talk[i] : mine[i];
     await say(who, txt, [i ? '😋 再吃一口' : '😋 吃一口']);
@@ -5101,7 +5178,7 @@ async function scNewbie() {
   await toMeeting(h, `新人報到 Onboarding｜${dept}`, ['① 文件簽署', '② 領用物品・帳號', '③ 新人安全衛生教育', '④ 食堂午餐', '⑤ 到單位報到'], '#e8792b');
   await say(h, '先簽報到文件，每份都可以先看完再簽：<ol class="vlist"><li>勞動契約</li><li>保密切結書（含資訊安全守則）</li><li>個人事料蒐集同意書</li><li>EPF／SOCSO／銀行帳戶資料</li><li>緊急聯絡人</li></ol>', ['✍ 逐份閱讀後簽名']);
   vlog('簽署勞動契約、保密切結書、個資同意書');
-  await say(h, d === 0 ? '接著領用：<b>制服 2 套、安全鞋、耳塞、置物櫃鑰匙</b>。安全鞋在廠內一定要穿。' : `接著領用：<b>制服 2 套、筆電、門禁卡</b>。IT 鄭文彬會開電腦帳號：第一次登入要改密碼，並設定<b>多因子驗證（MFA）</b>。`, ['📦 領好了']);
+  await say(h, d === 0 ? '接著領用：<b>制服 2 套、安全鞋、耳塞、置物櫃鑰匙</b>。安全鞋在廠內一定要穿。' : `接著領用：<b>制服 2 套、筆電、門禁卡</b>。兼管 IT 的廠務專員艾倫科會開電腦帳號：第一次登入要改密碼，並設定<b>多因子驗證（MFA）</b>。`, ['📦 領好了']);
   vlog(d === 0 ? '領用制服、安全鞋、耳塞、置物櫃鑰匙' : '領用制服、筆電、門禁卡・開通帳號（MFA）');
   const SL = [['🧲 強磁安全', '大磁石互吸會夾傷手指；配戴心律調整器者禁止進入充磁區。'], ['🦺 個人防護具', '研磨區戴耳塞＋護目鏡；燒結爐區戴耐熱手套；全廠穿安全鞋。'], ['🛒 台車動線', '地面箭頭顏色：產品青、空車回流橘、原料黃、成品綠、出貨紫；請走人行道，不要穿越台車動線。'], ['🚨 緊急應變', '火警聽廣播，沿綠色逃生指示到草地廣場集合點名；每週四 15:00 防災預演。'], ['🔐 資訊安全', '生產區不拍照、不外流；不插來路不明的 USB；收到可疑郵件通報 IT。']];
   for (let i = 0; i < SL.length; i++) { drawMtgScreen(`新人安全衛生教育 ${i + 1}/${SL.length}`, [SL[i][0], SL[i][1]], '#c63a3a'); lookAtP(10.4, 2.2, 9); await say(h, `<b>${SL[i][0]}</b>：${SL[i][1]}`, [i < SL.length - 1 ? '下一頁 ▶' : '上完了']); }
@@ -5113,35 +5190,6 @@ async function scNewbie() {
   await say(h, d === 0 ? '下午班長會帶你到工廠熟悉工段，先從台車搬運開始。加油！' : '下午帶你到 2F 座位，主管會說明工作內容。加油！', ['好的，謝謝！']);
   vlog(d === 0 ? '下午到工廠，由班長帶領熟悉工段' : '下午到 2F 單位報到'); hostLeave(h);
   showSummary(d === 0 ? [['🏭 下午去工廠（工段動線模擬）→', 'jobshop.html']] : []);
-}
-// ④ 第三方稽核
-async function scAudit() {
-  VIS.purpose = '第三方稽核'; const h = VH.qa;
-  const s = await say(VREC, '您好，請問是哪個驗證機構？這次稽核哪一個標準？', ['ISO 9001／IATF 16949 品質', 'ISO 14001／ISO 45001 環安衛', 'ISO/IEC 27001 資訊安全']);
-  const std = ['ISO 9001／IATF 16949', 'ISO 14001／ISO 45001', 'ISO/IEC 27001'][s]; VIS.purpose = `第三方稽核（${std}）`;
-  await say(VREC, '有收到稽核計畫，今天由管理代表——品保 Ganesh Pillai 全程陪同。', ['好的']);
-  await register('稽核員', '#c63a3a', '<li>稽核調閱的文件請在會議室閱覽、不攜出；現場拍照須經陪同人員同意</li>');
-  await waitHost(h);
-  await say(h, '歡迎，我是品保 Ganesh Pillai，也是這次的管理代表。我們先到會議室開<b>起始會議</b>。', ['好，開始吧']);
-  await toMeeting(h, `第三方稽核・起始會議｜${std}`, ['① 人員介紹', '② 稽核範圍與準則', '③ 行程確認（16:30 結束會議）', '④ 保密與安全規定', '⑤ 上次稽核矯正措施追蹤'], '#c63a3a');
-  vlog(`起始會議（${std}）`);
-  const sample = [
-    async () => { await say(h, '量測儀器清單共 46 台，您抽的 3 台都在校正有效期內，校正標籤和系統紀錄一致。', ['抽樣符合']); vlog('抽樣：量測儀器校正紀錄（符合）'); },
-    async () => { await say(h, '燒結爐排氣每季委外檢測，報告都在；廢研磨泥委外清運，清運聯單齊全。', ['抽樣符合']); vlog('抽樣：排氣檢測與廢棄物清運聯單（符合）'); },
-    async () => { await say(h, `您今天的進場紀錄就在系統裡：<br><small>${VIS.log.slice(0, 5).map(l => `${l.t}　${l.e}`).join('<br>')}</small><br>陪同人：品保 Ganesh Pillai；訪客證離場時收回，紀錄保存一年。`, ['（繼續）']); await say(ME, '登記、換證、陪同、歸還都有紀錄，符合<b>實體進入控制（A.7.2）</b>。', ['抽樣符合']); vlog('抽樣：訪客進出紀錄（符合 A.7.2）'); },
-  ][s];
-  await askTopics(h, '稽核員，請問要先從哪裡開始？', [
-    ['📋 確認稽核範圍與行程', async () => { await say(h, '範圍是磁鐵產品的製造：成型、燒結、研磨、充磁、包裝。上午文件審查，下午到工廠現場，16:30 開結束會議。', ['確認']); vlog('確認稽核範圍與行程'); }],
-    ['⚖ 說明不符合事項分級', async () => { await say(ME, '不符合分<b>主要</b>與<b>次要</b>，另有<b>觀察事項</b>。主要不符合要在期限內完成矯正並提供證據。', ['（繼續）']); await say(h, '了解，我們會依時程回覆矯正計畫。', ['好']); vlog('說明不符合事項分級'); }],
-    ['🔁 調閱上次矯正措施紀錄', async () => { await say(h, '上次有 2 項次要不符合：①量具校正逾期 ②內稽員資格紀錄不完整。都已完成矯正，證據在這個資料夾。', ['確認已結案']); vlog('上次稽核 2 項次要不符合：已結案'); }],
-    ['🔍 現場抽樣一筆紀錄', sample],
-  ], '✅ 起始會議結束');
-  const n = await say(h, '上午的文件審查到這裡。中午要不要先到食堂用餐？', ['🍱 好，先用餐', '不用，直接下一段']);
-  if (n === 0) await meal(h, ['下午進工廠請換安全鞋、戴耳塞，全程跟著我。', '研磨區比較吵，有問題我們到走道再談。', '16:30 回會議室開結束會議。', '']);
-  await say(h, '下午到工廠現場巡查（可以開「工段動線模擬」看產線），16:30 回到這裡開<b>結束會議</b>。今天辛苦了！', ['了解']);
-  vlog('下午：工廠現場巡查・16:30 結束會議');
-  await checkout(h, '稽核行程結束，我送您到櫃台。謝謝您的指導！');
-  $('vsA').insertAdjacentHTML('afterbegin', '<a class="lnk" href="jobshop.html">🏭 現場巡查：工段動線模擬 →</a>');
 }
 // ⑤ 其他
 async function scOther() {
@@ -5462,7 +5510,7 @@ function ensure1F() {
 // 所在位置與平面圖（2F、廠房）
 function visWhere2() {
   const { x, z } = VIS.p;
-  if (VIS.fl === '2F') { if (x < -16) return '2F 樓梯口'; if (x < -4 && z > 11) return '2F 大紅花會議室'; if (x < -4 && z > 4) return '2F 經理室'; if (x > 46) return z > 12.5 && x > 57 ? '2F 幹部宿舍 5 號房' : '2F 幹部宿舍'; if (x > 37 && z < 9.5) return '2F 茶水間'; return '2F 行政部辦公室'; }
+  if (VIS.fl === '2F') { if (x < -16) return '2F 樓梯口'; if (x > 17 && x < 24 && z < 4) return '2F R-01 電腦機房'; if (x < -4 && z > 11) return '2F 大紅花會議室'; if (x < -4 && z > 4) return '2F 經理室'; if (x > 46) return z > 12.5 && x > 57 ? '2F 幹部宿舍 5 號房' : '2F 幹部宿舍'; if (x > 37 && z < 9.5) return '2F 茶水間'; return '2F 行政部辦公室'; }
   if (VIS.fl === 'fac') return '🏭 生產廠房（陪同中）';
   if (x < -20) return z < 0 ? '🍢 員工休息區・遮陽涼亭' : '⛲ 噴水池・員工休息區';
   return '廠區戶外';
@@ -5472,7 +5520,7 @@ function drawVisMap2() {
   let X, Z;
   if (VIS.fl === '2F') {
     const s = VMAP.s; X = x => (x - VMAP.x0) * s; Z = z => (z - VMAP.z0) * s;
-    const R = [['經理室', -16, -4, 4, 11, 'rgba(201,195,182,.25)'], ['大紅花', -16, -4, 11, 20, 'rgba(196,18,47,.28)'], ['置物室', 0, 24, 0, 4, 'rgba(120,120,120,.3)'], ['行政部', -4, 37, 4, 20, 'rgba(79,179,255,.12)'], ['茶水間', 37, 46, 0, 9.5, 'rgba(107,61,30,.35)'], ['幹部宿舍', 46, 64, 0, 20, 'rgba(61,220,132,.13)'], ['樓梯', -20, -16, 4, 18, 'rgba(255,255,255,.12)']];
+    const R = [['經理室', -16, -4, 4, 11, 'rgba(201,195,182,.25)'], ['大紅花', -16, -4, 11, 20, 'rgba(196,18,47,.28)'], ['置物室', 0, 17, 0, 4, 'rgba(120,120,120,.3)'], ['機房', 17, 24, 0, 4, 'rgba(216,50,58,.35)'], ['行政部', -4, 37, 4, 20, 'rgba(79,179,255,.12)'], ['茶水間', 37, 46, 0, 9.5, 'rgba(107,61,30,.35)'], ['幹部宿舍', 46, 64, 0, 20, 'rgba(61,220,132,.13)'], ['樓梯', -20, -16, 4, 18, 'rgba(255,255,255,.12)']];
     R.forEach(([t, a, b, z1, z2, col]) => { g.fillStyle = col; g.fillRect(X(a), Z(z1), (b - a) * s, (z2 - z1) * s); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(t, X((a + b) / 2), Z((z1 + z2) / 2) + 4); });
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.strokeRect(X(-20), Z(0), 84 * s, 20 * s);
     g.fillStyle = '#ffd58a'; g.fillText('2F', X(-17.5), Z(2.6));
@@ -5508,7 +5556,7 @@ VH.fm = vNpc(OFFICE[2], 2, MAT.suitO, '👨🏽‍💼'); VH.eng = vNpc(OFFICE[1
 VH.fin = vNpc(OFFICE[1], 1, MAT.suitO, '👩‍💼'); VH.adm = vNpc(OFFICE[13], 13, MAT.suitO, '👩‍💼');
 Object.entries({ buy: 6, hr: 3, qa: 4, sales: 7, fm: 2, eng: 12, it: 10, fin: 1, adm: 13 }).forEach(([k, i]) => VH[k].oi = i);
 const SALLYW = { ic: '🎉', n: 'Virtual Factory', r: '全廠同仁的歡迎' };
-const GMAN = { ic: '👨‍💼', n: '駐地GM', r: '' }, ITG = { ic: '👨‍💻', n: '鄭文彬', r: 'IT' }, ALLAN = { ic: '💌', n: 'Allan Lo', r: '留言' };
+const GMAN = { ic: '👨‍💼', n: '駐地GM', r: '' }, ITG = { ic: '👨‍💻', n: '艾倫科', r: '廠務專員（兼IT）' }, ALLAN = { ic: '💌', n: 'Allan Lo', r: '留言' };
 const ORIG = [
   { t: '🏢 台北總公司', n: '台北總公司', hi: '歡迎回來！總公司的同仁來，大家都很期待。', tz: '台北和這裡沒有時差，應該不太累' },
   { t: '🏭 越南工廠', n: '越南工廠', hi: 'Xin chào！歡迎從越南過來。', tz: '越南比這裡慢 1 小時，時差不大' },
@@ -5581,7 +5629,7 @@ async function scGroup() {
     vlog('💌 收到 Allan 的留言：精彩出差行程已安排'); cfToast('💌 Allan 好想念你！精彩行程已安排');
   }
   if (T.egg === 'sally') {
-    VIS.track = VREC; await say(VREC, '<b>Sally</b>！您終於來了，大家都在等您 🎉 IT 鄭文彬交代，您一到就先給您看這個——', ['👀 是什麼？']);
+    VIS.track = VREC; await say(VREC, '<b>Sally</b>！您終於來了，大家都在等您 🎉 管 IT 的艾倫科交代，您一到就先給您看這個——', ['👀 是什麼？']);
     await say(SALLYW, '<b>歡迎歡迎，終於盼到你來出差了！</b>🎉<br>除了日常的 <b>ERP</b> 要麻煩你，假日已經安排好出遊行程：<ol class="vlist"><li>🏝 <b>檳城</b>：喬治市壁畫街、姓氏橋、炒粿條</li><li>⛰ <b>怡保</b>：石灰岩洞廟、舊街場、白咖啡、芽菜雞</li><li>🏙 <b>吉隆坡</b>：雙子星塔、茨廠街、黑風洞</li></ol>平日一起把 ERP 顧好，假日好好放鬆！', ['🥳 太開心了！', '💻 先處理 ERP 吧（笑）']);
     vlog('🎉 收到馬來西亞廠的歡迎：平日 ERP、假日檳城・怡保・吉隆坡出遊'); cfToast('🎉 歡迎 Sally！假日出遊行程已安排');
   }
@@ -5593,7 +5641,7 @@ async function scGroup() {
   // 筆電
   const lp = await say(VREC, '有帶集團筆電需要連網嗎？', ['💻 有，要連公司網路', '📶 用訪客 Wi-Fi 就好', '沒有帶筆電']);
   T.laptop = lp === 0;
-  await say(VREC, ['集團筆電要先給 IT <b>鄭文彬</b>檢查：防毒更新、磁碟加密、系統更新，通過才發 <b>VF-Staff</b> 帳號。他在 2F，等一下到辦公室就能處理。', '訪客 Wi-Fi 是「<b>VF-Guest</b>」，和公司內網隔開；密碼每週更換，在門禁卡背面。', '好的，需要電腦的話 2F 有共用座位。'][lp], ['好的']);
+  await say(VREC, ['集團筆電要先給兼管 IT 的廠務專員 <b>艾倫科</b>檢查：防毒更新、磁碟加密、系統更新，通過才發 <b>VF-Staff</b> 帳號。他在 2F，等一下到辦公室就能處理。', '訪客 Wi-Fi 是「<b>VF-Guest</b>」，和公司內網隔開；密碼每週更換，在門禁卡背面。', '好的，需要電腦的話 2F 有共用座位。'][lp], ['好的']);
   vlog(['集團筆電：待 IT 檢查後才可連內網', '使用 VF-Guest 訪客 Wi-Fi', '未攜帶筆電'][lp]);
   // 住宿
   T.dorm = (await say(VREC, '這次住在哪裡？', ['🛏 住 2F 幹部宿舍', '🏨 住外面飯店'])) === 0;
@@ -5646,7 +5694,7 @@ async function stOffice(T) {
   await escort(h, 'HDa'); await vmove(23, 15.6); sitAt(23, 14.95, Math.PI, 2.05);
   await say(h, '這個是<b>共用座位</b>，出差同仁都坐這裡。', ['謝謝']);
   if (T.laptop) {
-    await say(T.h === VH.it ? h : ITG, (T.h === VH.it ? '' : '我是 IT 鄭文彬，') + '筆電借我檢查一下……<br>✅ 防毒更新　✅ 磁碟加密（BitLocker）　✅ 系統更新<br>通過了！這是你的 <b>VF-Staff</b> 帳號：7 天後自動到期，登入要用手機做<b>多因子驗證（MFA）</b>。', ['📱 MFA 設定好了']);
+    await say(T.h === VH.it ? h : ITG, (T.h === VH.it ? '' : '我是廠務專員艾倫科，也兼管 IT，') + '筆電借我檢查一下……<br>✅ 防毒更新　✅ 磁碟加密（BitLocker）　✅ 系統更新<br>通過了！這是你的 <b>VF-Staff</b> 帳號：7 天後自動到期，登入要用手機做<b>多因子驗證（MFA）</b>。', ['📱 MFA 設定好了']);
     vlog('IT 檢查集團筆電（防毒・加密・更新）・開通 VF-Staff 帳號（7 天到期・MFA）');
   }
   await say(h, '辦公室的規矩：<ol class="vlist"><li>離開座位請<b>鎖螢幕</b>（Win＋L）</li><li>下班<b>桌面淨空</b>，文件放置物室上鎖櫃</li><li>列印用門禁卡<b>刷卡取件</b>，不會有文件留在印表機</li></ol>', ['了解']);
@@ -5696,7 +5744,7 @@ async function stVideo(T) {
 }
 async function stMeal(T) {
   const h = T.h; if (VIS.fl !== '1F') await escort(h, { x: 44, z: 10.5 });
-  await meal(h, T.egg === 'sally' ? ['這週末先去怡保：舊街場白咖啡配芽菜雞，必吃！', '下週末檳城，炒粿條和壁畫街；吉隆坡留到最後一個週末。', 'ERP 的事平日處理就好，假日不准加班喔 😄', ''] : T.egg === 'xh' ? ['Allan 說你最愛吃辣，今天的 Nasi Lemak 參巴辣椒醬很夠味！', '下午要不要去看燒結爐？很壯觀。', '晚上宿舍很安靜，時差可以好好補眠。', ''] : ['食堂全部是清真料理，素食另外備餐。', `${T.o.n}那邊吃得習慣嗎？這裡的口味偏辣一點。`, '下午還有行程，吃飽一點！', '']);
+  await meal(h, T.egg === 'sally' ? ['這週末先去怡保：舊街場白咖啡配芽菜雞，必吃！', '下週末檳城，炒粿條和壁畫街；吉隆坡留到最後一個週末。', 'ERP 的事平日處理就好，假日不准加班喔 😄', ''] : T.egg === 'xh' ? ['Allan 說你最愛吃辣，參巴辣椒醬（Sambal）可以自己加，很夠味！', '下午要不要去看燒結爐？很壯觀。', '晚上宿舍很安靜，時差可以好好補眠。', ''] : ['食堂全部是清真料理，素食另外備餐。', `${T.o.n}那邊吃得習慣嗎？這裡的口味偏辣一點。`, '下午還有行程，吃飽一點！', '']);
 }
 async function stDorm(T) {
   const h = T.h; await escort(h, 'D5d');
@@ -6063,9 +6111,8 @@ async function stLunch(T) {
   await say(h, '副總，這是每個月的<b>員工午餐會報</b>：今天請到各族群、各工段的代表，和大家吃一樣的員工餐。', ['🍱 好，先去取餐']);
   npcStand(h); bg(npcTo(h, 31.2, 11.0));
   VIS.track = null; await vwalk(48.2, 8); lookAtP(49.8, 2.9, 8);
-  const k = await say(COOK, '副總好！今天和大家吃一樣的，想吃哪一種？', DISH.map(d => d.n));
-  VIS.tray = trayMesh(k); camera.add(VIS.tray); VIS.tray.position.set(0.05, -0.62, -1.15); VIS.tray.rotation.set(0.55, 0, 0); vipDessert(VIS.tray);
-  vlog(`員工午餐會報：取員工餐（${DISH[k].s}）`);
+  const { desc } = await serveTray('副總好！今天和大家吃一樣的，菜單板上的菜色每天輪換，想吃哪一種？'); vipDessert(VIS.tray);
+  vlog(`員工午餐會報：取員工餐（${desc}）`);
   await vwalk(30.0, 11.0); sitAt(30.0, 11.95, 0, 1.85); npcSit(h, 31.2, 11.95, 0, -0.5);
   await vwait(0.6); VIS.tray.removeFromParent(); b1.add(VIS.tray); VIS.tray.position.set(30.0, 1.1, 12.45); VIS.tray.rotation.set(0, Math.PI / 2, 0);
   VIS.lookT = { yaw: 0, pitch: -0.2 };
@@ -6246,7 +6293,7 @@ async function caCheck(T, item, evid, exp, miss, at = false) {
   if (k === 0 && exp > 0) { await say(T.h, miss, ['🙏 謝謝主動說明']); j = exp; note = '廠方主動揭露'; }
   else if (k > 0 && exp === 0) await say(T.h, k === 2 ? '了解，我們會在期限內提出矯正計畫。' : '收到，我們會持續改善，下次請您再確認。', ['好']);
   else if (k > 0) await say(T.h, '是的，我們確認這一點，會提出矯正。', ['好']);
-  T.f.push({ item, j, note }); vlog(`客戶稽核・${item}：${JG[j].slice(2)}${note ? '（' + note + '）' : ''}`);
+  T.f.push({ item, j, note }); vlog(`${T.lbl || '客戶稽核'}・${item}：${JG[j].slice(2)}${note ? '（' + note + '）' : ''}`);
 }
 // 包裝區「其他客戶產品遮蔽」黑布架（客戶稽核期間才出現）
 function caCover(C) {
@@ -6308,7 +6355,7 @@ async function scCustomer() {
   await escort(h, 'FD'); vlog('離開生產區・歸還防護具');
   // 午餐（可略）
   const lu = await say(h, '中午了，要不要先到食堂用餐？', ['🍱 好，先用餐', '不用，直接開結束會議']);
-  if (lu === 0) { await escort(h, { x: 44, z: 10.5 }); await meal(h, C.jp ? ['今日の昼ご飯はナシレマです！辣椒醬可以自己加。', 'M 公司去年來的時候，也很喜歡這裡的拉茶（Teh Tarik）。', '下午結束會議前，我們先整理好不符合事項的對策方向。', ''] : ['食堂全部是清真料理，素食另外備餐。', '下午結束會議前，我們先整理好稽核發現。', '有需要補的文件，會議室都準備好了。', '']); }
+  if (lu === 0) { await escort(h, { x: 44, z: 10.5 }); await meal(h, C.jp ? ['今日のランチ、どれも美味しいですよ！辣椒醬可以自己加。', 'M 公司去年來的時候，也很喜歡這裡的拉茶（Teh Tarik）。', '下午結束會議前，我們先整理好不符合事項的對策方向。', ''] : ['食堂全部是清真料理，素食另外備餐。', '下午結束會議前，我們先整理好稽核發現。', '有需要補的文件，會議室都準備好了。', '']); }
   else await escort(h, { x: 6, z: 12.4 });
   // 結束會議
   const nC = T.f.filter(f => f.j === 2).length, nO = T.f.filter(f => f.j === 1).length, score = Math.max(0, 100 - nC * 12 - nO * 4), grade = score >= 90 ? 'A' : score >= 75 ? 'B' : 'C';
@@ -6332,6 +6379,239 @@ async function scCustomer() {
   standUp();
   await checkout(h, C.jp ? '本日はありがとうございました！我送您到櫃台，下次稽核再請多指教 🙇' : '今天謝謝您的指導！我送您到櫃台。');
   $('vsA').insertAdjacentHTML('afterbegin', '<a class="lnk" href="jobshop.html">🏭 現地現物：工段動線模擬 →</a><a class="lnk" href="mes_plan.html">🧭 追溯怎麼做到：MES 導入構想 →</a>');
+}
+/* ---------- 第三方稽核（驗證機構）：訪客扮演驗證機構的稽核員，上午文件審查 → 午餐（可略）→ 下午現場稽核 → 16:30 結束會議
+   2026-12-06 依玩家回饋重寫：
+   - ISO/IEC 27001 的受稽單位是 IT 部門、稽核對象是公司的資訊安全管理，不是產線與品質系統；
+     管理代表＝資安長 Azman Hashim（廠長兼任），全程陪同與受稽的是 艾倫科（廠務專員兼任 IT 與資安人員）
+   - 吃完午餐不再直接送走：下午接著現場稽核，最後開結束會議、宣布驗證建議才離場
+   判定分四級：符合／觀察（改善建議）／次要不符合／主要不符合；有問題卻判「符合」時，稽核員複查後自己發現 */
+const CISO = { ic: '👨🏽‍💼', n: 'Azman Hashim', r: '資安長・管理代表' };
+const JG4 = ['✅ 符合', '👀 觀察（改善建議）', '⚠ 次要不符合', '❌ 主要不符合'];
+// 2F 路網補點：走廊（置物室門口 ST、機房門口 SRd）、機房內 SRi、IT 座位後方走道 ITd
+wn('ST', 11.9, 5.4, '2F'); wn('SRd', 18.6, 5.4, '2F'); wn('SRi', 18.6, 2.9, '2F'); wn('ITd', 4.4, 16.6, '2F');
+we('O2', 'ST'); we('ST', 'SRd'); we('SRd', 'WR'); we('SRd', 'SRi'); we('O3', 'ITd'); we('ITd', 'HDa');
+/* R-01 電腦機房（2F 置物室東段 x 17~24、z 0~4 隔出來；依使用者提供的機房實景示意圖，2026-12-06）
+   紅區：牆頂紅色飾帶＋地面紅線；高架地板、冷通道開孔地板（藍）；A 列 5 櫃＋B 列 2 櫃（冷通道相對）；
+   精密空調 ×2（東牆）、UPS 20kVA＋電池櫃、漏水感測繩（黃）、天花走線架（藍）、ISP 入線箱、
+   CCTV ×3、煙霧偵測器 ×2、EMS 環境監控螢幕、滅火器、門口刷卡＋PIN、紅區警示牌、機房進出登記表 */
+const SR = { x1: 17, x2: 24, z1: 0, z2: 4 };
+{
+  const gw = Y2F, PH = 3.8, G = b2, red = M(0xd8323a), cx = (SR.x1 + SR.x2) / 2;
+  const tex = (w, h, px, draw) => canvasTex(px, Math.round(px * h / w), draw);
+  const plane = (w, h, t, x, y, z, rx, ry, glow = 0) => { const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, emissive: glow ? 0xffffff : 0, emissiveMap: glow ? t : null, emissiveIntensity: glow, roughness: .7, transparent: true }), x, y, z, G, false); m.rotation.set(rx, ry, 0); return m; };
+  // 西側隔間牆、遮住北牆窗戶的內襯
+  wall('z', SR.z1, SR.z2, SR.x1, gw, PH, 0.2, MAT.part, G);
+  box(SR.x2 - SR.x1, PH, 0.04, M(0xe9ecef), cx, gw + PH / 2, 0.19, G, false);
+  // 高架地板（灰白格線）＋冷通道開孔地板
+  plane(SR.x2 - SR.x1 - 0.2, SR.z2 - SR.z1 - 0.2, tex(7, 4, 1024, (g, W, H) => { g.fillStyle = '#dfe3e8'; g.fillRect(0, 0, W, H); g.strokeStyle = '#b9c0c8'; g.lineWidth = 2; const s = W / 7 * 0.6; for (let x = 0; x < W; x += s) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += s) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }), cx, gw + 0.025, 2, -Math.PI / 2, 0);
+  plane(2.4, 1.15, tex(2.4, 1.15, 512, (g, W, H) => { g.fillStyle = '#7fb6ef'; g.fillRect(0, 0, W, H); g.fillStyle = '#4a8fd8'; for (let x = 6; x < W; x += 12) for (let y = 6; y < H; y += 12) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } g.strokeStyle = '#fff'; g.lineWidth = 2; for (let x = 0; x < W; x += W / 4) g.strokeRect(x, 0, W / 4, H); }), 20.2, gw + 0.03, 1.85, -Math.PI / 2, 0);
+  // 紅區：牆頂紅色飾帶、地面紅色警示線
+  box(SR.x2 - SR.x1, 0.12, 0.05, red, cx, gw + PH - 0.1, 0.23, G, false); box(SR.x2 - SR.x1, 0.12, 0.05, red, cx, gw + PH - 0.1, 3.88, G, false);
+  box(0.05, 0.12, SR.z2 - SR.z1, red, SR.x1 + 0.13, gw + PH - 0.1, 2, G, false); box(0.05, 0.12, SR.z2 - SR.z1, red, SR.x2 - 0.13, gw + PH - 0.1, 2, G, false);
+  for (const [w, d, x, z] of [[6.6, 0.06, cx, 0.32], [6.6, 0.06, cx, 3.78], [0.06, 3.5, 17.22, 2], [0.06, 3.5, 23.78, 2]]) box(w, 0.012, d, red, x, gw + 0.035, z, G, false);
+  // 機櫃：A 列（北側，面朝南）5 櫃、B 列（南側，面朝北）2 櫃，中間冷通道
+  const rack = (x, z, face, name, hot) => {
+    const R = new THREE.Group(); R.position.set(x, gw, z); R.rotation.y = face; G.add(R);
+    box(0.6, 2.05, 1.0, M(0x16191d, { metalness: .5, roughness: .5 }), 0, 1.025, 0, R);
+    box(0.54, 1.9, 0.02, M(0x2c3e52, { transparent: true, opacity: .55, metalness: .3 }), 0, 1.02, 0.505, R, false);
+    for (let i = 0; i < 9; i++) { box(0.48, 0.09, 0.015, M(0x2a2e34), 0, 0.3 + i * 0.19, 0.5, R, false);
+      for (let k = 0; k < 3; k++) { const c = k === 2 && (i + x * 3) % 4 < 1 ? 0xffb020 : 0x3ddc84; box(0.018, 0.018, 0.01, M(c, { emissive: c, emissiveIntensity: 1 }), 0.14 + k * 0.035, 0.3 + i * 0.19, 0.51, R, false); } }
+    box(0.05, 0.12, 0.03, MAT.steel, 0.24, 1.05, 0.52, R, false);   // 門鎖
+    box(0.6, 0.05, 1.0, hot ? M(0xd8323a) : M(0x3ddc84), 0, 2.07, 0, R, false);   // 櫃頂色帶（A 列紅＝核心、B 列綠）
+    const lb = sign(name, 0.42, 0.2, 0, 2.35, 0.3, 0, R, '#0e1a2b'); lb.material.emissive = new THREE.Color(0xffffff); lb.material.emissiveMap = lb.material.map; lb.material.emissiveIntensity = .5;
+    const td = sign('23.6℃', 0.22, 0.1, -0.12, 1.55, 0.52, 0, R, '#0b2540', '#7fe0ff'); td.material.emissive = new THREE.Color(0x7fe0ff); td.material.emissiveIntensity = .4;
+  };
+  ['A1', 'A2', 'A3', 'A4', 'A5'].forEach((n, i) => rack(18.95 + i * 0.62, 0.8, 0, n, true));
+  ['B1', 'B2'].forEach((n, i) => rack(19.9 + i * 0.62, 2.95, Math.PI, n, false));
+  // 天花走線架（藍）：沿 A 列上方，往東接到 ISP 入線箱
+  box(3.6, 0.08, 0.35, M(0x3aa0e8, { transparent: true, opacity: .55 }), 20.15, gw + 2.75, 0.8, G, false);
+  box(0.35, 0.08, 2.4, M(0x3aa0e8, { transparent: true, opacity: .55 }), 20.1, gw + 2.75, 2.0, G, false);
+  box(2.0, 0.08, 0.3, M(0x3aa0e8, { transparent: true, opacity: .55 }), 22.9, gw + 2.75, 0.5, G, false);
+  box(0.5, 0.6, 0.18, M(0x2c4a66), 23.3, gw + 2.2, 0.32, G); sign('ISP 入線', 0.44, 0.13, 23.3, gw + 2.2, 0.42, 0, G, '#16365a');
+  // 精密空調 ×2（東牆，面朝西）
+  for (const [z, n] of [[0.95, 'AC-01'], [2.35, 'AC-02']]) {
+    box(0.85, 2.1, 1.15, M(0xf2f4f6, { roughness: .4 }), 23.3, gw + 1.05, z, G);
+    box(0.02, 0.9, 1.0, M(0xd4dbe2), 22.87, gw + 0.65, z, G, false);
+    const d = sign('18.5℃', 0.34, 0.2, 22.86, gw + 1.6, z, -Math.PI / 2, G, '#0b2540', '#7fe0ff'); d.material.emissive = new THREE.Color(0x7fe0ff); d.material.emissiveIntensity = .5;
+    box(0.02, 0.1, 1.15, M(0x3aa0e8), 22.87, gw + 2.0, z, G, false);
+    sign(`${n} 精密空調`, 0.9, 0.16, 22.85, gw + 2.28, z, -Math.PI / 2, G, '#0e1a2b');
+  }
+  // 漏水感測繩（黃，繞空調下方）
+  for (let i = 0; i < 14; i++) box(0.14, 0.02, 0.03, M(0xf2c230), 22.65, gw + 0.04, 0.4 + i * 0.22, G, false);
+  sign('漏水感測', 0.5, 0.12, 22.62, gw + 0.35, 3.3, -Math.PI / 2, G, '#6b5200');
+  // UPS 20kVA＋電池櫃（東南角）
+  box(0.6, 1.8, 0.8, M(0x2a2e34), 21.6, gw + 0.9, 3.45, G); sign('UPS 20kVA', 0.56, 0.14, 21.6, gw + 1.6, 3.04, Math.PI, G, '#b8860b');
+  box(0.02, 0.2, 0.3, M(0x0b2540, { emissive: 0x3ddc84, emissiveIntensity: .5 }), 21.6, gw + 1.25, 3.04, G, false).rotation.y = Math.PI / 2;
+  box(0.6, 1.4, 0.8, M(0x1b1e22), 22.25, gw + 0.7, 3.45, G); sign('電池櫃', 0.5, 0.14, 22.25, gw + 1.25, 3.04, Math.PI, G, '#3a4048');
+  // CCTV ×3、煙霧偵測器 ×2（天花板）
+  for (const [x, z, ry] of [[17.3, 0.4, -0.6], [23.7, 0.4, 0.6], [23.7, 3.7, 2.5]]) { const c = new THREE.Group(); c.position.set(x, gw + PH - 0.25, z); c.rotation.y = ry; G.add(c); box(0.06, 0.18, 0.06, MAT.white, 0, 0.08, 0, c, false); const b = cyl(0.06, 0.06, 0.22, MAT.white, 0, -0.04, 0.1, c, 12, false); b.rotation.x = Math.PI / 2 - 0.4; cyl(0.04, 0.04, 0.01, M(0x111111), 0, -0.08, 0.21, c, 10, false).rotation.x = Math.PI / 2 - 0.4; }
+  for (const x of [19.0, 21.5]) { cyl(0.11, 0.11, 0.04, MAT.white, x, gw + PH - 0.04, 2.0, G, 16, false); box(0.02, 0.01, 0.02, M(0xff3030, { emissive: 0xff3030, emissiveIntensity: 1 }), x, gw + PH - 0.07, 2.05, G, false); }
+  // EMS 環境監控螢幕（西牆內側，面朝東）
+  plane(0.9, 0.55, tex(0.9, 0.55, 512, (g, W, H) => { g.fillStyle = '#062b2f'; g.fillRect(0, 0, W, H); g.strokeStyle = '#3ddc84'; g.lineWidth = 4; g.strokeRect(3, 3, W - 6, H - 6); g.fillStyle = '#3ddc84'; g.font = `bold ${H * .14}px ${VF}`; g.fillText('EMS 環境監控', W * .06, H * .2); g.fillStyle = '#e8fff4'; g.font = `${H * .13}px ${VF}`; ['溫度 23.6℃　濕度 RH 52%', 'UPS：正常（市電）', '漏水：無　煙霧：正常', '門禁：關閉　CCTV：錄影中'].forEach((t, i) => g.fillText(t, W * .06, H * (.42 + i * .16))); }), 17.13, gw + 1.7, 1.6, 0, Math.PI / 2, 0.55);
+  // 紅區警示牌（西牆內側）
+  plane(0.9, 0.42, tex(0.9, 0.42, 512, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#d8323a'; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10); g.fillStyle = '#d8323a'; g.font = `bold ${H * .2}px ${VF}`; g.fillText('⚠ 紅區・管制區域', W * .07, H * .3); g.fillStyle = '#333'; g.font = `${H * .12}px ${VF}`; ['禁止飲食・禁止攜帶磁性物品', '非授權人員禁止進入', '進出須登記；廠商須全程陪同'].forEach((t, i) => g.fillText(t, W * .07, H * (.52 + i * .16))); }), 17.13, gw + 1.75, 3.0, 0, Math.PI / 2, 0.15);
+  // 滅火器（門內西側）
+  cyl(0.09, 0.09, 0.5, red, 17.4, gw + 0.3, 3.65, G, 12); cyl(0.03, 0.03, 0.1, M(0x222222), 17.4, gw + 0.6, 3.65, G, 8, false);
+  // 門口（走廊側）：門框、開著的玻璃門、刷卡＋PIN、門牌、進出登記表
+  box(0.08, 2.45, 0.24, MAT.steel, 17.96, gw + 1.22, 4, G, false); box(0.08, 2.45, 0.24, MAT.steel, 19.24, gw + 1.22, 4, G, false); box(1.36, 0.08, 0.24, MAT.steel, 18.6, gw + 2.44, 4, G, false);
+  const dr = box(1.15, 2.35, 0.04, M(0xbfe0f5, { transparent: true, opacity: .3, depthWrite: false }), 0, 0, 0, G, false); dr.position.set(18.05 + 0.03, gw + 1.18, 3.95 - 0.55); dr.rotation.y = Math.PI / 2;
+  box(0.12, 0.18, 0.04, M(0x222831), 19.5, gw + 1.3, 4.13, G, false); box(0.07, 0.04, 0.01, M(0x3ddc84, { emissive: 0x3ddc84, emissiveIntensity: 1 }), 19.5, gw + 1.35, 4.155, G, false);
+  for (let i = 0; i < 9; i++) box(0.022, 0.018, 0.01, M(0xcfd6de), 19.47 + (i % 3) * 0.03, gw + 1.28 - Math.floor(i / 3) * 0.028, 4.155, G, false);
+  sign('卡＋PIN', 0.24, 0.07, 19.5, gw + 1.5, 4.13, 0, G, '#0e1a2b');
+  sign('R-01 電腦機房・紅區', 1.7, 0.3, 18.6, gw + 2.75, 4.13, 0, G, '#d8323a');
+  plane(0.42, 0.56, tex(0.42, 0.56, 256, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#16365a'; g.font = `bold ${H * .08}px ${VF}`; g.textAlign = 'center'; g.fillText('機房進出登記表', W / 2, H * .1); g.font = `${H * .045}px ${VF}`; g.textAlign = 'left'; ['日期　進出者　事由　陪同', '11/04　艾倫科　換硬碟　—', '11/12　廠商 A　防火牆韌體　艾倫科', '11/26　艾倫科　備份帶　—', '12/02　艾倫科　UPS 檢查　—'].forEach((t, i) => g.fillText(t, W * .06, H * (.22 + i * .09))); g.strokeStyle = '#999'; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(W * .05, H * (.24 + i * .09)); g.lineTo(W * .95, H * (.24 + i * .09)); g.stroke(); } }), 20.1, gw + 1.4, 4.12, 0, 0, 0.15);
+  label('🖥 R-01 電腦機房', 'il', new V3(20.5, Y2F + 2.7, 2), scene, 'r2');
+}
+// 稽核時才出現：共用座位螢幕上貼著寫了密碼的便利貼（現場發現）
+function tpSticky() {
+  vipG.visible = true; const G = new THREE.Group(); vipG.add(G);
+  board(0.17, 0.17, 128, 23.38, Y2F + 1.32, 13.25, 0, (g, W, H) => { g.fillStyle = '#ffe14d'; g.fillRect(0, 0, W, H); g.fillStyle = '#333'; g.font = `bold ${H * .17}px ${VF}`; g.textAlign = 'center'; g.fillText('ERP', W / 2, H * .35); g.fillText('Vf@2026!', W / 2, H * .62); }, 0.3, G);
+}
+// 一個查核點：受稽方說明證據 → 稽核員（訪客）判定
+async function tpCheck(T, item, evid, exp, miss, at = false) {
+  await (at ? sayAt : say)(T.h, evid, ['📝 記下來']);
+  const k = await say(ME, `<b>【${item}】</b>稽核判定？`, JG4);
+  let j = k, note = '';
+  if (k === 0 && exp > 0) { await say(ME, `（再對照一次條文和紀錄……）${miss}`, ['📝 改判']); j = exp; note = '複查發現'; await say(T.h, exp >= 2 ? '……是，我們接受，會在期限內提出矯正計畫。' : '了解，我們會列入改善。', ['好']); }
+  else if (k > 0 && exp === 0) await say(T.h, k >= 2 ? '了解，我們會在期限內提出矯正計畫。' : '收到，列入持續改善。', ['好']);
+  else if (k > 0) await say(T.h, '是，我們接受這個發現，會提出矯正。', ['好']);
+  T.f.push({ item, j, note }); vlog(`第三方稽核・${item}：${JG4[j].slice(2)}${note ? '（' + note + '）' : ''}`);
+}
+// 各標準的設定：陪同者、管理代表、範圍、上午文件審查、下午現場
+const TP_STD = [
+  { std: 'ISO 9001／IATF 16949', col: '#c63a3a', h: () => VH.qa, rep: '品保 Ganesh Pillai', unit: '品保部與生產單位', where: '工廠現場',
+    scope: '範圍是磁鐵產品的製造：成型、燒結、研磨、充磁、包裝。上午文件審查，下午到工廠現場，16:30 開結束會議。',
+    last: '上次有 2 項次要不符合：①量具校正逾期 ②內稽員資格紀錄不完整。都已完成矯正，證據在這個資料夾。',
+    docs: [
+      ['🎯 品質目標與管理審查', '品質目標與管理審查（6.2／9.3）', '今年品質目標：客訴 ≤ 6 件、出貨不良率 ≤ 200 ppm；目前客訴 4 件、出貨不良 160 ppm。管理審查 2026/06 開過，輸入、輸出都有紀錄。', 0],
+      ['🔍 內部稽核', '內部稽核（9.2）', '今年內稽涵蓋所有部門，共開 5 項缺失，都已結案；內稽員 4 位，資格紀錄已補齊。', 0],
+      ['😊 顧客滿意度', '顧客滿意度（9.1.2）', '每年發問卷給前 10 大客戶，今年回收 9 份，平均 4.2 分（5 分制）。問卷都歸檔在這裡。', 1, '問卷有回收、有平均分數，但<b>沒有逐項分析、也沒有和去年比較趨勢</b>，沒辦法看出哪一項變差。這是改善建議（觀察）。'],
+    ],
+    site: [
+      ['🔥 燒結爐・特殊特性管制', 'A12', [9.4, -46.4], [12, 2.2, -60], '燒結爐特殊特性管制（8.5.1）', '爐溫曲線每批都有紀錄，SPC 管制圖 Cpk 1.67；異常停爐規則貼在現場看板。', 0],
+      ['🧲 充磁・量測儀校正', 'A22', [19.4, -46.4], [22, 1.4, -36], '量測儀器校正（7.1.5）', '磁通量測儀校正標籤有效期到 2027/03，和儀器清單一致；每班用標準件點檢。', 0, '', true],
+      ['📏 尺寸檢查・作業標準書', 'A0', [2.6, -46.6], [0, 1.2, -36], '文件管制（7.5.3）', '尺寸檢查站的<b>作業標準書</b>掛在檢查台旁邊……<br><small>（現場這份標示：WI-QC-012 <b>B 版</b>）</small>', 2, '文件系統裡 WI-QC-012 已經是 <b>C 版</b>（2026/10 改了抽樣數），現場還掛著 <b>B 版</b>——<b>現場使用的不是最新有效版本</b>，判定次要不符合。'],
+      ['📦 包裝・追溯', 'A46', [43.4, -46.4], [50.4, 1.4, -42.4], '鑑別與追溯（8.5.2）', '抽一箱 BX-1205-0142：箱號 → 台車 C-07 → 爐次 S2-1203-02 → 原料批 PR-2611-A35，2 分鐘內追溯完成。', 0],
+    ],
+    links: [['🏭 現場稽核：工段動線模擬 →', 'jobshop.html']] },
+  { std: 'ISO 14001／ISO 45001', col: '#2f8a4a', h: () => VH.qa, rep: '品保 Ganesh Pillai', unit: '工安與生產單位', where: '工廠現場',
+    scope: '範圍是磁鐵製造廠區的環境與職業安全衛生管理：排氣、廢棄物、噪音、化學品與緊急應變。上午文件審查，下午到工廠現場，16:30 開結束會議。',
+    last: '上次有 1 項次要不符合：消防演練紀錄缺參與人員簽名。已改用點名表，並已結案。',
+    docs: [
+      ['🌱 環境考量面・危害鑑別', '環境考量面與危害鑑別（6.1.2）', '環境考量面 38 項、顯著 6 項（燒結爐排氣、廢研磨泥、噪音……）；危害鑑別與風險評估每年更新，研磨區噪音列為高風險。', 0],
+      ['⚖ 法規鑑別清單', '法規鑑別與守規評估（6.1.3／9.1.2）', '法規清單有環境品質法 EQA 1974、職業安全衛生法 OSHA 1994 等 24 項，每半年做守規評估。', 2, 'OSHA 1994 的 <b>2022 年修正（2024/06 生效）</b>沒有列進清單，要求的 OSH 協調人員指派也沒有評估——<b>法規鑑別未更新</b>，判定次要不符合。'],
+      ['🚨 緊急應變演練', '緊急應變（8.2）', '每週四 15:00 防災預演，每半年一次全廠疏散演練，上次 2026/10，疏散 4 分 30 秒、全員點名完成。', 0],
+    ],
+    site: [
+      ['🔥 燒結爐・排氣管制', 'A12', [9.4, -46.4], [12, 2.2, -60], '空氣污染管制（8.1）', '燒結爐排氣每季委外檢測，最近一次 2026/09 報告合格；排氣管路每月巡檢。', 0],
+      ['🔊 研磨區・噪音與防護具', 'A0', [2.6, -46.6], [0, 1.2, -36], '噪音危害與防護具（8.1.2）', '研磨區噪音 88 dB(A)，規定戴耳塞＋護目鏡，現場有標示……<br><small>（你注意到最靠近的一位作業員，耳塞只塞了一邊）</small>', 1, '有一位作業員<b>耳塞只戴一邊</b>。規定和標示都有，屬於現場落實的問題，列為觀察：建議加強班前提醒與主管巡查。'],
+      ['🧲 充磁・強磁警示', 'A22', [19.4, -46.4], [22, 1.4, -36], '強磁場危害標示（8.1）', '充磁區入口有<b>強磁場警示</b>：配戴心律調整器者禁止進入，手錶、手機、門禁卡要遠離。', 0, '', true],
+      ['♻ 包裝區・廢棄物分類', 'A46', [43.4, -46.4], [50.4, 1.4, -42.4], '廢棄物管理（8.1）', '廢研磨泥委外清運，清運聯單齊全；廢紙箱、廢棧板分類回收，化學品都有 SDS。', 0],
+    ],
+    links: [['🏭 現場稽核：工段動線模擬 →', 'jobshop.html']] },
+  { std: 'ISO/IEC 27001', col: '#1f5fa8', it: true, h: () => VH.it, rep: '資安長 Azman Hashim（廠長兼任）', unit: 'IT 部門', where: '2F 電腦機房與辦公區',
+    scope: '驗證範圍是<b>馬來西亞廠的資訊安全管理系統</b>：ERP（Tiptop）、檔案伺服器、郵件、辦公網與生產網的網路設備，以及帳號、備份、資產等 IT 作業。受稽單位是 <b>IT 部門</b>。<br>產線製程和產品品質<b>不在這次範圍</b>（那是 ISO 9001 的事）。上午文件審查，下午看 2F 的 <b>R-01 電腦機房</b>、IT 座位和辦公區，16:30 開結束會議。',
+    last: '上次有 1 項次要不符合：<b>A.8.13 備份還原演練未執行</b>；1 項觀察：A.5.9 資產清單更新頻率。都已結案，這季的還原演練紀錄在這裡。',
+    docs: [
+      ['📜 資安政策與目標', '資訊安全政策與目標（5.2／6.2）', '資安政策 2026/03 管理審查核定，公告在內網。今年目標：重大資安事件 0 件、每季還原演練、資安教育訓練完訓率 100%；目前完訓 96%，2 位新人補訓中。', 0, '', false, true],
+      ['⚖ 風險評鑑與適用性聲明（SoA）', '風險評鑑與 SoA（6.1.2／6.1.3）', '附錄 A 共 93 項控制措施：適用 86 項、排除 7 項，排除都有理由（例如 A.8.28 安全程式設計：本廠不自行開發軟體）。風險評鑑 2026/04 做的，高風險 5 項都有處理計畫。', 1, '風險評鑑是 2026/04 做的，但 <b>MES 預定 2027/01 導入</b>，會新增系統和生產網連線，<b>規劃變更還沒納入風險評鑑</b>。目前還沒上線，列為觀察：建議導入前先更新風險評鑑。'],
+      ['🗂 資訊資產清單', '資訊資產清單（A.5.9）', '資產清單 142 項：伺服器、網路設備、筆電、桌機、ERP 與檔案伺服器的資料類別，每項都有擁有者和分級。', 2, '11 月上線的 <b>2F 生產戰情看板電腦</b>不在清單上——新設備<b>沒有納入資產清單、也沒有指派擁有者</b>，判定次要不符合。'],
+      ['🔁 內部稽核與管理審查', '內部稽核與管理審查（9.2／9.3）', '內稽 2026/05 由總公司稽核室執行，開 2 項缺失已結案；管理審查 2026/06，資安長主持，議題包含資安事件、風險處理進度與資源需求。', 0, '', false, true],
+    ],
+    links: [['🤖 下一步：AI 智慧工廠的零信任資安構想 →', 'ai_factory.html']] },
+];
+
+async function scAudit() {
+  VIS.purpose = '第三方稽核';
+  const s = await say(VREC, '您好，請問是哪個驗證機構？這次稽核哪一個標準？', ['ISO 9001／IATF 16949 品質', 'ISO 14001／ISO 45001 環安衛', 'ISO/IEC 27001 資訊安全']);
+  const C = TP_STD[s], h = C.h(), T = VIS.trip = { done: new Set(), h, f: [], lbl: '第三方稽核' };
+  VIS.purpose = `第三方稽核（${C.std}）`;
+  await say(VREC, C.it ? `有收到稽核計畫。這次受稽單位是 <b>IT 部門</b>，管理代表是<b>資安長 Azman Hashim</b>（廠長兼任），今天由 <b>艾倫科</b>（廠務專員，兼任 IT 與資安人員）全程陪同。` : `有收到稽核計畫，今天由管理代表——<b>${C.rep}</b> 全程陪同。`, ['好的']);
+  await register('稽核員', C.col, `<li>稽核調閱的文件請在會議室閱覽、不攜出；現場拍照須經陪同人員同意</li>${C.it ? '<li>機房須換鞋套、全程陪同；機櫃與伺服器只看不碰；系統畫面由 IT 人員操作示範，不提供稽核員帳號</li>' : ''}`);
+  await waitHost(h);
+  await say(h, C.it ? '您好，我是 <b>艾倫科</b>，本職是廠務專員，也兼任 IT 和資安人員，今天全程陪同。資安長在會議室等我們開<b>起始會議</b>。' : `歡迎，我是${C.rep}，也是這次的管理代表。我們先到會議室開<b>起始會議</b>。`, ['好，開始吧']);
+  await toMeeting(h, `第三方稽核・起始會議｜${C.std}`, ['① 人員介紹', `② 稽核範圍與準則（受稽：${C.unit}）`, `③ 行程：上午文件審查、下午${C.where}、16:30 結束會議`, '④ 保密與安全規定', '⑤ 上次稽核矯正措施追蹤'], C.col);
+  vlog(`起始會議（${C.std}・受稽：${C.unit}）`);
+  if (C.it) { await say(CISO, '我是資安長 <b>Azman Hashim</b>，廠長兼任，也是 ISMS 的管理代表。今天由兼任 IT 與資安的艾倫科全程陪同，結束會議我會出席。請多指教！', ['請多指教']); vlog('資安長（管理代表）出席起始會議'); }
+  await askTopics(h, '稽核員，請問要先從哪裡開始？', [
+    ['📋 確認稽核範圍與行程', async () => { await say(C.it ? CISO : h, C.scope, ['確認']); vlog('確認稽核範圍與行程'); }],
+    ['⚖ 說明不符合事項分級', async () => { await say(ME, '發現分四級：<b>符合</b>、<b>觀察</b>（改善建議）、<b>次要不符合</b>、<b>主要不符合</b>。次要不符合 30 天內提矯正計畫；主要不符合要在 90 天內完成矯正並經追查，才能推薦驗證。', ['（繼續）']); await say(h, '了解，我們會依時程回覆矯正計畫。', ['好']); vlog('說明不符合事項分級'); }],
+    ['🔁 調閱上次矯正措施紀錄', async () => { await say(h, C.last, ['確認已結案']); vlog('上次稽核發現：已結案'); }],
+  ], '✅ 起始會議結束，開始文件審查');
+  // 上午：文件審查
+  await askTopics(h, '文件審查，想先看哪一項？', C.docs.map(([q, item, evid, exp, miss, at, ciso]) => [q, async () => {
+    if (ciso) { const hh = T.h; T.h = CISO; await tpCheck(T, item, evid, exp, miss); T.h = hh; } else await tpCheck(T, item, evid, exp, miss);
+  }]), '✅ 上午文件審查到這裡', '還要看哪一項？');
+  standUp();
+  // 午餐（可略）→ 下午繼續
+  const lu = await say(h, `上午的文件審查到這裡。中午要不要先到食堂用餐？<b>13:30</b> 接著看${C.where}。`, ['🍱 好，先用餐', '不用，直接進行下午行程']);
+  if (lu === 0) await meal(h, C.it ? ['下午先看 2F 的電腦機房，門禁卡＋PIN 只有我和資安長有。', '戰情看板那台電腦是上個月才裝的……資產清單我回去再確認一下 😅', '16:30 資安長會回到會議室開結束會議。', ''] : ['下午進工廠請換安全鞋、戴耳塞，全程跟著我。', '研磨區比較吵，有問題我們到走道再談。', '16:30 回會議室開結束會議。', '']);
+  vlog(lu === 0 ? '午餐後繼續下午稽核' : '略過午餐・直接進行下午稽核');
+  await say(h, lu === 0 ? `吃飽了，我們接著下午的行程：<b>${C.where}</b>。這邊請。` : `好，我們直接開始下午的行程：<b>${C.where}</b>。這邊請。`, ['🚶 走吧']);
+  if (C.it) await tpIT(T); else await tpFactory(T, C);
+  // 結束會議
+  await escort(h, { x: 6, z: 12.4 });
+  const nMaj = T.f.filter(f => f.j === 3).length, nMin = T.f.filter(f => f.j === 2).length, nObs = T.f.filter(f => f.j === 1).length, bad = T.f.filter(f => f.j > 0);
+  const rec = nMaj ? '暫不推薦：主要不符合 90 天內完成矯正並經追查' : `推薦通過驗證${nMin ? '：次要不符合 30 天內提出矯正計畫' : ''}`;
+  await toMeeting(h, `第三方稽核・結束會議｜${C.std}`, [
+    ...bad.slice(0, 3).map(f => `${['', '👀 觀察', '⚠ 次要', '❌ 主要'][f.j]}：${f.item}`),
+    ...(bad.length > 3 ? [`……另 ${bad.length - 3} 項，詳見稽核報告`] : []), ...(bad.length ? [] : ['✅ 全部查核點符合']),
+    `查核 ${T.f.length} 項：符合 ${T.f.length - bad.length}・觀察 ${nObs}・次要 ${nMin}・主要 ${nMaj}`, `🏅 ${rec}`,
+  ], C.col);
+  if (C.it) { await say(CISO, '（資安長回到會議室）辛苦了，請稽核員說明今天的發現。', ['好']); }
+  VIS.track = null; VIS.hideLbl = true; lookAtP(10.42, 2.2, 9); await vwait(1.0);
+  await say(ME, `今天共查核 <b>${T.f.length}</b> 項：觀察 ${nObs}、次要不符合 ${nMin}、主要不符合 ${nMaj}。<br>結論：<b>${rec}</b>。`, ['📝 簽署稽核報告']);
+  await say(C.it ? CISO : h, nMaj ? '了解。主要不符合我們會列為最優先，90 天內完成矯正，再請貴機構追查。' : nMin ? '謝謝！次要不符合我們 30 天內提出矯正計畫，觀察事項也會列入管理審查追蹤。' : nObs ? '謝謝！觀察事項我們會列入管理審查，持續改善。' : '謝謝您的肯定，我們會繼續保持！', ['👍']);
+  VIS.hideLbl = false; standUp();
+  vlog(`結束會議：${rec}（觀察 ${nObs}・次要 ${nMin}・主要 ${nMaj}）`);
+  await checkout(h, '今天的稽核到這裡，謝謝您的指導！我送您到櫃台。');
+  $('vsA').insertAdjacentHTML('afterbegin', C.links.map(e => `<a class="lnk" href="${e[1]}">${e[0]}</a>`).join(''));
+}
+// 下午（品質／環安衛）：工廠現場
+async function tpFactory(T, C) {
+  const h = T.h; await escort(h, 'FD');
+  const pm = await say(h, '進生產區：安全鞋、耳塞、護目鏡。<b>充磁區是強磁場</b>，有沒有配戴心律調整器？手錶、手機、門禁卡也請遠離。', ['🦺 穿戴好了，沒有心律調整器', '有配戴心律調整器']);
+  vlog('下午：進生產區現場稽核・穿戴防護具' + (pm ? '・告知配戴心律調整器（充磁區遠觀）' : ''));
+  await askTopics(h, '現場想先看哪一段？', C.site.map(([q, node, aside, look, item, evid, exp, miss]) => [q, async () => {
+    if (node === 'A22' && pm) await sayAt(h, '充磁區我們在走道這邊遠遠看就好。', ['好']);
+    else { await escort(h, node, { aside }); lookAtP(...look); }
+    await tpCheck(T, item, evid, exp, miss, true);
+  }]), '🚪 現場看完了，回會議室', '還想看哪一段？');
+  await escort(h, 'FD'); vlog('離開生產區・歸還防護具');
+}
+// 下午（資安）：2F 機櫃、IT 座位、辦公區巡查、1F 櫃台訪客紀錄
+async function tpIT(T) {
+  const h = T.h; tpSticky();
+  await askTopics(h, '下午想先看哪裡？', [
+    ['🖥 2F R-01 電腦機房', async () => {
+      await escort(h, 'SRd'); lookAtP(18.6, Y2F + 2.6, 4.1);
+      await sayAt(h, '這是 <b>R-01 電腦機房</b>，從置物室東段隔出來的，列為<b>紅區</b>。門口要<b>刷卡＋輸入 PIN</b>，權限只有我和資安長；旁邊是<b>機房進出登記表</b>。', ['好']);
+      await tpCheck(T, '機房門禁與進出管制（A.7.2／A.7.3）', '進出一律登記：日期、人員、事由、陪同人。抽 11/12 防火牆廠商那一筆——<b>艾倫科全程陪同</b>，門禁系統的刷卡紀錄時間和登記表對得上。門禁權限每季和人事名單核對一次。', 0, '', true);
+      await escort(h, 'SRi', { aside: [17.6, 2.2] }); lookAtP(20.6, Y2F + 1.3, 1.4);
+      await sayAt(h, '裡面是<b>高架地板</b>：北邊 A 列 5 櫃（ERP、檔案伺服器、核心網路），對面 B 列 2 櫃，中間藍色開孔地板是<b>冷通道</b>。東牆兩台<b>精密空調</b>、東南角 <b>UPS 20kVA＋電池櫃</b>，天花板藍色是<b>走線架</b>，接到 ISP 入線箱。', ['看到了']);
+      await tpCheck(T, '機房監控（A.7.4）', '天花板 <b>3 支 CCTV</b> 涵蓋門口和兩條通道，錄影保存 30 天；西牆是 <b>EMS 環境監控</b>螢幕，溫濕度、UPS、漏水、煙霧、門禁狀態都在上面，異常會發簡訊給我和資安長。', 0, '', true);
+      await tpCheck(T, '環境威脅防護與支援設施（A.7.5／A.7.8／A.7.11）', '精密空調<b>兩台互備</b>，設定 18.5℃，機房維持 22～24℃、濕度 45～55%；空調下方有<b>漏水感測繩</b>；天花板<b>煙霧偵測器</b>連動廣播，門內有滅火器。<b>UPS</b> 可撐 30 分鐘讓伺服器正常關機，每年委外保養一次，上次 2026/08。', 0, '', true);
+    }],
+    ['🖥 2F IT 座位・帳號、日誌、備份', async () => {
+      await escort(h, 'ITd'); await vmove(5.3, 15.7); lookAtP(4.4, Y2F + 1.15, 13.2);
+      await sayAt(h, '我的座位，系統畫面我來操作示範，不提供稽核員帳號。', ['好']);
+      await tpCheck(T, '帳號與存取權限（A.5.18／A.8.2）', '抽一位離職同仁：11/28 離職，<b>當天下午</b>停用 AD、ERP、郵件帳號，人事的離職單和 IT 的停用紀錄時間對得上。特權帳號只有 3 個，登入都要 <b>MFA</b>，每季盤點一次。', 0, '', true);
+      await tpCheck(T, '備份與還原演練（A.8.13）', '每天晚上備份到 NAS，每週異地備份到總公司機房；<b>每季做還原演練</b>，上一次 2026/10 還原 ERP 測試環境花了 40 分鐘，有紀錄和截圖。', 0, '', true);
+      await tpCheck(T, '網路區隔與日誌（A.8.22／A.8.15）', '生產網（PLC、量測儀）和辦公網用<b>防火牆隔開</b>，生產網不能直接上網；訪客 Wi-Fi「VF-Guest」另外一段。防火牆日誌保存 1 年，每週看一次異常連線。', 0, '', true);
+    }],
+    ['🧹 2F 辦公區巡查・桌面與螢幕淨空', async () => {
+      await escort(h, 'HDa'); await vmove(23.8, 15.6); lookAtP(23.2, Y2F + 1.15, 13.2);
+      await tpCheck(T, '桌面與螢幕淨空（A.7.7）／密碼管理（A.5.17）', '辦公室規定：離座<b>鎖螢幕</b>、下班<b>桌面淨空</b>、列印刷卡取件。這是出差同仁的<b>共用座位</b>……<br><small>（你注意到螢幕邊框貼著一張黃色便利貼）</small>', 2, '螢幕上那張便利貼寫著「<b>ERP　Vf@2026!</b>」——<b>共用座位把 ERP 密碼貼在螢幕上</b>，違反密碼管理與桌面淨空規定，判定次要不符合。', true);
+    }],
+    ['🛎 1F 櫃台・訪客進出紀錄', async () => {
+      await escort(h, { x: 1.2, z: 9.0 }); VIS.track = VREC;
+      await say(h, `抽您今天的進場紀錄：<br><small>${VIS.log.slice(0, 5).map(l => `${l.t}　${l.e}`).join('<br>')}</small><br>訪客證離場時收回，紀錄保存一年。`, ['📝 記下來']);
+      const k = await say(ME, '<b>【實體進入控制（A.7.2）】</b>稽核判定？', JG4);
+      T.f.push({ item: '實體進入控制（A.7.2）', j: k, note: '' }); vlog(`第三方稽核・實體進入控制（A.7.2）：${JG4[k].slice(2)}`);
+      if (k) await say(h, '收到，我們會再檢討訪客流程。', ['好']); else await say(ME, '登記、換證、陪同、歸還都有紀錄，符合。', ['👍']);
+    }],
+  ], '✅ 現場看完了，回會議室', '接下來看哪裡？');
 }
 /* ================= 員工旅遊（二）外部場景：旅遊模式 =================
    - 另一個 THREE.Scene（TRS）＋自己的相機（TRC），開啟時畫面整個切過去，工廠的時間照常在背景走
